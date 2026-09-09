@@ -18,6 +18,7 @@ use const PATHINFO_EXTENSION;
 use Override;
 use RuntimeException;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
+use SolidWorx\Platform\DataGridBundle\SolidWorxPlatformDataGridBundle;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigSectionInterface;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -116,6 +117,10 @@ abstract class Kernel extends BaseKernel
 
         if ($this->isSecurityFeatureEnabled('two_factor', default: false)) {
             $bundles[] = SchebTwoFactorBundle::class;
+        }
+
+        if ($this->isDataGridEnabled()) {
+            $bundles[] = SolidWorxPlatformDataGridBundle::class;
         }
 
         $bundles[] = SolidWorxPlatformBundle::class;
@@ -218,6 +223,16 @@ abstract class Kernel extends BaseKernel
         }
 
         return ($config['enabled'] ?? $default) === true;
+    }
+
+    private function isDataGridEnabled(): bool
+    {
+        $dataGridConfig = $this->rawConfig['datagrid'] ?? [];
+        if (! is_array($dataGridConfig)) {
+            return true;
+        }
+
+        return ($dataGridConfig['enabled'] ?? true) === true;
     }
 
     private function processPlatformConfig(): void
