@@ -99,6 +99,7 @@
     "autoload": {
         "psr-4": {
             "SolidWorx\\Platform\\Component\\": "src/Component",
+            "SolidWorx\\Platform\\DataGridBundle\\": "src/Bundle/DataGrid",
             "SolidWorx\\Platform\\LicensingBundle\\": "src/Bundle/Licensing",
             "SolidWorx\\Platform\\NotificationBundle\\": "src/Bundle/Notification",
             "SolidWorx\\Platform\\PlatformBundle\\": "src/Bundle/Platform",
