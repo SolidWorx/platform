@@ -78,6 +78,16 @@ export default defineConfig({
                     ],
                 },
                 {
+                    label: 'Data grids',
+                    items: [
+                        { label: 'Overview', slug: 'datagrid' },
+                        'datagrid/grids',
+                        'datagrid/columns',
+                        'datagrid/security',
+                        'datagrid/customization',
+                    ],
+                },
+                {
                     label: 'Forms & Doctrine',
                     items: [
                         { label: 'Form types', slug: 'form-types' },

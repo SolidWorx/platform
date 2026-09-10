@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Data grids
+
+A new `DataGridBundle` wraps [`pentiminax/ux-datatables`](https://github.com/pentiminax/ux-datatables)
+to render a Doctrine entity as a paginated, sortable, searchable Tabler
+table with no controller or route of your own. See the data grids guide in the documentation.
+
+- **Two new Composer dependencies**: `pentiminax/ux-datatables` (`~0.87.0`)
+  and `openspout/openspout` (`^4.0`, used for the server-side XLSX export).
+- **Grids are registered by default.** `SolidWorxPlatformDataGridBundle` (and
+  its required `Pentiminax\UX\DataTables\DataTablesBundle`) is registered
+  automatically — nothing to opt into. Disable both entirely with:
+
+  ```yaml
+  datagrid:
+    enabled: false
+  ```
+
+- **`platform-schema.json` gained a `datagrid:` section.** Regenerate your own copy with
+  `php bin/console platform:generate-schema` to pick it up in your editor.
+
 ### The UTC date type wins over `doctrine.dbal.types`
 
 With `platform.doctrine.types.enable_utc_date` on (the default), the platform now replaces your own
