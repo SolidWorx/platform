@@ -468,7 +468,7 @@ return PlatformConfigBuilder::create()
             ->layoutDefaults(['navbar_sticky' => true])
             ->build()
     )
-    ->build();
+    ->toArray();
 ```
 
 The PHP builder produces the same raw array as YAML: `withSaasConfig()` and `withUiConfig()` become the root-level `saas` and `ui` sections, next to `platform`. No validation occurs at this stage — validation runs during container compilation, just like the YAML path.
