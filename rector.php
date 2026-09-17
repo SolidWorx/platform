@@ -14,6 +14,7 @@ declare(strict_types=1);
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\Configuration\RectorConfigBuilder;
 use Rector\Renaming\Rector\Name\RenameClassRector;
+use Rector\Symfony\Configs\Rector\Closure\ServiceSettersToSettersAutodiscoveryRector;
 
 /** @var RectorConfigBuilder $config */
 $config = require __DIR__ . '/src/Tools/config/rector/default.php';
@@ -30,4 +31,14 @@ return $config
         // instantiateBundle() must return the HttpKernel BundleInterface the parent declares; the
         // DependencyInjection one it renames to is wider and fails on Symfony 8.2.
         RenameClassRector::class => [__DIR__ . '/src/Bundle/Platform/Kernel.php'],
+
+        /**
+         * In `Resources/config/services.php` this rule replaces explicit registrations for classes
+         * outside the bundle's own autoloaded namespace (e.g. `EmailChecker\Adapter\BuiltInAdapter`,
+         * `Symfony\Component\Process\ExecutableFinder`) with a directory-based `$services->load()`
+         * pointed at the third-party vendor package's source tree — deleting the registrations
+         * those services actually need and adding a load() call against a path that was never meant
+         * to be autodiscovered. Confirmed by running the rule for real: it broke the container.
+         */
+        ServiceSettersToSettersAutodiscoveryRector::class,
     ]);
