@@ -94,6 +94,7 @@ export default defineConfig({
                     label: 'Tooling',
                     items: [
                         { label: 'Shared configs & CI', slug: 'tooling' },
+                        { label: 'Building a static binary', slug: 'build' },
                         { label: 'Rector rules', slug: 'rector-rules' },
                         'rector-rules/add-generic-template-extends',
                         'rector-rules/add-generic-method-phpdoc',
