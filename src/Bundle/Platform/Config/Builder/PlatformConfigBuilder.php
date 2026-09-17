@@ -29,7 +29,7 @@ use Webmozart\Assert\Assert;
  *                 ->baseTemplate('@App/2fa.html.twig')
  *             ->end()
  *         ->end()
- *         ->build();
+ *         ->toArray();
  */
 final class PlatformConfigBuilder
 {
@@ -40,6 +40,7 @@ final class PlatformConfigBuilder
     private ?SecurityConfigBuilder $security = null;
 
     private ?ProfileConfigBuilder $profile = null;
+    private ?BuildConfigBuilder $buildConfig = null;
 
     private ?bool $enableUtcDate = null;
 
@@ -91,6 +92,12 @@ final class PlatformConfigBuilder
     {
         $this->profile = ProfileConfigBuilder::create($this);
         return $this->profile;
+    }
+
+    public function build(): BuildConfigBuilder
+    {
+        $this->buildConfig = BuildConfigBuilder::create($this);
+        return $this->buildConfig;
     }
 
     public function enableUtcDate(bool $enable = true): self
@@ -146,7 +153,7 @@ final class PlatformConfigBuilder
      *
      * @return array<string, mixed>
      */
-    public function build(): array
+    public function toArray(): array
     {
         $platform = [
             'name' => $this->name,
@@ -159,6 +166,10 @@ final class PlatformConfigBuilder
 
         if ($this->profile instanceof ProfileConfigBuilder) {
             $platform['profile'] = $this->profile->toArray();
+        }
+
+        if ($this->buildConfig instanceof BuildConfigBuilder) {
+            $platform['build'] = $this->buildConfig->toArray();
         }
 
         $types = [];
