@@ -46,3 +46,4 @@ flash:
         active: The license key has been restored and is active.
         inactive: The license key has been added, but its subscription is not active.
         activation_limit: The license key has been added, but it is already used on as many installations as it allows.
+        unconfirmed: The license key has been added. Its status will show here once the licensing service confirms it.

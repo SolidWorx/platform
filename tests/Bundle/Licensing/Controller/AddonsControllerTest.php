@@ -45,7 +45,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Lock\Exception\LockStorageException;
+use Symfony\Component\Lock\Key;
 use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\PersistingStoreInterface;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\AttributeRouteControllerLoader;
@@ -167,6 +170,39 @@ final class AddonsControllerTest extends TestCase
         self::assertSame([], $this->store->load()->pending);
     }
 
+    public function testStoreFailureAfterCheckoutFlashesInsteadOf500(): void
+    {
+        $this->store = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new class() implements PersistingStoreInterface {
+            public function save(Key $key): void
+            {
+                throw new LockStorageException('lock backend down');
+            }
+
+            public function delete(Key $key): void
+            {
+            }
+
+            public function exists(Key $key): bool
+            {
+                return false;
+            }
+
+            public function putOffExpiration(Key $key, float $ttl): void
+            {
+            }
+        }), $this->dir);
+        $this->responses = [self::json([
+            'session_id' => 'SESS1',
+            'claim_secret' => 'CLAIMSECRET',
+            'checkout_url' => 'https://checkout.example.com/session/cks_1',
+        ], 201)];
+
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy'), 'remove_branding');
+
+        self::assertSame('/add-ons', self::target($response));
+        self::assertSame(['error'], self::flashTypes($response));
+    }
+
     public function testReturnIgnoresUnknownSession(): void
     {
         $this->pending();
@@ -274,6 +310,17 @@ final class AddonsControllerTest extends TestCase
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('addons.status.unknown', (string) $response->getContent());
         self::assertStringNotContainsString('/remove"', (string) $response->getContent());
+    }
+
+    public function testRestoreWithoutAMatchingStatusIsNotReportedActive(): void
+    {
+        $this->responses = [$this->license(null, prefix: 'OTHER-')];
+
+        $response = $this->controller()->restore($this->post('/add-ons/restore', [
+            'license_key' => self::KEY,
+        ]));
+
+        self::assertSame(['warning'], self::flashTypes($response));
     }
 
     public function testFlashNeverContainsKey(): void
