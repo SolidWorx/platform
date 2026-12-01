@@ -1,0 +1,42 @@
+addons:
+    title: Add-ons
+    subtitle: Extra features you can buy for this installation.
+    buy: Buy
+    manage: Manage subscription
+    remove: Remove
+    remove_label: Remove license key %prefix%…
+    key: License key %prefix%…
+    status:
+        active: Active
+        inactive: Inactive
+        activation_limit: Activation limit reached
+        activating: Activating…
+    hint:
+        inactive: This license is no longer active. Renew it from "Manage subscription", or buy it again.
+        activation_limit: This license is already used on as many installations as it allows. Remove it from another installation, then restore it here.
+        activating: Your payment is being confirmed. This page updates once the license is active.
+    restore:
+        title: Restore a purchase
+        description: Already bought an add-on? Enter the license key from your purchase email.
+        label: License key
+        submit: Restore
+    activating:
+        title: Activating your license
+        body: Payment received. We are activating your license; this usually takes a few seconds.
+        gave_up: This is taking longer than usual. Your license will be activated automatically within a few hours; you do not need to pay again.
+        back: Back to add-ons
+
+flash:
+    csrf: Your session has expired. Please try again.
+    activated: Your add-on is now active.
+    purchase_not_found: That purchase could not be found. If you were charged, restore it with the license key from your purchase email.
+    no_active_key: There is no active license to manage.
+    key_not_found: That license key is not stored on this installation.
+    removed: The license key has been removed from this installation.
+    key_invalid: That license key could not be added. Check the key, or remove an unused key first (at most 20 can be stored).
+    unavailable: The licensing service is unavailable right now. Please try again in a few minutes.
+    try_again: Something went wrong. Please try again.
+    restore:
+        active: The license key has been restored and is active.
+        inactive: The license key has been added, but its subscription is not active.
+        activation_limit: The license key has been added, but it is already used on as many installations as it allows.

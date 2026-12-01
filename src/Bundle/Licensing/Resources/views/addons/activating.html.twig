@@ -1,0 +1,36 @@
+{##
+    Shown on return from checkout while the payment is still being confirmed. Reloads itself every
+    2 seconds (`next_url`) until the controller stops handing one over, then offers a link back.
+##}
+
+{% extends ui_layout_app %}
+
+{% types {
+    ## The next attempt's URL, or null once the attempts are used up.
+    next_url: 'string|null',
+} %}
+
+{% block page_title %}{{ 'addons.activating.title'|trans({}, 'licensing') }}{% endblock %}
+
+{% block content %}
+    {% if next_url is not null %}
+        {# In the body rather than <head>: the app layout may not have a head block, and browsers honour it here too. #}
+        <meta http-equiv="refresh" content="2;url={{ next_url }}">
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body" role="status" aria-live="polite">
+            {% if next_url is not null %}
+                <div class="d-flex align-items-center gap-3">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    <p class="mb-0">{{ 'addons.activating.body'|trans({}, 'licensing') }}</p>
+                </div>
+            {% else %}
+                <p>{{ 'addons.activating.gave_up'|trans({}, 'licensing') }}</p>
+                <a href="{{ path('solidworx_licensing_addons') }}" class="btn btn-primary">
+                    {{ 'addons.activating.back'|trans({}, 'licensing') }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
