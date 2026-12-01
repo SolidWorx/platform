@@ -74,7 +74,7 @@ final class EntitlementsTest extends TestCase
         $this->store = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new InMemoryStore()), $this->dir);
         $this->tokens = new TokenFactory();
         $this->clock = new MockClock('@' . self::T);
-        $this->cache = new ArrayAdapter();
+        $this->cache = new ArrayAdapter(clock: $this->clock);
 
         $this->store->update(fn (LicenseState $s): LicenseState => new LicenseState(['K1'], $this->token(['remove_branding'])));
     }
@@ -130,6 +130,14 @@ final class EntitlementsTest extends TestCase
 
         self::assertTrue($entitlements->has('remove_branding'));
         self::assertCount(1, $this->requests);
+
+        // Back-off over: the next request refreshes again.
+        $this->responses = [self::providerError()];
+        $entitlements->reset();
+        $this->clock->sleep(2);
+
+        self::assertTrue($entitlements->has('remove_branding'));
+        self::assertCount(2, $this->requests);
     }
 
     public function testHasFalseAfterExpEvenIfServiceDown(): void

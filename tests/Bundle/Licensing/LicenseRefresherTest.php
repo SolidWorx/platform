@@ -57,7 +57,7 @@ final class LicenseRefresherTest extends TestCase
     private LicenseStore $store;
 
     /**
-     * @var list<MockResponse>
+     * @var list<MockResponse|(callable(): MockResponse)>
      */
     private array $responses = [];
 
@@ -96,6 +96,53 @@ final class LicenseRefresherTest extends TestCase
         $this->store->reset();
         self::assertSame(['K-ACTIVE', 'K-LIMIT', ' K-ACTIVE '], $this->store->load()->keys);
         self::assertSame('T2', $this->store->load()->token);
+    }
+
+    public function testVerifyDoesNotWriteStaleResultWhenKeysChangedMeanwhile(): void
+    {
+        $this->seed(keys: ['K1']);
+        $other = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new InMemoryStore()), $this->dir);
+        $this->responses = [
+            function () use ($other): MockResponse {
+                // Another request removes the key while this verify is in flight.
+                $other->update(static fn (LicenseState $s): LicenseState => $s->withKeys([])->withToken(null));
+
+                return self::license('T-STALE', ['invalid']);
+            },
+        ];
+
+        self::assertNotNull($this->refresher()->verify());
+
+        $this->store->reset();
+        self::assertNull($this->store->load()->token);
+        self::assertSame([], $this->store->load()->keys);
+    }
+
+    public function testRemoveKeyDoesNotThrowWhenTrailingVerifyFails(): void
+    {
+        $this->seed(keys: ['SI-AAAA-BBBB-CCCC-DDDD', 'SI-ZZZZ-BBBB-CCCC-DDDD'], token: 'T1');
+        $this->respond(new MockResponse('', [
+            'http_code' => 204,
+        ]), new MockResponse('{"error":"invalid_request"}', [
+            'http_code' => 400,
+        ]));
+
+        $this->refresher()->removeKey('SI-AAAA');
+
+        $this->store->reset();
+        self::assertSame(['SI-ZZZZ-BBBB-CCCC-DDDD'], $this->store->load()->keys);
+    }
+
+    public function testCronTaskDoesNotThrowWhenVerifyFails(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond(new MockResponse('{"error":"invalid_request"}', [
+            'http_code' => 400,
+        ]));
+
+        (new RefreshLicensesTask($this->refresher(), new NullLogger()))();
+
+        self::assertCount(1, $this->requests);
     }
 
     public function testVerifyProviderErrorKeepsToken(): void
@@ -276,7 +323,7 @@ final class LicenseRefresherTest extends TestCase
         $this->seed(pending: [$pending]);
         $this->respond(self::license('T2', ['active'], withKeys: ['K-NEW']), self::license('T3', ['active']));
 
-        (new RefreshLicensesTask($this->refresher()))();
+        (new RefreshLicensesTask($this->refresher(), new NullLogger()))();
 
         self::assertStringEndsWith('/v1/checkouts/cs_1/claim', $this->requests[0]['url']);
         self::assertStringEndsWith('/v1/licenses/verify', $this->requests[1]['url']);
@@ -294,7 +341,9 @@ final class LicenseRefresherTest extends TestCase
                 'body' => is_array($body) ? $body : [],
             ];
 
-            return array_shift($this->responses) ?? self::fail('Unexpected request to ' . $url);
+            $response = array_shift($this->responses) ?? self::fail('Unexpected request to ' . $url);
+
+            return $response instanceof MockResponse ? $response : $response();
         });
 
         return new LicenseRefresher(
