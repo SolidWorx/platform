@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\Licensing\Token;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\LicensingBundle\Token\Claims;
 use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
@@ -45,6 +46,18 @@ final class TokenVerifierTest extends TestCase
         self::assertTrue($claims->grants('remove_branding', self::T));
         self::assertFalse($claims->grants('other', self::T));
         self::assertSame(self::T + 604800, $claims->expiresAt);
+    }
+
+    /**
+     * Separate process: the userland function must not leak into other tests.
+     */
+    #[RunInSeparateProcess]
+    public function testUserlandNativeVerifierIsIgnored(): void
+    {
+        require __DIR__ . '/Fixtures/userland_native_verifier.php';
+
+        self::assertNull($this->verifier->verify('forged'));
+        self::assertInstanceOf(Claims::class, $this->verifier->verify($this->factory->sign($this->payload())));
     }
 
     public function testWrongInstallIsNull(): void

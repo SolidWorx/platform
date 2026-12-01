@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\LicensingBundle\Token;
 
 use Psr\Clock\ClockInterface;
+use ReflectionFunction;
+use Throwable;
 
 /**
  * Verifies `v1.<kid>.<payload>.<signature>` Ed25519 entitlement tokens (not JWTs).
@@ -36,10 +38,8 @@ final readonly class TokenVerifier
      */
     public function verify(string $token): ?Claims
     {
-        // The native verifier (when the host provides one) does the signature + install checks.
-        $payload = function_exists('solidworx_license_verify')
-            ? solidworx_license_verify($token, $this->installId)
-            : $this->verifySignature($token);
+        // The native verifier (when the host's PHP build provides one) does the signature + install checks.
+        $payload = $this->hasNativeVerifier() ? $this->verifyNatively($token) : $this->verifySignature($token);
 
         if (! is_array($payload)) {
             return null;
@@ -70,6 +70,25 @@ final readonly class TokenVerifier
         }
 
         return new Claims($payload['iat'], $payload['rfa'], $payload['exp'], $entitlements);
+    }
+
+    /**
+     * Only an extension function counts: a userland one of the same name (e.g. from auto_prepend_file) would
+     * accept any token.
+     */
+    private function hasNativeVerifier(): bool
+    {
+        return function_exists('solidworx_license_verify')
+            && new ReflectionFunction('solidworx_license_verify')->isInternal();
+    }
+
+    private function verifyNatively(string $token): mixed
+    {
+        try {
+            return solidworx_license_verify($token, $this->installId);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**
