@@ -15,10 +15,12 @@ use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
 use SolidWorx\Platform\LicensingBundle\DependencyInjection\LicensingConfiguration;
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\SolidWorxPlatformLicensingBundle;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Token\PublicKeys;
 use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $containerConfigurator): void {
     $services = $containerConfigurator->services();
@@ -32,7 +34,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services
         ->load(SolidWorxPlatformLicensingBundle::NAMESPACE . '\\', dirname(__DIR__, 2))
-        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Token/Claims.php,Token/PublicKeys.php,Product.php,Client/Exception,Client/CheckoutSession.php,Client/KeyStatus.php,Client/LicenseResponse.php}');
+        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Token/Claims.php,Token/PublicKeys.php,Product.php,Client/Exception,Client/CheckoutSession.php,Client/KeyStatus.php,Client/LicenseResponse.php,Store/LicenseState.php,Store/PendingPurchase.php}');
 
     // Built from config in the extension.
     $services->set(ProductRegistry::class)->arg('$products', []);
@@ -48,4 +50,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->arg('$serviceUrl', LicensingConfiguration::SERVICE_URL)
         ->arg('$appId', param('solidworx_platform.licensing.app_id'))
         ->arg('$installId', param('solidworx_platform.licensing.install_id'));
+
+    // Reads the vault directly (FrankenPHP workers resolve %env()% once); memo cleared per request.
+    $services->set(LicenseStore::class)
+        ->arg('$vault', service('secrets.vault'))
+        ->arg('$vaultDirectory', param('solidworx_platform.licensing.vault_directory'))
+        ->tag('kernel.reset', [
+            'method' => 'reset',
+        ]);
 };
