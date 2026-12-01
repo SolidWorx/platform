@@ -1,0 +1,357 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidWorx Platform project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidWorx\Platform\Tests\Bundle\Licensing;
+
+use const JSON_THROW_ON_ERROR;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\InvalidRequest;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\NotFound;
+use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
+use SolidWorx\Platform\LicensingBundle\Scheduler\RefreshLicensesTask;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
+use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Symfony\Component\Routing\RequestContext;
+use function array_fill;
+use function array_map;
+use function array_shift;
+use function array_values;
+use function dirname;
+use function is_array;
+use function is_string;
+use function json_decode;
+use function json_encode;
+use function range;
+use function sys_get_temp_dir;
+use function uniqid;
+
+#[CoversClass(LicenseRefresher::class)]
+#[CoversClass(RefreshLicensesTask::class)]
+final class LicenseRefresherTest extends TestCase
+{
+    private const int T = 1_800_000_000;
+
+    private string $dir;
+
+    private LicenseStore $store;
+
+    /**
+     * @var list<MockResponse>
+     */
+    private array $responses = [];
+
+    /**
+     * @var list<array{url: string, body: array<mixed>}>
+     */
+    private array $requests = [];
+
+    protected function setUp(): void
+    {
+        $this->dir = sys_get_temp_dir() . '/' . uniqid('licensing_refresher_', true) . '/prod';
+        $this->store = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new InMemoryStore()), $this->dir);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove(dirname($this->dir));
+    }
+
+    public function testVerifyWithoutKeysMakesNoRequest(): void
+    {
+        self::assertNull($this->refresher()->verify());
+        self::assertSame([], $this->requests);
+    }
+
+    public function testVerifyDropsInvalidWrongAppRevokedKeys(): void
+    {
+        $this->seed(keys: ['K-ACTIVE', 'K-INVALID', 'K-WRONG', 'K-REVOKED', 'K-LIMIT', ' K-ACTIVE ']);
+        $this->respond(self::license('T2', ['active', 'invalid', 'wrong_app', 'revoked', 'activation_limit']));
+
+        $response = $this->refresher()->verify();
+
+        self::assertNotNull($response);
+        self::assertSame(['K-ACTIVE', 'K-INVALID', 'K-WRONG', 'K-REVOKED', 'K-LIMIT'], $this->requests[0]['body']['license_keys']);
+        self::assertSame('App (invoices.acme.test)', $this->requests[0]['body']['name']);
+        $this->store->reset();
+        self::assertSame(['K-ACTIVE', 'K-LIMIT', ' K-ACTIVE '], $this->store->load()->keys);
+        self::assertSame('T2', $this->store->load()->token);
+    }
+
+    public function testVerifyProviderErrorKeepsToken(): void
+    {
+        $this->seed(keys: ['K1'], token: 'T1');
+        $this->respond(new MockResponse('{"error":"provider_error"}', [
+            'http_code' => 502,
+        ]));
+
+        self::assertNull($this->refresher()->verify());
+        $this->store->reset();
+        self::assertSame('T1', $this->store->load()->token);
+        self::assertSame(['K1'], $this->store->load()->keys);
+    }
+
+    public function testVerifySendsAtMost20Keys(): void
+    {
+        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 22)));
+        $this->respond(self::license('T2', array_fill(0, 20, 'active')));
+
+        $this->refresher()->verify();
+
+        $sent = $this->requests[0]['body']['license_keys'];
+        self::assertIsArray($sent);
+        self::assertCount(20, $sent);
+    }
+
+    public function testVerifyNameIsAppNameWithoutHost(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond(self::license('T2', ['active']));
+
+        $this->refresher(new RequestContext(host: ''))->verify();
+
+        self::assertSame('App', $this->requests[0]['body']['name']);
+    }
+
+    public function testClaimStoresKeysAndTokenAndDropsPending(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $other = $this->pending('cs_2', self::T);
+        $this->seed(keys: ['K1'], pending: [$pending, $other]);
+        $this->respond(self::license('T2', ['active'], withKeys: ['K-NEW']));
+
+        self::assertNotNull($this->refresher()->claim($pending));
+
+        $this->store->reset();
+        self::assertSame(['K1', 'K-NEW'], $this->store->load()->keys);
+        self::assertSame('T2', $this->store->load()->token);
+        self::assertEquals([$other], $this->store->load()->pending);
+    }
+
+    public function testClaimNotFoundDropsPending(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $this->seed(pending: [$pending]);
+        $this->respond(new MockResponse('{"error":"not_found"}', [
+            'http_code' => 404,
+        ]));
+
+        self::assertNull($this->refresher()->claim($pending));
+        $this->store->reset();
+        self::assertSame([], $this->store->load()->pending);
+    }
+
+    public function testClaimNotPaidOlderThan7DaysDropped(): void
+    {
+        $old = $this->pending('cs_old', self::T - 7 * 86400 - 1);
+        $recent = $this->pending('cs_new', self::T - 86400);
+        $this->seed(pending: [$old, $recent]);
+        $this->respond(self::notPaid(), self::notPaid());
+
+        self::assertNull($this->refresher()->claim($old));
+        self::assertNull($this->refresher()->claim($recent));
+
+        $this->store->reset();
+        self::assertEquals([$recent], $this->store->load()->pending);
+    }
+
+    public function testClaimNotReadyKeepsPending(): void
+    {
+        $pending = $this->pending('cs_1', self::T - 30 * 86400);
+        $this->seed(pending: [$pending]);
+        $this->respond(new MockResponse('{"error":"not_ready"}', [
+            'http_code' => 409,
+        ]));
+
+        self::assertNull($this->refresher()->claim($pending));
+        $this->store->reset();
+        self::assertEquals([$pending], $this->store->load()->pending);
+    }
+
+    public function testAddKeyInvalidNotStored(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond(self::license('T2', ['active', 'invalid']));
+
+        try {
+            $this->refresher()->addKey(' K-BAD ');
+            self::fail('Expected InvalidRequest');
+        } catch (InvalidRequest) {
+        }
+
+        self::assertSame(['K1', 'K-BAD'], $this->requests[0]['body']['license_keys']);
+        $this->store->reset();
+        self::assertSame(['K1'], $this->store->load()->keys);
+    }
+
+    public function testAddKeyActivationLimitStored(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond(self::license('T2', ['active', 'activation_limit']));
+
+        $this->refresher()->addKey('K-NEW');
+
+        $this->store->reset();
+        self::assertSame(['K1', 'K-NEW'], $this->store->load()->keys);
+        self::assertSame('T2', $this->store->load()->token);
+    }
+
+    public function testAddKeyRefusedAt20Keys(): void
+    {
+        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 20)));
+
+        $this->expectException(InvalidRequest::class);
+
+        try {
+            $this->refresher()->addKey('K-NEW');
+        } finally {
+            self::assertSame([], $this->requests);
+        }
+    }
+
+    public function testRemoveKeyDeactivatesAndRemoves(): void
+    {
+        // key_prefix = first min(8, len/3) chars: 'SI-AAAA-BBBB-CCCC-DDDD' (22) → 7 → 'SI-AAAA'
+        $this->seed(keys: ['SI-AAAA-BBBB-CCCC-DDDD', 'SI-ZZZZ-BBBB-CCCC-DDDD'], token: 'T1');
+        $this->respond(new MockResponse('', [
+            'http_code' => 204,
+        ]), self::license('T2', ['active']));
+
+        $this->refresher()->removeKey('SI-AAAA');
+
+        self::assertStringEndsWith('/v1/licenses/deactivate', $this->requests[0]['url']);
+        self::assertSame('SI-AAAA-BBBB-CCCC-DDDD', $this->requests[0]['body']['license_key']);
+        self::assertSame(['SI-ZZZZ-BBBB-CCCC-DDDD'], $this->requests[1]['body']['license_keys']);
+        $this->store->reset();
+        self::assertSame(['SI-ZZZZ-BBBB-CCCC-DDDD'], $this->store->load()->keys);
+        self::assertSame('T2', $this->store->load()->token);
+    }
+
+    public function testRemoveKeyAlreadyDeactivatedStillRemovesAndClearsLastToken(): void
+    {
+        $this->seed(keys: ['SI-AAAA-BBBB-CCCC-DDDD'], token: 'T1');
+        $this->respond(new MockResponse('{"error":"not_found"}', [
+            'http_code' => 404,
+        ]));
+
+        $this->refresher()->removeKey('SI-AAAA');
+
+        $this->store->reset();
+        self::assertSame([], $this->store->load()->keys);
+        self::assertNull($this->store->load()->token);
+    }
+
+    public function testRemoveKeyUnknownPrefix(): void
+    {
+        $this->seed(keys: ['SI-AAAA-BBBB-CCCC-DDDD']);
+
+        $this->expectException(NotFound::class);
+
+        $this->refresher()->removeKey('SI-NOPE');
+    }
+
+    public function testCronTaskClaimsPendingThenVerifies(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $this->seed(pending: [$pending]);
+        $this->respond(self::license('T2', ['active'], withKeys: ['K-NEW']), self::license('T3', ['active']));
+
+        (new RefreshLicensesTask($this->refresher()))();
+
+        self::assertStringEndsWith('/v1/checkouts/cs_1/claim', $this->requests[0]['url']);
+        self::assertStringEndsWith('/v1/licenses/verify', $this->requests[1]['url']);
+        $this->store->reset();
+        self::assertSame('T3', $this->store->load()->token);
+        self::assertSame([], $this->store->load()->pending);
+    }
+
+    private function refresher(?RequestContext $context = null): LicenseRefresher
+    {
+        $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+            $body = json_decode(is_string($options['body'] ?? null) ? $options['body'] : '[]', true, flags: JSON_THROW_ON_ERROR);
+            $this->requests[] = [
+                'url' => $url,
+                'body' => is_array($body) ? $body : [],
+            ];
+
+            return array_shift($this->responses) ?? self::fail('Unexpected request to ' . $url);
+        });
+
+        return new LicenseRefresher(
+            $this->store,
+            new LicensingClient($http, 'https://licensing.test', 'solidinvoice', 'install-1'),
+            new MockClock('@' . self::T),
+            $context ?? new RequestContext(host: 'invoices.acme.test'),
+            'App',
+            new NullLogger(),
+        );
+    }
+
+    private function respond(MockResponse ...$responses): void
+    {
+        $this->responses = array_values($responses);
+    }
+
+    /**
+     * @param list<string>          $keys
+     * @param list<PendingPurchase> $pending
+     */
+    private function seed(array $keys = [], ?string $token = null, array $pending = []): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => new LicenseState($keys, $token, $pending));
+    }
+
+    private function pending(string $sessionId, int $createdAt): PendingPurchase
+    {
+        return new PendingPurchase($sessionId, 'secret', 'remove_branding', $createdAt);
+    }
+
+    private static function notPaid(): MockResponse
+    {
+        return new MockResponse('{"error":"not_paid"}', [
+            'http_code' => 409,
+        ]);
+    }
+
+    /**
+     * @param list<string> $statuses
+     * @param list<string> $withKeys plaintext keys, as claim returns them
+     */
+    private static function license(string $token, array $statuses, array $withKeys = []): MockResponse
+    {
+        $keys = [];
+        foreach ($statuses as $i => $status) {
+            $keys[] = [
+                'key' => $withKeys[$i] ?? null,
+                'key_prefix' => 'P' . $i,
+                'status' => $status,
+            ];
+        }
+
+        return new MockResponse(json_encode([
+            'token' => $token,
+            'entitlements' => [],
+            'keys' => $keys,
+        ], JSON_THROW_ON_ERROR));
+    }
+}
