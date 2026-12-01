@@ -136,6 +136,6 @@ final class SubscriptionListCommand extends Command
             }
         }
 
-        return spl_object_hash($subscriber) . '@' . $class;
+        return spl_object_id($subscriber) . '@' . $class;
     }
 }
