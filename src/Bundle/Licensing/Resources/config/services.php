@@ -11,6 +11,8 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
+use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\DependencyInjection\LicensingConfiguration;
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\SolidWorxPlatformLicensingBundle;
 use SolidWorx\Platform\LicensingBundle\Token\PublicKeys;
@@ -30,7 +32,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services
         ->load(SolidWorxPlatformLicensingBundle::NAMESPACE . '\\', dirname(__DIR__, 2))
-        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Token/Claims.php,Token/PublicKeys.php,Product.php}');
+        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Token/Claims.php,Token/PublicKeys.php,Product.php,Client/Exception,Client/CheckoutSession.php,Client/KeyStatus.php,Client/LicenseResponse.php}');
 
     // Built from config in the extension.
     $services->set(ProductRegistry::class)->arg('$products', []);
@@ -38,6 +40,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     // An app overrides $publicKeys (e.g. in services_test.php) to use its own test keypair.
     $services->set(TokenVerifier::class)
         ->arg('$publicKeys', PublicKeys::LIVE)
+        ->arg('$appId', param('solidworx_platform.licensing.app_id'))
+        ->arg('$installId', param('solidworx_platform.licensing.install_id'));
+
+    // An app overrides $serviceUrl to point at another licensing service.
+    $services->set(LicensingClient::class)
+        ->arg('$serviceUrl', LicensingConfiguration::SERVICE_URL)
         ->arg('$appId', param('solidworx_platform.licensing.app_id'))
         ->arg('$installId', param('solidworx_platform.licensing.install_id'));
 };
