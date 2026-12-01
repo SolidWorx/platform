@@ -11,6 +11,11 @@ addons:
         inactive: Inactive
         activation_limit: Activation limit reached
         activating: Activating…
+        invalid: Invalid
+        wrong_app: Not for this application
+        revoked: Revoked
+    other:
+        title: Other licenses
     hint:
         inactive: This license is no longer active. Renew it from "Manage subscription", or buy it again.
         activation_limit: This license is already used on as many installations as it allows. Remove it from another installation, then restore it here.
@@ -30,7 +35,7 @@ flash:
     csrf: Your session has expired. Please try again.
     activated: Your add-on is now active.
     purchase_not_found: That purchase could not be found. If you were charged, restore it with the license key from your purchase email.
-    no_active_key: There is no active license to manage.
+    no_active_key: There is no license subscription to manage.
     key_not_found: That license key is not stored on this installation.
     removed: The license key has been removed from this installation.
     key_invalid: That license key could not be added. Check the key, or remove an unused key first (at most 20 can be stored).
