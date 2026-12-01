@@ -1035,6 +1035,84 @@
                 }
             },
             "additionalProperties": false
+        },
+        "licensing": {
+            "description": "In-app licensing configuration",
+            "type": "object",
+            "properties": {
+                "app_id": {
+                    "description": "The application identifier registered with the licensing service",
+                    "type": "string"
+                },
+                "install_id": {
+                    "description": "Unique identifier of this installation (may be an %env()% value)",
+                    "type": "string"
+                },
+                "vault_directory": {
+                    "description": "Directory where license tokens are stored (used for opcache invalidation)",
+                    "type": "string"
+                },
+                "products": {
+                    "description": "Purchasable add-ons, keyed by entitlement",
+                    "default": [],
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                            "feature": {
+                                "description": "The feature unlocked by this entitlement",
+                                "type": "string"
+                            },
+                            "scope": {
+                                "description": "What the entitlement is bound to",
+                                "default": "install",
+                                "type": "string",
+                                "enum": [
+                                    "install"
+                                ]
+                            },
+                            "billing": {
+                                "type": "string",
+                                "enum": [
+                                    "subscription",
+                                    "one_time"
+                                ]
+                            },
+                            "product": {
+                                "description": "Product identifier on the licensing service",
+                                "default": null,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "label": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "description": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "price": {
+                                "default": "",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "feature",
+                            "billing"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "app_id",
+                "install_id",
+                "vault_directory"
+            ],
+            "additionalProperties": false
         }
     },
     "additionalProperties": true
