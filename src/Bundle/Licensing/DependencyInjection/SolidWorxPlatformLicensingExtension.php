@@ -19,6 +19,7 @@ use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Webmozart\Assert\Assert;
@@ -50,7 +51,8 @@ final class SolidWorxPlatformLicensingExtension extends Extension
 
         $products = [];
         foreach ($config['products'] as $entitlement => $p) {
-            $products[] = new Product($entitlement, $p['feature'], $p['scope'], $p['billing'], $p['product'], $p['label'], $p['description'], $p['price']);
+            // A Definition, not an object: a compiled container cannot dump object arguments.
+            $products[] = new Definition(Product::class, [$entitlement, $p['feature'], $p['scope'], $p['billing'], $p['product'], $p['label'], $p['description'], $p['price']]);
         }
 
         $container->getDefinition(ProductRegistry::class)->setArgument('$products', $products);
