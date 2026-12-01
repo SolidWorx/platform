@@ -13,15 +13,6 @@ parameters:
 			path: src/Bundle/Platform/Doctrine/EventListener/TenantMetadataListener.php
 
 		-
-			rawMessage: '''
-				Fetching class constant class of deprecated interface Symfony\Component\HttpKernel\Bundle\BundleInterface:
-				since Symfony 8.1, use Symfony\Component\DependencyInjection\Kernel\BundleInterface instead
-			'''
-			identifier: classConstant.deprecatedInterface
-			count: 1
-			path: src/Bundle/Platform/Kernel.php
-
-		-
 			rawMessage: 'Return type (iterable<Symfony\Component\DependencyInjection\Kernel\BundleInterface>) of method SolidWorx\Platform\PlatformBundle\Kernel::registerBundles() should be covariant with return type (iterable<Symfony\Component\HttpKernel\Bundle\BundleInterface>) of method Symfony\Component\HttpKernel\Kernel::registerBundles()'
 			identifier: method.childReturnType
 			count: 1
