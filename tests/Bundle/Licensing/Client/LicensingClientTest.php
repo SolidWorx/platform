@@ -17,6 +17,9 @@ use const JSON_THROW_ON_ERROR;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use ReflectionParameter;
+use SensitiveParameter;
 use SolidWorx\Platform\LicensingBundle\Client\CheckoutSession;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\InvalidRequest;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
@@ -30,9 +33,11 @@ use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use function array_filter;
 use function array_map;
 use function json_decode;
 use function json_encode;
+use function sprintf;
 
 #[CoversClass(LicensingClient::class)]
 #[CoversClass(CheckoutSession::class)]
@@ -276,6 +281,21 @@ final class LicensingClientTest extends TestCase
         self::assertNull($response->keys[1]->entitlement);
         // A plaintext key from claim is kept even when the rest of its entry is malformed.
         self::assertSame('SI-PAID', $response->keys[2]->key);
+    }
+
+    /**
+     * Secrets must not appear in stack traces (logged exceptions, error pages).
+     */
+    public function testSecretParametersAreSensitive(): void
+    {
+        foreach ([['claim', 'claimSecret'], ['verify', 'keys'], ['deactivate', 'key'], ['portalUrl', 'key'], ['post', 'body']] as [$method, $parameter]) {
+            $sensitive = array_filter(
+                new ReflectionMethod(LicensingClient::class, $method)->getParameters(),
+                static fn (ReflectionParameter $p): bool => $p->getName() === $parameter && $p->getAttributes(SensitiveParameter::class) !== [],
+            );
+
+            self::assertCount(1, $sensitive, sprintf('%s($%s)', $method, $parameter));
+        }
     }
 
     public function testExceptionMessageHasNoKey(): void

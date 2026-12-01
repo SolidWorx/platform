@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\LicensingBundle\Client;
 use const JSON_THROW_ON_ERROR;
 use InvalidArgumentException;
 use JsonException;
+use SensitiveParameter;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\InvalidRequest;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\NotFound;
@@ -65,7 +66,7 @@ final readonly class LicensingClient
         );
     }
 
-    public function claim(string $sessionId, string $claimSecret): LicenseResponse
+    public function claim(string $sessionId, #[SensitiveParameter] string $claimSecret): LicenseResponse
     {
         return $this->licenseResponse($this->post(
             sprintf('/v1/checkouts/%s/claim', rawurlencode($sessionId)),
@@ -79,7 +80,7 @@ final readonly class LicensingClient
     /**
      * @param list<string> $keys
      */
-    public function verify(array $keys, ?string $name, float $timeout = self::TIMEOUT): LicenseResponse
+    public function verify(#[SensitiveParameter] array $keys, ?string $name, float $timeout = self::TIMEOUT): LicenseResponse
     {
         $body = [
             'app_id' => $this->appId,
@@ -94,7 +95,7 @@ final readonly class LicensingClient
         return $this->licenseResponse($this->post('/v1/licenses/verify', $body, $timeout));
     }
 
-    public function deactivate(string $key): void
+    public function deactivate(#[SensitiveParameter] string $key): void
     {
         $this->post('/v1/licenses/deactivate', [
             'license_key' => $key,
@@ -102,7 +103,7 @@ final readonly class LicensingClient
         ], expectBody: false);
     }
 
-    public function portalUrl(string $key): string
+    public function portalUrl(#[SensitiveParameter] string $key): string
     {
         return $this->string($this->post('/v1/licenses/portal', [
             'license_key' => $key,
@@ -115,7 +116,7 @@ final readonly class LicensingClient
      *
      * @return array<mixed>
      */
-    private function post(string $path, array $body, float $timeout = self::TIMEOUT, bool $expectBody = true): array
+    private function post(string $path, #[SensitiveParameter] array $body, float $timeout = self::TIMEOUT, bool $expectBody = true): array
     {
         try {
             $response = $this->httpClient->request('POST', rtrim($this->serviceUrl, '/') . $path, [
