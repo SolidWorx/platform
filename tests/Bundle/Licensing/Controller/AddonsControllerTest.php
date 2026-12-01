@@ -1,0 +1,460 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidWorx Platform project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidWorx\Platform\Tests\Bundle\Licensing\Controller;
+
+use const JSON_THROW_ON_ERROR;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\Controller\AddonsController;
+use SolidWorx\Platform\LicensingBundle\Entitlements;
+use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
+use SolidWorx\Platform\LicensingBundle\Product;
+use SolidWorx\Platform\LicensingBundle\ProductRegistry;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
+use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
+use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse as FlashRedirectResponse;
+use SolidWorx\Platform\Tests\Bundle\Licensing\TokenFactory;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use Symfony\Bridge\Twig\Extension\CsrfExtension;
+use Symfony\Bridge\Twig\Extension\CsrfRuntime;
+use Symfony\Bridge\Twig\Extension\RoutingExtension;
+use Symfony\Bridge\Twig\Extension\TranslationExtension;
+use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\Loader\AttributeRouteControllerLoader;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Translation\IdentityTranslator;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
+use Twig\Loader\FilesystemLoader;
+use Twig\RuntimeLoader\FactoryRuntimeLoader;
+use function array_column;
+use function array_map;
+use function array_shift;
+use function array_values;
+use function dirname;
+use function is_string;
+use function json_decode;
+use function json_encode;
+use function str_repeat;
+use function sys_get_temp_dir;
+use function uniqid;
+
+#[CoversClass(AddonsController::class)]
+final class AddonsControllerTest extends TestCase
+{
+    private const int T = 1_800_000_000;
+
+    private const string KEY = 'SI-7Q2M-ABCD-EFGH-SECRET';
+
+    private string $dir;
+
+    private LicenseStore $store;
+
+    private TokenFactory $tokens;
+
+    private MockClock $clock;
+
+    /**
+     * @var list<MockResponse>
+     */
+    private array $responses = [];
+
+    /**
+     * @var list<array{url: string, body: array<string, mixed>}>
+     */
+    private array $requests = [];
+
+    protected function setUp(): void
+    {
+        $this->dir = sys_get_temp_dir() . '/' . uniqid('licensing_addons_', true) . '/prod';
+        $this->store = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new InMemoryStore()), $this->dir);
+        $this->tokens = new TokenFactory();
+        $this->clock = new MockClock('@' . self::T);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove(dirname($this->dir));
+    }
+
+    public function testBuyStoresPendingAndRedirectsToCheckout(): void
+    {
+        $this->responses = [self::json([
+            'session_id' => 'SESS1',
+            'claim_secret' => 'CLAIMSECRET',
+            'checkout_url' => 'https://checkout.example.com/session/cks_1',
+        ], 201)];
+
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy'), 'remove_branding');
+
+        self::assertInstanceOf(RedirectResponse::class, $response);
+        self::assertSame('https://checkout.example.com/session/cks_1', $response->getTargetUrl());
+        self::assertStringEndsWith('/v1/checkouts', $this->requests[0]['url']);
+        self::assertSame('remove_branding', $this->requests[0]['body']['entitlement']);
+        self::assertSame('pdt_yearly', $this->requests[0]['body']['product']);
+        self::assertSame('ada@example.com', $this->requests[0]['body']['email']);
+        self::assertSame('https://app.example.com/add-ons/return', $this->requests[0]['body']['return_url']);
+
+        $this->store->reset();
+        self::assertEquals([new PendingPurchase('SESS1', 'CLAIMSECRET', 'remove_branding', self::T)], $this->store->load()->pending);
+    }
+
+    public function testBuyRejectsBadCsrf(): void
+    {
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy', [
+            '_token' => 'forged',
+        ]), 'remove_branding');
+
+        self::assertSame([], $this->requests);
+        self::assertSame('/add-ons', self::target($response));
+        self::assertSame(['error'], self::flashTypes($response));
+        self::assertSame([], $this->store->load()->pending);
+    }
+
+    public function testBuyUnknownEntitlement404(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->controller()->buy($this->post('/add-ons/nope/buy'), 'nope');
+    }
+
+    public function testProviderErrorFlashesInsteadOf500(): void
+    {
+        $this->responses = [new MockResponse('{"error":"provider_error"}', [
+            'http_code' => 502,
+        ])];
+
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy'), 'remove_branding');
+
+        self::assertSame('/add-ons', self::target($response));
+        self::assertSame(['error'], self::flashTypes($response));
+        self::assertSame([], $this->store->load()->pending);
+    }
+
+    public function testReturnIgnoresUnknownSession(): void
+    {
+        $this->pending();
+
+        $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=OTHER'));
+
+        self::assertInstanceOf(FlashRedirectResponse::class, $response);
+        self::assertSame('/add-ons', $response->getTargetUrl());
+        self::assertSame([], $response->getFlashes());
+        self::assertSame([], $this->requests);
+    }
+
+    public function testReturnClaimsAndStoresKey(): void
+    {
+        $this->pending();
+        $this->responses = [$this->license(self::KEY)];
+
+        $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=SESS1'));
+
+        self::assertInstanceOf(FlashRedirectResponse::class, $response);
+        self::assertSame(['success'], self::flashTypes($response));
+        self::assertStringEndsWith('/v1/checkouts/SESS1/claim', $this->requests[0]['url']);
+
+        $this->store->reset();
+        self::assertSame([self::KEY], $this->store->load()->keys);
+        self::assertSame([], $this->store->load()->pending);
+    }
+
+    public function testReturnKeepsReloadingWhileNotPaid(): void
+    {
+        $this->pending();
+        $this->responses = [self::notPaid()];
+
+        $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=SESS1&attempt=4'));
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertStringContainsString('http-equiv="refresh" content="2;url=/add-ons/return?licensing_session=SESS1&amp;attempt=5"', (string) $response->getContent());
+    }
+
+    public function testReturnAttemptCapStopsReloading(): void
+    {
+        $this->pending();
+        $this->responses = [self::notPaid()];
+
+        $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=SESS1&attempt=5'));
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertStringNotContainsString('http-equiv="refresh"', (string) $response->getContent());
+        self::assertStringContainsString('href="/add-ons"', (string) $response->getContent());
+    }
+
+    public function testManageRedirectsToPortalOfActiveKey(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null), self::json([
+            'url' => 'https://portal.example.com/x',
+        ])];
+
+        $response = $this->controller()->manage($this->post('/add-ons/manage'));
+
+        self::assertSame('https://portal.example.com/x', self::target($response));
+        self::assertSame(self::KEY, $this->requests[1]['body']['license_key']);
+    }
+
+    public function testManageWithoutActiveKeyFlashes(): void
+    {
+        $response = $this->controller()->manage($this->post('/add-ons/manage'));
+
+        self::assertSame('/add-ons', self::target($response));
+        self::assertSame(['error'], self::flashTypes($response));
+        self::assertSame([], $this->requests);
+    }
+
+    public function testRestoreRejectsOverlongKeyWithoutCallingService(): void
+    {
+        $response = $this->controller()->restore($this->post('/add-ons/restore', [
+            'license_key' => str_repeat('A', 256),
+        ]));
+
+        self::assertSame(['error'], self::flashTypes($response));
+        self::assertSame([], $this->requests);
+    }
+
+    public function testFlashNeverContainsKey(): void
+    {
+        $this->responses = [
+            $this->license(null),
+            self::json([
+                'token' => $this->token(),
+                'entitlements' => [],
+                'keys' => [[
+                    'key_prefix' => 'SI-7Q2M',
+                    'status' => 'invalid',
+                ]],
+            ]),
+        ];
+
+        $accepted = $this->controller()->restore($this->post('/add-ons/restore', [
+            'license_key' => '  ' . self::KEY . ' ',
+        ]));
+        self::assertSame(['success'], self::flashTypes($accepted));
+
+        $this->store->update(static fn (LicenseState $s): LicenseState => new LicenseState());
+        $rejected = $this->controller()->restore($this->post('/add-ons/restore', [
+            'license_key' => self::KEY,
+        ]));
+        self::assertSame(['error'], self::flashTypes($rejected));
+
+        foreach ([$accepted, $rejected] as $response) {
+            self::assertStringNotContainsString(self::KEY, $response->getTargetUrl());
+            foreach (array_column($response->getFlashes(), 'message') as $message) {
+                self::assertStringNotContainsString(self::KEY, $message);
+            }
+        }
+    }
+
+    public function testRemoveDeactivatesKey(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [new MockResponse('', [
+            'http_code' => 204,
+        ])];
+
+        $response = $this->controller()->remove($this->post('/add-ons/SI-7Q2M-/remove'), 'SI-7Q2M-');
+
+        self::assertSame(['success'], self::flashTypes($response));
+        $this->store->reset();
+        self::assertSame([], $this->store->load()->keys);
+    }
+
+    public function testIndexRendersEachProductWithItsStatus(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null)];
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringContainsString('licensing.product.remove_branding.label', $content);
+        self::assertStringContainsString('SI-7Q2M', $content);
+        self::assertStringContainsString('addons.status.active', $content);
+        self::assertStringContainsString('action="/add-ons/manage"', $content);
+        self::assertStringNotContainsString(self::KEY, $content);
+    }
+
+    private function controller(): AddonsController
+    {
+        $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+            /** @var array<string, mixed> $body */
+            $body = is_string($options['body'] ?? null) && $options['body'] !== '' ? json_decode($options['body'], true, 512, JSON_THROW_ON_ERROR) : [];
+            $this->requests[] = [
+                'url' => $url,
+                'body' => $body,
+            ];
+
+            return array_shift($this->responses) ?? self::fail('Unexpected request to ' . $url);
+        });
+
+        $client = new LicensingClient($http, 'https://licensing.test', 'solidinvoice', 'install-1');
+        $refresher = new LicenseRefresher($this->store, $client, $this->clock, new RequestContext(), 'App');
+        $verifier = new TokenVerifier($this->tokens->publicKeys(), 'solidinvoice', 'install-1', $this->clock);
+        $entitlements = new Entitlements($this->store, $refresher, $verifier, $this->clock, new ArrayAdapter());
+        $products = new ProductRegistry([
+            new Product('remove_branding', 'branding', 'install', 'yearly', 'pdt_yearly', 'licensing.product.remove_branding.label', 'licensing.product.remove_branding.description', 'licensing.product.remove_branding.price'),
+        ]);
+
+        $controller = new AddonsController($products, $entitlements, $refresher, $this->store, $client, $this->clock, new IdentityTranslator());
+        $controller->setContainer($this->container());
+
+        return $controller;
+    }
+
+    private function container(): Container
+    {
+        $user = new ProfileUser();
+        $user->setEmail('ada@example.com');
+
+        $tokenStorage = new TokenStorage();
+        $tokenStorage->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        $csrf = self::createStub(CsrfTokenManagerInterface::class);
+        $csrf->method('isTokenValid')->willReturnCallback(
+            static fn (CsrfToken $token): bool => $token->getId() === 'solidworx_licensing' && $token->getValue() === 'valid',
+        );
+        $csrf->method('getToken')->willReturn(new CsrfToken('solidworx_licensing', 'valid'));
+
+        $loader = new AttributeRouteControllerLoader();
+        $router = new UrlGenerator($loader->load(AddonsController::class), RequestContext::fromUri('https://app.example.com'));
+
+        $views = new FilesystemLoader();
+        $views->addPath(dirname(__DIR__, 4) . '/src/Bundle/Licensing/Resources/views', 'SolidWorxPlatformLicensing');
+        $twig = new Environment(new ChainLoader([new ArrayLoader([
+            'layout.html.twig' => '{% block content %}{% endblock %}',
+        ]), $views]), [
+            'strict_variables' => true,
+        ]);
+        $twig->addGlobal('ui_layout_app', 'layout.html.twig');
+        $twig->addExtension(new TranslationExtension(new IdentityTranslator()));
+        $twig->addExtension(new RoutingExtension($router));
+        $twig->addExtension(new CsrfExtension());
+        $twig->addRuntimeLoader(new FactoryRuntimeLoader([
+            CsrfRuntime::class => static fn (): CsrfRuntime => new CsrfRuntime($csrf),
+        ]));
+
+        $container = new Container();
+        $container->set('request_stack', new RequestStack());
+        $container->set('security.token_storage', $tokenStorage);
+        $container->set('security.csrf.token_manager', $csrf);
+        $container->set('router', $router);
+        $container->set('twig', $twig);
+
+        return $container;
+    }
+
+    /**
+     * @param array<string, string> $fields
+     */
+    private function post(string $path, array $fields = []): Request
+    {
+        return Request::create($path, 'POST', $fields + [
+            '_token' => 'valid',
+        ]);
+    }
+
+    private static function target(Response $response): string
+    {
+        self::assertInstanceOf(RedirectResponse::class, $response);
+
+        return $response->getTargetUrl();
+    }
+
+    private function pending(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([
+            new PendingPurchase('SESS1', 'CLAIMSECRET', 'remove_branding', self::T),
+        ]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function flashTypes(Response $response): array
+    {
+        self::assertInstanceOf(FlashRedirectResponse::class, $response);
+
+        return array_values(array_map(static fn (array $f): string => $f['type']->value, $response->getFlashes()));
+    }
+
+    private function license(?string $key): MockResponse
+    {
+        return self::json([
+            'token' => $this->token(),
+            'entitlements' => ['remove_branding'],
+            'keys' => [[
+                'key' => $key,
+                'key_prefix' => 'SI-7Q2M',
+                'entitlement' => 'remove_branding',
+                'status' => 'active',
+            ]],
+        ]);
+    }
+
+    private function token(): string
+    {
+        return $this->tokens->sign([
+            'app' => 'solidinvoice',
+            'ins' => 'install-1',
+            'ent' => [
+                'remove_branding' => [
+                    'until' => null,
+                ],
+            ],
+            'iat' => self::T,
+            'rfa' => self::T + 86400,
+            'exp' => self::T + 604800,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function json(array $data, int $status = 200): MockResponse
+    {
+        return new MockResponse(json_encode($data, JSON_THROW_ON_ERROR), [
+            'http_code' => $status,
+        ]);
+    }
+
+    private static function notPaid(): MockResponse
+    {
+        return new MockResponse('{"error":"not_paid"}', [
+            'http_code' => 409,
+        ]);
+    }
+}

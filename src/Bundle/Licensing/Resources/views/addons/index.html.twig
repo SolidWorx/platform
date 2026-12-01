@@ -1,0 +1,112 @@
+{##
+    The add-ons page: one card per product with its license status, and a collapsed form to
+    restore a purchase from its license key. Every action is a POST carrying the
+    `solidworx_licensing` CSRF token. Keys are only ever shown by their prefix.
+
+    Product label, description and price are translation keys the application supplies (domain
+    `messages`); page strings are in the `licensing` domain.
+##}
+
+{% extends ui_layout_app %}
+
+{% types {
+    ## Each product: {product: Product, state: 'none'|'active'|'inactive'|'activation_limit'|'activating', keys: list<KeyStatus>}
+    products: 'array',
+    ## Whether there is an active key to open the subscription portal with.
+    can_manage: 'boolean',
+    csrf_token_id: 'string',
+} %}
+
+{% set badges = {
+    active: 'bg-success-lt',
+    inactive: 'bg-secondary-lt',
+    activation_limit: 'bg-warning-lt',
+    activating: 'bg-info-lt',
+} %}
+
+{% block page_title %}{{ 'addons.title'|trans({}, 'licensing') }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-column gap-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <p class="text-secondary mb-0">{{ 'addons.subtitle'|trans({}, 'licensing') }}</p>
+
+            {% if can_manage %}
+                <form method="post" action="{{ path('solidworx_licensing_manage') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                    <button type="submit" class="btn btn-outline-primary">{{ 'addons.manage'|trans({}, 'licensing') }}</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="row row-cards">
+            {% for item in products %}
+                {% set product = item.product %}
+                <div class="col-12 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h3 class="card-title mb-0">{{ product.label|trans({}, 'messages') }}</h3>
+                                {% if item.state != 'none' %}
+                                    <span class="badge {{ badges[item.state] }}">{{ ('addons.status.' ~ item.state)|trans({}, 'licensing') }}</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="text-secondary">{{ product.description|trans({}, 'messages') }}</p>
+                            <div class="fw-bold">{{ product.price|trans({}, 'messages') }}</div>
+
+                            {% if item.state in ['inactive', 'activation_limit', 'activating'] %}
+                                <p class="text-secondary small mt-2 mb-0">{{ ('addons.hint.' ~ item.state)|trans({}, 'licensing') }}</p>
+                            {% endif %}
+
+                            {% if item.keys is not empty %}
+                                <ul class="list-unstyled mt-3 mb-0">
+                                    {% for key in item.keys %}
+                                        <li class="d-flex justify-content-between align-items-center gap-2 py-1">
+                                            <span>
+                                                <code>{{ 'addons.key'|trans({'%prefix%': key.keyPrefix}, 'licensing') }}</code>
+                                                <span class="text-secondary small">{{ ('addons.status.' ~ key.status)|trans({}, 'licensing') }}</span>
+                                            </span>
+                                            <form method="post" action="{{ path('solidworx_licensing_remove', {keyPrefix: key.keyPrefix}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                                                <button type="submit" class="btn btn-sm btn-ghost-danger" aria-label="{{ 'addons.remove_label'|trans({'%prefix%': key.keyPrefix}, 'licensing') }}">
+                                                    {{ 'addons.remove'|trans({}, 'licensing') }}
+                                                </button>
+                                            </form>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+
+                        {% if item.state in ['none', 'inactive'] %}
+                            <div class="card-footer d-flex justify-content-end">
+                                <form method="post" action="{{ path('solidworx_licensing_buy', {entitlement: product.entitlement}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                                    <button type="submit" class="btn btn-primary">{{ 'addons.buy'|trans({}, 'licensing') }}</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <details class="card">
+            <summary class="card-header">
+                <h3 class="card-title mb-0">{{ 'addons.restore.title'|trans({}, 'licensing') }}</h3>
+            </summary>
+            <div class="card-body">
+                <p class="text-secondary" id="license-key-help">{{ 'addons.restore.description'|trans({}, 'licensing') }}</p>
+                <form method="post" action="{{ path('solidworx_licensing_restore') }}" class="d-flex flex-wrap align-items-end gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                    <div class="flex-grow-1">
+                        <label class="form-label required" for="license-key">{{ 'addons.restore.label'|trans({}, 'licensing') }}</label>
+                        <input type="text" id="license-key" name="license_key" class="form-control" required maxlength="255" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="license-key-help">
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ 'addons.restore.submit'|trans({}, 'licensing') }}</button>
+                </form>
+            </div>
+        </details>
+    </div>
+{% endblock %}

@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidWorx Platform project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidWorx\Platform\LicensingBundle\Controller;
+
+use Psr\Clock\ClockInterface;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\InvalidRequest;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\NotFound;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\ProviderError;
+use SolidWorx\Platform\LicensingBundle\Client\KeyStatus;
+use SolidWorx\Platform\LicensingBundle\Client\LicenseResponse;
+use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\Entitlements;
+use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
+use SolidWorx\Platform\LicensingBundle\Product;
+use SolidWorx\Platform\LicensingBundle\ProductRegistry;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
+use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
+use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
+use SolidWorx\Platform\PlatformBundle\Enum\Flash;
+use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse as ExternalRedirect;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use function array_filter;
+use function array_find;
+use function array_values;
+use function hash_equals;
+use function max;
+use function str_starts_with;
+use function strlen;
+use function trim;
+
+/**
+ * The add-ons page: buy a license, come back from checkout, restore a key, manage or remove one.
+ *
+ * Keys never leave the server through this controller: not in a URL, a flash message or a log.
+ * Any licensing failure becomes a flash message on the add-ons page, never a 500.
+ */
+#[IsGranted(attribute: 'ROLE_USER')]
+final class AddonsController extends BaseController
+{
+    public const string CSRF_TOKEN_ID = 'solidworx_licensing';
+
+    /**
+     * How many times the return page claims (2 s apart) before leaving it to the scheduled job.
+     */
+    public const int MAX_ATTEMPTS = 5;
+
+    private const string INDEX = 'solidworx_licensing_addons';
+
+    private const string RETURN = 'solidworx_licensing_return';
+
+    private const int MAX_KEY_LENGTH = 255;
+
+    public function __construct(
+        private readonly ProductRegistry $products,
+        private readonly Entitlements $entitlements,
+        private readonly LicenseRefresher $refresher,
+        private readonly LicenseStore $store,
+        private readonly LicensingClient $client,
+        private readonly ClockInterface $clock,
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
+    #[Route(path: '/add-ons', name: self::INDEX, methods: ['GET'])]
+    public function index(): Response
+    {
+        $status = $this->entitlements->status();
+        $keys = $status['response']->keys ?? [];
+
+        $items = [];
+        foreach ($this->products->all() as $product) {
+            $own = array_values(array_filter($keys, static fn (KeyStatus $k): bool => $k->entitlement === $product->entitlement));
+            $items[] = [
+                'product' => $product,
+                'state' => $this->state($product, $own, $status['pending']),
+                'keys' => $own,
+            ];
+        }
+
+        return $this->render('@SolidWorxPlatformLicensing/addons/index.html.twig', [
+            'products' => $items,
+            'can_manage' => array_find($keys, static fn (KeyStatus $k): bool => $k->status === 'active') instanceof KeyStatus,
+            'csrf_token_id' => self::CSRF_TOKEN_ID,
+        ]);
+    }
+
+    #[Route(path: '/add-ons/{entitlement}/buy', name: 'solidworx_licensing_buy', methods: ['POST'])]
+    public function buy(Request $request, string $entitlement): Response
+    {
+        if (! $this->validCsrf($request)) {
+            return $this->back(Flash::Error, 'flash.csrf');
+        }
+
+        $product = $this->products->get($entitlement) ?? throw $this->createNotFoundException();
+
+        try {
+            $checkout = $this->client->startCheckout(
+                $product->entitlement,
+                $product->product,
+                $this->getUser()?->getEmail(),
+                $this->generateUrl(self::RETURN, [], UrlGeneratorInterface::ABSOLUTE_URL),
+            );
+        } catch (LicensingException $licensingException) {
+            return $this->failed($licensingException);
+        }
+
+        $pending = new PendingPurchase($checkout->sessionId, $checkout->claimSecret, $product->entitlement, $this->clock->now()->getTimestamp());
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([...$s->pending, $pending]));
+
+        return new ExternalRedirect($checkout->checkoutUrl);
+    }
+
+    /**
+     * Arriving here proves nothing (SPEC.md): only a successful claim of a purchase we started stores a key.
+     */
+    #[Route(path: '/add-ons/return', name: self::RETURN, methods: ['GET'])]
+    public function return(Request $request): Response
+    {
+        $sessionId = $request->query->getString('licensing_session');
+        $attempt = max(1, $request->query->getInt('attempt', 1));
+
+        $pending = $this->findPending($sessionId);
+        if (! $pending instanceof PendingPurchase) {
+            return new RedirectResponse($this->generateUrl(self::INDEX));
+        }
+
+        try {
+            $response = $this->refresher->claim($pending);
+        } catch (LicensingException $licensingException) {
+            return $this->failed($licensingException);
+        }
+
+        if ($response instanceof LicenseResponse) {
+            return $this->back(Flash::Success, 'flash.activated');
+        }
+
+        // claim() dropped it: the service does not know this purchase.
+        if (! $this->findPending($sessionId) instanceof PendingPurchase) {
+            return $this->back(Flash::Error, 'flash.purchase_not_found');
+        }
+
+        return $this->render('@SolidWorxPlatformLicensing/addons/activating.html.twig', [
+            'next_url' => $attempt < self::MAX_ATTEMPTS ? $this->generateUrl(self::RETURN, [
+                'licensing_session' => $sessionId,
+                'attempt' => $attempt + 1,
+            ]) : null,
+        ]);
+    }
+
+    #[Route(path: '/add-ons/manage', name: 'solidworx_licensing_manage', methods: ['POST'])]
+    public function manage(Request $request): Response
+    {
+        if (! $this->validCsrf($request)) {
+            return $this->back(Flash::Error, 'flash.csrf');
+        }
+
+        $active = array_find($this->entitlements->status()['response']->keys ?? [], static fn (KeyStatus $k): bool => $k->status === 'active');
+        // ponytail: matches by prefix; two stored keys sharing a prefix would pick the first, which is still one of ours.
+        $key = $active instanceof KeyStatus && $active->keyPrefix !== ''
+            ? array_find($this->store->load()->keys, static fn (string $k): bool => str_starts_with(trim($k), $active->keyPrefix))
+            : null;
+
+        if ($key === null) {
+            return $this->back(Flash::Error, 'flash.no_active_key');
+        }
+
+        try {
+            return new ExternalRedirect($this->client->portalUrl(trim($key)));
+        } catch (LicensingException $licensingException) {
+            return $this->failed($licensingException);
+        }
+    }
+
+    #[Route(path: '/add-ons/{keyPrefix}/remove', name: 'solidworx_licensing_remove', methods: ['POST'])]
+    public function remove(Request $request, string $keyPrefix): RedirectResponse
+    {
+        if (! $this->validCsrf($request)) {
+            return $this->back(Flash::Error, 'flash.csrf');
+        }
+
+        try {
+            $this->refresher->removeKey($keyPrefix);
+        } catch (NotFound) {
+            return $this->back(Flash::Error, 'flash.key_not_found');
+        } catch (LicensingException $licensingException) {
+            return $this->failed($licensingException);
+        }
+
+        return $this->back(Flash::Success, 'flash.removed');
+    }
+
+    #[Route(path: '/add-ons/restore', name: 'solidworx_licensing_restore', methods: ['POST'])]
+    public function restore(Request $request): RedirectResponse
+    {
+        if (! $this->validCsrf($request)) {
+            return $this->back(Flash::Error, 'flash.csrf');
+        }
+
+        $key = trim($request->getPayload()->getString('license_key'));
+        if ($key === '' || strlen($key) > self::MAX_KEY_LENGTH) {
+            return $this->back(Flash::Error, 'flash.key_invalid');
+        }
+
+        try {
+            $response = $this->refresher->addKey($key);
+        } catch (InvalidRequest) {
+            return $this->back(Flash::Error, 'flash.key_invalid');
+        } catch (LicensingException $licensingException) {
+            return $this->failed($licensingException);
+        }
+
+        $status = array_find($response->keys, static fn (KeyStatus $k): bool => $k->keyPrefix !== '' && str_starts_with($key, $k->keyPrefix))?->status;
+
+        return match ($status) {
+            'inactive' => $this->back(Flash::Warning, 'flash.restore.inactive'),
+            'activation_limit' => $this->back(Flash::Warning, 'flash.restore.activation_limit'),
+            default => $this->back(Flash::Success, 'flash.restore.active'),
+        };
+    }
+
+    /**
+     * @param list<KeyStatus>       $keys    this product's keys
+     * @param list<PendingPurchase> $pending
+     */
+    private function state(Product $product, array $keys, array $pending): string
+    {
+        foreach (['active', 'activation_limit', 'inactive'] as $state) {
+            if (array_find($keys, static fn (KeyStatus $k): bool => $k->status === $state) instanceof KeyStatus) {
+                return $state;
+            }
+        }
+
+        if (array_find($pending, static fn (PendingPurchase $p): bool => $p->entitlement === $product->entitlement) instanceof PendingPurchase) {
+            return 'activating';
+        }
+
+        // Service unreachable: the cached token still knows what was bought.
+        return $keys === [] && $this->entitlements->has($product->entitlement) ? 'active' : 'none';
+    }
+
+    private function findPending(string $sessionId): ?PendingPurchase
+    {
+        if ($sessionId === '') {
+            return null;
+        }
+
+        return array_find($this->store->load()->pending, static fn (PendingPurchase $p): bool => hash_equals($p->sessionId, $sessionId));
+    }
+
+    private function validCsrf(Request $request): bool
+    {
+        return $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->getPayload()->getString('_token'));
+    }
+
+    private function failed(LicensingException $e): RedirectResponse
+    {
+        return $this->back(Flash::Error, $e instanceof ProviderError ? 'flash.unavailable' : 'flash.try_again');
+    }
+
+    private function back(Flash $type, string $message): RedirectResponse
+    {
+        return new RedirectResponse($this->generateUrl(self::INDEX))
+            ->withFlash($type, $this->translator->trans($message, domain: 'licensing'));
+    }
+}
