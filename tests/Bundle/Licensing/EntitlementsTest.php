@@ -140,6 +140,35 @@ final class EntitlementsTest extends TestCase
         self::assertCount(2, $this->requests);
     }
 
+    public function testUnverifiableTokenKeepsEntitlementAndBacksOff(): void
+    {
+        $this->clock->modify('@' . (self::RFA + 1));
+        $this->responses = [$this->license('v1.test.forged.forged')];
+        $entitlements = $this->entitlements();
+
+        self::assertTrue($entitlements->has('remove_branding'));
+
+        $entitlements->reset();
+        $this->store->reset();
+        $this->clock->sleep(899);
+
+        self::assertTrue($entitlements->has('remove_branding'));
+        self::assertCount(1, $this->requests);
+    }
+
+    public function testStatusSkipsTheServiceWhileBackingOff(): void
+    {
+        $this->responses = [self::providerError()];
+        $entitlements = $this->entitlements();
+
+        self::assertNull($entitlements->status()['response']);
+        self::assertTrue($this->cache->hasItem('solidworx_licensing_backoff'));
+
+        $this->clock->sleep(899);
+        self::assertNull($entitlements->status()['response']);
+        self::assertCount(1, $this->requests);
+    }
+
     public function testHasFalseAfterExpEvenIfServiceDown(): void
     {
         $this->clock->modify('@' . self::EXP);
@@ -187,6 +216,7 @@ final class EntitlementsTest extends TestCase
         $refresher = new LicenseRefresher(
             $this->store,
             new LicensingClient($http, 'https://licensing.test', 'solidinvoice', 'install-1'),
+            $verifier,
             $this->clock,
             new RequestContext(host: 'invoices.acme.test'),
             'App',

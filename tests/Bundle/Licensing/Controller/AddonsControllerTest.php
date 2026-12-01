@@ -394,8 +394,8 @@ final class AddonsControllerTest extends TestCase
         });
 
         $client = new LicensingClient($http, 'https://licensing.test', 'solidinvoice', 'install-1');
-        $refresher = new LicenseRefresher($this->store, $client, $this->clock, new RequestContext(), 'App');
         $verifier = new TokenVerifier($this->tokens->publicKeys(), 'solidinvoice', 'install-1', $this->clock);
+        $refresher = new LicenseRefresher($this->store, $client, $verifier, $this->clock, new RequestContext(), 'App');
         $entitlements = new Entitlements($this->store, $refresher, $verifier, $this->clock, new ArrayAdapter());
         $products = new ProductRegistry([
             new Product('remove_branding', 'branding', 'install', 'yearly', 'pdt_yearly', 'licensing.product.remove_branding.label', 'licensing.product.remove_branding.description', 'licensing.product.remove_branding.price'),

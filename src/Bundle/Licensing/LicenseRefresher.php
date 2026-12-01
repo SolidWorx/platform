@@ -28,6 +28,8 @@ use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\LicensingBundle\Token\Claims;
+use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use Symfony\Component\Routing\RequestContext;
 use function array_filter;
 use function array_find;
@@ -67,6 +69,7 @@ final readonly class LicenseRefresher
     public function __construct(
         private LicenseStore $store,
         private LicensingClient $client,
+        private TokenVerifier $verifier,
         private ClockInterface $clock,
         private RequestContext $requestContext,
         private string $appName,
@@ -117,9 +120,11 @@ final readonly class LicenseRefresher
             }
         }
 
+        $token = $this->verifiedToken($response);
+
         $this->store->update(static fn (LicenseState $s): LicenseState => $s
             ->withKeys(array_values(array_unique([...$s->keys, ...$new])))
-            ->withToken($response->token)
+            ->withToken($token ?? $s->token)
             ->withPending(self::without($s->pending, $pending)));
 
         return $response;
@@ -233,7 +238,9 @@ final readonly class LicenseRefresher
             }
         }
 
-        $this->store->update(function (LicenseState $s) use ($basis, $response, $drop, $addNew, $newKey): LicenseState {
+        $token = $this->verifiedToken($response);
+
+        $this->store->update(function (LicenseState $s) use ($basis, $token, $drop, $addNew, $newKey): LicenseState {
             if ($this->normalise($s->keys) !== $basis) {
                 $this->logger->info('License keys changed during verification; discarding the stale result.');
 
@@ -246,10 +253,25 @@ final readonly class LicenseRefresher
                 $keys[] = (string) $newKey;
             }
 
-            return $s->withKeys($keys)->withToken($response->token);
+            return $s->withKeys($keys)->withToken($token ?? $s->token);
         });
 
         return $response;
+    }
+
+    /**
+     * The response's token if it verifies, else null: a token this install cannot verify (unknown kid, rotated key,
+     * other install) must not replace one that still grants.
+     */
+    private function verifiedToken(LicenseResponse $response): ?string
+    {
+        if ($this->verifier->verify($response->token) instanceof Claims) {
+            return $response->token;
+        }
+
+        $this->logger->warning('The licensing service returned a token that does not verify; keeping the stored one.');
+
+        return null;
     }
 
     /**
