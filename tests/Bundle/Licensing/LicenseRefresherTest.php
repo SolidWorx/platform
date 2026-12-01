@@ -189,6 +189,52 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame([], $this->store->load()->pending);
     }
 
+    public function testMalformedEntryNeitherDropsNorShiftsKeys(): void
+    {
+        $this->seed(keys: ['K1', 'K2', 'K3']);
+        $this->respond(new MockResponse(json_encode([
+            'token' => $this->tok('T2'),
+            'entitlements' => [],
+            'keys' => [[
+                'key_prefix' => 'P0',
+                'status' => 'active',
+            ], [
+                'status' => 'bogus',
+            ], [
+                'key_prefix' => 'P2',
+                'status' => 'revoked',
+            ]],
+        ], JSON_THROW_ON_ERROR)));
+
+        self::assertNotNull($this->refresher()->verify());
+
+        $this->store->reset();
+        self::assertSame(['K1', 'K2'], $this->store->load()->keys);
+        self::assertSame($this->tok('T2'), $this->store->load()->token);
+    }
+
+    public function testAddKeyWithUnknownStatusIsNotStored(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond(new MockResponse(json_encode([
+            'token' => $this->tok('T2'),
+            'entitlements' => [],
+            'keys' => [[
+                'key_prefix' => 'P0',
+                'status' => 'active',
+            ], 'garbage'],
+        ], JSON_THROW_ON_ERROR)));
+
+        try {
+            $this->refresher()->addKey('K-NEW');
+            self::fail('Expected InvalidRequest');
+        } catch (InvalidRequest) {
+        }
+
+        $this->store->reset();
+        self::assertSame(['K1'], $this->store->load()->keys);
+    }
+
     public function testVerifySendsAtMost20Keys(): void
     {
         $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 22)));

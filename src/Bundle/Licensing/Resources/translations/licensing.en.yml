@@ -14,6 +14,7 @@ addons:
         invalid: Invalid
         wrong_app: Not for this application
         revoked: Revoked
+        unknown: Unknown
     other:
         title: Other licenses
     hint:

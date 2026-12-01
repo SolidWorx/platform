@@ -70,6 +70,11 @@ final class AddonsController extends BaseController
 
     private const int MAX_KEY_LENGTH = 255;
 
+    /**
+     * Shorter keys have an empty `key_prefix` (min(8, len/3) characters), so they could never be removed.
+     */
+    private const int MIN_KEY_LENGTH = 3;
+
     public function __construct(
         private readonly ProductRegistry $products,
         private readonly Entitlements $entitlements,
@@ -221,7 +226,7 @@ final class AddonsController extends BaseController
         }
 
         $key = trim($request->getPayload()->getString('license_key'));
-        if ($key === '' || strlen($key) > self::MAX_KEY_LENGTH) {
+        if (strlen($key) < self::MIN_KEY_LENGTH || strlen($key) > self::MAX_KEY_LENGTH) {
             return $this->back(Flash::Error, 'flash.key_invalid');
         }
 

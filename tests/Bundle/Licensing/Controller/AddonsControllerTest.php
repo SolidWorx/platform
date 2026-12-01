@@ -250,6 +250,32 @@ final class AddonsControllerTest extends TestCase
         self::assertSame([], $this->requests);
     }
 
+    public function testRestoreRejectsKeyTooShortForAPrefixWithoutCallingService(): void
+    {
+        $response = $this->controller()->restore($this->post('/add-ons/restore', [
+            'license_key' => ' AB ',
+        ]));
+
+        self::assertSame(['error'], self::flashTypes($response));
+        self::assertSame([], $this->requests);
+    }
+
+    public function testIndexRendersPlaceholderForMalformedEntryWithoutRemoveForm(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [self::json([
+            'token' => $this->token(),
+            'entitlements' => [],
+            'keys' => ['garbage'],
+        ])];
+
+        $response = $this->controller()->index();
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertStringContainsString('addons.status.unknown', (string) $response->getContent());
+        self::assertStringNotContainsString('/remove"', (string) $response->getContent());
+    }
+
     public function testFlashNeverContainsKey(): void
     {
         $this->responses = [
