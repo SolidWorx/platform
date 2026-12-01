@@ -68,6 +68,7 @@ use function dirname;
 use function is_string;
 use function json_decode;
 use function json_encode;
+use function preg_match;
 use function str_repeat;
 use function sys_get_temp_dir;
 use function uniqid;
@@ -78,6 +79,8 @@ final class AddonsControllerTest extends TestCase
     private const int T = 1_800_000_000;
 
     private const string KEY = 'SI-7Q2M-ABCD-EFGH-SECRET';
+
+    private const string PREFIX = 'SI-7Q2M-';
 
     private string $dir;
 
@@ -255,7 +258,7 @@ final class AddonsControllerTest extends TestCase
                 'token' => $this->token(),
                 'entitlements' => [],
                 'keys' => [[
-                    'key_prefix' => 'SI-7Q2M',
+                    'key_prefix' => self::PREFIX,
                     'status' => 'invalid',
                 ]],
             ]),
@@ -287,7 +290,7 @@ final class AddonsControllerTest extends TestCase
             'http_code' => 204,
         ])];
 
-        $response = $this->controller()->remove($this->post('/add-ons/SI-7Q2M-/remove'), 'SI-7Q2M-');
+        $response = $this->controller()->remove($this->post('/add-ons/SI-7Q2M-/remove'), self::PREFIX);
 
         self::assertSame(['success'], self::flashTypes($response));
         $this->store->reset();
@@ -306,6 +309,75 @@ final class AddonsControllerTest extends TestCase
         self::assertStringContainsString('addons.status.active', $content);
         self::assertStringContainsString('action="/add-ons/manage"', $content);
         self::assertStringNotContainsString(self::KEY, $content);
+    }
+
+    public function testIndexListsKeysMatchingNoProductWithRemoveForm(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null, 'activation_limit', null)];
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringContainsString('addons.other.title', $content);
+        self::assertStringContainsString('addons.status.activation_limit', $content);
+        self::assertStringContainsString('action="/add-ons/SI-7Q2M-/remove"', $content);
+    }
+
+    public function testManageUsesInactiveKeyWhenNoneIsActive(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null, 'inactive')];
+
+        self::assertStringContainsString('action="/add-ons/manage"', (string) $this->controller()->index()->getContent());
+
+        $this->responses = [$this->license(null, 'inactive'), self::json([
+            'url' => 'https://portal.example.com/renew',
+        ])];
+
+        $response = $this->controller()->manage($this->post('/add-ons/manage'));
+
+        self::assertSame('https://portal.example.com/renew', self::target($response));
+        self::assertSame(self::KEY, $this->requests[2]['body']['license_key']);
+    }
+
+    public function testIndexRendersWithPrefixTheRemoveRouteCannotCarry(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null, 'active', 'remove_branding', 'SI/7Q2M')];
+
+        $response = $this->controller()->index();
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertStringContainsString('addons.key', (string) $response->getContent());
+        self::assertStringNotContainsString('/remove"', (string) $response->getContent());
+    }
+
+    public function testIndexRendersWithEmptyPrefix(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null, 'active', 'remove_branding', ''), $this->license(null, 'active', 'remove_branding', '')];
+
+        $response = $this->controller()->index();
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertStringNotContainsString('/remove"', (string) $response->getContent());
+    }
+
+    public function testRemoveWithPrefixRenderedOnIndex(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null)];
+
+        self::assertSame(1, preg_match('#action="/add-ons/([^/"]+)/remove"#', (string) $this->controller()->index()->getContent(), $m));
+
+        $this->responses = [new MockResponse('', [
+            'http_code' => 204,
+        ])];
+        $response = $this->controller()->remove($this->post('/add-ons/' . $m[1] . '/remove'), $m[1]);
+
+        self::assertSame(['success'], self::flashTypes($response));
+        $this->store->reset();
+        self::assertSame([], $this->store->load()->keys);
     }
 
     private function controller(): AddonsController
@@ -411,16 +483,19 @@ final class AddonsControllerTest extends TestCase
         return array_values(array_map(static fn (array $f): string => $f['type']->value, $response->getFlashes()));
     }
 
-    private function license(?string $key): MockResponse
+    /**
+     * The default prefix is what LicenseRefresher computes for KEY: min(8, len/3) characters.
+     */
+    private function license(?string $key, string $status = 'active', ?string $entitlement = 'remove_branding', string $prefix = self::PREFIX): MockResponse
     {
         return self::json([
             'token' => $this->token(),
             'entitlements' => ['remove_branding'],
             'keys' => [[
                 'key' => $key,
-                'key_prefix' => 'SI-7Q2M',
-                'entitlement' => 'remove_branding',
-                'status' => 'active',
+                'key_prefix' => $prefix,
+                'entitlement' => $entitlement,
+                'status' => $status,
             ]],
         ]);
     }

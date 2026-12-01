@@ -42,6 +42,7 @@ use function array_filter;
 use function array_find;
 use function array_values;
 use function hash_equals;
+use function in_array;
 use function max;
 use function str_starts_with;
 use function strlen;
@@ -87,7 +88,9 @@ final class AddonsController extends BaseController
         $keys = $status['response']->keys ?? [];
 
         $items = [];
+        $entitlements = [];
         foreach ($this->products->all() as $product) {
+            $entitlements[] = $product->entitlement;
             $own = array_values(array_filter($keys, static fn (KeyStatus $k): bool => $k->entitlement === $product->entitlement));
             $items[] = [
                 'product' => $product,
@@ -98,7 +101,9 @@ final class AddonsController extends BaseController
 
         return $this->render('@SolidWorxPlatformLicensing/addons/index.html.twig', [
             'products' => $items,
-            'can_manage' => array_find($keys, static fn (KeyStatus $k): bool => $k->status === 'active') instanceof KeyStatus,
+            // Restored keys not yet activated have no entitlement (SPEC.md); they still need a Remove button.
+            'other_keys' => array_values(array_filter($keys, static fn (KeyStatus $k): bool => ! in_array($k->entitlement, $entitlements, strict: true))),
+            'can_manage' => $this->portalKey($keys) instanceof KeyStatus,
             'csrf_token_id' => self::CSRF_TOKEN_ID,
         ]);
     }
@@ -173,9 +178,9 @@ final class AddonsController extends BaseController
             return $this->back(Flash::Error, 'flash.csrf');
         }
 
-        $active = array_find($this->entitlements->status()['response']->keys ?? [], static fn (KeyStatus $k): bool => $k->status === 'active');
+        $active = $this->portalKey($this->entitlements->status()['response']->keys ?? []);
         // ponytail: matches by prefix; two stored keys sharing a prefix would pick the first, which is still one of ours.
-        $key = $active instanceof KeyStatus && $active->keyPrefix !== ''
+        $key = $active instanceof KeyStatus
             ? array_find($this->store->load()->keys, static fn (string $k): bool => str_starts_with(trim($k), $active->keyPrefix))
             : null;
 
@@ -255,6 +260,24 @@ final class AddonsController extends BaseController
 
         // Service unreachable: the cached token still knows what was bought.
         return $keys === [] && $this->entitlements->has($product->entitlement) ? 'active' : 'none';
+    }
+
+    /**
+     * The key to open the portal with: the first active one, else the first inactive one (a lapsed
+     * subscription is renewed from the portal, SPEC.md).
+     *
+     * @param list<KeyStatus> $keys
+     */
+    private function portalKey(array $keys): ?KeyStatus
+    {
+        foreach (['active', 'inactive'] as $status) {
+            $key = array_find($keys, static fn (KeyStatus $k): bool => $k->status === $status && $k->keyPrefix !== '');
+            if ($key instanceof KeyStatus) {
+                return $key;
+            }
+        }
+
+        return null;
     }
 
     private function findPending(string $sessionId): ?PendingPurchase
