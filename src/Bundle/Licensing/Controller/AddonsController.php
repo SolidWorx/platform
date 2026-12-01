@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\LicensingBundle\Controller;
 
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\InvalidRequest;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\NotFound;
@@ -38,6 +40,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 use function array_filter;
 use function array_find;
 use function array_values;
@@ -83,6 +86,7 @@ final class AddonsController extends BaseController
         private readonly LicensingClient $client,
         private readonly ClockInterface $clock,
         private readonly TranslatorInterface $translator,
+        private readonly LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -134,7 +138,12 @@ final class AddonsController extends BaseController
         }
 
         $pending = new PendingPurchase($checkout->sessionId, $checkout->claimSecret, $product->entitlement, $this->clock->now()->getTimestamp());
-        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([...$s->pending, $pending]));
+
+        try {
+            $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([...$s->pending, $pending]));
+        } catch (Throwable $throwable) {
+            return $this->storeFailed($throwable);
+        }
 
         return new ExternalRedirect($checkout->checkoutUrl);
     }
@@ -157,6 +166,8 @@ final class AddonsController extends BaseController
             $response = $this->refresher->claim($pending);
         } catch (LicensingException $licensingException) {
             return $this->failed($licensingException);
+        } catch (Throwable $throwable) {
+            return $this->storeFailed($throwable);
         }
 
         if ($response instanceof LicenseResponse) {
@@ -213,6 +224,8 @@ final class AddonsController extends BaseController
             return $this->back(Flash::Error, 'flash.key_not_found');
         } catch (LicensingException $licensingException) {
             return $this->failed($licensingException);
+        } catch (Throwable $throwable) {
+            return $this->storeFailed($throwable);
         }
 
         return $this->back(Flash::Success, 'flash.removed');
@@ -236,6 +249,8 @@ final class AddonsController extends BaseController
             return $this->back(Flash::Error, 'flash.key_invalid');
         } catch (LicensingException $licensingException) {
             return $this->failed($licensingException);
+        } catch (Throwable $throwable) {
+            return $this->storeFailed($throwable);
         }
 
         $status = array_find($response->keys, static fn (KeyStatus $k): bool => $k->keyPrefix !== '' && str_starts_with($key, $k->keyPrefix))?->status;
@@ -243,7 +258,9 @@ final class AddonsController extends BaseController
         return match ($status) {
             'inactive' => $this->back(Flash::Warning, 'flash.restore.inactive'),
             'activation_limit' => $this->back(Flash::Warning, 'flash.restore.activation_limit'),
-            default => $this->back(Flash::Success, 'flash.restore.active'),
+            'active' => $this->back(Flash::Success, 'flash.restore.active'),
+            // No entry matched the key's prefix: it was accepted, but its state is not known.
+            default => $this->back(Flash::Warning, 'flash.restore.unconfirmed'),
         };
     }
 
@@ -302,6 +319,19 @@ final class AddonsController extends BaseController
     private function failed(LicensingException $e): RedirectResponse
     {
         return $this->back(Flash::Error, $e instanceof ProviderError ? 'flash.unavailable' : 'flash.try_again');
+    }
+
+    /**
+     * A store write failed (vault, lock): nothing licensing-specific to tell the user.
+     */
+    private function storeFailed(Throwable $e): RedirectResponse
+    {
+        // Only the class: a vault message may name a path, and nothing here should carry a key.
+        $this->logger->error('Saving the license state failed: {class}', [
+            'class' => $e::class,
+        ]);
+
+        return $this->back(Flash::Error, 'flash.try_again');
     }
 
     private function back(Flash $type, string $message): RedirectResponse
