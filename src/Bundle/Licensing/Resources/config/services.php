@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\SolidWorxPlatformLicensingBundle;
+use SolidWorx\Platform\LicensingBundle\Token\PublicKeys;
+use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 
 return static function (ContainerConfigurator $containerConfigurator): void {
     $services = $containerConfigurator->services();
@@ -27,8 +30,14 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services
         ->load(SolidWorxPlatformLicensingBundle::NAMESPACE . '\\', dirname(__DIR__, 2))
-        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Token/PublicKeys.php,Product.php}');
+        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Token/Claims.php,Token/PublicKeys.php,Product.php}');
 
     // Built from config in the extension.
     $services->set(ProductRegistry::class)->arg('$products', []);
+
+    // An app overrides $publicKeys (e.g. in services_test.php) to use its own test keypair.
+    $services->set(TokenVerifier::class)
+        ->arg('$publicKeys', PublicKeys::LIVE)
+        ->arg('$appId', param('solidworx_platform.licensing.app_id'))
+        ->arg('$installId', param('solidworx_platform.licensing.install_id'));
 };
