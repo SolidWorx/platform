@@ -169,6 +169,29 @@ final class EntitlementsTest extends TestCase
         self::assertCount(1, $this->requests);
     }
 
+    public function testStatusWithoutKeysDoesNotBackOff(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => new LicenseState());
+
+        self::assertNull($this->entitlements()->status()['response']);
+        self::assertFalse($this->cache->hasItem('solidworx_licensing_backoff'));
+        self::assertSame([], $this->requests);
+    }
+
+    public function testHasWithoutKeysDoesNotBackOffAStatusCallAfterAKeyIsAdded(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => new LicenseState());
+        $entitlements = $this->entitlements();
+
+        self::assertFalse($entitlements->has('remove_branding'));
+        self::assertFalse($this->cache->hasItem('solidworx_licensing_backoff'));
+
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys(['K1']));
+        $this->responses = [$this->license($this->token(['remove_branding']))];
+
+        self::assertNotNull($entitlements->status()['response']);
+    }
+
     public function testHasFalseAfterExpEvenIfServiceDown(): void
     {
         $this->clock->modify('@' . self::EXP);
