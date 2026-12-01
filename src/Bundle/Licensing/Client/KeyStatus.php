@@ -16,8 +16,14 @@ namespace SolidWorx\Platform\LicensingBundle\Client;
 final readonly class KeyStatus
 {
     /**
-     * @param string|null $key plaintext key, set by claim only
-     * @param string      $status active|inactive|invalid|activation_limit|wrong_app|revoked
+     * A placeholder for a malformed entry: neither dropped nor accepted.
+     */
+    public const string UNKNOWN = 'unknown';
+
+    /**
+     * @param string|null $key       plaintext key, set by claim only
+     * @param string      $keyPrefix empty for a malformed entry
+     * @param string      $status    active|inactive|invalid|activation_limit|wrong_app|revoked|unknown
      */
     public function __construct(
         public ?string $key,

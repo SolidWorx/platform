@@ -30,6 +30,7 @@ use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use function array_map;
 use function json_decode;
 use function json_encode;
 
@@ -244,6 +245,37 @@ final class LicensingClientTest extends TestCase
 
             self::assertTrue($thrown);
         }
+    }
+
+    public function testMalformedKeyEntryKeepsItsPositionAsAPlaceholder(): void
+    {
+        $response = $this->client(new MockResponse(self::json([
+            'token' => 't',
+            'entitlements' => [],
+            'keys' => [
+                'not-an-object',
+                [
+                    'status' => 'active',
+                ],
+                [
+                    'key' => 'SI-PAID',
+                    'key_prefix' => '',
+                    'status' => '',
+                ],
+                [
+                    'key_prefix' => 'GOOD',
+                    'status' => 'active',
+                ],
+            ],
+        ])))->verify(['K1', 'K2', 'K3', 'K4'], null);
+
+        self::assertSame('t', $response->token);
+        self::assertCount(4, $response->keys);
+        self::assertSame(['unknown', 'active', 'unknown', 'active'], array_map(static fn (KeyStatus $k): string => $k->status, $response->keys));
+        self::assertSame(['', '', '', 'GOOD'], array_map(static fn (KeyStatus $k): string => $k->keyPrefix, $response->keys));
+        self::assertNull($response->keys[1]->entitlement);
+        // A plaintext key from claim is kept even when the rest of its entry is malformed.
+        self::assertSame('SI-PAID', $response->keys[2]->key);
     }
 
     public function testExceptionMessageHasNoKey(): void

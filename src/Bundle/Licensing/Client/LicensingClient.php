@@ -210,18 +210,18 @@ final readonly class LicensingClient
             throw new ProviderError('Licensing service response is missing a required field.');
         }
 
+        // keys[] follows the order of the keys sent, so a malformed entry keeps its place as a placeholder
+        // (no prefix, status `unknown` unless one was given) rather than failing the whole response.
         $statuses = [];
         foreach ($keys as $key) {
-            if (! is_array($key)) {
-                throw new ProviderError('Licensing service response is malformed.');
-            }
+            $key = is_array($key) ? $key : [];
+            $plaintext = is_string($key['key'] ?? null) ? $key['key'] : null;
+            $prefix = $key['key_prefix'] ?? null;
+            $status = is_string($key['status'] ?? null) && $key['status'] !== '' ? $key['status'] : null;
 
-            $statuses[] = new KeyStatus(
-                is_string($key['key'] ?? null) ? $key['key'] : null,
-                $this->string($key, 'key_prefix'),
-                is_string($key['entitlement'] ?? null) ? $key['entitlement'] : null,
-                $this->string($key, 'status'),
-            );
+            $statuses[] = is_string($prefix) && $prefix !== '' && $status !== null
+                ? new KeyStatus($plaintext, $prefix, is_string($key['entitlement'] ?? null) ? $key['entitlement'] : null, $status)
+                : new KeyStatus($plaintext, '', entitlement: null, status: $status ?? KeyStatus::UNKNOWN);
         }
 
         return new LicenseResponse(
