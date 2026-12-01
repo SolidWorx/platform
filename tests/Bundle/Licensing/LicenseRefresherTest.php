@@ -25,6 +25,7 @@ use SolidWorx\Platform\LicensingBundle\Scheduler\RefreshLicensesTask;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
@@ -56,6 +57,8 @@ final class LicenseRefresherTest extends TestCase
 
     private LicenseStore $store;
 
+    private TokenFactory $tokens;
+
     /**
      * @var list<MockResponse|(callable(): MockResponse)>
      */
@@ -70,6 +73,7 @@ final class LicenseRefresherTest extends TestCase
     {
         $this->dir = sys_get_temp_dir() . '/' . uniqid('licensing_refresher_', true) . '/prod';
         $this->store = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new InMemoryStore()), $this->dir);
+        $this->tokens = new TokenFactory();
     }
 
     protected function tearDown(): void
@@ -86,7 +90,7 @@ final class LicenseRefresherTest extends TestCase
     public function testVerifyDropsInvalidWrongAppRevokedKeys(): void
     {
         $this->seed(keys: ['K-ACTIVE', 'K-INVALID', 'K-WRONG', 'K-REVOKED', 'K-LIMIT', ' K-ACTIVE ']);
-        $this->respond(self::license('T2', ['active', 'invalid', 'wrong_app', 'revoked', 'activation_limit']));
+        $this->respond($this->license('T2', ['active', 'invalid', 'wrong_app', 'revoked', 'activation_limit']));
 
         $response = $this->refresher()->verify();
 
@@ -95,7 +99,7 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame('App (invoices.acme.test)', $this->requests[0]['body']['name']);
         $this->store->reset();
         self::assertSame(['K-ACTIVE', 'K-LIMIT', ' K-ACTIVE '], $this->store->load()->keys);
-        self::assertSame('T2', $this->store->load()->token);
+        self::assertSame($this->tok('T2'), $this->store->load()->token);
     }
 
     public function testVerifyDoesNotWriteStaleResultWhenKeysChangedMeanwhile(): void
@@ -107,7 +111,7 @@ final class LicenseRefresherTest extends TestCase
                 // Another request removes the key while this verify is in flight.
                 $other->update(static fn (LicenseState $s): LicenseState => $s->withKeys([])->withToken(null));
 
-                return self::license('T-STALE', ['invalid']);
+                return $this->license('T-STALE', ['invalid']);
             },
         ];
 
@@ -158,10 +162,37 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame(['K1'], $this->store->load()->keys);
     }
 
+    public function testVerifyKeepsStoredTokenWhenResponseTokenDoesNotVerify(): void
+    {
+        $this->seed(keys: ['K1', 'K-BAD'], token: 'T1');
+        $this->respond($this->license('FORGED', ['active', 'invalid'], sign: false));
+
+        self::assertNotNull($this->refresher()->verify());
+
+        $this->store->reset();
+        self::assertSame('T1', $this->store->load()->token);
+        // The key statuses still apply.
+        self::assertSame(['K1'], $this->store->load()->keys);
+    }
+
+    public function testClaimStoresKeysButNotAnUnverifiableToken(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $this->seed(token: 'T1', pending: [$pending]);
+        $this->respond($this->license('FORGED', ['active'], withKeys: ['K-NEW'], sign: false));
+
+        self::assertNotNull($this->refresher()->claim($pending));
+
+        $this->store->reset();
+        self::assertSame(['K-NEW'], $this->store->load()->keys);
+        self::assertSame('T1', $this->store->load()->token);
+        self::assertSame([], $this->store->load()->pending);
+    }
+
     public function testVerifySendsAtMost20Keys(): void
     {
         $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 22)));
-        $this->respond(self::license('T2', array_fill(0, 20, 'active')));
+        $this->respond($this->license('T2', array_fill(0, 20, 'active')));
 
         $this->refresher()->verify();
 
@@ -173,7 +204,7 @@ final class LicenseRefresherTest extends TestCase
     public function testVerifyNameIsAppNameWithoutHost(): void
     {
         $this->seed(keys: ['K1']);
-        $this->respond(self::license('T2', ['active']));
+        $this->respond($this->license('T2', ['active']));
 
         $this->refresher(new RequestContext(host: ''))->verify();
 
@@ -185,13 +216,13 @@ final class LicenseRefresherTest extends TestCase
         $pending = $this->pending('cs_1', self::T);
         $other = $this->pending('cs_2', self::T);
         $this->seed(keys: ['K1'], pending: [$pending, $other]);
-        $this->respond(self::license('T2', ['active'], withKeys: ['K-NEW']));
+        $this->respond($this->license('T2', ['active'], withKeys: ['K-NEW']));
 
         self::assertNotNull($this->refresher()->claim($pending));
 
         $this->store->reset();
         self::assertSame(['K1', 'K-NEW'], $this->store->load()->keys);
-        self::assertSame('T2', $this->store->load()->token);
+        self::assertSame($this->tok('T2'), $this->store->load()->token);
         self::assertEquals([$other], $this->store->load()->pending);
     }
 
@@ -238,7 +269,7 @@ final class LicenseRefresherTest extends TestCase
     public function testAddKeyInvalidNotStored(): void
     {
         $this->seed(keys: ['K1']);
-        $this->respond(self::license('T2', ['active', 'invalid']));
+        $this->respond($this->license('T2', ['active', 'invalid']));
 
         try {
             $this->refresher()->addKey(' K-BAD ');
@@ -254,13 +285,13 @@ final class LicenseRefresherTest extends TestCase
     public function testAddKeyActivationLimitStored(): void
     {
         $this->seed(keys: ['K1']);
-        $this->respond(self::license('T2', ['active', 'activation_limit']));
+        $this->respond($this->license('T2', ['active', 'activation_limit']));
 
         $this->refresher()->addKey('K-NEW');
 
         $this->store->reset();
         self::assertSame(['K1', 'K-NEW'], $this->store->load()->keys);
-        self::assertSame('T2', $this->store->load()->token);
+        self::assertSame($this->tok('T2'), $this->store->load()->token);
     }
 
     public function testAddKeyRefusedAt20Keys(): void
@@ -282,7 +313,7 @@ final class LicenseRefresherTest extends TestCase
         $this->seed(keys: ['SI-AAAA-BBBB-CCCC-DDDD', 'SI-ZZZZ-BBBB-CCCC-DDDD'], token: 'T1');
         $this->respond(new MockResponse('', [
             'http_code' => 204,
-        ]), self::license('T2', ['active']));
+        ]), $this->license('T2', ['active']));
 
         $this->refresher()->removeKey('SI-AAAA');
 
@@ -291,7 +322,7 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame(['SI-ZZZZ-BBBB-CCCC-DDDD'], $this->requests[1]['body']['license_keys']);
         $this->store->reset();
         self::assertSame(['SI-ZZZZ-BBBB-CCCC-DDDD'], $this->store->load()->keys);
-        self::assertSame('T2', $this->store->load()->token);
+        self::assertSame($this->tok('T2'), $this->store->load()->token);
     }
 
     public function testRemoveKeyAlreadyDeactivatedStillRemovesAndClearsLastToken(): void
@@ -321,14 +352,14 @@ final class LicenseRefresherTest extends TestCase
     {
         $pending = $this->pending('cs_1', self::T);
         $this->seed(pending: [$pending]);
-        $this->respond(self::license('T2', ['active'], withKeys: ['K-NEW']), self::license('T3', ['active']));
+        $this->respond($this->license('T2', ['active'], withKeys: ['K-NEW']), $this->license('T3', ['active']));
 
         (new RefreshLicensesTask($this->refresher(), new NullLogger()))();
 
         self::assertStringEndsWith('/v1/checkouts/cs_1/claim', $this->requests[0]['url']);
         self::assertStringEndsWith('/v1/licenses/verify', $this->requests[1]['url']);
         $this->store->reset();
-        self::assertSame('T3', $this->store->load()->token);
+        self::assertSame($this->tok('T3'), $this->store->load()->token);
         self::assertSame([], $this->store->load()->pending);
     }
 
@@ -349,6 +380,7 @@ final class LicenseRefresherTest extends TestCase
         return new LicenseRefresher(
             $this->store,
             new LicensingClient($http, 'https://licensing.test', 'solidinvoice', 'install-1'),
+            new TokenVerifier($this->tokens->publicKeys(), 'solidinvoice', 'install-1', new MockClock('@' . self::T)),
             new MockClock('@' . self::T),
             $context ?? new RequestContext(host: 'invoices.acme.test'),
             'App',
@@ -386,7 +418,7 @@ final class LicenseRefresherTest extends TestCase
      * @param list<string> $statuses
      * @param list<string> $withKeys plaintext keys, as claim returns them
      */
-    private static function license(string $token, array $statuses, array $withKeys = []): MockResponse
+    private function license(string $token, array $statuses, array $withKeys = [], bool $sign = true): MockResponse
     {
         $keys = [];
         foreach ($statuses as $i => $status) {
@@ -398,9 +430,25 @@ final class LicenseRefresherTest extends TestCase
         }
 
         return new MockResponse(json_encode([
-            'token' => $token,
+            'token' => $sign ? $this->tok($token) : $token,
             'entitlements' => [],
             'keys' => $keys,
         ], JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * A token that verifies, told apart by its label (Ed25519 signatures are deterministic).
+     */
+    private function tok(string $label): string
+    {
+        return $this->tokens->sign([
+            'app' => 'solidinvoice',
+            'ins' => 'install-1',
+            'ent' => [],
+            'iat' => self::T,
+            'rfa' => self::T + 86400,
+            'exp' => self::T + 604800,
+            'label' => $label,
+        ]);
     }
 }

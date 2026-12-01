@@ -16,7 +16,6 @@ namespace SolidWorx\Platform\LicensingBundle;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
 use SolidWorx\Platform\LicensingBundle\Client\LicenseResponse;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
@@ -73,11 +72,19 @@ final class Entitlements implements ResetInterface
      */
     public function status(): array
     {
-        try {
-            $response = $this->refresher->verify();
-        } catch (LicensingException $licensingException) {
-            $this->fail($licensingException);
-            $response = null;
+        $response = null;
+
+        if (! $this->backingOff()) {
+            try {
+                $response = $this->refresher->verify();
+            } catch (Throwable $throwable) {
+                $this->fail($throwable);
+            }
+
+            // Null is also "no keys", where backing off costs nothing.
+            if (! $response instanceof LicenseResponse) {
+                $this->backOff();
+            }
         }
 
         // The token may have changed; decide again on the next has().
@@ -126,17 +133,25 @@ final class Entitlements implements ResetInterface
             $response = null;
         }
 
-        if (! $response instanceof LicenseResponse) {
-            $this->cacheApp->get(self::BACKOFF, static function (ItemInterface $item): bool {
-                $item->expiresAfter(self::BACKOFF_TTL);
+        $claims = $response instanceof LicenseResponse ? $this->verifier->verify($response->token) : null;
 
-                return true;
-            });
+        // Unreachable, or a token this install cannot verify: either way, do not ask again on every request.
+        if (! $claims instanceof Claims) {
+            $this->backOff();
 
             return;
         }
 
-        $this->claims = $this->verifier->verify($response->token) ?? $this->claims;
+        $this->claims = $claims;
+    }
+
+    private function backOff(): void
+    {
+        $this->cacheApp->get(self::BACKOFF, static function (ItemInterface $item): bool {
+            $item->expiresAfter(self::BACKOFF_TTL);
+
+            return true;
+        });
     }
 
     private function backingOff(): bool

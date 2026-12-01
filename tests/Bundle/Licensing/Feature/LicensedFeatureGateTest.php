@@ -110,15 +110,16 @@ final class LicensedFeatureGateTest extends TestCase
         ]);
         $store->update(static fn (LicenseState $s): LicenseState => new LicenseState(['K1'], $token));
 
+        $verifier = new TokenVerifier($tokens->publicKeys(), 'solidinvoice', 'install-1', $clock);
         $refresher = new LicenseRefresher(
             $store,
             new LicensingClient(new MockHttpClient(), 'https://licensing.test', 'solidinvoice', 'install-1'),
+            $verifier,
             $clock,
             new RequestContext(host: 'invoices.acme.test'),
             'App',
             new NullLogger(),
         );
-        $verifier = new TokenVerifier($tokens->publicKeys(), 'solidinvoice', 'install-1', $clock);
         $entitlements = new Entitlements($store, $refresher, $verifier, $clock, new ArrayAdapter(clock: $clock), new NullLogger());
 
         $registry = new ProductRegistry([new Product('remove_branding', 'branding', 'install', 'one_time', null, 'Branding', '', '$1')]);
