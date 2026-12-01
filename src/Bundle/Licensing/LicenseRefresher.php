@@ -30,6 +30,7 @@ use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
 use Symfony\Component\Routing\RequestContext;
 use function array_filter;
+use function array_find;
 use function array_map;
 use function array_search;
 use function array_slice;
@@ -85,7 +86,7 @@ final readonly class LicenseRefresher
         }
 
         try {
-            return $this->send($keys, $timeout);
+            return $this->send($keys, $keys, $timeout);
         } catch (ProviderError) {
             return null;
         }
@@ -154,11 +155,16 @@ final readonly class LicenseRefresher
         }
 
         $keys = $this->normalise([...$existing, $key]);
-        $response = $this->send($keys, 5.0, $key);
+        $response = $this->send($keys, $existing, 5.0, $key);
         $status = $response->keys[(int) array_search($key, $keys, strict: true)]->status ?? 'invalid';
 
         if (! in_array($status, self::ACCEPTED, strict: true)) {
             throw new InvalidRequest(sprintf('License key was not accepted (%s).', $status));
+        }
+
+        // Accepted, but the stale-write guard in send() dropped it because the stored keys changed meanwhile.
+        if (! in_array($key, $this->normalise($this->store->load()->keys), strict: true)) {
+            throw new ProviderError('License keys changed while adding the key; try again.');
         }
 
         return $response;
@@ -187,15 +193,26 @@ final readonly class LicenseRefresher
             return $s->keys === [] ? $s->withToken(token: null) : $s;
         });
 
-        $this->verify();
+        try {
+            $this->verify();
+        } catch (LicensingException $licensingException) {
+            // The key is gone either way; the next scheduled run refreshes the token.
+            $this->logger->warning('Verifying after removing a license key failed: {message}', [
+                'message' => $licensingException->getMessage(),
+            ]);
+        }
     }
 
     /**
      * Sends `$keys` to verify, stores the token, drops rejected keys and (if accepted) stores `$newKey`.
      *
-     * @param list<string> $keys normalised
+     * The write is skipped when the stored keys no longer match `$basis` (they changed while the request was in
+     * flight, e.g. a key was removed): the response describes a key set that no longer exists.
+     *
+     * @param list<string> $keys  normalised, as sent
+     * @param list<string> $basis normalised stored keys the request was built from
      */
-    private function send(#[SensitiveParameter] array $keys, float $timeout, #[SensitiveParameter] ?string $newKey = null): LicenseResponse
+    private function send(#[SensitiveParameter] array $keys, array $basis, float $timeout, #[SensitiveParameter] ?string $newKey = null): LicenseResponse
     {
         $response = $this->client->verify($keys, $this->name(), $timeout);
 
@@ -216,7 +233,13 @@ final readonly class LicenseRefresher
             }
         }
 
-        $this->store->update(static function (LicenseState $s) use ($response, $drop, $addNew, $newKey): LicenseState {
+        $this->store->update(function (LicenseState $s) use ($basis, $response, $drop, $addNew, $newKey): LicenseState {
+            if ($this->normalise($s->keys) !== $basis) {
+                $this->logger->info('License keys changed during verification; discarding the stale result.');
+
+                return $s;
+            }
+
             $keys = array_values(array_filter($s->keys, static fn (string $k): bool => ! in_array(trim($k), $drop, strict: true)));
 
             if ($addNew && ! in_array($newKey, $keys, strict: true)) {

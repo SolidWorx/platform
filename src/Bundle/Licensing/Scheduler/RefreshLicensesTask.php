@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\LicensingBundle\Scheduler;
 
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
 use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 
@@ -24,12 +27,20 @@ final readonly class RefreshLicensesTask
 {
     public function __construct(
         private LicenseRefresher $refresher,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
     public function __invoke(): void
     {
         $this->refresher->claimAllPending();
-        $this->refresher->verify();
+
+        try {
+            $this->refresher->verify();
+        } catch (LicensingException $licensingException) {
+            $this->logger->warning('Scheduled license verification failed: {message}', [
+                'message' => $licensingException->getMessage(),
+            ]);
+        }
     }
 }

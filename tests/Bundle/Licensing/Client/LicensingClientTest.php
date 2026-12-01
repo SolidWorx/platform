@@ -207,6 +207,8 @@ final class LicensingClientTest extends TestCase
     public static function errors(): iterable
     {
         yield '404' => [404, 'not_found', NotFound::class];
+        yield '404 html (misrouted)' => [404, null, ProviderError::class];
+        yield '404 other code' => [404, 'unknown_app', ProviderError::class];
         yield 'not_paid' => [409, 'not_paid', NotPaid::class];
         yield 'not_ready' => [409, 'not_ready', NotReady::class];
         yield '502' => [502, 'provider_error', ProviderError::class];

@@ -156,7 +156,9 @@ final readonly class LicensingClient
         $message = sprintf('Licensing service returned HTTP %d%s.', $status, $code !== null ? sprintf(' (%s)', $code) : '');
 
         return match (true) {
-            $status === 404 => new NotFound($message),
+            $status === 404 && $code === 'not_found' => new NotFound($message),
+            // Any other 404 (HTML, no body, other code) means a misrouted request, not "drop the purchase".
+            $status === 404 => new ProviderError($message),
             $status === 409 && $code === 'not_paid' => new NotPaid($message),
             $status === 409 && $code === 'not_ready' => new NotReady($message),
             $status >= 500, $status === 429 => new ProviderError($message),
