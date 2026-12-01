@@ -74,14 +74,14 @@ final class Entitlements implements ResetInterface
     {
         $response = null;
 
-        if (! $this->backingOff()) {
+        // No keys: nothing to ask, and nothing failed (backing off here would hide a key restored next).
+        if ($this->store->load()->keys !== [] && ! $this->backingOff()) {
             try {
                 $response = $this->refresher->verify();
             } catch (Throwable $throwable) {
                 $this->fail($throwable);
             }
 
-            // Null is also "no keys", where backing off costs nothing.
             if (! $response instanceof LicenseResponse) {
                 $this->backOff();
             }
@@ -111,10 +111,15 @@ final class Entitlements implements ResetInterface
         $this->resolved = true;
 
         try {
-            $token = $this->store->load()->token;
-            $this->claims = $token === null ? null : $this->verifier->verify($token);
+            $state = $this->store->load();
+            $this->claims = $state->token === null ? null : $this->verifier->verify($state->token);
 
-            if ((! $this->claims instanceof Claims || $this->claims->needsRefresh($this->clock->now()->getTimestamp())) && ! $this->backingOff()) {
+            // No keys: nothing to refresh with, and no failure to back off from.
+            if (
+                $state->keys !== []
+                && (! $this->claims instanceof Claims || $this->claims->needsRefresh($this->clock->now()->getTimestamp()))
+                && ! $this->backingOff()
+            ) {
                 $this->refresh();
             }
         } catch (Throwable $throwable) {
