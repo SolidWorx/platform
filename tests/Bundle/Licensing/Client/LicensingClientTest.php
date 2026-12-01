@@ -40,7 +40,7 @@ use function json_encode;
 final class LicensingClientTest extends TestCase
 {
     /**
-     * @var list<array{method: string, url: string, body: array<mixed>, timeout: mixed}>
+     * @var list<array{method: string, url: string, body: array<mixed>, timeout: mixed, max_duration: mixed, max_redirects: mixed}>
      */
     private array $requests = [];
 
@@ -133,6 +133,35 @@ final class LicensingClientTest extends TestCase
         $client->verify(['K1'], null, 3.0);
 
         self::assertSame(3.0, $this->requests[0]['timeout']);
+        self::assertSame(3.0, $this->requests[0]['max_duration']);
+    }
+
+    public function testDefaultHardCapAndNoRedirects(): void
+    {
+        $client = $this->client(new MockResponse(self::json([
+            'url' => 'https://p.test',
+        ])));
+
+        $client->portalUrl('K1');
+
+        self::assertSame(5.0, $this->requests[0]['max_duration']);
+        self::assertSame(0, $this->requests[0]['max_redirects']);
+    }
+
+    public function testInvalidUtf8IsInvalidRequest(): void
+    {
+        $this->expectException(InvalidRequest::class);
+
+        $this->client()->startCheckout('e', null, "bad\xB1@x.test", 'https://app.test/r');
+    }
+
+    public function testLazyResponseFailureIsProviderError(): void
+    {
+        $this->expectException(ProviderError::class);
+
+        $this->client(new MockResponse('', [
+            'error' => 'timeout',
+        ]))->claim('S1', 'C1');
     }
 
     public function testDeactivateAndPortal(): void
@@ -259,6 +288,8 @@ final class LicensingClientTest extends TestCase
                 'url' => $url,
                 'body' => self::decodeBody($options['body']),
                 'timeout' => $options['timeout'],
+                'max_duration' => $options['max_duration'],
+                'max_redirects' => $options['max_redirects'],
             ];
 
             return array_shift($responses);

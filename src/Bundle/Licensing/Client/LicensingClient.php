@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\LicensingBundle\Client;
 
 use const JSON_THROW_ON_ERROR;
+use InvalidArgumentException;
 use JsonException;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\InvalidRequest;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\LicensingException;
@@ -21,7 +22,7 @@ use SolidWorx\Platform\LicensingBundle\Client\Exception\NotFound;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\NotPaid;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\NotReady;
 use SolidWorx\Platform\LicensingBundle\Client\Exception\ProviderError;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function array_filter;
 use function array_values;
@@ -33,14 +34,7 @@ use function rtrim;
 use function sprintf;
 
 /**
- * Client for the SolidWorx licensing service (SPEC.md Part 1).
- *
- * @throws NotFound
- * @throws NotPaid
- * @throws NotReady
- * @throws InvalidRequest
- * @throws ProviderError
- */
+ * Client for the SolidWorx licensing service (SPEC.md Part 1). */
 final readonly class LicensingClient
 {
     private const float TIMEOUT = 5.0;
@@ -127,10 +121,14 @@ final readonly class LicensingClient
             $response = $this->httpClient->request('POST', rtrim($this->serviceUrl, '/') . $path, [
                 'json' => array_filter($body, static fn (mixed $v): bool => $v !== null),
                 'timeout' => $timeout,
+                'max_duration' => $timeout, // timeout is idle-only; this is the hard cap
+                'max_redirects' => 0, // never re-POST secrets to a redirect target
             ]);
             $status = $response->getStatusCode();
             $content = $response->getContent(throw: false);
-        } catch (TransportExceptionInterface) {
+        } catch (InvalidArgumentException) {
+            throw new InvalidRequest('Licensing request could not be encoded.');
+        } catch (ExceptionInterface) {
             throw new ProviderError('Licensing service is unreachable.');
         }
 
