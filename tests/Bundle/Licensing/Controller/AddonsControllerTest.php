@@ -384,6 +384,29 @@ final class AddonsControllerTest extends TestCase
         self::assertStringNotContainsString(self::KEY, $content);
     }
 
+    public function testIndexShowsActivatingWhileCheckoutIsRecent(): void
+    {
+        $this->pending();
+        $this->clock->modify('+59 minutes');
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringContainsString('addons.status.activating', $content);
+        self::assertStringNotContainsString('action="/add-ons/remove_branding/buy"', $content);
+    }
+
+    public function testIndexOffersBuyAgainAfterAnAbandonedCheckout(): void
+    {
+        $this->pending();
+        $this->clock->modify('+61 minutes');
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringNotContainsString('addons.status.activating', $content);
+        self::assertStringContainsString('action="/add-ons/remove_branding/buy"', $content);
+        self::assertCount(1, $this->store->load()->pending);
+    }
+
     public function testIndexListsKeysMatchingNoProductWithRemoveForm(): void
     {
         $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
