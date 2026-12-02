@@ -133,7 +133,7 @@ final readonly class LicensingClient
             throw new ProviderError('Licensing service is unreachable.');
         }
 
-        if ($status >= 400) {
+        if ($status < 200 || $status >= 300) {
             throw $this->error($status, $content);
         }
 
