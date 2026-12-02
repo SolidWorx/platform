@@ -23,9 +23,11 @@ use SolidWorx\Platform\LicensingBundle\Client\Exception\ProviderError;
 use SolidWorx\Platform\LicensingBundle\Client\KeyStatus;
 use SolidWorx\Platform\LicensingBundle\Client\LicenseResponse;
 use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\Client\ProductOffer;
 use SolidWorx\Platform\LicensingBundle\Entitlements;
 use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
 use SolidWorx\Platform\LicensingBundle\Product;
+use SolidWorx\Platform\LicensingBundle\ProductCatalog;
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
@@ -36,6 +38,8 @@ use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse as ExternalRedirect;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Intl\Currencies;
+use Symfony\Component\Intl\Exception\MissingResourceException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -43,10 +47,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use function array_filter;
 use function array_find;
+use function array_map;
 use function array_values;
 use function hash_equals;
 use function in_array;
 use function max;
+use function number_format;
+use function preg_match;
 use function str_starts_with;
 use function strlen;
 use function trim;
@@ -82,6 +89,7 @@ final class AddonsController extends BaseController
 
     public function __construct(
         private readonly ProductRegistry $products,
+        private readonly ProductCatalog $catalog,
         private readonly Entitlements $entitlements,
         private readonly LicenseRefresher $refresher,
         private readonly LicenseStore $store,
@@ -98,15 +106,27 @@ final class AddonsController extends BaseController
         $status = $this->entitlements->status();
         $keys = $status['response']->keys ?? [];
 
+        $catalog = $this->catalog->offers();
+
         $items = [];
         $entitlements = [];
         foreach ($this->products->all() as $product) {
             $entitlements[] = $product->entitlement;
             $own = array_values(array_filter($keys, static fn (KeyStatus $k): bool => $k->entitlement === $product->entitlement));
+            $offers = $catalog === null ? null : array_values(array_filter($catalog, static fn (ProductOffer $o): bool => $o->entitlement === $product->entitlement));
+
+            if ($offers === []) {
+                $this->logger->warning('The licensing service sells no product for the configured entitlement "{entitlement}".', [
+                    'entitlement' => $product->entitlement,
+                ]);
+            }
+
             $items[] = [
                 'product' => $product,
                 'state' => $this->state($product, $own, $status['pending']),
                 'keys' => $own,
+                // null: the price list is unavailable, so show one Buy button without prices (SPEC.md).
+                'offers' => $offers === null ? null : array_map($this->offerView(...), $offers),
             ];
         }
 
@@ -128,10 +148,13 @@ final class AddonsController extends BaseController
 
         $product = $this->products->get($entitlement) ?? throw $this->createNotFoundException();
 
+        // Which of the entitlement's products (e.g. monthly or yearly). The service rejects one it doesn't sell.
+        $offer = $request->getPayload()->getString('product');
+
         try {
             $checkout = $this->client->startCheckout(
                 $product->entitlement,
-                $product->product,
+                preg_match('/^[A-Za-z0-9_-]{1,64}$/', $offer) === 1 ? $offer : null,
                 $this->getUser()?->getEmail(),
                 $this->generateUrl(self::RETURN, [], UrlGeneratorInterface::ABSOLUTE_URL),
             );
@@ -305,6 +328,45 @@ final class AddonsController extends BaseController
         }
 
         return null;
+    }
+
+    /**
+     * @return array{product: string, name: string, price: string, regular_price: ?string}
+     */
+    private function offerView(ProductOffer $offer): array
+    {
+        $price = $this->money($offer->price, $offer->currency);
+
+        if ($offer->interval !== null) {
+            $price = $this->translator->trans($offer->intervalCount === 1 ? 'addons.price.every.' . $offer->interval : 'addons.price.every_n.' . $offer->interval, [
+                '%price%' => $price,
+                '%count%' => $offer->intervalCount,
+            ], 'licensing');
+        }
+
+        return [
+            'product' => $offer->product,
+            'name' => $offer->name,
+            // "From": tax and local-currency pricing can change the total at checkout (SPEC.md).
+            'price' => $this->translator->trans('addons.price.from', [
+                '%price%' => $price,
+            ], 'licensing'),
+            'regular_price' => $offer->regularPrice === null ? null : $this->money($offer->regularPrice, $offer->currency),
+        ];
+    }
+
+    private function money(int $minor, string $currency): string
+    {
+        try {
+            $digits = Currencies::getFractionDigits($currency);
+            $symbol = Currencies::getSymbol($currency, $this->translator->getLocale());
+        } catch (MissingResourceException) {
+            $digits = 2;
+            $symbol = $currency . ' ';
+        }
+
+        // ponytail: symbol-first, English grouping; use NumberFormatter if locale-correct placement matters.
+        return $symbol . number_format($minor / 10 ** $digits, $digits);
     }
 
     private function findPending(string $sessionId): ?PendingPurchase

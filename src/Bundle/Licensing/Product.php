@@ -19,11 +19,8 @@ final readonly class Product
         public string $entitlement,
         public string $feature,
         public string $scope,
-        public string $billing,
-        public ?string $product,
         public string $label,
         public string $description,
-        public string $price,
     ) {
     }
 }

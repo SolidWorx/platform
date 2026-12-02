@@ -10,7 +10,7 @@
 {% extends ui_layout_app %}
 
 {% types {
-    ## Each product: {product: Product, state: 'none'|'active'|'inactive'|'activation_limit'|'activating', keys: list<KeyStatus>}
+    ## Each product: {product: Product, state: 'none'|'active'|'inactive'|'activation_limit'|'activating', keys: list<KeyStatus>, offers: list<{product, name, price, regular_price}>|null (null: price list unavailable)}
     products: 'array',
     ## Keys matching no product (e.g. restored but never activated, so no entitlement yet).
     other_keys: 'array',
@@ -82,7 +82,9 @@
                             </div>
 
                             <p class="text-secondary">{{ product.description|trans({}, 'messages') }}</p>
-                            <div class="fw-bold">{{ product.price|trans({}, 'messages') }}</div>
+                            {% if item.offers is same as([]) %}
+                                <p class="text-secondary mb-0">{{ 'addons.not_on_sale'|trans({}, 'licensing') }}</p>
+                            {% endif %}
 
                             {% if item.state in ['inactive', 'activation_limit', 'activating'] %}
                                 <p class="text-secondary small mt-2 mb-0">{{ ('addons.hint.' ~ item.state)|trans({}, 'licensing') }}</p>
@@ -93,12 +95,24 @@
                             {% endif %}
                         </div>
 
-                        {% if item.state in ['none', 'inactive'] %}
-                            <div class="card-footer d-flex justify-content-end">
-                                <form method="post" action="{{ path('solidworx_licensing_buy', {entitlement: product.entitlement}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
-                                    <button type="submit" class="btn btn-primary">{{ 'addons.buy'|trans({}, 'licensing') }}</button>
-                                </form>
+                        {% if item.state in ['none', 'inactive'] and item.offers is not same as([]) %}
+                            <div class="card-footer d-flex flex-column gap-2">
+                                {% for offer in item.offers ?? [null] %}
+                                    <form method="post" action="{{ path('solidworx_licensing_buy', {entitlement: product.entitlement}) }}" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                                        {% if offer is not null %}
+                                            <input type="hidden" name="product" value="{{ offer.product }}">
+                                            <div>
+                                                {% if item.offers|length > 1 %}<div class="text-secondary small">{{ offer.name }}</div>{% endif %}
+                                                <span class="fw-bold">{{ offer.price }}</span>
+                                                {% if offer.regular_price is not null %}
+                                                    <del class="text-secondary ms-1">{{ offer.regular_price }}</del>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                        <button type="submit" class="btn btn-primary ms-auto">{{ 'addons.buy'|trans({}, 'licensing') }}</button>
+                                    </form>
+                                {% endfor %}
                             </div>
                         {% endif %}
                     </div>

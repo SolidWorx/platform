@@ -2,6 +2,19 @@ addons:
     title: Add-ons
     subtitle: Extra features you can buy for this installation.
     buy: Buy
+    not_on_sale: This add-on is not on sale right now.
+    price:
+        from: From %price%
+        every:
+            day: '%price% / day'
+            week: '%price% / week'
+            month: '%price% / month'
+            year: '%price% / year'
+        every_n:
+            day: '%price% every %count% days'
+            week: '%price% every %count% weeks'
+            month: '%price% every %count% months'
+            year: '%price% every %count% years'
     manage: Manage subscription
     remove: Remove
     remove_label: Remove license key %prefix%…

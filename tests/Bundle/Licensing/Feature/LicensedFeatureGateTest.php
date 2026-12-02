@@ -122,7 +122,7 @@ final class LicensedFeatureGateTest extends TestCase
         );
         $entitlements = new Entitlements($store, $refresher, $verifier, $clock, new ArrayAdapter(clock: $clock), new NullLogger());
 
-        $registry = new ProductRegistry([new Product('remove_branding', 'branding', 'install', 'one_time', null, 'Branding', '', '$1')]);
+        $registry = new ProductRegistry([new Product('remove_branding', 'branding', 'install', 'Branding', '')]);
 
         return new LicensedFeatureGate(new NoopFeatureGate(), $registry, $entitlements);
     }

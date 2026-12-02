@@ -39,7 +39,7 @@ final class SolidWorxPlatformLicensingExtension extends Extension
     #[Override]
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{app_id: string, install_id: string, vault_directory: string, products: array<string, array{feature: string, scope: string, billing: string, product: ?string, label: string, description: string, price: string}>} $config */
+        /** @var array{app_id: string, install_id: string, vault_directory: string, products: array<string, array{feature: string, scope: string, label: string, description: string}>} $config */
         $config = new Processor()->process(new LicensingConfiguration()->getTreeBuilder()->buildTree(), [$this->rawSection]);
 
         $loader = new PhpFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
@@ -52,7 +52,7 @@ final class SolidWorxPlatformLicensingExtension extends Extension
         $products = [];
         foreach ($config['products'] as $entitlement => $p) {
             // A Definition, not an object: a compiled container cannot dump object arguments.
-            $products[] = new Definition(Product::class, [$entitlement, $p['feature'], $p['scope'], $p['billing'], $p['product'], $p['label'], $p['description'], $p['price']]);
+            $products[] = new Definition(Product::class, [$entitlement, $p['feature'], $p['scope'], $p['label'], $p['description']]);
         }
 
         $container->getDefinition(ProductRegistry::class)->setArgument('$products', $products);

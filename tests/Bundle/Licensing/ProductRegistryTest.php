@@ -24,7 +24,7 @@ final class ProductRegistryTest extends TestCase
 {
     public function testForFeatureFindsMappedProduct(): void
     {
-        $product = new Product('pro', 'feat', 'install', 'one_time', null, 'Pro', 'desc', '$10');
+        $product = new Product('pro', 'feat', 'install', 'Pro', 'desc');
         $registry = new ProductRegistry([$product]);
 
         self::assertSame($product, $registry->forFeature('feat'));
