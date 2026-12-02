@@ -71,6 +71,8 @@ final class AddonsController extends BaseController
 
     private const string RETURN = 'solidworx_licensing_return';
 
+    private const int ACTIVATING_WINDOW = 3600;
+
     private const int MAX_KEY_LENGTH = 255;
 
     /**
@@ -276,7 +278,10 @@ final class AddonsController extends BaseController
             }
         }
 
-        if (array_find($pending, static fn (PendingPurchase $p): bool => $p->entitlement === $product->entitlement) instanceof PendingPurchase) {
+        // Past this window the checkout was most likely abandoned: show Buy again. The pending purchase stays
+        // stored, so the scheduled job still claims a late payment (it is dropped after 7 days, SPEC.md).
+        $since = $this->clock->now()->getTimestamp() - self::ACTIVATING_WINDOW;
+        if (array_find($pending, static fn (PendingPurchase $p): bool => $p->entitlement === $product->entitlement && $p->createdAt > $since) instanceof PendingPurchase) {
             return 'activating';
         }
 
