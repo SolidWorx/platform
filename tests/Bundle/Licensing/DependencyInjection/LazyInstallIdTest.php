@@ -62,7 +62,6 @@ final class LazyInstallIdTest extends TestCase
             'products' => [
                 'remove_branding' => [
                     'feature' => 'custom_branding',
-                    'billing' => 'subscription',
                 ],
             ],
         ])->load([], $container);

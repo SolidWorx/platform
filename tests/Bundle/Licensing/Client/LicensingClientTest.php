@@ -30,6 +30,7 @@ use SolidWorx\Platform\LicensingBundle\Client\Exception\ProviderError;
 use SolidWorx\Platform\LicensingBundle\Client\KeyStatus;
 use SolidWorx\Platform\LicensingBundle\Client\LicenseResponse;
 use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\Client\ProductOffer;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -46,7 +47,7 @@ use function sprintf;
 final class LicensingClientTest extends TestCase
 {
     /**
-     * @var list<array{method: string, url: string, body: array<mixed>, timeout: mixed, max_duration: mixed, max_redirects: mixed}>
+     * @var list<array{method: string, url: string, body: array<mixed>, timeout: mixed, max_duration: mixed, max_redirects: mixed, verify_peer: mixed, verify_host: mixed}>
      */
     private array $requests = [];
 
@@ -152,6 +153,63 @@ final class LicensingClientTest extends TestCase
 
         self::assertSame(5.0, $this->requests[0]['max_duration']);
         self::assertSame(0, $this->requests[0]['max_redirects']);
+        self::assertTrue($this->requests[0]['verify_peer']);
+        self::assertTrue($this->requests[0]['verify_host']);
+    }
+
+    public function testProductsParsesTheListAndSkipsMalformedEntries(): void
+    {
+        $client = $this->client(new MockResponse(self::json([
+            'products' => [
+                [
+                    'product' => 'pdt_yearly',
+                    'entitlement' => 'remove_branding',
+                    'name' => 'Yearly',
+                    'price' => 4000,
+                    'regular_price' => 5000,
+                    'currency' => 'USD',
+                    'interval' => 'year',
+                    'interval_count' => 1,
+                ],
+                [
+                    'product' => 'pdt_once',
+                    'entitlement' => 'templates',
+                    'price' => 1999,
+                    'currency' => 'EUR',
+                ],
+                [
+                    'product' => 'pdt_bad_price',
+                    'entitlement' => 'x',
+                    'price' => '19.99',
+                    'currency' => 'USD',
+                ],
+                [
+                    'product' => 'pdt_bad_currency',
+                    'entitlement' => 'x',
+                    'price' => 100,
+                    'currency' => 'usd',
+                ],
+                'not an object',
+            ],
+        ])));
+
+        $offers = $client->products();
+
+        self::assertSame('GET', $this->requests[0]['method']);
+        self::assertSame('https://licensing.test/v1/apps/app/products', $this->requests[0]['url']);
+        self::assertEquals([
+            new ProductOffer('pdt_yearly', 'remove_branding', 'Yearly', 4000, 5000, 'USD', 'year', 1),
+            new ProductOffer('pdt_once', 'templates', '', 1999, null, 'EUR', null, 1),
+        ], $offers);
+    }
+
+    public function testProductsWithoutAListIsProviderError(): void
+    {
+        $this->expectException(ProviderError::class);
+
+        $this->client(new MockResponse(self::json([
+            'items' => [],
+        ])))->products();
     }
 
     public function testInvalidUtf8IsInvalidRequest(): void
@@ -340,10 +398,12 @@ final class LicensingClientTest extends TestCase
             $this->requests[] = [
                 'method' => $method,
                 'url' => $url,
-                'body' => self::decodeBody($options['body']),
+                'body' => $method === 'GET' ? [] : self::decodeBody($options['body']),
                 'timeout' => $options['timeout'],
                 'max_duration' => $options['max_duration'],
                 'max_redirects' => $options['max_redirects'],
+                'verify_peer' => $options['verify_peer'],
+                'verify_host' => $options['verify_host'],
             ];
 
             return array_shift($responses);

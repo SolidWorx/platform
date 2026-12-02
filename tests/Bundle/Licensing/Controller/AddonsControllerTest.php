@@ -21,6 +21,7 @@ use SolidWorx\Platform\LicensingBundle\Controller\AddonsController;
 use SolidWorx\Platform\LicensingBundle\Entitlements;
 use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
 use SolidWorx\Platform\LicensingBundle\Product;
+use SolidWorx\Platform\LicensingBundle\ProductCatalog;
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
@@ -72,6 +73,7 @@ use function is_string;
 use function json_decode;
 use function json_encode;
 use function preg_match;
+use function str_ends_with;
 use function str_repeat;
 use function sys_get_temp_dir;
 use function uniqid;
@@ -103,12 +105,35 @@ final class AddonsControllerTest extends TestCase
      */
     private array $requests = [];
 
+    /**
+     * Answers `GET /v1/apps/{app}/products`, outside $responses so other tests' request order is unchanged.
+     */
+    private ?MockResponse $products = null;
+
+    private int $productRequests = 0;
+
+    private ArrayAdapter $cache;
+
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/' . uniqid('licensing_addons_', true) . '/prod';
         $this->store = new LicenseStore(new SodiumVault($this->dir), new LockFactory(new InMemoryStore()), $this->dir);
         $this->tokens = new TokenFactory();
         $this->clock = new MockClock('@' . self::T);
+        $this->cache = new ArrayAdapter();
+        $this->products = self::json([
+            'products' => [
+                [
+                    'product' => 'pdt_yearly',
+                    'entitlement' => 'remove_branding',
+                    'name' => 'Remove branding (yearly)',
+                    'price' => 4000,
+                    'currency' => 'USD',
+                    'interval' => 'year',
+                    'interval_count' => 1,
+                ],
+            ],
+        ]);
     }
 
     protected function tearDown(): void
@@ -124,7 +149,9 @@ final class AddonsControllerTest extends TestCase
             'checkout_url' => 'https://checkout.example.com/session/cks_1',
         ], 201)];
 
-        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy'), 'remove_branding');
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy', [
+            'product' => 'pdt_yearly',
+        ]), 'remove_branding');
 
         self::assertInstanceOf(RedirectResponse::class, $response);
         self::assertSame('https://checkout.example.com/session/cks_1', $response->getTargetUrl());
@@ -136,6 +163,112 @@ final class AddonsControllerTest extends TestCase
 
         $this->store->reset();
         self::assertEquals([new PendingPurchase('SESS1', 'CLAIMSECRET', 'remove_branding', self::T)], $this->store->load()->pending);
+    }
+
+    public function testBuyDoesNotSendAMalformedProduct(): void
+    {
+        $this->responses = [self::json([
+            'session_id' => 'SESS1',
+            'claim_secret' => 'CLAIMSECRET',
+            'checkout_url' => 'https://checkout.example.com/session/cks_1',
+        ], 201)];
+
+        $this->controller()->buy($this->post('/add-ons/remove_branding/buy', [
+            'product' => '../pdt"x',
+        ]), 'remove_branding');
+
+        self::assertArrayNotHasKey('product', $this->requests[0]['body']);
+    }
+
+    public function testIndexShowsEachProductWithItsPriceFromTheService(): void
+    {
+        $this->products = self::json([
+            'products' => [
+                [
+                    'product' => 'pdt_monthly',
+                    'entitlement' => 'remove_branding',
+                    'name' => 'Remove branding (monthly)',
+                    'price' => 500,
+                    'currency' => 'USD',
+                    'interval' => 'month',
+                    'interval_count' => 1,
+                ],
+                [
+                    'product' => 'pdt_yearly',
+                    'entitlement' => 'remove_branding',
+                    'name' => 'Remove branding (yearly)',
+                    'price' => 4000,
+                    'regular_price' => 5000,
+                    'currency' => 'USD',
+                    'interval' => 'year',
+                    'interval_count' => 1,
+                ],
+                [
+                    'product' => 'pdt_other',
+                    'entitlement' => 'something_else',
+                    'name' => 'Not configured here',
+                    'price' => 100,
+                    'currency' => 'USD',
+                ],
+            ],
+        ]);
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringContainsString('name="product" value="pdt_monthly"', $content);
+        self::assertStringContainsString('name="product" value="pdt_yearly"', $content);
+        self::assertStringNotContainsString('pdt_other', $content);
+        self::assertStringContainsString('Remove branding (monthly)', $content);
+        self::assertStringContainsString('addons.price.from', $content);
+        self::assertStringContainsString('<del class="text-secondary ms-1">$50.00</del>', $content);
+    }
+
+    public function testIndexKeepsOneBuyButtonWithoutPricesWhenThePriceListIsUnavailable(): void
+    {
+        $this->products = self::json([
+            'error' => 'provider_error',
+        ], 502);
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringContainsString('action="/add-ons/remove_branding/buy"', $content);
+        self::assertStringNotContainsString('name="product"', $content);
+        self::assertStringNotContainsString('addons.price.from', $content);
+    }
+
+    public function testIndexHidesBuyWhenTheServiceSellsNothingForTheEntitlement(): void
+    {
+        $this->products = self::json([
+            'products' => [],
+        ]);
+
+        $content = (string) $this->controller()->index()->getContent();
+
+        self::assertStringContainsString('addons.not_on_sale', $content);
+        self::assertStringNotContainsString('action="/add-ons/remove_branding/buy"', $content);
+    }
+
+    public function testThePriceListIsFetchedOnceAndCached(): void
+    {
+        $this->controller()->index();
+        $this->controller()->index();
+
+        self::assertSame(1, $this->productRequests);
+    }
+
+    public function testAFailedPriceListIsNotCached(): void
+    {
+        $this->products = self::json([
+            'error' => 'provider_error',
+        ], 502);
+        $this->controller()->index();
+
+        $this->products = self::json([
+            'products' => [],
+        ]);
+        $this->controller()->index();
+
+        self::assertSame(2, $this->productRequests);
     }
 
     public function testBuyRejectsBadCsrf(): void
@@ -479,6 +612,12 @@ final class AddonsControllerTest extends TestCase
     private function controller(): AddonsController
     {
         $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+            if ($method === 'GET' && str_ends_with($url, '/v1/apps/solidinvoice/products')) {
+                ++$this->productRequests;
+
+                return $this->products ?? self::fail('Unexpected request to ' . $url);
+            }
+
             /** @var array<string, mixed> $body */
             $body = is_string($options['body'] ?? null) && $options['body'] !== '' ? json_decode($options['body'], true, 512, JSON_THROW_ON_ERROR) : [];
             $this->requests[] = [
@@ -494,10 +633,10 @@ final class AddonsControllerTest extends TestCase
         $refresher = new LicenseRefresher($this->store, $client, $verifier, $this->clock, new RequestContext(), 'App');
         $entitlements = new Entitlements($this->store, $refresher, $verifier, $this->clock, new ArrayAdapter());
         $products = new ProductRegistry([
-            new Product('remove_branding', 'branding', 'install', 'yearly', 'pdt_yearly', 'licensing.product.remove_branding.label', 'licensing.product.remove_branding.description', 'licensing.product.remove_branding.price'),
+            new Product('remove_branding', 'branding', 'install', 'licensing.product.remove_branding.label', 'licensing.product.remove_branding.description'),
         ]);
 
-        $controller = new AddonsController($products, $entitlements, $refresher, $this->store, $client, $this->clock, new IdentityTranslator());
+        $controller = new AddonsController($products, new ProductCatalog($client, $this->cache), $entitlements, $refresher, $this->store, $client, $this->clock, new IdentityTranslator());
         $controller->setContainer($this->container());
 
         return $controller;

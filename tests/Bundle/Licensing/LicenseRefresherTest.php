@@ -175,6 +175,19 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame(['K1'], $this->store->load()->keys);
     }
 
+    public function testVerifyClearsTheTokenWhenEveryKeyIsRejectedAndTheNewTokenDoesNotVerify(): void
+    {
+        $this->seed(keys: ['K1'], token: 'T1');
+        $this->respond($this->license('FORGED', ['revoked'], sign: false));
+
+        $this->refresher()->verify();
+
+        $this->store->reset();
+        self::assertSame([], $this->store->load()->keys);
+        // Nothing is left to refresh it with, so the old token must not grant until it expires.
+        self::assertNull($this->store->load()->token);
+    }
+
     public function testClaimStoresKeysButNotAnUnverifiableToken(): void
     {
         $pending = $this->pending('cs_1', self::T);

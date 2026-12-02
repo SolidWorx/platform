@@ -34,7 +34,6 @@ final class SolidWorxPlatformLicensingExtensionTest extends TestCase
             'products' => [
                 'pro' => [
                     'feature' => 'f',
-                    'billing' => 'one_time',
                     'label' => 'L',
                 ],
             ],
@@ -54,6 +53,6 @@ final class SolidWorxPlatformLicensingExtensionTest extends TestCase
         $dump = new PhpDumper($container)->dump();
 
         self::assertIsString($dump);
-        self::assertStringContainsString("new \\SolidWorx\\Platform\\LicensingBundle\\Product('pro', 'f', 'install', 'one_time', NULL, 'L', '', '')", $dump);
+        self::assertStringContainsString("new \\SolidWorx\\Platform\\LicensingBundle\\Product('pro', 'f', 'install', 'L', '')", $dump);
     }
 }

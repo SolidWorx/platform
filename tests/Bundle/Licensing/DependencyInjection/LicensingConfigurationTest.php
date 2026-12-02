@@ -45,13 +45,12 @@ final class LicensingConfigurationTest extends TestCase
             'products' => [
                 'pro' => [
                     'feature' => 'f',
-                    'billing' => 'one_time',
                 ],
             ],
         ]);
 
         self::assertSame('install', $config['products']['pro']['scope']);
-        self::assertNull($config['products']['pro']['product']);
+        self::assertSame('', $config['products']['pro']['label']);
     }
 
     public function testProductScopeOnlyInstall(): void
@@ -64,10 +63,37 @@ final class LicensingConfigurationTest extends TestCase
                 'pro' => [
                     'feature' => 'f',
                     'scope' => 'company',
-                    'billing' => 'one_time',
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Prices and product ids come from the licensing service (SPEC.md: never hard-code a price).
+     */
+    #[DataProvider('provideServiceOwnedProductKey')]
+    public function testProductPriceAndIdAreNotConfigurable(string $key): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([
+            ...self::MINIMAL,
+            'products' => [
+                'pro' => [
+                    'feature' => 'f',
+                    $key => 'x',
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideServiceOwnedProductKey(): iterable
+    {
+        yield 'price' => ['price'];
+        yield 'product' => ['product'];
     }
 
     #[DataProvider('provideNotConfigurable')]
@@ -93,11 +119,11 @@ final class LicensingConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $raw
      *
-     * @return array{app_id: string, products: array<string, array{scope: string, product: ?string}>}
+     * @return array{app_id: string, products: array<string, array{scope: string, label: string}>}
      */
     private function process(array $raw): array
     {
-        /** @var array{app_id: string, products: array<string, array{scope: string, product: ?string}>} */
+        /** @var array{app_id: string, products: array<string, array{scope: string, label: string}>} */
         return new Processor()->process(new LicensingConfiguration()->getTreeBuilder()->buildTree(), [$raw]);
     }
 }

@@ -253,6 +253,11 @@ final readonly class LicenseRefresher
                 $keys[] = (string) $newKey;
             }
 
+            // Every key was rejected: nothing can refresh the stored token, so it must not keep granting until `exp`.
+            if ($keys === []) {
+                return $s->withKeys([])->withToken($token);
+            }
+
             return $s->withKeys($keys)->withToken($token ?? $s->token);
         });
 

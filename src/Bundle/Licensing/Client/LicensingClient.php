@@ -27,10 +27,12 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function array_filter;
 use function array_values;
+use function in_array;
 use function is_array;
 use function is_string;
 use function json_decode;
 use function preg_match;
+use function rawurlencode;
 use function rtrim;
 use function sprintf;
 
@@ -46,6 +48,51 @@ final readonly class LicensingClient
         private string $appId,
         private string $installId,
     ) {
+    }
+
+    /**
+     * What the app sells, with current prices. Malformed entries are skipped.
+     *
+     * @return list<ProductOffer>
+     */
+    public function products(float $timeout = self::TIMEOUT): array
+    {
+        $data = $this->request('GET', sprintf('/v1/apps/%s/products', rawurlencode($this->appId)), body: null, timeout: $timeout);
+        $products = $data['products'] ?? null;
+
+        if (! is_array($products)) {
+            throw new ProviderError('Licensing service response is missing a required field.');
+        }
+
+        $offers = [];
+        foreach ($products as $p) {
+            if (
+                ! is_array($p)
+                || ! is_string($p['product'] ?? null) || $p['product'] === ''
+                || ! is_string($p['entitlement'] ?? null) || $p['entitlement'] === ''
+                || ! is_int($p['price'] ?? null) || $p['price'] < 0
+                || ! is_string($p['currency'] ?? null) || preg_match('/^[A-Z]{3}$/', $p['currency']) !== 1
+            ) {
+                continue;
+            }
+
+            $interval = $p['interval'] ?? null;
+            $regular = $p['regular_price'] ?? null;
+            $count = $p['interval_count'] ?? 1;
+
+            $offers[] = new ProductOffer(
+                $p['product'],
+                $p['entitlement'],
+                is_string($p['name'] ?? null) ? $p['name'] : '',
+                $p['price'],
+                is_int($regular) && $regular > $p['price'] ? $regular : null,
+                $p['currency'],
+                in_array($interval, ['day', 'week', 'month', 'year'], strict: true) ? $interval : null,
+                is_int($count) && $count > 0 ? $count : 1,
+            );
+        }
+
+        return $offers;
     }
 
     public function startCheckout(string $entitlement, ?string $product, ?string $email, string $returnUrl): CheckoutSession
@@ -118,13 +165,31 @@ final readonly class LicensingClient
      */
     private function post(string $path, #[SensitiveParameter] array $body, float $timeout = self::TIMEOUT, bool $expectBody = true): array
     {
+        return $this->request('POST', $path, array_filter($body, static fn (mixed $v): bool => $v !== null), $timeout, $expectBody);
+    }
+
+    /**
+     * @param array<mixed>|null $body
+     *
+     * @return array<mixed>
+     */
+    private function request(string $method, string $path, #[SensitiveParameter] ?array $body, float $timeout = self::TIMEOUT, bool $expectBody = true): array
+    {
+        $options = [
+            'timeout' => $timeout,
+            'max_duration' => $timeout, // timeout is idle-only; this is the hard cap
+            'max_redirects' => 0, // never re-POST secrets to a redirect target
+            // Set explicitly so an app-wide http_client default can't turn certificate checks off.
+            'verify_peer' => true,
+            'verify_host' => true,
+        ];
+
+        if ($body !== null) {
+            $options['json'] = $body;
+        }
+
         try {
-            $response = $this->httpClient->request('POST', rtrim($this->serviceUrl, '/') . $path, [
-                'json' => array_filter($body, static fn (mixed $v): bool => $v !== null),
-                'timeout' => $timeout,
-                'max_duration' => $timeout, // timeout is idle-only; this is the hard cap
-                'max_redirects' => 0, // never re-POST secrets to a redirect target
-            ]);
+            $response = $this->httpClient->request($method, rtrim($this->serviceUrl, '/') . $path, $options);
             $status = $response->getStatusCode();
             $content = $response->getContent(throw: false);
         } catch (InvalidArgumentException) {
