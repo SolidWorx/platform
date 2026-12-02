@@ -18,6 +18,7 @@ final class PublicKeys
     /**
      * Map of key id => base64 public key.
      */
-    // TODO(release): fill from GET https://licensing.solidworx.co/v1/keys (live mode)
-    public const array LIVE = [];
+    public const array LIVE = [
+        '2026-11' => 'L7HJk1S1Duu7RNhEmB607woPn8IcC5iShVsgB8ctknk=',
+    ];
 }
