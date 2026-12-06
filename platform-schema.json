@@ -1060,15 +1060,20 @@
                         "type": "object",
                         "properties": {
                             "feature": {
-                                "description": "The feature unlocked by this entitlement",
-                                "type": "string"
+                                "description": "The feature unlocked by this entitlement (required when scope is install)",
+                                "default": null,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "scope": {
-                                "description": "What the entitlement is bound to",
+                                "description": "What the entitlement is bound to: the install, or a subject such as a template",
                                 "default": "install",
                                 "type": "string",
                                 "enum": [
-                                    "install"
+                                    "install",
+                                    "subject"
                                 ]
                             },
                             "billing": {
@@ -1100,7 +1105,6 @@
                             }
                         },
                         "required": [
-                            "feature",
                             "billing"
                         ],
                         "additionalProperties": false

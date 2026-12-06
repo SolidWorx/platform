@@ -39,7 +39,7 @@ final class SolidWorxPlatformLicensingExtension extends Extension
     #[Override]
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{app_id: string, install_id: string, vault_directory: string, products: array<string, array{feature: string, scope: string, label: string, description: string}>} $config */
+        /** @var array{app_id: string, install_id: string, vault_directory: string, products: array<string, array{feature: ?string, scope: string, label: string, description: string}>} $config */
         $config = new Processor()->process(new LicensingConfiguration()->getTreeBuilder()->buildTree(), [$this->rawSection]);
 
         $loader = new PhpFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));

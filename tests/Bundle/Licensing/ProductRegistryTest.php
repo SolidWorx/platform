@@ -39,4 +39,16 @@ final class ProductRegistryTest extends TestCase
         self::assertNull($registry->get('nope'));
         self::assertNull($registry->forFeature('nope'));
     }
+
+    public function testForFeatureSkipsSubjectProducts(): void
+    {
+        $subject = new Product('template_modern', null, 'subject', 'Modern', 'desc');
+        $install = new Product('pro', 'feat', 'install', 'Pro', 'desc');
+        $registry = new ProductRegistry([$subject, $install]);
+
+        self::assertTrue($subject->isSubjectScoped());
+        self::assertFalse($install->isSubjectScoped());
+        self::assertSame($install, $registry->forFeature('feat'));
+        self::assertSame($subject, $registry->get('template_modern'));
+    }
 }

@@ -53,7 +53,7 @@ final class LicensingConfigurationTest extends TestCase
         self::assertSame('', $config['products']['pro']['label']);
     }
 
-    public function testProductScopeOnlyInstall(): void
+    public function testUnknownProductScopeIsInvalid(): void
     {
         $this->expectException(InvalidConfigurationException::class);
 
@@ -63,6 +63,36 @@ final class LicensingConfigurationTest extends TestCase
                 'pro' => [
                     'feature' => 'f',
                     'scope' => 'company',
+                ],
+            ],
+        ]);
+    }
+
+    public function testSubjectScopeDoesNotNeedFeature(): void
+    {
+        $config = $this->process([
+            ...self::MINIMAL,
+            'products' => [
+                'template_modern' => [
+                    'scope' => 'subject',
+                ],
+            ],
+        ]);
+
+        self::assertSame('subject', $config['products']['template_modern']['scope']);
+        self::assertNull($config['products']['template_modern']['feature']);
+    }
+
+    public function testInstallScopeRequiresFeature(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/feature is required when scope is install/');
+
+        $this->process([
+            ...self::MINIMAL,
+            'products' => [
+                'pro' => [
+                    'scope' => 'install',
                 ],
             ],
         ]);
@@ -119,11 +149,11 @@ final class LicensingConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $raw
      *
-     * @return array{app_id: string, products: array<string, array{scope: string, label: string}>}
+     * @return array{app_id: string, products: array<string, array{scope: string, label: string, feature: ?string}>}
      */
     private function process(array $raw): array
     {
-        /** @var array{app_id: string, products: array<string, array{scope: string, label: string}>} */
+        /** @var array{app_id: string, products: array<string, array{scope: string, label: string, feature: ?string}>} */
         return new Processor()->process(new LicensingConfiguration()->getTreeBuilder()->buildTree(), [$raw]);
     }
 }

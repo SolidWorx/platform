@@ -17,10 +17,15 @@ final readonly class Product
 {
     public function __construct(
         public string $entitlement,
-        public string $feature,
+        public ?string $feature,
         public string $scope,
         public string $label,
         public string $description,
     ) {
+    }
+
+    public function isSubjectScoped(): bool
+    {
+        return $this->scope === 'subject';
     }
 }

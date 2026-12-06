@@ -93,6 +93,17 @@ final class EntitlementsTest extends TestCase
         self::assertSame([], $this->requests);
     }
 
+    public function testHasForReadsSubjectGrant(): void
+    {
+        $this->store->update(fn (LicenseState $s): LicenseState => new LicenseState(['K1'], $this->token(['template_modern@A'])));
+        $entitlements = $this->entitlements();
+
+        self::assertTrue($entitlements->hasFor('template_modern', 'A'));
+        self::assertFalse($entitlements->hasFor('template_modern', 'B'));
+        self::assertFalse($entitlements->has('template_modern'));
+        self::assertFalse($entitlements->hasFor('template_modern', ''));
+    }
+
     public function testHasAfterRfaRefreshesWith3sTimeout(): void
     {
         $this->clock->modify('@' . (self::RFA + 1));
