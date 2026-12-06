@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
+use SolidWorx\Platform\LicensingBundle\Controller\AddonsController;
 use SolidWorx\Platform\LicensingBundle\DependencyInjection\LicensingConfiguration;
 use SolidWorx\Platform\LicensingBundle\Entitlements;
 use SolidWorx\Platform\LicensingBundle\LicenseRefresher;
@@ -72,6 +73,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services->set(LicenseRefresher::class)
         ->arg('$requestContext', service('router.request_context'))
         ->arg('$appName', param('solidworx_platform.app.name'))
+        ->arg('$subjects', service(SubjectResolver::class)->nullOnInvalid());
+
+    $services->set(AddonsController::class)
         ->arg('$subjects', service(SubjectResolver::class)->nullOnInvalid());
 
     // ResetInterface is autoconfigured onto kernel.reset (per-request decision memo).
