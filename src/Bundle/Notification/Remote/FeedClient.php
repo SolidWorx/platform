@@ -28,6 +28,7 @@ use function is_int;
 use function is_string;
 use function mb_strlen;
 use function rtrim;
+use function str_contains;
 use function strlen;
 use function trim;
 
@@ -40,6 +41,10 @@ final readonly class FeedClient
     private const float TIMEOUT = 5.0;
 
     private const int MAX_BODY_BYTES = 1048576;
+
+    private const string TOO_LARGE = 'Notification feed response is too large.';
+
+    private const int MAX_TIMESTAMP = 4102444800; // year 2100
 
     public function __construct(
         private HttpClientInterface $httpClient,
@@ -63,6 +68,12 @@ final readonly class FeedClient
             // Set explicitly so an app-wide http_client default can't turn certificate checks off.
             'verify_peer' => true,
             'verify_host' => true,
+            // Abort the transfer once the cap is passed, so a huge body is never buffered whole.
+            'on_progress' => static function (int $dlNow): void {
+                if ($dlNow > self::MAX_BODY_BYTES) {
+                    throw new FeedException(self::TOO_LARGE);
+                }
+            },
             'json' => [
                 'app_id' => $this->appId,
                 'install_id' => $this->installId,
@@ -77,9 +88,15 @@ final readonly class FeedClient
         try {
             $response = $this->httpClient->request('POST', rtrim($this->url, '/') . '/v1/feed', $options);
             $status = $response->getStatusCode();
+            $length = $response->getHeaders(throw: false)['content-length'][0] ?? null;
+            if ($length !== null && (int) $length > self::MAX_BODY_BYTES) {
+                throw new FeedException(self::TOO_LARGE);
+            }
+
             $content = $response->getContent(throw: false);
-        } catch (ExceptionInterface) {
-            throw new FeedException('Notification feed is unreachable.');
+        } catch (ExceptionInterface $exception) {
+            // on_progress aborts surface as transport errors wrapping our own exception.
+            throw $exception->getPrevious() instanceof FeedException ? $exception->getPrevious() : new FeedException('Notification feed is unreachable.', 0, $exception);
         }
 
         if ($status !== 200) {
@@ -87,7 +104,7 @@ final readonly class FeedClient
         }
 
         if (strlen($content) > self::MAX_BODY_BYTES) {
-            throw new FeedException('Notification feed response is too large.');
+            throw new FeedException(self::TOO_LARGE);
         }
 
         $payload = $this->verifier->verify(trim($content));
@@ -134,11 +151,11 @@ final readonly class FeedClient
         $tenantId = $e['tenant_id'] ?? null;
 
         if (
-            ! is_string($id) || $id === '' || strlen($id) > 255
-            || ! is_string($title) || mb_strlen($title) > 120
-            || ! is_string($body) || strlen($body) > 4096
-            || ! is_int($published)
-            || ($expires !== null && ! is_int($expires))
+            ! is_string($id) || $id === '' || strlen($id) > 255 || str_contains($id, "\0")
+            || ! is_string($title) || trim($title) === '' || mb_strlen($title) > 120 || str_contains($title, "\0")
+            || ! is_string($body) || strlen($body) > 4096 || str_contains($body, "\0")
+            || ! is_int($published) || $published < 0 || $published > self::MAX_TIMESTAMP
+            || ($expires !== null && (! is_int($expires) || $expires < 0 || $expires > self::MAX_TIMESTAMP))
             || ($tenantId !== null && (! is_string($tenantId) || ! Ulid::isValid($tenantId, Ulid::FORMAT_BASE_32)))
         ) {
             return null;
@@ -155,12 +172,17 @@ final readonly class FeedClient
             $level,
             $audience,
             $tenantId === null ? null : Ulid::fromString($tenantId),
-            is_string($e['kind'] ?? null) ? $e['kind'] : null,
+            $this->kind($e['kind'] ?? null),
             $title,
             $body,
             $this->date($published),
             $expires === null ? null : $this->date($expires),
         );
+    }
+
+    private function kind(mixed $kind): ?string
+    {
+        return is_string($kind) && strlen($kind) <= 64 && ! str_contains($kind, "\0") ? $kind : null;
     }
 
     private function date(int $timestamp): DateTimeImmutable
