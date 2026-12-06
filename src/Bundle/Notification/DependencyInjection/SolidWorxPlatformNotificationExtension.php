@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\NotificationBundle\DependencyInjection;
 
+use const PHP_URL_HOST;
 use Override;
 use SolidWorx\Platform\NotificationBundle\Remote\PublicKeys;
 use SolidWorx\Platform\NotificationBundle\SolidWorxPlatformNotificationBundle;
@@ -23,7 +24,15 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Webmozart\Assert\Assert;
+use function array_filter;
 use function array_keys;
+use function array_map;
+use function array_unique;
+use function array_values;
+use function is_string;
+use function parse_url;
+use function str_starts_with;
+use function substr;
 
 final class SolidWorxPlatformNotificationExtension extends Extension implements PrependExtensionInterface
 {
@@ -71,5 +80,79 @@ final class SolidWorxPlatformNotificationExtension extends Extension implements 
                 ],
             ],
         ]);
+
+        $this->prependSanitizers($container);
+    }
+
+    /**
+     * `platform.notification` renders remote bodies; `platform.notification_app` also lets app notifications link to
+     * the app's own host.
+     */
+    private function prependSanitizers(ContainerBuilder $container): void
+    {
+        /** @var array{allowed_link_hosts: list<string>} $config */
+        $config = new Processor()->process(new NotificationConfiguration()->getTreeBuilder()->buildTree(), [$this->rawSection]);
+
+        // The sanitizer matches a host and all its subdomains ("solidworx.co" allows "blog.solidworx.co", not
+        // "evilsolidworx.co"), and has no wildcard syntax, so "*.solidworx.co" becomes "solidworx.co".
+        $hosts = array_values(array_unique(array_map(
+            static fn (string $host): string => str_starts_with($host, '*.') ? substr($host, 2) : $host,
+            $config['allowed_link_hosts'],
+        )));
+
+        $sanitizer = [
+            'allow_elements' => [
+                'p' => [],
+                'br' => [],
+                'strong' => [],
+                'em' => [],
+                'ul' => [],
+                'ol' => [],
+                'li' => [],
+                'code' => [],
+                'a' => ['href'],
+            ],
+            'allowed_link_schemes' => ['https'],
+            'allowed_link_hosts' => $hosts,
+            'force_attributes' => [
+                'a' => [
+                    'rel' => 'noopener noreferrer',
+                    'target' => '_blank',
+                ],
+            ],
+        ];
+
+        $container->prependExtensionConfig('framework', [
+            'html_sanitizer' => [
+                'sanitizers' => [
+                    'platform.notification' => $sanitizer,
+                    'platform.notification_app' => [
+                        'allowed_link_hosts' => [...$hosts, ...$this->appHosts($container)],
+                    ] + $sanitizer,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * The app's own host, read from the routing parameters the application defines (before the router sets its
+     * "localhost" default). None defined: app notifications get the same hosts as remote ones.
+     *
+     * @return list<string>
+     */
+    private function appHosts(ContainerBuilder $container): array
+    {
+        $hosts = [];
+
+        if ($container->hasParameter('router.request_context.host')) {
+            $hosts[] = $container->getParameter('router.request_context.host');
+        }
+
+        if ($container->hasParameter('router.request_context.base_url')) {
+            $baseUrl = $container->getParameter('router.request_context.base_url');
+            $hosts[] = is_string($baseUrl) ? parse_url($baseUrl, PHP_URL_HOST) : null;
+        }
+
+        return array_values(array_filter($hosts, static fn (mixed $host): bool => is_string($host) && $host !== ''));
     }
 }

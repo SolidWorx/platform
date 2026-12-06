@@ -96,4 +96,20 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
         $this->assertSame('Notification', $mapping['alias']);
         $this->assertDirectoryExists($mapping['dir']);
     }
+
+    public function testSanitizerHostsDropWildcardPrefix(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('router.request_context.base_url', 'https://app.example.org/sub');
+
+        new SolidWorxPlatformNotificationExtension([
+            'allowed_link_hosts' => ['example.com', '*.example.com', '*.other.com'],
+        ])->prepend($container);
+
+        /** @var array{html_sanitizer: array{sanitizers: array<string, array{allowed_link_hosts: list<string>}>}} $framework */
+        $framework = $container->getExtensionConfig('framework')[0];
+        $sanitizers = $framework['html_sanitizer']['sanitizers'];
+        $this->assertSame(['example.com', 'other.com'], $sanitizers['platform.notification']['allowed_link_hosts']);
+        $this->assertSame(['example.com', 'other.com', 'app.example.org'], $sanitizers['platform.notification_app']['allowed_link_hosts']);
+    }
 }
