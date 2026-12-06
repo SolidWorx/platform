@@ -80,7 +80,8 @@
         "symplify/easy-coding-standard": "^13.3"
     },
     "suggest": {
-        "symfony/doctrine-orm-key-management": "Encrypt Doctrine columns with #[Encrypted] (per-tenant keys for tenant-aware entities)"
+        "symfony/doctrine-orm-key-management": "Encrypt Doctrine columns with #[Encrypted] (per-tenant keys for tenant-aware entities)",
+        "symfony/messenger": "Required by NotificationBundle to run the daily remote notification sync (the scheduler task needs a messenger worker)"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

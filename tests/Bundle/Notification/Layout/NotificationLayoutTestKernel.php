@@ -46,7 +46,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function sys_get_temp_dir;
 
 /**
- * The real Ui layouts with the Notification bundle enabled: the layout slots resolve to `@Notification/slots/*`.
+ * The real Ui layouts with the Notification bundle enabled: the layout slots resolve to `@SolidWorxPlatformNotification/slots/*`.
  * Every HTTP request goes to {@see FailingResponseFactory}, so a test can prove that rendering a page never calls out.
  */
 final class NotificationLayoutTestKernel extends Kernel
@@ -155,6 +155,7 @@ final class NotificationLayoutTestKernel extends Kernel
             'paths' => [
                 $projectDir . '/src/Bundle/Ui/templates' => 'Ui',
                 $projectDir . '/src/Bundle/Platform/Resources/views' => 'SolidWorxPlatform',
+                $projectDir . '/src/Bundle/Notification/Resources/views' => 'SolidWorxPlatformNotification',
                 __DIR__ . '/templates' => 'LayoutTest',
             ],
         ]);
