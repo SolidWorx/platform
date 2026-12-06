@@ -70,6 +70,13 @@ final class NotificationRenderingTest extends KernelTestCase
         yield 'foreign host' => [Source::Remote, '[x](https://evil.com)', [], ['href', 'evil.com']];
         yield 'host suffix lookalike' => [Source::Remote, '[x](https://evilsolidworx.co)', [], ['href']];
         yield 'host prefix lookalike' => [Source::Remote, '[x](https://solidworx.co.evil.com)', [], ['href']];
+        yield 'encoded javascript link' => [Source::Remote, '[x](jav&#x61;script:alert(1))', [], ['href', 'javascript:']];
+        yield 'protocol-relative link' => [Source::Remote, '[x](//evil.com)', [], ['href']];
+        yield 'protocol-relative link on app' => [Source::App, '[x](//evil.com)', [], ['href']];
+        yield 'userinfo host' => [Source::Remote, '[x](https://solidworx.co@evil.com)', [], ['href']];
+        yield 'relative link on remote' => [Source::Remote, '[x](/invoices/1)', [], ['href']];
+        yield 'style inside block' => [Source::Remote, '<div><style>body{}</style>kept</div>', ['kept'], ['<style', 'body{}', '<div']];
+        yield 'script inside block' => [Source::Remote, '<div><script>alert(1)</script>kept</div>', ['kept'], ['<script', 'alert(1)', '<div']];
         yield 'app host on remote' => [Source::Remote, '[x](https://' . NotificationRenderingTestKernel::APP_HOST . '/i/1)', [], ['href']];
 
         // Allowed output.
@@ -79,6 +86,11 @@ final class NotificationRenderingTest extends KernelTestCase
         yield 'link with title' => [Source::Remote, '[x](https://solidworx.co "title")', [$link('https://solidworx.co')], ['title=']];
         yield 'bold' => [Source::Remote, '**bold**', ['<strong>bold</strong>'], []];
         yield 'list' => [Source::Remote, "- a\n- b", ['<ul>', '<li>a</li>'], []];
+        yield 'heading text' => [Source::Remote, "## Update\n\nBody", ['Update', '<p>Body</p>'], ['<h2']];
+        yield 'blockquote text' => [Source::Remote, '> quoted', ['<p>quoted</p>'], ['<blockquote']];
+        yield 'fenced code text' => [Source::Remote, "```php\necho 1;\n```", ['<code>echo 1;'], ['<pre', 'class=']];
+        yield 'div text' => [Source::Remote, '<div>text</div>', ['text'], ['<div']];
+        yield 'relative link on app' => [Source::App, '[x](/invoices/1)', [$link('/invoices/1'), 'rel="noopener noreferrer"'], []];
         yield 'app host on app' => [Source::App, '[x](https://' . NotificationRenderingTestKernel::APP_HOST . '/i/1)', [$link('https://' . NotificationRenderingTestKernel::APP_HOST . '/i/1'), 'rel="noopener noreferrer"'], []];
         yield 'allow-list on app' => [Source::App, '[x](https://solidworx.co)', [$link('https://solidworx.co')], []];
         yield 'foreign host on app' => [Source::App, '[x](https://evil.com)', [], ['href']];
