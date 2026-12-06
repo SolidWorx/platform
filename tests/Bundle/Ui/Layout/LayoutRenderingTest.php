@@ -251,7 +251,7 @@ final class LayoutRenderingTest extends KernelTestCase
 
     /**
      * The layouts include the notification slots with `ignore_missing`: without the Notification bundle the
-     * `@Notification` namespace does not exist, and the slots render nothing.
+     * `@SolidWorxPlatformNotification` namespace does not exist, and the slots render nothing.
      */
     #[DataProvider('layoutPages')]
     public function testNotificationSlotsAreEmptyWithoutTheNotificationBundle(string $page): void

@@ -24,6 +24,7 @@ use SolidWorx\Platform\NotificationBundle\Fact\FactCollector;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Uid\Ulid;
 use Throwable;
 use function array_chunk;
@@ -58,6 +59,7 @@ final readonly class FeedSynchronizer
         private bool $multiTenancyEnabled,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.models.tenant')]
         private ?string $tenantClass,
+        private LockFactory $lockFactory,
         private LoggerInterface $logger = new NullLogger(),
     ) {
     }
@@ -69,6 +71,22 @@ final readonly class FeedSynchronizer
             return new SyncResult(skipped: 'Remote notifications are disabled.');
         }
 
+        // Several workers (or cron plus the scheduler) must not sync at once: install-wide rows have a NULL tenant,
+        // which a unique index would not catch, so two overlapping runs would insert duplicates.
+        $lock = $this->lockFactory->createLock('platform_notification_sync');
+        if (! $lock->acquire()) {
+            return new SyncResult(skipped: 'Another notification sync is already running.');
+        }
+
+        try {
+            return $this->doSync();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function doSync(): SyncResult
+    {
         $installFacts = $this->facts->installFacts();
         $tenantIds = [];
         $responses = [];

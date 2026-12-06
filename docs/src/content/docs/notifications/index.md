@@ -74,8 +74,8 @@ for your own entities.
 
 ### Run the scheduler
 
-The daily sync is a Symfony Scheduler task named `notification_sync`. It only runs if a worker is
-consuming its transport:
+The daily sync is a Symfony Scheduler task named `notification_sync`, so it needs Symfony Messenger
+(`composer require symfony/messenger`) and a worker consuming its transport:
 
 ```bash
 php bin/console messenger:consume scheduler_notification_sync
@@ -288,7 +288,7 @@ tenant or install only; it is private because it is delivered through the signed
 ## Layout slots
 
 The UI layouts expose three Twig blocks that the bundle fills by including templates from the
-`@Notification` namespace (rendered empty when the bundle is not registered):
+`@SolidWorxPlatformNotification` namespace (rendered empty when the bundle is not registered):
 
 | Block | Filled with | Where |
 |-------|-------------|-------|
@@ -305,7 +305,7 @@ To move or drop one, override the block in your own layout:
 {% block page_toasts %}{% endblock %}
 
 {# Or render it yourself #}
-{% block page_banners %}{{ include('@Notification/slots/banner.html.twig') }}{% endblock %}
+{% block page_banners %}{{ include('@SolidWorxPlatformNotification/slots/banner.html.twig') }}{% endblock %}
 ```
 
 Overriding `navbar_notifications` goes through the same block name. To switch notifications off
@@ -323,7 +323,7 @@ The feed server is a separate service. This is the contract the bundle speaks.
 
 ### Request
 
-`POST {url}/v1/feed` with a JSON body. `tenants` is empty on single-tenant installs.
+`POST {url}/v1/feed` with a JSON body. `tenants` is omitted on single-tenant installs.
 
 ```json
 {

@@ -79,6 +79,9 @@
         "symfony/messenger": "^8.1",
         "symplify/easy-coding-standard": "^13.3"
     },
+    "suggest": {
+        "symfony/messenger": "Required by NotificationBundle to run the daily remote notification sync (the scheduler task needs a messenger worker)"
+    },
     "minimum-stability": "stable",
     "prefer-stable": true,
     "autoload": {

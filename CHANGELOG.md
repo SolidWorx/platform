@@ -8,6 +8,8 @@
   notice cards, urgent banners and a history page, a `NotificationCenter::send()` API for apps, and
   a daily pull of a signed remote feed from SolidWorx, targeted by anonymous install facts. See the
   Notifications docs for setup (routes import, scheduler worker, `notification:` config).
+  The remote feed will not verify until the SolidWorx public key is published in `PublicKeys::LIVE`;
+  set `public_keys` to test against staging.
 - `ResetPasswordMailer`: send the password reset email from code other than the form, so
   non-form callers (an API, a console command) send exactly the same email.
 
