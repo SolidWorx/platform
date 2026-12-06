@@ -11,6 +11,7 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
+use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Class_\RemoveRefactorDuplicatedNodeInstanceCheckRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
@@ -81,6 +82,9 @@ return RectorConfig::configure()
         AddReturnDocblockForScalarArrayFromAssignsRector::class,
         RemoveRefactorDuplicatedNodeInstanceCheckRector::class,
         AddParamTypeToRefactorMethodRector::class,
+
+        // False positive: it drops #[SensitiveParameter] from the user checker's $token, which we keep.
+        ArgumentAdderRector::class => [__DIR__ . '/src/Bundle/Platform/Security/EmailVerification/VerifiedUserChecker.php'],
 
         /**
          * This rule changes Symfony service config
