@@ -1,0 +1,14 @@
+{##
+    Fills the Ui layouts' `page_toasts` block: the newest undismissed notice, one at a time.
+##}
+{% for n in notifications('notice', 1) %}
+    <twig:Ui:NotificationCard :item="{
+        id: n.id,
+        title: n.title,
+        body_html: notification_body(n),
+        level: n.level.value,
+        published_at: n.publishedAt,
+        dismiss_url: path('platform_notification_dismiss', {id: n.id}),
+        csrf: csrf_token('notification_dismiss'),
+    }" />
+{% endfor %}

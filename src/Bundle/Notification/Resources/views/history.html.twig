@@ -22,18 +22,13 @@
         {% else %}
             <div class="list-group list-group-flush">
                 {% for notification in notifications %}
-                    <div class="list-group-item">
-                        <div class="d-flex justify-content-between align-items-center gap-2">
-                            <strong>{{ notification.title }}</strong>
-                            <span class="d-flex align-items-center gap-2">
-                                {% if notification.expired(now) %}
-                                    <span class="badge bg-secondary-lt">{{ 'Expired'|trans({}, 'notification') }}</span>
-                                {% endif %}
-                                <time class="text-secondary" datetime="{{ notification.publishedAt|date('c') }}">{{ notification.publishedAt|date('Y-m-d H:i') }}</time>
-                            </span>
-                        </div>
-                        <div class="text-secondary mt-1">{{ notification_body(notification) }}</div>
-                    </div>
+                    <twig:Ui:NotificationItem
+                        :title="notification.title"
+                        :body_html="notification_body(notification)"
+                        :published_at="notification.publishedAt"
+                        :level="notification.level.value"
+                        :expired="notification.expired(now)"
+                    />
                 {% endfor %}
             </div>
         {% endif %}

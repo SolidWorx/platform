@@ -1,0 +1,52 @@
+{##
+    The navbar bell: a Tabler nav-item dropdown with an unread badge (hidden at 0), the latest notifications,
+    and a "View all" link. Behaviour comes from `notification_controller.js`; without JavaScript each × is a
+    plain form post.
+
+    `items` is a list of `{id, title, body_html, level, published_at, dismiss_url, csrf}`; `body_html` must
+    already be sanitised HTML.
+##}
+{% props
+    count = 0,
+    items = [],
+    history_url,
+%}
+
+<div class="nav-item dropdown d-flex me-3"
+     data-controller="notification"
+     data-notification-count-value="{{ count }}"
+     data-action="submit->notification#dismiss notification:dismissed@window->notification#forget">
+    <button type="button" class="nav-link px-0" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{{ 'Show notifications'|trans }}">
+        {{ ux_icon('tabler:bell', {class: 'icon'}) }}
+        {% if count > 0 %}
+            <span class="badge bg-red badge-notification" data-notification-target="badge">{{ count }}<span class="visually-hidden"> {{ 'unread notifications'|trans }}</span></span>
+        {% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end dropdown-menu-card">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">{{ 'Notifications'|trans }}</h3>
+            </div>
+            {% if items is empty %}
+                <div class="card-body text-secondary">{{ 'No new notifications'|trans }}</div>
+            {% else %}
+                <div class="list-group list-group-flush">
+                    {% for item in items %}
+                        <twig:Ui:NotificationItem
+                            :title="item.title"
+                            :body_html="item.body_html"
+                            :published_at="item.published_at"
+                            :level="item.level"
+                            :dismiss_url="item.dismiss_url"
+                            :csrf="item.csrf"
+                            data-notification-target="item"
+                        />
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="card-footer text-center">
+                <a href="{{ history_url }}">{{ 'View all'|trans }}</a>
+            </div>
+        </div>
+    </div>
+</div>

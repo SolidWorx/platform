@@ -1,0 +1,14 @@
+{##
+    Fills the Ui layouts' `page_banners` block: the newest undismissed urgent notification.
+##}
+{% for n in notifications('urgent', 1) %}
+    <twig:Ui:NotificationBanner :item="{
+        id: n.id,
+        title: n.title,
+        body_html: notification_body(n),
+        level: n.level.value,
+        published_at: n.publishedAt,
+        dismiss_url: path('platform_notification_dismiss', {id: n.id}),
+        csrf: csrf_token('notification_dismiss'),
+    }" />
+{% endfor %}
