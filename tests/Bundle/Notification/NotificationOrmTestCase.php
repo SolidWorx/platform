@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\Notification;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManager;
@@ -20,7 +21,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\UnderscoreNamingStrategy;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\TestCase;
+use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
+use SolidWorx\Platform\NotificationBundle\Visibility\AudienceResolver;
+use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 use function str_contains;
@@ -59,5 +64,31 @@ abstract class NotificationOrmTestCase extends TestCase
         } while (str_contains($ulid->toBinary(), "\0"));
 
         return $ulid;
+    }
+
+    protected function createRepository(EntityManagerInterface $entityManager, bool $multiTenancyEnabled = true): NotificationRepository
+    {
+        $registry = self::createStub(ManagerRegistry::class);
+        $registry->method('getManagerForClass')->willReturn($entityManager);
+
+        return new NotificationRepository($registry, new AudienceResolver(), $multiTenancyEnabled);
+    }
+
+    /**
+     * A user whose ULID embeds the given join time.
+     */
+    protected function createUser(string $joinedAt = '2026-01-01'): UserInterface
+    {
+        // Nudge the join time by seconds until the binary ULID has no NUL byte (SQLite truncates at NUL).
+        $time = new DateTimeImmutable($joinedAt);
+        do {
+            $id = new Ulid(Ulid::generate($time));
+            $time = $time->modify('+1 second');
+        } while (str_contains($id->toBinary(), "\0"));
+
+        $user = self::createStub(UserInterface::class);
+        $user->method('getId')->willReturn($id);
+
+        return $user;
     }
 }
