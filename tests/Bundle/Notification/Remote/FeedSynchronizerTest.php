@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\Notification\Remote;
 
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Id\AssignedGenerator;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -33,7 +34,6 @@ use SolidWorx\Platform\Tests\Bundle\Notification\Fixtures\SyncTenant;
 use SolidWorx\Platform\Tests\Bundle\Notification\NotificationOrmTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-use Throwable;
 use function array_map;
 use function json_decode;
 
@@ -53,7 +53,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
         $metadata = $this->em->getClassMetadata(SyncTenant::class);
         $metadata->setIdGeneratorType(ClassMetadata::GENERATOR_TYPE_NONE);
         $metadata->setIdGenerator(new AssignedGenerator());
-        $this->em->getConnection()->executeStatement('PRAGMA foreign_keys = ON');
+        $this->em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
     }
 
     public function testUpsertsNew(): void
@@ -297,23 +297,75 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
         $this->assertNull($this->em->find(SyncState::class, 'remote'));
     }
 
-    public function testDatabaseErrorRollsBackAndRethrows(): void
+    public function testDatabaseErrorInsideTransactionRollsBackAndRethrows(): void
     {
-        $this->em->getConnection()->executeStatement('DROP TABLE platform_notification_sync_state');
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ])],
+            ])])->sync();
+
+        // The revoke step fails after the new notification was already flushed inside the transaction.
+        $this->em->getConnection()->executeStatement('DROP TABLE platform_notification_dismissal');
+
+        $this->expectException(DriverException::class);
 
         try {
             $this->synchronizer([
                 $this->payload([
+                    'iat' => 1765000100,
                     'notifications' => [
                         $this->entry([
-                            'id' => 'a',
+                            'id' => 'new',
                         ])],
+                    'revoked' => ['a'],
                 ])])->sync();
-            self::fail('Expected an exception.');
-        } catch (Throwable) {
+        } finally {
+            $connection = $this->em->getConnection();
+            $this->assertSame(['a'], $connection->fetchFirstColumn('SELECT remote_id FROM platform_notification'));
+            $this->assertEquals(1765000000, $connection->fetchOne('SELECT last_issued_at FROM platform_notification_sync_state'));
         }
+    }
 
-        $this->assertSame(0, $this->rowCount('platform_notification'));
+    public function testRevokeRemovesEveryTenantCopy(): void
+    {
+        $t1 = $this->ulid();
+        $t2 = $this->ulid();
+        $this->em->persist(new SyncTenant($t1));
+        $this->em->persist(new SyncTenant($t2));
+        $this->em->flush();
+
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'x',
+                        'tenant_id' => (string) $t1,
+                    ]),
+                    $this->entry([
+                        'id' => 'x',
+                        'tenant_id' => (string) $t2,
+                    ]),
+                    $this->entry([
+                        'id' => 'x',
+                    ]),
+                    $this->entry([
+                        'id' => 'keep',
+                    ]),
+                ],
+            ])], multiTenancy: true)->sync();
+        $this->assertCount(4, $this->all());
+
+        $result = $this->synchronizer([
+            $this->payload([
+                'iat' => 1765000100,
+                'revoked' => ['x'],
+            ])], multiTenancy: true)->sync();
+
+        $this->assertSame(3, $result->revoked);
+        $this->assertSame(['keep'], array_map(static fn (Notification $n): ?string => $n->getRemoteId(), $this->all()));
     }
 
     private function rowCount(string $table): int

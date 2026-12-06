@@ -18,21 +18,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\NotificationBundle\Scheduler\SyncRemoteNotificationsTask;
 use Symfony\Component\Scheduler\Trigger\CronExpressionTrigger;
-use function crc32;
-use function intdiv;
-use function sprintf;
 
 #[CoversClass(SyncRemoteNotificationsTask::class)]
 final class SyncRemoteNotificationsTaskTest extends TestCase
 {
     #[DataProvider('installIds')]
-    public function testScheduleTimeDerivedFromInstallId(string $installId): void
+    public function testScheduleTimeDerivedFromInstallId(string $installId, string $cron): void
     {
-        $hash = crc32($installId);
         $messages = new SyncRemoteNotificationsTask(enabled: true, installId: $installId)->getSchedule()->getRecurringMessages();
 
         $this->assertCount(1, $messages);
-        $this->assertEquals(CronExpressionTrigger::fromSpec(sprintf('%d %d * * *', intdiv($hash, 24) % 60, $hash % 24)), $messages[0]->getTrigger());
+        $this->assertEquals(CronExpressionTrigger::fromSpec($cron), $messages[0]->getTrigger());
     }
 
     public function testKnownInstallIdsMapToDifferentTimes(): void
@@ -50,11 +46,11 @@ final class SyncRemoteNotificationsTaskTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function installIds(): iterable
     {
-        yield 'a' => ['install-a'];
-        yield 'b' => ['install-b'];
+        yield 'a' => ['install-a', '47 18 * * *'];
+        yield 'b' => ['install-b', '38 16 * * *'];
     }
 }
