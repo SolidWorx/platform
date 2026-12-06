@@ -128,10 +128,21 @@ final readonly class LicenseRefresher
 
         $token = $this->verifiedToken($response);
 
+        // The claim token covers only the purchased keys: it must not replace one that grants the other stored keys.
         $this->store->update(static fn (LicenseState $s): LicenseState => $s
             ->withKeys(array_values(array_unique([...$s->keys, ...$new])))
-            ->withToken($token ?? $s->token)
+            ->withToken($s->token ?? $token)
             ->withPending(self::without($s->pending, $pending)));
+
+        // A full verify issues a token over every stored key, the purchased ones included. If it fails, the stored
+        // token stays until the next scheduled verify.
+        try {
+            $this->verify();
+        } catch (LicensingException $licensingException) {
+            $this->logger->warning('Verifying after claiming a license purchase failed: {message}', [
+                'message' => $licensingException->getMessage(),
+            ]);
+        }
 
         return $response;
     }

@@ -353,13 +353,14 @@ final class AddonsControllerTest extends TestCase
     public function testReturnClaimsAndStoresKey(): void
     {
         $this->pending();
-        $this->responses = [$this->license(self::KEY)];
+        $this->responses = [$this->license(self::KEY), $this->license(null)];
 
         $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=SESS1'));
 
         self::assertInstanceOf(FlashRedirectResponse::class, $response);
         self::assertSame(['success'], self::flashTypes($response));
         self::assertStringEndsWith('/v1/checkouts/SESS1/claim', $this->requests[0]['url']);
+        self::assertStringEndsWith('/v1/licenses/verify', $this->requests[1]['url']);
 
         $this->store->reset();
         self::assertSame([self::KEY], $this->store->load()->keys);
@@ -659,7 +660,7 @@ final class AddonsControllerTest extends TestCase
         $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([
             new PendingPurchase('SESS1', 'CLAIMSECRET', 'remove_branding', self::T, null, '/settings#design'),
         ]));
-        $this->responses = [$this->license(self::KEY)];
+        $this->responses = [$this->license(self::KEY), $this->license(null)];
 
         $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=SESS1'));
 
