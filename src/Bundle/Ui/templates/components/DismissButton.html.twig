@@ -1,0 +1,16 @@
+{##
+    A × that dismisses something on the server: a small POST form, so it works without JavaScript.
+    Stimulus controllers can intercept the submit (see `notification_controller.js`).
+
+        <twig:Ui:DismissButton url="{{ path('app_dismiss', {id: item.id}) }}" token="{{ csrf_token('app_dismiss') }}" />
+##}
+{% props
+    url,
+    token,
+    label = 'Dismiss'|trans,
+%}
+
+<form method="post" action="{{ url }}" {{ attributes }}>
+    <input type="hidden" data-controller="csrf-protection" name="_token" value="{{ token }}">
+    <button type="submit" class="btn-close" aria-label="{{ label }}"></button>
+</form>
