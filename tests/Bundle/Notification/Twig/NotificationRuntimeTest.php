@@ -99,6 +99,33 @@ final class NotificationRuntimeTest extends NotificationWebTestCase
         self::assertSame('', $runtime->supportId());
     }
 
+    /**
+     * The navbar and the mobile sidebar both render the bell: one query each per request, not per call.
+     */
+    public function testQueriesAreMemoisedUntilReset(): void
+    {
+        $security = self::createStub(Security::class);
+        $security->method('getUser')->willReturn($this->user);
+        $repository = $this->createMock(NotificationRepository::class);
+        $repository->expects(self::exactly(2))->method('countActive')->willReturn(3);
+        $repository->expects(self::exactly(3))->method('findActive')->willReturn([]);
+
+        $runtime = new NotificationRuntime($repository, $security, new TenantContext(new EventDispatcher()), new MockClock(), installId: null);
+
+        self::assertSame(3, $runtime->count());
+        self::assertSame(3, $runtime->count());
+        $runtime->notifications();
+        $runtime->notifications();
+        // A different level or limit is a different query.
+        $runtime->notifications('urgent', 1);
+        $runtime->notifications('urgent', 1);
+
+        $runtime->reset();
+
+        $runtime->count();
+        $runtime->notifications();
+    }
+
     private function login(SecurityUser $user): void
     {
         self::service(TokenStorageInterface::class)->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
