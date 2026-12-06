@@ -25,6 +25,8 @@ use Twig\TwigFunction;
 /**
  * Renders a notification body: `markdown_to_html` then `sanitize_html`. Remote bodies are untrusted, so templates
  * must render bodies only through `notification_body()`.
+ *
+ * `notification_count()`, `notifications()` and `notification_support_id()` come from {@see NotificationRuntime}.
  */
 final class NotificationExtension extends AbstractExtension
 {
@@ -39,6 +41,9 @@ final class NotificationExtension extends AbstractExtension
                 'needs_environment' => true,
                 'is_safe' => ['html'],
             ]),
+            new TwigFunction('notification_count', [NotificationRuntime::class, 'count']),
+            new TwigFunction('notifications', [NotificationRuntime::class, 'notifications']),
+            new TwigFunction('notification_support_id', [NotificationRuntime::class, 'supportId']),
         ];
     }
 
