@@ -106,10 +106,12 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
             'allowed_link_hosts' => ['example.com', '*.example.com', '*.other.com'],
         ])->prepend($container);
 
-        /** @var array{html_sanitizer: array{sanitizers: array<string, array{allowed_link_hosts: list<string>}>}} $framework */
+        /** @var array{html_sanitizer: array{sanitizers: array<string, array{allowed_link_hosts: list<string>, allow_relative_links?: bool}>}} $framework */
         $framework = $container->getExtensionConfig('framework')[0];
         $sanitizers = $framework['html_sanitizer']['sanitizers'];
         $this->assertSame(['example.com', 'other.com'], $sanitizers['platform.notification']['allowed_link_hosts']);
         $this->assertSame(['example.com', 'other.com', 'app.example.org'], $sanitizers['platform.notification_app']['allowed_link_hosts']);
+        $this->assertArrayNotHasKey('allow_relative_links', $sanitizers['platform.notification']);
+        $this->assertTrue($sanitizers['platform.notification_app']['allow_relative_links'] ?? false);
     }
 }
