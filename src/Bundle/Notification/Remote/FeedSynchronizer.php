@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\NotificationBundle\Remote;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\Entity\SyncState;
 use SolidWorx\Platform\NotificationBundle\Enum\Source;
@@ -160,6 +161,11 @@ final readonly class FeedSynchronizer
 
         $deleted = 0;
         if ($revoked !== []) {
+            $ids = array_map(strval(...), array_keys($revoked));
+            // Explicit, so removal does not depend on the database enforcing the foreign key cascade.
+            $this->entityManager->createQuery('DELETE FROM ' . Dismissal::class . ' d WHERE d.notification IN (SELECT n.id FROM ' . Notification::class . ' n WHERE n.remoteId IN (:ids))')
+                ->setParameter('ids', $ids)
+                ->execute();
             $count = $this->entityManager->createQuery('DELETE FROM ' . Notification::class . ' n WHERE n.remoteId IN (:ids)')
                 ->setParameter('ids', array_map(strval(...), array_keys($revoked)))
                 ->execute();
