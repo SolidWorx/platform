@@ -34,6 +34,8 @@ use SolidWorx\Platform\Tests\Bundle\Notification\Fixtures\SyncTenant;
 use SolidWorx\Platform\Tests\Bundle\Notification\NotificationOrmTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use function array_map;
 use function json_decode;
 
@@ -43,7 +45,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
     private EntityManagerInterface $em;
 
     /**
-     * @var list<array{tenants: list<array{tenant_id: string}>}>
+     * @var list<array{tenants?: list<array{tenant_id: string}>}>
      */
     private array $requests = [];
 
@@ -54,6 +56,21 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
         $metadata->setIdGeneratorType(ClassMetadata::GENERATOR_TYPE_NONE);
         $metadata->setIdGenerator(new AssignedGenerator());
         $this->em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
+    }
+
+    public function testSkipsWhenAnotherSyncHoldsTheLock(): void
+    {
+        $store = new InMemoryStore();
+        $held = new LockFactory($store)->createLock('platform_notification_sync');
+        $this->assertTrue($held->acquire());
+
+        $result = $this->synchronizer([$this->payload([])], lockFactory: new LockFactory($store))->sync();
+
+        $this->assertNotNull($result->skipped);
+        $this->assertSame([], $this->requests);
+
+        $held->release();
+        $this->assertNull($this->synchronizer([$this->payload([])], lockFactory: new LockFactory($store))->sync()->skipped);
     }
 
     public function testUpsertsNew(): void
@@ -200,7 +217,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
 
         $ids = array_map(static fn (Notification $n): ?string => $n->getRemoteId(), $this->all());
         $this->assertSame(['mine', 'wide'], $ids);
-        $this->assertSame([(string) $mine], array_map(static fn (array $t): string => $t['tenant_id'], $this->requests[0]['tenants']));
+        $this->assertSame([(string) $mine], array_map(static fn (array $t): string => $t['tenant_id'], $this->requests[0]['tenants'] ?? []));
     }
 
     public function testTenantEntryDroppedWhenSingleTenant(): void
@@ -215,7 +232,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
             ])])->sync();
 
         $this->assertCount(0, $this->all());
-        $this->assertSame([], $this->requests[0]['tenants']);
+        $this->assertArrayNotHasKey('tenants', $this->requests[0]);
     }
 
     public function testFilterRejects(): void
@@ -272,8 +289,8 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
             ])], multiTenancy: true)->sync();
 
         $this->assertCount(2, $this->requests);
-        $this->assertCount(500, $this->requests[0]['tenants']);
-        $this->assertCount(1, $this->requests[1]['tenants']);
+        $this->assertCount(500, $this->requests[0]['tenants'] ?? []);
+        $this->assertCount(1, $this->requests[1]['tenants'] ?? []);
         $this->assertCount(1, $this->all());
     }
 
@@ -391,14 +408,14 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
      * @param list<array<string, mixed>|string> $responses payloads to sign, or raw bodies; one per request
      * @param list<RemoteNotificationFilterInterface> $filters
      */
-    private function synchronizer(array $responses, bool $multiTenancy = false, bool $enabled = true, array $filters = []): FeedSynchronizer
+    private function synchronizer(array $responses, bool $multiTenancy = false, bool $enabled = true, array $filters = [], ?LockFactory $lockFactory = null): FeedSynchronizer
     {
         $tokens = new TokenFactory();
         $calls = 0;
         $http = new MockHttpClient(function (string $method, string $url, array $options) use ($responses, $tokens, &$calls): MockResponse {
             $body = $options['body'];
             $this->assertIsString($body);
-            /** @var array{tenants: list<array{tenant_id: string}>} $request */
+            /** @var array{tenants?: list<array{tenant_id: string}>} $request */
             $request = json_decode($body, associative: true);
             $this->requests[] = $request;
             $response = $responses[$calls++];
@@ -414,6 +431,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
             $enabled,
             $multiTenancy,
             SyncTenant::class,
+            $lockFactory ?? new LockFactory(new InMemoryStore()),
         );
     }
 

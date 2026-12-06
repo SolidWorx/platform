@@ -78,12 +78,16 @@ final readonly class FeedClient
                 'app_id' => $this->appId,
                 'install_id' => $this->installId,
                 'facts' => (object) $installFacts,
-                'tenants' => array_map(static fn (array $t): array => [
-                    'tenant_id' => $t['tenant_id'],
-                    'facts' => (object) $t['facts'],
-                ], $tenants),
             ],
         ];
+
+        // Single-tenant installs send no tenants list at all.
+        if ($tenants !== []) {
+            $options['json']['tenants'] = array_map(static fn (array $t): array => [
+                'tenant_id' => $t['tenant_id'],
+                'facts' => (object) $t['facts'],
+            ], $tenants);
+        }
 
         try {
             $response = $this->httpClient->request('POST', rtrim($this->url, '/') . '/v1/feed', $options);
