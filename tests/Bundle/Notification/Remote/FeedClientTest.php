@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Remote\FeedClient;
 use SolidWorx\Platform\NotificationBundle\Remote\FeedException;
+use SolidWorx\Platform\NotificationBundle\Remote\FeedResponse;
 use SolidWorx\Platform\NotificationBundle\Remote\RemoteNotification;
 use SolidWorx\Platform\PlatformBundle\Security\SignedPayloadVerifier;
 use SolidWorx\Platform\Tests\Bundle\Licensing\TokenFactory;
@@ -170,10 +171,86 @@ final class FeedClientTest extends TestCase
         $client->fetch([], []);
     }
 
-    public function testOversizedBodyThrows(): void
+    public function testOversizedContentLengthHeaderThrows(): void
     {
-        $this->expectException(FeedException::class);
-        $this->client(str_repeat('a', 1048577))->fetch([], []);
+        $http = new MockHttpClient(new MockResponse(str_repeat('a', 1048577), [
+            'response_headers' => ['content-length: 1048577'],
+        ]));
+        $client = new FeedClient($http, new SignedPayloadVerifier($this->tokens->publicKeys()), 'https://feed.test', 'app', 'inst');
+
+        $this->assertTooLarge(static fn (): FeedResponse => $client->fetch([], []));
+    }
+
+    public function testOversizedValidTokenThrows(): void
+    {
+        $token = $this->token([
+            'padding' => str_repeat('a', 1048577),
+        ]);
+
+        $this->assertTooLarge(fn (): FeedResponse => $this->client($token)->fetch([], []));
+    }
+
+    public function testKindLongerThan64BecomesNullButEntryKept(): void
+    {
+        $response = $this->client($this->token([
+            'notifications' => [
+                $this->entry([
+                    'kind' => str_repeat('k', 65),
+                ]), $this->entry([
+                    'id' => 'b',
+                    'kind' => str_repeat('k', 64),
+                ])],
+        ]))->fetch([], []);
+
+        $this->assertCount(2, $response->notifications);
+        $this->assertNull($response->notifications[0]->kind);
+        $this->assertSame(str_repeat('k', 64), $response->notifications[1]->kind);
+    }
+
+    public function testNulBytesBlankTitleAndOutOfRangeTimestampsSkipped(): void
+    {
+        $response = $this->client($this->token([
+            'notifications' => [
+                $this->entry([
+                    'id' => "a\0b",
+                ]),
+                $this->entry([
+                    'id' => 't',
+                    'title' => "T\0",
+                ]),
+                $this->entry([
+                    'id' => 'b',
+                    'body' => "B\0",
+                ]),
+                $this->entry([
+                    'id' => 'blank',
+                    'title' => "  \n",
+                ]),
+                $this->entry([
+                    'id' => 'neg',
+                    'published_at' => -1,
+                ]),
+                $this->entry([
+                    'id' => 'far',
+                    'published_at' => 4102444801,
+                ]),
+                $this->entry([
+                    'id' => 'far-exp',
+                    'expires_at' => 9999999999999,
+                ]),
+                $this->entry([
+                    'id' => 'neg-exp',
+                    'expires_at' => -5,
+                ]),
+                $this->entry([
+                    'id' => 'edge',
+                    'published_at' => 0,
+                    'expires_at' => 4102444800,
+                ]),
+            ],
+        ]))->fetch([], []);
+
+        $this->assertSame(['edge'], array_map(static fn ($n): string => $n->id, $response->notifications));
     }
 
     public function testMalformedEntrySkippedOthersKept(): void
@@ -296,6 +373,19 @@ final class FeedClientTest extends TestCase
             'published_at' => 1764900000,
             'expires_at' => null,
         ];
+    }
+
+    /**
+     * @param callable(): FeedResponse $fetch
+     */
+    private function assertTooLarge(callable $fetch): void
+    {
+        try {
+            $fetch();
+            self::fail('Expected a FeedException.');
+        } catch (FeedException $e) {
+            $this->assertStringContainsString('too large', $e->getMessage());
+        }
     }
 
     private function body(): string
