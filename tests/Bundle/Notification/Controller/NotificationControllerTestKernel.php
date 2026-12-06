@@ -36,6 +36,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Uid\Ulid;
+use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use Webmozart\Assert\Assert;
 use function dirname;
@@ -67,6 +68,7 @@ final class NotificationControllerTestKernel extends Kernel
         yield new DoctrineBundle();
         yield new TwigBundle();
         yield new TwigExtraBundle();
+        yield new TwigComponentBundle();
     }
 
     #[Override]
@@ -155,10 +157,16 @@ final class NotificationControllerTestKernel extends Kernel
             'paths' => [
                 __DIR__ . '/templates' => null,
                 $projectDir . '/src/Bundle/Notification/Resources/views' => 'SolidWorxPlatformNotification',
+                $projectDir . '/src/Bundle/Ui/templates' => 'Ui',
             ],
             'globals' => [
                 'ui_layout_app' => 'layout.html.twig',
             ],
+        ]);
+
+        $container->extension('twig_component', [
+            'defaults' => [],
+            'anonymous_template_directory' => 'components',
         ]);
 
         $container->extension('doctrine', [

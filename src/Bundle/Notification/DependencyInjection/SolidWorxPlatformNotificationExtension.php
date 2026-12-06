@@ -81,6 +81,16 @@ final class SolidWorxPlatformNotificationExtension extends Extension implements 
             ],
         ]);
 
+        // `@Notification/slots/*` fill the Ui layouts' notification blocks; without this bundle the namespace is
+        // missing and the layouts' `include(..., ignore_missing = true)` renders nothing.
+        if ($container->hasExtension('twig')) {
+            $container->prependExtensionConfig('twig', [
+                'paths' => [
+                    __DIR__ . '/../Resources/views' => 'Notification',
+                ],
+            ]);
+        }
+
         $this->prependSanitizers($container);
     }
 
