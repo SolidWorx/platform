@@ -66,6 +66,13 @@ final class NotificationCenterTest extends NotificationOrmTestCase
         $this->assertNull($this->center(multiTenancy: false)->send(recipient: null, title: 'Hi', body: 'Body')->getTenantId());
     }
 
+    public function testSendIgnoresTenantWhenMultiTenancyOff(): void
+    {
+        $this->context->setTenant($this->ulid());
+
+        $this->assertNull($this->center(multiTenancy: false)->send(recipient: null, title: 'Hi', body: 'Body', tenant: $this->ulid())->getTenantId());
+    }
+
     public function testTitleTooLongThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
