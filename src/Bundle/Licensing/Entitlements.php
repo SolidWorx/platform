@@ -66,6 +66,14 @@ final class Entitlements implements ResetInterface
     }
 
     /**
+     * Whether a subject-scoped product (`<entitlement>@<subject>` in the token) is owned for this subject.
+     */
+    public function hasFor(string $entitlement, string $subject): bool
+    {
+        return $subject !== '' && $this->has($entitlement . '@' . $subject);
+    }
+
+    /**
      * Live key statuses for the billing screen (response is null when there are no keys or the service is down).
      *
      * @return array{response: ?LicenseResponse, pending: list<PendingPurchase>}
