@@ -35,13 +35,16 @@ use function str_contains;
  */
 abstract class NotificationOrmTestCase extends TestCase
 {
-    protected function createEntityManager(): EntityManagerInterface
+    /**
+     * @param list<string> $extraPaths additional entity directories to map
+     */
+    protected function createEntityManager(array $extraPaths = []): EntityManagerInterface
     {
         if (! Type::hasType(UlidType::NAME)) {
             Type::addType(UlidType::NAME, UlidType::class);
         }
 
-        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../../../src/Bundle/Notification/Entity'], isDevMode: true);
+        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../../../src/Bundle/Notification/Entity', ...$extraPaths], isDevMode: true);
         $config->enableNativeLazyObjects(nativeLazyObjects: true);
         $config->setNamingStrategy(new UnderscoreNamingStrategy());
 

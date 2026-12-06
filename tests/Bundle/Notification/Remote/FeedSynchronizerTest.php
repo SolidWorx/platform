@@ -1,0 +1,403 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidWorx Platform project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidWorx\Platform\Tests\Bundle\Notification\Remote;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Id\AssignedGenerator;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use PHPUnit\Framework\Attributes\CoversClass;
+use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
+use SolidWorx\Platform\NotificationBundle\Entity\Notification;
+use SolidWorx\Platform\NotificationBundle\Entity\SyncState;
+use SolidWorx\Platform\NotificationBundle\Enum\Level;
+use SolidWorx\Platform\NotificationBundle\Enum\Source;
+use SolidWorx\Platform\NotificationBundle\Fact\FactCollector;
+use SolidWorx\Platform\NotificationBundle\Remote\FeedClient;
+use SolidWorx\Platform\NotificationBundle\Remote\FeedSynchronizer;
+use SolidWorx\Platform\NotificationBundle\Remote\RemoteNotification;
+use SolidWorx\Platform\NotificationBundle\Remote\RemoteNotificationFilterInterface;
+use SolidWorx\Platform\PlatformBundle\Security\SignedPayloadVerifier;
+use SolidWorx\Platform\Tests\Bundle\Licensing\TokenFactory;
+use SolidWorx\Platform\Tests\Bundle\Notification\Fixtures\SyncTenant;
+use SolidWorx\Platform\Tests\Bundle\Notification\NotificationOrmTestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Throwable;
+use function array_map;
+use function json_decode;
+
+#[CoversClass(FeedSynchronizer::class)]
+final class FeedSynchronizerTest extends NotificationOrmTestCase
+{
+    private EntityManagerInterface $em;
+
+    /**
+     * @var list<array{tenants: list<array{tenant_id: string}>}>
+     */
+    private array $requests = [];
+
+    protected function setUp(): void
+    {
+        $this->em = $this->createEntityManager([__DIR__ . '/../Fixtures']);
+        $metadata = $this->em->getClassMetadata(SyncTenant::class);
+        $metadata->setIdGeneratorType(ClassMetadata::GENERATOR_TYPE_NONE);
+        $metadata->setIdGenerator(new AssignedGenerator());
+        $this->em->getConnection()->executeStatement('PRAGMA foreign_keys = ON');
+    }
+
+    public function testUpsertsNew(): void
+    {
+        $result = $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                        'kind' => 'upgrade',
+                    ])],
+            ])])->sync();
+
+        $this->assertSame(1, $result->upserted);
+        $all = $this->all();
+        $this->assertCount(1, $all);
+        $this->assertSame('a', $all[0]->getRemoteId());
+        $this->assertSame(Source::Remote, $all[0]->getSource());
+        $this->assertSame('upgrade', $all[0]->getKind());
+        $this->assertSame(1765000000, $this->em->find(SyncState::class, 'remote')?->getLastIssuedAt());
+    }
+
+    public function testUpdatesExisting(): void
+    {
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ])],
+            ])])->sync();
+        $this->synchronizer([
+            $this->payload([
+                'iat' => 1765000100,
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                        'title' => 'New',
+                        'level' => 'urgent',
+                    ])],
+            ])])->sync();
+
+        $all = $this->all();
+        $this->assertCount(1, $all);
+        $this->assertSame('New', $all[0]->getTitle());
+        $this->assertSame(Level::Urgent, $all[0]->getLevel());
+    }
+
+    public function testRevokedDeletedWithDismissals(): void
+    {
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ]), $this->entry([
+                        'id' => 'b',
+                    ])],
+            ])])->sync();
+        $a = $this->all()[0];
+        $this->em->persist(new Dismissal($a, $this->ulid()));
+        $this->em->flush();
+        $this->em->clear();
+
+        $result = $this->synchronizer([
+            $this->payload([
+                'iat' => 1765000100,
+                'revoked' => ['a'],
+            ])])->sync();
+
+        $this->assertSame(1, $result->revoked);
+        $remaining = $this->all();
+        $this->assertSame(['b'], array_map(static fn (Notification $n): ?string => $n->getRemoteId(), $remaining));
+        $this->assertSame(0, $this->rowCount('platform_notification_dismissal'));
+    }
+
+    public function testRevokedIsNotRecreatedFromSameFeed(): void
+    {
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ])],
+                'revoked' => ['a'],
+            ])])->sync();
+
+        $this->assertCount(0, $this->all());
+    }
+
+    public function testStaleIssuedAtIgnored(): void
+    {
+        $this->synchronizer([
+            $this->payload([
+                'iat' => 1765000100,
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ])],
+            ])])->sync();
+
+        foreach ([1765000100, 1765000000] as $iat) {
+            $result = $this->synchronizer([
+                $this->payload([
+                    'iat' => $iat,
+                    'notifications' => [
+                        $this->entry([
+                            'id' => 'b',
+                        ])],
+                    'revoked' => ['a'],
+                ])])->sync();
+            $this->assertNotNull($result->skipped);
+        }
+
+        $all = $this->all();
+        $this->assertSame(['a'], array_map(static fn (Notification $n): ?string => $n->getRemoteId(), $all));
+        $this->assertSame(1765000100, $this->em->find(SyncState::class, 'remote')?->getLastIssuedAt());
+    }
+
+    public function testForeignTenantDropped(): void
+    {
+        $mine = $this->ulid();
+        $this->em->persist(new SyncTenant($mine));
+        $this->em->flush();
+
+        $foreign = $this->ulid();
+
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'mine',
+                        'tenant_id' => (string) $mine,
+                    ]),
+                    $this->entry([
+                        'id' => 'foreign',
+                        'tenant_id' => (string) $foreign,
+                    ]),
+                    $this->entry([
+                        'id' => 'wide',
+                    ]),
+                ],
+            ])], multiTenancy: true)->sync();
+
+        $ids = array_map(static fn (Notification $n): ?string => $n->getRemoteId(), $this->all());
+        $this->assertSame(['mine', 'wide'], $ids);
+        $this->assertSame([(string) $mine], array_map(static fn (array $t): string => $t['tenant_id'], $this->requests[0]['tenants']));
+    }
+
+    public function testTenantEntryDroppedWhenSingleTenant(): void
+    {
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'x',
+                        'tenant_id' => (string) $this->ulid(),
+                    ])],
+            ])])->sync();
+
+        $this->assertCount(0, $this->all());
+        $this->assertSame([], $this->requests[0]['tenants']);
+    }
+
+    public function testFilterRejects(): void
+    {
+        $filter = new class() implements RemoteNotificationFilterInterface {
+            public function accepts(RemoteNotification $notification): bool
+            {
+                return $notification->kind !== 'upgrade';
+            }
+        };
+
+        $result = $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                        'kind' => 'upgrade',
+                    ]), $this->entry([
+                        'id' => 'b',
+                    ])],
+            ])], filters: [$filter])->sync();
+
+        $this->assertSame(1, $result->upserted);
+        $this->assertSame('b', $this->all()[0]->getRemoteId());
+    }
+
+    public function testDisabledDoesNothing(): void
+    {
+        $result = $this->synchronizer([], enabled: false)->sync();
+
+        $this->assertNotNull($result->skipped);
+        $this->assertSame([], $this->requests);
+    }
+
+    public function testBatchesOver500Tenants(): void
+    {
+        for ($i = 0; $i < 501; ++$i) {
+            $this->em->persist(new SyncTenant($this->ulid()));
+        }
+
+        $this->em->flush();
+
+        $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ])],
+            ]), $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'a',
+                    ])],
+            ])], multiTenancy: true)->sync();
+
+        $this->assertCount(2, $this->requests);
+        $this->assertCount(500, $this->requests[0]['tenants']);
+        $this->assertCount(1, $this->requests[1]['tenants']);
+        $this->assertCount(1, $this->all());
+    }
+
+    public function testFailedChunkChangesNothing(): void
+    {
+        for ($i = 0; $i < 501; ++$i) {
+            $this->em->persist(new SyncTenant($this->ulid()));
+        }
+
+        $this->em->flush();
+
+        $result = $this->synchronizer([$this->payload([
+            'notifications' => [
+                $this->entry([
+                    'id' => 'a',
+                ])],
+        ]), 'not a signed token'], multiTenancy: true)->sync();
+
+        $this->assertNotNull($result->skipped);
+        $this->assertCount(0, $this->all());
+        $this->assertNull($this->em->find(SyncState::class, 'remote'));
+    }
+
+    public function testDatabaseErrorRollsBackAndRethrows(): void
+    {
+        $this->em->getConnection()->executeStatement('DROP TABLE platform_notification_sync_state');
+
+        try {
+            $this->synchronizer([
+                $this->payload([
+                    'notifications' => [
+                        $this->entry([
+                            'id' => 'a',
+                        ])],
+                ])])->sync();
+            self::fail('Expected an exception.');
+        } catch (Throwable) {
+        }
+
+        $this->assertSame(0, $this->rowCount('platform_notification'));
+    }
+
+    private function rowCount(string $table): int
+    {
+        $count = $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM ' . $table);
+        $this->assertIsNumeric($count);
+
+        return (int) $count;
+    }
+
+    /**
+     * @return list<Notification>
+     */
+    private function all(): array
+    {
+        /** @var list<Notification> $all */
+        $all = $this->em->createQuery('SELECT n FROM ' . Notification::class . ' n ORDER BY n.remoteId')->getResult();
+
+        return $all;
+    }
+
+    /**
+     * @param list<array<string, mixed>|string> $responses payloads to sign, or raw bodies; one per request
+     * @param list<RemoteNotificationFilterInterface> $filters
+     */
+    private function synchronizer(array $responses, bool $multiTenancy = false, bool $enabled = true, array $filters = []): FeedSynchronizer
+    {
+        $tokens = new TokenFactory();
+        $calls = 0;
+        $http = new MockHttpClient(function (string $method, string $url, array $options) use ($responses, $tokens, &$calls): MockResponse {
+            $body = $options['body'];
+            $this->assertIsString($body);
+            /** @var array{tenants: list<array{tenant_id: string}>} $request */
+            $request = json_decode($body, associative: true);
+            $this->requests[] = $request;
+            $response = $responses[$calls++];
+
+            return new MockResponse(\is_string($response) ? $response : $tokens->sign($response, 'test'));
+        });
+
+        return new FeedSynchronizer(
+            $this->em,
+            new FactCollector([], []),
+            new FeedClient($http, new SignedPayloadVerifier($tokens->publicKeys()), 'https://feed.test/', 'app', 'inst'),
+            $filters,
+            $enabled,
+            $multiTenancy,
+            SyncTenant::class,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $override
+     *
+     * @return array<string, mixed>
+     */
+    private function payload(array $override): array
+    {
+        return $override + [
+            'app' => 'app',
+            'ins' => 'inst',
+            'iat' => 1765000000,
+            'notifications' => [],
+            'revoked' => [],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $override
+     *
+     * @return array<string, mixed>
+     */
+    private function entry(array $override): array
+    {
+        return $override + [
+            'id' => 'n1',
+            'level' => 'notice',
+            'audience' => 'all',
+            'tenant_id' => null,
+            'kind' => null,
+            'title' => 'Title',
+            'body' => 'Body',
+            'published_at' => 1764900000,
+            'expires_at' => null,
+        ];
+    }
+}
