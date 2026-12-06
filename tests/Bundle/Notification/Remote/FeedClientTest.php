@@ -112,6 +112,13 @@ final class FeedClientTest extends TestCase
         ], json_decode($this->body(), associative: true));
     }
 
+    public function testNoTenantsKeyWithoutTenants(): void
+    {
+        $this->client($this->token([]))->fetch([], []);
+
+        $this->assertArrayNotHasKey('tenants', (array) json_decode($this->body(), associative: true));
+    }
+
     public function testEmptyFactsEncodeAsObjects(): void
     {
         $this->client($this->token([]))->fetch([], []);
@@ -250,7 +257,7 @@ final class FeedClientTest extends TestCase
             ],
         ]))->fetch([], []);
 
-        $this->assertSame(['edge'], array_map(static fn ($n): string => $n->id, $response->notifications));
+        $this->assertSame(['edge'], array_map(static fn (RemoteNotification $n): string => $n->id, $response->notifications));
     }
 
     public function testMalformedEntrySkippedOthersKept(): void
@@ -383,8 +390,8 @@ final class FeedClientTest extends TestCase
         try {
             $fetch();
             self::fail('Expected a FeedException.');
-        } catch (FeedException $e) {
-            $this->assertStringContainsString('too large', $e->getMessage());
+        } catch (FeedException $feedException) {
+            $this->assertStringContainsString('too large', $feedException->getMessage());
         }
     }
 

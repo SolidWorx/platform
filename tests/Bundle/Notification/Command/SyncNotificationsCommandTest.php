@@ -26,6 +26,8 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 #[CoversClass(SyncNotificationsCommand::class)]
 final class SyncNotificationsCommandTest extends NotificationOrmTestCase
@@ -68,6 +70,7 @@ final class SyncNotificationsCommandTest extends NotificationOrmTestCase
             $enabled,
             multiTenancyEnabled: false,
             tenantClass: null,
+            lockFactory: new LockFactory(new InMemoryStore()),
         ));
         $output = new BufferedOutput();
         $command->setIo(new IO(new ArrayInput([]), $output));

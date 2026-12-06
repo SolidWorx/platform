@@ -73,6 +73,9 @@ final class NotificationRenderingTest extends KernelTestCase
         yield 'encoded javascript link' => [Source::Remote, '[x](jav&#x61;script:alert(1))', [], ['href', 'javascript:']];
         yield 'protocol-relative link' => [Source::Remote, '[x](//evil.com)', [], ['href']];
         yield 'protocol-relative link on app' => [Source::App, '[x](//evil.com)', [], ['href']];
+        yield 'backslash link on remote' => [Source::Remote, '[c](/\\evil.com)', [], ['href="/\\evil.com', 'href="//evil.com']];
+        yield 'backslash link on app' => [Source::App, '[c](/\\evil.com)', [], ['href="/\\evil.com', 'href="//evil.com']];
+        yield 'backslash raw anchor on app' => [Source::App, '<a href="/\\evil.com">c</a>', [], ['href="/\\evil.com', 'href="//evil.com']];
         yield 'userinfo host' => [Source::Remote, '[x](https://solidworx.co@evil.com)', [], ['href']];
         yield 'relative link on remote' => [Source::Remote, '[x](/invoices/1)', [], ['href']];
         yield 'style inside block' => [Source::Remote, '<div><style>body{}</style>kept</div>', ['kept'], ['<style', 'body{}', '<div']];
