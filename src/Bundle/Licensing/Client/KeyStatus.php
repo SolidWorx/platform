@@ -23,13 +23,15 @@ final readonly class KeyStatus
     /**
      * @param string|null $key       plaintext key, set by claim only
      * @param string      $keyPrefix empty for a malformed entry
-     * @param string      $status    active|inactive|invalid|activation_limit|wrong_app|revoked|unknown
+     * @param string      $status    active|inactive|invalid|activation_limit|wrong_app|revoked|retry_later|unknown
+     * @param string|null $subject   what a subject-scoped key is bound to; null for any other key
      */
     public function __construct(
         public ?string $key,
         public string $keyPrefix,
         public ?string $entitlement,
         public string $status,
+        public ?string $subject = null,
     ) {
     }
 }
