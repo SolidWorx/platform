@@ -12,6 +12,7 @@
         "doctrine/orm": "^2.15 || ^3.6",
         "endroid/qr-code": "^6.0",
         "knplabs/knp-menu-bundle": "^3.6",
+        "league/commonmark": "^2.10",
         "league/uri": "^7.8",
         "mattketmo/email-checker": "^3.0",
         "nesbot/carbon": "^3.9",
@@ -50,6 +51,7 @@
         "symfonycasts/verify-email-bundle": "^1.18",
         "twig/extra-bundle": "^3.21",
         "twig/html-extra": "^3.24",
+        "twig/markdown-extra": "^3.31",
         "twig/twig": "^3.13",
         "webmozart/assert": "^2.4"
     },
@@ -81,6 +83,7 @@
         "psr-4": {
             "SolidWorx\\Platform\\Component\\": "src/Component",
             "SolidWorx\\Platform\\LicensingBundle\\": "src/Bundle/Licensing",
+            "SolidWorx\\Platform\\NotificationBundle\\": "src/Bundle/Notification",
             "SolidWorx\\Platform\\PlatformBundle\\": "src/Bundle/Platform",
             "SolidWorx\\Platform\\SaasBundle\\": "src/Bundle/Saas",
             "SolidWorx\\Platform\\Test\\": "src/Test",
