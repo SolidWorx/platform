@@ -630,6 +630,38 @@ final class AddonsControllerTest extends TestCase
         self::assertEquals([new PendingPurchase('SESS1', 'CLAIMSECRET', 'template_modern', self::T, 'modern-1', '/settings#design')], $this->store->load()->pending);
     }
 
+    public function testBuySubjectProductWithMatchingPostedSubjectStartsCheckout(): void
+    {
+        $this->responses = [self::json([
+            'session_id' => 'SESS1',
+            'claim_secret' => 'CLAIMSECRET',
+            'checkout_url' => 'https://checkout.example.com/session/cks_1',
+        ], 201)];
+
+        $response = $this->controller(self::subject('modern-1'))->buy($this->post('/add-ons/template_modern/buy', [
+            'subject' => 'modern-1',
+        ]), 'template_modern');
+
+        self::assertSame('https://checkout.example.com/session/cks_1', self::target($response));
+        self::assertSame('modern-1', $this->requests[0]['body']['subject']);
+    }
+
+    public function testBuySubjectProductRefusedWhenThePostedSubjectIsNoLongerCurrent(): void
+    {
+        $response = $this->controller(self::subject('modern-2'))->buy($this->post('/add-ons/template_modern/buy', [
+            'subject' => 'modern-1',
+            'return_to' => '/settings#design',
+        ]), 'template_modern');
+
+        self::assertInstanceOf(FlashRedirectResponse::class, $response);
+        self::assertSame(['warning'], self::flashTypes($response));
+        self::assertSame(['flash.subject_changed'], array_column($response->getFlashes(), 'message'));
+        self::assertSame('/settings#design', self::target($response));
+        self::assertSame([], $this->requests);
+        $this->store->reset();
+        self::assertSame([], $this->store->load()->pending);
+    }
+
     public function testBuySubjectProductWithoutSubject404(): void
     {
         $this->expectException(NotFoundHttpException::class);
@@ -686,6 +718,34 @@ final class AddonsControllerTest extends TestCase
             self::assertNull($this->store->load()->pending[0]->returnTo, $bad);
             $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([]));
         }
+    }
+
+    public function testRejectedReturnToRedirectsToTheIndex(): void
+    {
+        foreach (['//evil.com', '/\\evil', 'https://evil.com'] as $bad) {
+            $this->responses = [new MockResponse('{"error":"provider_error"}', [
+                'http_code' => 502,
+            ])];
+
+            $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy', [
+                'return_to' => $bad,
+            ]), 'remove_branding');
+
+            self::assertSame('/add-ons', self::target($response), $bad);
+        }
+    }
+
+    public function testEncodedSlashesInReturnToStayASameOriginPath(): void
+    {
+        $this->responses = [new MockResponse('{"error":"provider_error"}', [
+            'http_code' => 502,
+        ])];
+
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy', [
+            'return_to' => '/%2F%2Fevil',
+        ]), 'remove_branding');
+
+        self::assertSame('/%2F%2Fevil', self::target($response));
     }
 
     public function testIndexListsSubjectKeysAsOtherKeys(): void

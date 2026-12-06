@@ -163,6 +163,11 @@ final class AddonsController extends BaseController
             if ($subject === null || $subject === '') {
                 throw $this->createNotFoundException();
             }
+
+            // The page named another subject (switched in another tab since): the key would bind to the wrong one.
+            if ($request->getPayload()->has('subject') && $request->getPayload()->getString('subject') !== $subject) {
+                return $this->back(Flash::Warning, 'flash.subject_changed', $returnTo);
+            }
         }
 
         if (! $this->refresher->hasRoomForKey()) {
