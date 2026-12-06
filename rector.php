@@ -11,6 +11,7 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
+use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Class_\RemoveRefactorDuplicatedNodeInstanceCheckRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
@@ -89,4 +90,7 @@ return RectorConfig::configure()
          * the service definition will break.
          */
         ServiceArgsToServiceNamedArgRector::class,
+
+        // Keep #[SensitiveParameter] on the token argument.
+        ArgumentAdderRector::class => [__DIR__ . '/src/Bundle/Platform/Security/EmailVerification/VerifiedUserChecker.php'],
     ]);
