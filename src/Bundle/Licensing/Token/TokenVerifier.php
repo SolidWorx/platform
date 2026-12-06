@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\LicensingBundle\Token;
 
 use Psr\Clock\ClockInterface;
 use ReflectionFunction;
+use SolidWorx\Platform\PlatformBundle\Security\SignedPayloadVerifier;
 use Throwable;
 
 /**
@@ -22,15 +23,18 @@ use Throwable;
  */
 final readonly class TokenVerifier
 {
+    private SignedPayloadVerifier $signedPayloadVerifier;
+
     /**
      * @param array<string, string> $publicKeys kid => standard base64 public key
      */
     public function __construct(
-        private array $publicKeys,
+        array $publicKeys,
         private string $appId,
         private string $installId,
         private ClockInterface $clock,
     ) {
+        $this->signedPayloadVerifier = new SignedPayloadVerifier($publicKeys);
     }
 
     /**
@@ -39,7 +43,7 @@ final readonly class TokenVerifier
     public function verify(string $token): ?Claims
     {
         // The native verifier (when the host's PHP build provides one) does the signature + install checks.
-        $payload = $this->hasNativeVerifier() ? $this->verifyNatively($token) : $this->verifySignature($token);
+        $payload = $this->hasNativeVerifier() ? $this->verifyNatively($token) : $this->signedPayloadVerifier->verify($token);
 
         if (! is_array($payload)) {
             return null;
@@ -89,40 +93,5 @@ final readonly class TokenVerifier
         } catch (Throwable) {
             return null;
         }
-    }
-
-    /**
-     * @return array<mixed>|null
-     */
-    private function verifySignature(string $token): ?array
-    {
-        $parts = explode('.', $token);
-        if (count($parts) !== 4 || $parts[0] !== 'v1' || ! isset($this->publicKeys[$parts[1]])) {
-            return null;
-        }
-
-        $sig = $this->decode($parts[3]);
-        $pub = base64_decode($this->publicKeys[$parts[1]], strict: true);
-        if (
-            $sig === null
-            || $pub === false
-            || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES
-            || strlen($pub) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
-            || ! sodium_crypto_sign_verify_detached($sig, "{$parts[0]}.{$parts[1]}.{$parts[2]}", $pub)
-        ) {
-            return null;
-        }
-
-        $json = $this->decode($parts[2]);
-        $claims = $json === null ? null : json_decode($json, associative: true);
-
-        return is_array($claims) ? $claims : null;
-    }
-
-    private function decode(string $b64url): ?string
-    {
-        $decoded = base64_decode(strtr($b64url, '-_', '+/'), strict: true);
-
-        return $decoded === false ? null : $decoded;
     }
 }
