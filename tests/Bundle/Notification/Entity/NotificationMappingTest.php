@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\Notification\Entity;
 
 use Carbon\CarbonImmutable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\Enum\Audience;
@@ -21,6 +22,8 @@ use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Enum\Source;
 use SolidWorx\Platform\Tests\Bundle\Notification\NotificationOrmTestCase;
 
+#[CoversClass(Notification::class)]
+#[CoversClass(Dismissal::class)]
 final class NotificationMappingTest extends NotificationOrmTestCase
 {
     public function testPersistsAndReloadsEveryField(): void
