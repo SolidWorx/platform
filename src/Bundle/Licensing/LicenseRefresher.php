@@ -52,7 +52,7 @@ use function trim;
  */
 final readonly class LicenseRefresher
 {
-    private const int MAX_KEYS = 20;
+    private const int MAX_KEYS = 100;
 
     private const int NOT_PAID_TTL = 7 * 86400;
 
@@ -64,7 +64,7 @@ final readonly class LicenseRefresher
     /**
      * Statuses under which a restored key is worth keeping.
      */
-    private const array ACCEPTED = ['active', 'inactive', 'activation_limit'];
+    private const array ACCEPTED = ['active', 'inactive', 'activation_limit', 'retry_later'];
 
     public function __construct(
         private LicenseStore $store,
@@ -74,6 +74,7 @@ final readonly class LicenseRefresher
         private RequestContext $requestContext,
         private string $appName,
         private LoggerInterface $logger = new NullLogger(),
+        private ?SubjectResolver $subjects = null,
     ) {
     }
 
@@ -93,6 +94,11 @@ final readonly class LicenseRefresher
         } catch (ProviderError) {
             return null;
         }
+    }
+
+    public function hasRoomForKey(): bool
+    {
+        return count($this->normalise($this->store->load()->keys)) < self::MAX_KEYS;
     }
 
     public function claim(PendingPurchase $pending): ?LicenseResponse
@@ -155,12 +161,12 @@ final readonly class LicenseRefresher
             throw new InvalidRequest('License key is empty.');
         }
 
-        if (count($existing) >= self::MAX_KEYS) {
+        if (! $this->hasRoomForKey()) {
             throw new InvalidRequest(sprintf('At most %d license keys can be stored.', self::MAX_KEYS));
         }
 
         $keys = $this->normalise([...$existing, $key]);
-        $response = $this->send($keys, $existing, 5.0, $key);
+        $response = $this->send($keys, $existing, 5.0, $key, $this->subjects?->current());
         $status = $response->keys[(int) array_search($key, $keys, strict: true)]->status ?? 'invalid';
 
         if (! in_array($status, self::ACCEPTED, strict: true)) {
@@ -217,9 +223,9 @@ final readonly class LicenseRefresher
      * @param list<string> $keys  normalised, as sent
      * @param list<string> $basis normalised stored keys the request was built from
      */
-    private function send(#[SensitiveParameter] array $keys, array $basis, float $timeout, #[SensitiveParameter] ?string $newKey = null): LicenseResponse
+    private function send(#[SensitiveParameter] array $keys, array $basis, float $timeout, #[SensitiveParameter] ?string $newKey = null, ?string $subject = null): LicenseResponse
     {
-        $response = $this->client->verify($keys, $this->name(), $timeout);
+        $response = $this->client->verify($keys, $this->name(), $timeout, $subject);
 
         // keys[] follows the order of the keys sent.
         $drop = [];
@@ -280,7 +286,7 @@ final readonly class LicenseRefresher
     }
 
     /**
-     * Trimmed, non-blank, unique, at most 20 (the spec's limit).
+     * Trimmed, non-blank, unique, at most 100 (the spec's limit).
      *
      * @param list<string> $keys
      *

@@ -25,6 +25,7 @@ use SolidWorx\Platform\LicensingBundle\Scheduler\RefreshLicensesTask;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\LicensingBundle\SubjectResolver;
 use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
 use Symfony\Component\Clock\MockClock;
@@ -248,16 +249,16 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame(['K1'], $this->store->load()->keys);
     }
 
-    public function testVerifySendsAtMost20Keys(): void
+    public function testVerifySendsAtMost100Keys(): void
     {
-        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 22)));
-        $this->respond($this->license('T2', array_fill(0, 20, 'active')));
+        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 102)));
+        $this->respond($this->license('T2', array_fill(0, 100, 'active')));
 
         $this->refresher()->verify();
 
         $sent = $this->requests[0]['body']['license_keys'];
         self::assertIsArray($sent);
-        self::assertCount(20, $sent);
+        self::assertCount(100, $sent);
     }
 
     public function testVerifyNameIsAppNameWithoutHost(): void
@@ -353,9 +354,60 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame($this->tok('T2'), $this->store->load()->token);
     }
 
-    public function testAddKeyRefusedAt20Keys(): void
+    public function testHasRoomForKey(): void
     {
-        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 20)));
+        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 99)));
+        self::assertTrue($this->refresher()->hasRoomForKey());
+
+        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 100)));
+        self::assertFalse($this->refresher()->hasRoomForKey());
+    }
+
+    public function testAddKeySendsCurrentSubject(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond($this->license('T2', ['active', 'active']));
+
+        $this->refresher(subjects: self::subject('A'))->addKey('K-NEW');
+
+        self::assertSame('A', $this->requests[0]['body']['subject']);
+    }
+
+    public function testScheduledVerifySendsNoSubject(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond($this->license('T2', ['active']));
+
+        $this->refresher(subjects: self::subject('A'))->verify();
+
+        self::assertArrayNotHasKey('subject', $this->requests[0]['body']);
+    }
+
+    public function testAddKeyKeepsRetryLaterKey(): void
+    {
+        $this->seed(keys: ['K1']);
+        $this->respond($this->license('T2', ['active', 'retry_later']));
+
+        $this->refresher()->addKey('K-NEW');
+
+        $this->store->reset();
+        self::assertSame(['K1', 'K-NEW'], $this->store->load()->keys);
+    }
+
+    public function testScheduledVerifyKeepsRetryLaterKey(): void
+    {
+        $this->seed(keys: ['K1', 'K2']);
+        $this->respond($this->license('T2', ['active', 'retry_later']));
+
+        $this->refresher()->verify();
+
+        $this->store->reset();
+        self::assertSame(['K1', 'K2'], $this->store->load()->keys);
+    }
+
+    public function testAddKeyRefusedAtHundred(): void
+    {
+        $this->seed(keys: array_map(static fn (int $i): string => 'K' . $i, range(1, 100)));
 
         $this->expectException(InvalidRequest::class);
 
@@ -422,7 +474,22 @@ final class LicenseRefresherTest extends TestCase
         self::assertSame([], $this->store->load()->pending);
     }
 
-    private function refresher(?RequestContext $context = null): LicenseRefresher
+    private static function subject(?string $subject): SubjectResolver
+    {
+        return new class($subject) implements SubjectResolver {
+            public function __construct(
+                private readonly ?string $subject
+            ) {
+            }
+
+            public function current(): ?string
+            {
+                return $this->subject;
+            }
+        };
+    }
+
+    private function refresher(?RequestContext $context = null, ?SubjectResolver $subjects = null): LicenseRefresher
     {
         $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             $body = json_decode(is_string($options['body'] ?? null) ? $options['body'] : '[]', true, flags: JSON_THROW_ON_ERROR);
@@ -444,6 +511,7 @@ final class LicenseRefresherTest extends TestCase
             $context ?? new RequestContext(host: 'invoices.acme.test'),
             'App',
             new NullLogger(),
+            $subjects,
         );
     }
 

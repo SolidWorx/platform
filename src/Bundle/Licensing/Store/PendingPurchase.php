@@ -23,6 +23,8 @@ final readonly class PendingPurchase
         public string $claimSecret,
         public string $entitlement,
         public int $createdAt,
+        public ?string $subject = null,
+        public ?string $returnTo = null,
     ) {
     }
 }

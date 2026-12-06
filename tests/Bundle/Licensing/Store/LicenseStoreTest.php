@@ -68,6 +68,33 @@ final class LicenseStoreTest extends TestCase
         self::assertEquals([$pending], $state->pending);
     }
 
+    public function testPendingSubjectAndReturnToRoundTrip(): void
+    {
+        $pending = new PendingPurchase('cs_1', 'secret', 'template_pack', 1700000000, 'tpl-1', '/templates/tpl-1');
+
+        $this->store()->update(static fn (LicenseState $s): LicenseState => $s->withPending([$pending]));
+
+        self::assertEquals([$pending], $this->store()->load()->pending);
+    }
+
+    public function testOldPendingEntryWithoutSubjectDecodesWithNulls(): void
+    {
+        $vault = new SodiumVault($this->dir);
+        $vault->generateKeys();
+        $vault->seal('SOLIDWORX_LICENSING_PENDING', '[{"sessionId":"cs_1","claimSecret":"s","entitlement":"e","createdAt":1700000000}]');
+
+        self::assertEquals([new PendingPurchase('cs_1', 's', 'e', 1700000000)], $this->store()->load()->pending);
+    }
+
+    public function testPendingEntryWithWrongSubjectTypeIsCorrupt(): void
+    {
+        $vault = new SodiumVault($this->dir);
+        $vault->generateKeys();
+        $vault->seal('SOLIDWORX_LICENSING_PENDING', '[{"sessionId":"cs_1","claimSecret":"s","entitlement":"e","createdAt":1700000000,"subject":5}]');
+
+        self::assertSame([], $this->store()->load()->pending);
+    }
+
     public function testSecondStoreInstanceSeesWriteAfterReset(): void
     {
         $a = $this->store();

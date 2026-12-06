@@ -149,7 +149,15 @@ final class LicenseStore implements ResetInterface
                 break;
             }
 
-            $pending[] = new PendingPurchase($item['sessionId'], $item['claimSecret'], $item['entitlement'], $item['createdAt']);
+            // Absent in entries written before these fields existed.
+            $subject = $item['subject'] ?? null;
+            $returnTo = $item['returnTo'] ?? null;
+            if (($subject !== null && ! is_string($subject)) || ($returnTo !== null && ! is_string($returnTo))) {
+                $pending = $this->corrupt(self::PENDING);
+                break;
+            }
+
+            $pending[] = new PendingPurchase($item['sessionId'], $item['claimSecret'], $item['entitlement'], $item['createdAt'], $subject, $returnTo);
         }
 
         $token = $raw[self::TOKEN];
@@ -170,6 +178,8 @@ final class LicenseStore implements ResetInterface
                 'claimSecret' => $p->claimSecret,
                 'entitlement' => $p->entitlement,
                 'createdAt' => $p->createdAt,
+                'subject' => $p->subject,
+                'returnTo' => $p->returnTo,
             ], $state->pending), JSON_THROW_ON_ERROR),
         ];
     }
