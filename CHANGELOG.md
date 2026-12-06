@@ -11,6 +11,10 @@
   tenant's data key. `--if-missing` makes key generation safe to run on every boot, and refuses
   to replace a lost key while data keys wrapped by it exist. `ColumnEncrypter` encrypts existing
   plaintext in a migration. See the Encrypted columns docs.
+- `NotificationBundle`: a per-user, tenant-aware in-app notification center with a navbar bell,
+  notice cards, urgent banners and a history page, a `NotificationCenter::send()` API for apps, and
+  a daily pull of a signed remote feed from SolidWorx, targeted by anonymous install facts. See the
+  Notifications docs for setup (routes import, scheduler worker, `notification:` config).
 - `ResetPasswordMailer`: send the password reset email from code other than the form, so
   non-form callers (an API, a console command) send exactly the same email.
 - `platform.multi_tenancy.tenant_column` (`name`, `nullable`): the join column of every tenant-aware
