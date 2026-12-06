@@ -36,6 +36,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Routing\RequestContext;
 use function array_fill;
+use function array_fill_keys;
 use function array_map;
 use function array_shift;
 use function array_values;
@@ -193,7 +194,7 @@ final class LicenseRefresherTest extends TestCase
     {
         $pending = $this->pending('cs_1', self::T);
         $this->seed(token: 'T1', pending: [$pending]);
-        $this->respond($this->license('FORGED', ['active'], withKeys: ['K-NEW'], sign: false));
+        $this->respond($this->license('FORGED', ['active'], withKeys: ['K-NEW'], sign: false), self::providerError());
 
         self::assertNotNull($this->refresher()->claim($pending));
 
@@ -276,14 +277,66 @@ final class LicenseRefresherTest extends TestCase
         $pending = $this->pending('cs_1', self::T);
         $other = $this->pending('cs_2', self::T);
         $this->seed(keys: ['K1'], pending: [$pending, $other]);
-        $this->respond($this->license('T2', ['active'], withKeys: ['K-NEW']));
+        $this->respond($this->license('T2', ['active'], withKeys: ['K-NEW']), $this->license('T3', ['active', 'active']));
 
         self::assertNotNull($this->refresher()->claim($pending));
 
         $this->store->reset();
         self::assertSame(['K1', 'K-NEW'], $this->store->load()->keys);
-        self::assertSame($this->tok('T2'), $this->store->load()->token);
+        self::assertSame(['K1', 'K-NEW'], $this->requests[1]['body']['license_keys']);
+        self::assertSame($this->tok('T3'), $this->store->load()->token);
         self::assertEquals([$other], $this->store->load()->pending);
+    }
+
+    public function testClaimKeepsTheOtherKeysGrantsThroughAFullVerify(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $this->seed(keys: ['K-X'], token: $this->tok('T1', ['x']), pending: [$pending]);
+        // The claim token covers only the purchased key; the verify that follows covers every stored key.
+        $this->respond(
+            $this->license('T2', ['active'], withKeys: ['K-Y'], ent: ['y']),
+            $this->license('T3', ['active', 'active'], ent: ['x', 'y']),
+        );
+
+        self::assertNotNull($this->refresher()->claim($pending));
+
+        $this->store->reset();
+        self::assertSame(['K-X', 'K-Y'], $this->requests[1]['body']['license_keys']);
+        self::assertSame([
+            'x' => true,
+            'y' => true,
+        ], $this->grants());
+    }
+
+    public function testClaimKeepsTheStoredTokenWhenTheFullVerifyFails(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $this->seed(keys: ['K-X'], token: $this->tok('T1', ['x']), pending: [$pending]);
+        $this->respond($this->license('T2', ['active'], withKeys: ['K-Y'], ent: ['y']), self::providerError());
+
+        self::assertNotNull($this->refresher()->claim($pending));
+
+        $this->store->reset();
+        self::assertSame(['K-X', 'K-Y'], $this->store->load()->keys);
+        // Y arrives with the next scheduled verify; X must not be lost meanwhile.
+        self::assertSame([
+            'x' => true,
+            'y' => false,
+        ], $this->grants());
+    }
+
+    public function testClaimStoresTheClaimTokenWhenNoneIsStoredAndTheFullVerifyFails(): void
+    {
+        $pending = $this->pending('cs_1', self::T);
+        $this->seed(pending: [$pending]);
+        $this->respond($this->license('T2', ['active'], withKeys: ['K-Y'], ent: ['y']), new MockResponse('{"error":"invalid_request"}', [
+            'http_code' => 400,
+        ]));
+
+        self::assertNotNull($this->refresher()->claim($pending));
+
+        $this->store->reset();
+        self::assertSame($this->tok('T2', ['y']), $this->store->load()->token);
     }
 
     public function testClaimNotFoundDropsPending(): void
@@ -463,14 +516,16 @@ final class LicenseRefresherTest extends TestCase
     {
         $pending = $this->pending('cs_1', self::T);
         $this->seed(pending: [$pending]);
-        $this->respond($this->license('T2', ['active'], withKeys: ['K-NEW']), $this->license('T3', ['active']));
+        // claim() verifies every stored key itself, then the task verifies again.
+        $this->respond($this->license('T2', ['active'], withKeys: ['K-NEW']), $this->license('T3', ['active']), $this->license('T4', ['active']));
 
         (new RefreshLicensesTask($this->refresher(), new NullLogger()))();
 
         self::assertStringEndsWith('/v1/checkouts/cs_1/claim', $this->requests[0]['url']);
         self::assertStringEndsWith('/v1/licenses/verify', $this->requests[1]['url']);
+        self::assertStringEndsWith('/v1/licenses/verify', $this->requests[2]['url']);
         $this->store->reset();
-        self::assertSame($this->tok('T3'), $this->store->load()->token);
+        self::assertSame($this->tok('T4'), $this->store->load()->token);
         self::assertSame([], $this->store->load()->pending);
     }
 
@@ -534,6 +589,26 @@ final class LicenseRefresherTest extends TestCase
         return new PendingPurchase($sessionId, 'secret', 'remove_branding', $createdAt);
     }
 
+    /**
+     * @return array{x: bool, y: bool} whether the stored token grants each
+     */
+    private function grants(): array
+    {
+        $claims = new TokenVerifier($this->tokens->publicKeys(), 'solidinvoice', 'install-1', new MockClock('@' . self::T))->verify((string) $this->store->load()->token);
+
+        return [
+            'x' => $claims?->grants('x', self::T) ?? false,
+            'y' => $claims?->grants('y', self::T) ?? false,
+        ];
+    }
+
+    private static function providerError(): MockResponse
+    {
+        return new MockResponse('{"error":"provider_error"}', [
+            'http_code' => 502,
+        ]);
+    }
+
     private static function notPaid(): MockResponse
     {
         return new MockResponse('{"error":"not_paid"}', [
@@ -544,8 +619,9 @@ final class LicenseRefresherTest extends TestCase
     /**
      * @param list<string> $statuses
      * @param list<string> $withKeys plaintext keys, as claim returns them
+     * @param list<string> $ent      entitlements the signed token grants
      */
-    private function license(string $token, array $statuses, array $withKeys = [], bool $sign = true): MockResponse
+    private function license(string $token, array $statuses, array $withKeys = [], bool $sign = true, array $ent = []): MockResponse
     {
         $keys = [];
         foreach ($statuses as $i => $status) {
@@ -557,7 +633,7 @@ final class LicenseRefresherTest extends TestCase
         }
 
         return new MockResponse(json_encode([
-            'token' => $sign ? $this->tok($token) : $token,
+            'token' => $sign ? $this->tok($token, $ent) : $token,
             'entitlements' => [],
             'keys' => $keys,
         ], JSON_THROW_ON_ERROR));
@@ -566,12 +642,17 @@ final class LicenseRefresherTest extends TestCase
     /**
      * A token that verifies, told apart by its label (Ed25519 signatures are deterministic).
      */
-    private function tok(string $label): string
+    /**
+     * @param list<string> $ent
+     */
+    private function tok(string $label, array $ent = []): string
     {
         return $this->tokens->sign([
             'app' => 'solidinvoice',
             'ins' => 'install-1',
-            'ent' => [],
+            'ent' => array_fill_keys($ent, [
+                'until' => null,
+            ]),
             'iat' => self::T,
             'rfa' => self::T + 86400,
             'exp' => self::T + 604800,
