@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\NotificationBundle\DependencyInjection;
 
 use Override;
+use SolidWorx\Platform\NotificationBundle\Remote\PublicKeys;
 use SolidWorx\Platform\NotificationBundle\SolidWorxPlatformNotificationBundle;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
@@ -50,6 +51,8 @@ final class SolidWorxPlatformNotificationExtension extends Extension implements 
         foreach ($config['remote'] as $key => $value) {
             $container->setParameter($prefix . 'remote.' . $key, $value);
         }
+
+        $container->getDefinition($prefix . 'payload_verifier')->setArgument('$publicKeys', $config['remote']['public_keys'] ?? PublicKeys::LIVE);
     }
 
     #[Override]
