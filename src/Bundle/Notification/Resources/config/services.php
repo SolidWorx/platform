@@ -30,7 +30,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services
         ->load(SolidWorxPlatformNotificationBundle::NAMESPACE . '\\', dirname(__DIR__, 2))
-        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Entity,Remote/PublicKeys.php,Remote/FeedException.php,Remote/FeedResponse.php,Remote/RemoteNotification.php}');
+        ->exclude(dirname(__DIR__, 2) . '/{DependencyInjection,Resources,Entity,Remote/PublicKeys.php,Remote/FeedException.php,Remote/FeedResponse.php,Remote/SyncResult.php,Scheduler/SyncRemoteNotifications.php,Remote/RemoteNotification.php}');
 
     $services->set('solidworx_platform.notification.payload_verifier', SignedPayloadVerifier::class)
         // The extension sets $publicKeys from remote.public_keys, falling back to PublicKeys::LIVE.
