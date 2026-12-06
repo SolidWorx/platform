@@ -16,8 +16,10 @@ namespace SolidWorx\Platform\Tests\Bundle\Notification\Twig;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Override;
 use SolidWorx\Platform\NotificationBundle\DependencyInjection\SolidWorxPlatformNotificationExtension;
+use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -45,6 +47,7 @@ final class NotificationRenderingTestKernel extends Kernel
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
+        yield new SecurityBundle();
         yield new DoctrineBundle();
         yield new TwigBundle();
         yield new TwigExtraBundle();
@@ -93,5 +96,17 @@ final class NotificationRenderingTestKernel extends Kernel
             ],
             'orm' => [],
         ]);
+
+        // The controllers and Twig runtime need these; PlatformBundle provides them in an app.
+        $container->extension('security', [
+            'firewalls' => [
+                'main' => [
+                    'security' => false,
+                ],
+            ],
+        ]);
+        $container->services()
+            ->set(TenantContext::class)
+            ->autowire();
     }
 }
