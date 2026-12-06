@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\Notification\Repository;
 
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
@@ -25,6 +26,8 @@ use SolidWorx\Platform\NotificationBundle\Enum\Source;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
 use SolidWorx\Platform\Tests\Bundle\Notification\NotificationOrmTestCase;
 use Symfony\Component\Uid\Ulid;
+use function date_default_timezone_get;
+use function date_default_timezone_set;
 
 #[CoversClass(NotificationRepository::class)]
 final class NotificationRepositoryTest extends NotificationOrmTestCase
@@ -120,6 +123,27 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
         $this->assertSame(0, $this->repository->countActive($user, tenantId: null, now: $this->now));
         $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, page: 1));
+    }
+
+    public function testJoinCutoffIsTimezoneCorrect(): void
+    {
+        $original = date_default_timezone_get();
+        date_default_timezone_set('America/New_York');
+
+        try {
+            $user = $this->createUser('2026-06-01 12:00:00');
+            $joined = $user->getId()->getDateTime();
+            // Stored as local wall-clock time, like NotificationCenter does with the clock.
+            $local = static fn (string $modify): DateTimeImmutable => DateTimeImmutable::createFromInterface($joined)->modify($modify)->setTimezone(new DateTimeZone('America/New_York'));
+            $this->add(title: 'after', publishedAt: $local('+1 hour'));
+            $this->add(title: 'before', publishedAt: $local('-1 hour'));
+
+            $active = $this->repository->findActive($user, tenantId: null, now: CarbonImmutable::parse('2026-12-01'));
+            $this->assertCount(1, $active);
+            $this->assertSame('after', $active[0]->getTitle());
+        } finally {
+            date_default_timezone_set($original);
+        }
     }
 
     public function testFindVisibleReturnsNullForOtherTenant(): void
