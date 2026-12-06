@@ -32,6 +32,7 @@ use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\LicensingBundle\SubjectResolver;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
@@ -54,6 +55,7 @@ use function in_array;
 use function max;
 use function number_format;
 use function preg_match;
+use function str_contains;
 use function str_starts_with;
 use function strlen;
 use function trim;
@@ -97,6 +99,7 @@ final class AddonsController extends BaseController
         private readonly ClockInterface $clock,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger = new NullLogger(),
+        private readonly ?SubjectResolver $subjects = null,
     ) {
     }
 
@@ -111,6 +114,11 @@ final class AddonsController extends BaseController
         $items = [];
         $entitlements = [];
         foreach ($this->products->all() as $product) {
+            // Bought from the app's own pages, not here: their keys show under "other keys" (with Remove).
+            if ($product->isSubjectScoped()) {
+                continue;
+            }
+
             $entitlements[] = $product->entitlement;
             $own = array_values(array_filter($keys, static fn (KeyStatus $k): bool => $k->entitlement === $product->entitlement));
             $offers = $catalog === null ? null : array_values(array_filter($catalog, static fn (ProductOffer $o): bool => $o->entitlement === $product->entitlement));
@@ -147,6 +155,19 @@ final class AddonsController extends BaseController
         }
 
         $product = $this->products->get($entitlement) ?? throw $this->createNotFoundException();
+        $returnTo = $this->localPath($request->getPayload()->getString('return_to'));
+
+        $subject = null;
+        if ($product->isSubjectScoped()) {
+            $subject = $this->subjects?->current();
+            if ($subject === null || $subject === '') {
+                throw $this->createNotFoundException();
+            }
+        }
+
+        if (! $this->refresher->hasRoomForKey()) {
+            return $this->back(Flash::Error, 'flash.too_many_keys', $returnTo);
+        }
 
         // Which of the entitlement's products (e.g. monthly or yearly). The service rejects one it doesn't sell.
         $offer = $request->getPayload()->getString('product');
@@ -157,17 +178,18 @@ final class AddonsController extends BaseController
                 preg_match('/^[A-Za-z0-9_-]{1,64}$/', $offer) === 1 ? $offer : null,
                 $this->getUser()?->getEmail(),
                 $this->generateUrl(self::RETURN, [], UrlGeneratorInterface::ABSOLUTE_URL),
+                $subject,
             );
         } catch (LicensingException $licensingException) {
-            return $this->failed($licensingException);
+            return $this->failed($licensingException, $returnTo);
         }
 
-        $pending = new PendingPurchase($checkout->sessionId, $checkout->claimSecret, $product->entitlement, $this->clock->now()->getTimestamp());
+        $pending = new PendingPurchase($checkout->sessionId, $checkout->claimSecret, $product->entitlement, $this->clock->now()->getTimestamp(), $subject, $returnTo);
 
         try {
             $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([...$s->pending, $pending]));
         } catch (Throwable $throwable) {
-            return $this->storeFailed($throwable);
+            return $this->storeFailed($throwable, $returnTo);
         }
 
         return new ExternalRedirect($checkout->checkoutUrl);
@@ -190,18 +212,18 @@ final class AddonsController extends BaseController
         try {
             $response = $this->refresher->claim($pending);
         } catch (LicensingException $licensingException) {
-            return $this->failed($licensingException);
+            return $this->failed($licensingException, $pending->returnTo);
         } catch (Throwable $throwable) {
-            return $this->storeFailed($throwable);
+            return $this->storeFailed($throwable, $pending->returnTo);
         }
 
         if ($response instanceof LicenseResponse) {
-            return $this->back(Flash::Success, 'flash.activated');
+            return $this->back(Flash::Success, 'flash.activated', $pending->returnTo);
         }
 
         // claim() dropped it: the service does not know this purchase.
         if (! $this->findPending($sessionId) instanceof PendingPurchase) {
-            return $this->back(Flash::Error, 'flash.purchase_not_found');
+            return $this->back(Flash::Error, 'flash.purchase_not_found', $pending->returnTo);
         }
 
         return $this->render('@SolidWorxPlatformLicensing/addons/activating.html.twig', [
@@ -383,27 +405,35 @@ final class AddonsController extends BaseController
         return $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->getPayload()->getString('_token'));
     }
 
-    private function failed(LicensingException $e): RedirectResponse
+    private function failed(LicensingException $e, ?string $target = null): RedirectResponse
     {
-        return $this->back(Flash::Error, $e instanceof ProviderError ? 'flash.unavailable' : 'flash.try_again');
+        return $this->back(Flash::Error, $e instanceof ProviderError ? 'flash.unavailable' : 'flash.try_again', $target);
     }
 
     /**
      * A store write failed (vault, lock): nothing licensing-specific to tell the user.
      */
-    private function storeFailed(Throwable $e): RedirectResponse
+    private function storeFailed(Throwable $e, ?string $target = null): RedirectResponse
     {
         // Only the class: a vault message may name a path, and nothing here should carry a key.
         $this->logger->error('Saving the license state failed: {class}', [
             'class' => $e::class,
         ]);
 
-        return $this->back(Flash::Error, 'flash.try_again');
+        return $this->back(Flash::Error, 'flash.try_again', $target);
     }
 
-    private function back(Flash $type, string $message): RedirectResponse
+    /**
+     * Only a local path, so a posted `return_to` cannot be an open redirect.
+     */
+    private function localPath(string $path): ?string
     {
-        return new RedirectResponse($this->generateUrl(self::INDEX))
+        return str_starts_with($path, '/') && ! str_starts_with($path, '//') && ! str_contains($path, '\\') && preg_match('/[[:cntrl:]]/', $path) !== 1 ? $path : null;
+    }
+
+    private function back(Flash $type, string $message, ?string $target = null): RedirectResponse
+    {
+        return new RedirectResponse($target ?? $this->generateUrl(self::INDEX))
             ->withFlash($type, $this->translator->trans($message, domain: 'licensing'));
     }
 }

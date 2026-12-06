@@ -55,6 +55,7 @@ flash:
     key_invalid: That license key could not be added. Check the key, or remove an unused key first (at most 20 can be stored).
     unavailable: The licensing service is unavailable right now. Please try again in a few minutes.
     try_again: Something went wrong. Please try again.
+    too_many_keys: This installation already stores the maximum number of license keys. Remove an unused key first.
     restore:
         active: The license key has been restored and is active.
         inactive: The license key has been added, but its subscription is not active.

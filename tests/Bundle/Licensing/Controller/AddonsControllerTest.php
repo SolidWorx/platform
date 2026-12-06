@@ -26,6 +26,7 @@ use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseState;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
 use SolidWorx\Platform\LicensingBundle\Store\PendingPurchase;
+use SolidWorx\Platform\LicensingBundle\SubjectResolver;
 use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse as FlashRedirectResponse;
 use SolidWorx\Platform\Tests\Bundle\Licensing\TokenFactory;
@@ -73,6 +74,7 @@ use function is_string;
 use function json_decode;
 use function json_encode;
 use function preg_match;
+use function range;
 use function str_ends_with;
 use function str_repeat;
 use function sys_get_temp_dir;
@@ -609,7 +611,111 @@ final class AddonsControllerTest extends TestCase
         self::assertSame([], $this->store->load()->keys);
     }
 
-    private function controller(): AddonsController
+    public function testBuySubjectProductPassesSubject(): void
+    {
+        $this->responses = [self::json([
+            'session_id' => 'SESS1',
+            'claim_secret' => 'CLAIMSECRET',
+            'checkout_url' => 'https://checkout.example.com/session/cks_1',
+        ], 201)];
+
+        $this->controller(self::subject('modern-1'))->buy($this->post('/add-ons/template_modern/buy', [
+            'return_to' => '/settings#design',
+        ]), 'template_modern');
+
+        self::assertSame('modern-1', $this->requests[0]['body']['subject']);
+
+        $this->store->reset();
+        self::assertEquals([new PendingPurchase('SESS1', 'CLAIMSECRET', 'template_modern', self::T, 'modern-1', '/settings#design')], $this->store->load()->pending);
+    }
+
+    public function testBuySubjectProductWithoutSubject404(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->controller(self::subject(null))->buy($this->post('/add-ons/template_modern/buy'), 'template_modern');
+    }
+
+    public function testBuySubjectProductWithoutResolver404(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->controller()->buy($this->post('/add-ons/template_modern/buy'), 'template_modern');
+    }
+
+    public function testBuyRefusedAtKeyLimit(): void
+    {
+        $keys = array_map(static fn (int $i): string => 'KEY-' . str_repeat('X', 6) . $i, range(1, 100));
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys($keys));
+
+        $response = $this->controller()->buy($this->post('/add-ons/remove_branding/buy'), 'remove_branding');
+
+        self::assertSame(['error'], self::flashTypes($response));
+        self::assertSame([], $this->requests);
+    }
+
+    public function testReturnRedirectsToStoredTarget(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([
+            new PendingPurchase('SESS1', 'CLAIMSECRET', 'remove_branding', self::T, null, '/settings#design'),
+        ]));
+        $this->responses = [$this->license(self::KEY)];
+
+        $response = $this->controller()->return(Request::create('/add-ons/return?licensing_session=SESS1'));
+
+        self::assertSame(['success'], self::flashTypes($response));
+        self::assertSame('/settings#design', self::target($response));
+    }
+
+    public function testReturnToRejectsExternal(): void
+    {
+        foreach (['//evil.example', 'https://evil.example', '/ok\\evil', "/ok\nevil"] as $bad) {
+            $this->requests = [];
+            $this->responses = [self::json([
+                'session_id' => 'SESS1',
+                'claim_secret' => 'CLAIMSECRET',
+                'checkout_url' => 'https://checkout.example.com/session/cks_1',
+            ], 201)];
+
+            $this->controller()->buy($this->post('/add-ons/remove_branding/buy', [
+                'return_to' => $bad,
+            ]), 'remove_branding');
+
+            $this->store->reset();
+            self::assertNull($this->store->load()->pending[0]->returnTo, $bad);
+            $this->store->update(static fn (LicenseState $s): LicenseState => $s->withPending([]));
+        }
+    }
+
+    public function testIndexListsSubjectKeysAsOtherKeys(): void
+    {
+        $this->store->update(static fn (LicenseState $s): LicenseState => $s->withKeys([self::KEY]));
+        $this->responses = [$this->license(null, 'active', 'template_modern')];
+
+        $content = (string) $this->controller(self::subject('modern-1'))->index()->getContent();
+
+        self::assertStringContainsString('addons.other.title', $content);
+        self::assertStringContainsString('action="/add-ons/SI-7Q2M-/remove"', $content);
+        self::assertStringNotContainsString('licensing.product.template_modern.label', $content);
+        self::assertStringNotContainsString('/add-ons/template_modern/buy', $content);
+    }
+
+    private static function subject(?string $subject): SubjectResolver
+    {
+        return new readonly class($subject) implements SubjectResolver {
+            public function __construct(
+                private ?string $subject
+            ) {
+            }
+
+            public function current(): ?string
+            {
+                return $this->subject;
+            }
+        };
+    }
+
+    private function controller(?SubjectResolver $subjects = null): AddonsController
     {
         $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             if ($method === 'GET' && str_ends_with($url, '/v1/apps/solidinvoice/products')) {
@@ -634,9 +740,10 @@ final class AddonsControllerTest extends TestCase
         $entitlements = new Entitlements($this->store, $refresher, $verifier, $this->clock, new ArrayAdapter());
         $products = new ProductRegistry([
             new Product('remove_branding', 'branding', 'install', 'licensing.product.remove_branding.label', 'licensing.product.remove_branding.description'),
+            new Product('template_modern', 'modern', 'subject', 'licensing.product.template_modern.label', 'licensing.product.template_modern.description'),
         ]);
 
-        $controller = new AddonsController($products, new ProductCatalog($client, $this->cache), $entitlements, $refresher, $this->store, $client, $this->clock, new IdentityTranslator());
+        $controller = new AddonsController($products, new ProductCatalog($client, $this->cache), $entitlements, $refresher, $this->store, $client, $this->clock, new IdentityTranslator(), subjects: $subjects);
         $controller->setContainer($this->container());
 
         return $controller;
