@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidWorx Platform project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidWorx\Platform\Tests\Bundle\Notification\DependencyInjection;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use SolidWorx\Platform\NotificationBundle\DependencyInjection\SolidWorxPlatformNotificationExtension;
+use SolidWorx\Platform\NotificationBundle\SolidWorxPlatformNotificationBundle;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+
+#[CoversClass(SolidWorxPlatformNotificationExtension::class)]
+final class SolidWorxPlatformNotificationExtensionTest extends TestCase
+{
+    public function testSetsParameters(): void
+    {
+        $container = new ContainerBuilder();
+        new SolidWorxPlatformNotificationExtension([
+            'allowed_link_hosts' => ['example.com'],
+            'remote' => [
+                'enabled' => true,
+                'url' => 'https://n.example.com',
+                'app_id' => 'app',
+                'install_id' => 'inst',
+                'app_version' => '2.0',
+                'deployment' => 'bare',
+                'public_keys' => [
+                    'k1' => 'abc',
+                ],
+            ],
+        ])->load([], $container);
+
+        $p = 'solidworx_platform.notification.';
+        self::assertSame(['example.com'], $container->getParameter($p . 'allowed_link_hosts'));
+        self::assertTrue($container->getParameter($p . 'remote.enabled'));
+        self::assertSame('https://n.example.com', $container->getParameter($p . 'remote.url'));
+        self::assertSame('app', $container->getParameter($p . 'remote.app_id'));
+        self::assertSame('inst', $container->getParameter($p . 'remote.install_id'));
+        self::assertSame('2.0', $container->getParameter($p . 'remote.app_version'));
+        self::assertSame('bare', $container->getParameter($p . 'remote.deployment'));
+        self::assertSame([
+            'k1' => 'abc',
+        ], $container->getParameter($p . 'remote.public_keys'));
+    }
+
+    public function testDefaultsWhenRemoteDisabled(): void
+    {
+        $container = new ContainerBuilder();
+        new SolidWorxPlatformNotificationExtension([])->load([], $container);
+
+        self::assertFalse($container->getParameter('solidworx_platform.notification.remote.enabled'));
+        self::assertNull($container->getParameter('solidworx_platform.notification.remote.deployment'));
+        self::assertNull($container->getParameter('solidworx_platform.notification.remote.public_keys'));
+    }
+
+    public function testPrependsDoctrineMapping(): void
+    {
+        $container = new ContainerBuilder();
+        $container->registerExtension(new class() extends Extension {
+            public function load(array $configs, ContainerBuilder $container): void
+            {
+            }
+
+            public function getAlias(): string
+            {
+                return 'doctrine';
+            }
+        });
+
+        new SolidWorxPlatformNotificationExtension([])->prepend($container);
+
+        /** @var array{orm: array{mappings: array{notification: array{type: string, is_bundle: bool, prefix: string, alias: string, dir: string}}}} $doctrine */
+        $doctrine = $container->getExtensionConfig('doctrine')[0];
+        $mapping = $doctrine['orm']['mappings']['notification'];
+        self::assertSame('attribute', $mapping['type']);
+        self::assertFalse($mapping['is_bundle']);
+        self::assertSame(SolidWorxPlatformNotificationBundle::NAMESPACE . '\\Entity', $mapping['prefix']);
+        self::assertSame('Notification', $mapping['alias']);
+        self::assertDirectoryExists($mapping['dir']);
+    }
+}
