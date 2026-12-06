@@ -112,6 +112,9 @@ final class SolidWorxPlatformNotificationExtension extends Extension implements 
                 'code' => [],
                 'a' => ['href'],
             ],
+            // Unsupported markdown output loses its tags but keeps its text; anything else (script, style, img, ...)
+            // is dropped with its contents.
+            'block_elements' => ['pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr', 'span'],
             'allowed_link_schemes' => ['https'],
             'allowed_link_hosts' => $hosts,
             'force_attributes' => [
@@ -128,6 +131,8 @@ final class SolidWorxPlatformNotificationExtension extends Extension implements 
                     'platform.notification' => $sanitizer,
                     'platform.notification_app' => [
                         'allowed_link_hosts' => [...$hosts, ...$this->appHosts($container)],
+                        // App bodies may link inside the app with "/invoices/123"; remote bodies stay absolute https.
+                        'allow_relative_links' => true,
                     ] + $sanitizer,
                 ],
             ],

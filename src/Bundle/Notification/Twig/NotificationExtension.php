@@ -48,7 +48,10 @@ final class NotificationExtension extends AbstractExtension
 
         return $twig->getExtension(HtmlSanitizerExtension::class)->sanitize(
             $html,
-            $notification->getSource() === Source::Remote ? 'platform.notification' : 'platform.notification_app',
+            match ($notification->getSource()) {
+                Source::App => 'platform.notification_app',
+                Source::Remote => 'platform.notification',
+            },
         );
     }
 }
