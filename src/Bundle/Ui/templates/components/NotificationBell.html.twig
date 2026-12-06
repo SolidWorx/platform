@@ -16,8 +16,10 @@
      data-controller="notification"
      data-notification-count-value="{{ count }}"
      data-action="submit->notification#dismiss notification:dismissed@window->notification#forget">
-    <button type="button" class="nav-link px-0" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{{ 'Show notifications'|trans }}">
+    {# No aria-label: it would hide the badge's unread count from screen readers. #}
+    <button type="button" class="nav-link px-0" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
         {{ ux_icon('tabler:bell', {class: 'icon'}) }}
+        <span class="visually-hidden">{{ 'Show notifications'|trans }}</span>
         {% if count > 0 %}
             <span class="badge bg-red badge-notification" data-notification-target="badge">{{ count }}<span class="visually-hidden"> {{ 'unread notifications'|trans }}</span></span>
         {% endif %}
@@ -27,9 +29,9 @@
             <div class="card-header">
                 <h3 class="card-title">{{ 'Notifications'|trans }}</h3>
             </div>
-            {% if items is empty %}
-                <div class="card-body text-secondary">{{ 'No new notifications'|trans }}</div>
-            {% else %}
+            {# Shown by the controller too, once the last item is dismissed. #}
+            <div class="card-body text-secondary" data-notification-target="empty"{% if items is not empty %} hidden{% endif %}>{{ 'No new notifications'|trans }}</div>
+            {% if items is not empty %}
                 <div class="list-group list-group-flush">
                     {% for item in items %}
                         <twig:Ui:NotificationItem
