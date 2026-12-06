@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\LicensingBundle;
 
 /**
- * Tells the bundle which subject (e.g. a template) subject-scoped products are bound to right now.
+ * Tells the bundle which subject (what a licence is bound to, e.g. a company or workspace) subject-scoped products
+ * are bought for right now. The product itself (e.g. a template) is the entitlement, not the subject.
  */
 interface SubjectResolver
 {

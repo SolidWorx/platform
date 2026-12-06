@@ -55,7 +55,7 @@ final class LicensingConfiguration implements PlatformConfigurationInterface
                         ->end()
                         ->children()
                             ->scalarNode('feature')->defaultNull()->info('The feature unlocked by this entitlement (required when scope is install)')->end()
-                            ->enumNode('scope')->values(['install', 'subject'])->defaultValue('install')->info('What the entitlement is bound to: the install, or a subject such as a template')->end()
+                            ->enumNode('scope')->values(['install', 'subject'])->defaultValue('install')->info('What the entitlement is bound to: the install, or a subject such as a company or workspace')->end()
                             ->scalarNode('label')->defaultValue('')->end()
                             ->scalarNode('description')->defaultValue('')->end()
                         ->end()
