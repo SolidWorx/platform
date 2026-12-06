@@ -19,6 +19,7 @@ use SolidWorx\Platform\LicensingBundle\ProductCatalog;
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
 use SolidWorx\Platform\LicensingBundle\SolidWorxPlatformLicensingBundle;
 use SolidWorx\Platform\LicensingBundle\Store\LicenseStore;
+use SolidWorx\Platform\LicensingBundle\SubjectResolver;
 use SolidWorx\Platform\LicensingBundle\Token\PublicKeys;
 use SolidWorx\Platform\LicensingBundle\Token\TokenVerifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -70,7 +71,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services->set(LicenseRefresher::class)
         ->arg('$requestContext', service('router.request_context'))
-        ->arg('$appName', param('solidworx_platform.app.name'));
+        ->arg('$appName', param('solidworx_platform.app.name'))
+        ->arg('$subjects', service(SubjectResolver::class)->nullOnInvalid());
 
     // ResetInterface is autoconfigured onto kernel.reset (per-request decision memo).
     $services->set(Entitlements::class)
