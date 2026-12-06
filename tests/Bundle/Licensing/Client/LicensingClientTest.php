@@ -129,6 +129,61 @@ final class LicensingClientTest extends TestCase
         self::assertNull($response->keys[0]->entitlement);
     }
 
+    public function testSubjectIsSentOnlyWhenNonEmpty(): void
+    {
+        $verify = self::json([
+            'token' => 't',
+            'entitlements' => [],
+            'keys' => [],
+        ]);
+        $checkout = self::json([
+            'session_id' => 'S',
+            'claim_secret' => 'C',
+            'checkout_url' => 'https://pay.test/x',
+        ]);
+        $client = $this->client(new MockResponse($checkout), new MockResponse($checkout), new MockResponse($checkout), new MockResponse($verify), new MockResponse($verify), new MockResponse($verify));
+
+        $client->startCheckout('e', null, null, 'https://app.test/r', 'tpl-1');
+        $client->startCheckout('e', null, null, 'https://app.test/r', '');
+        $client->startCheckout('e', null, null, 'https://app.test/r');
+        $client->verify(['K1'], null, subject: 'tpl-1');
+        $client->verify(['K1'], null, subject: '');
+        $client->verify(['K1'], null);
+
+        self::assertSame('tpl-1', $this->requests[0]['body']['subject']);
+        self::assertArrayNotHasKey('subject', $this->requests[1]['body']);
+        self::assertArrayNotHasKey('subject', $this->requests[2]['body']);
+        self::assertSame('tpl-1', $this->requests[3]['body']['subject']);
+        self::assertArrayNotHasKey('subject', $this->requests[4]['body']);
+        self::assertArrayNotHasKey('subject', $this->requests[5]['body']);
+    }
+
+    public function testKeySubjectIsParsedWhenPresent(): void
+    {
+        $client = $this->client(new MockResponse(self::json([
+            'token' => 't',
+            'entitlements' => [],
+            'keys' => [
+                [
+                    'key_prefix' => 'A-',
+                    'status' => 'active',
+                    'entitlement' => 'e',
+                    'subject' => 'A',
+                ],
+                [
+                    'key_prefix' => 'B-',
+                    'status' => 'active',
+                    'entitlement' => 'e',
+                ],
+            ],
+        ])));
+
+        $response = $client->verify(['K1', 'K2'], null);
+
+        self::assertSame('A', $response->keys[0]->subject);
+        self::assertNull($response->keys[1]->subject);
+    }
+
     public function testVerifyPassesTimeout(): void
     {
         $client = $this->client(new MockResponse(self::json([

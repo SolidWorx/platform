@@ -95,7 +95,7 @@ final readonly class LicensingClient
         return $offers;
     }
 
-    public function startCheckout(string $entitlement, ?string $product, ?string $email, string $returnUrl): CheckoutSession
+    public function startCheckout(string $entitlement, ?string $product, ?string $email, string $returnUrl, ?string $subject = null): CheckoutSession
     {
         $data = $this->post('/v1/checkouts', [
             'app_id' => $this->appId,
@@ -104,6 +104,7 @@ final readonly class LicensingClient
             'product' => $product,
             'email' => $email,
             'return_url' => $returnUrl,
+            'subject' => $subject === '' ? null : $subject,
         ]);
 
         return new CheckoutSession(
@@ -127,7 +128,7 @@ final readonly class LicensingClient
     /**
      * @param list<string> $keys
      */
-    public function verify(#[SensitiveParameter] array $keys, ?string $name, float $timeout = self::TIMEOUT): LicenseResponse
+    public function verify(#[SensitiveParameter] array $keys, ?string $name, float $timeout = self::TIMEOUT, ?string $subject = null): LicenseResponse
     {
         $body = [
             'app_id' => $this->appId,
@@ -137,6 +138,10 @@ final readonly class LicensingClient
 
         if ($name !== null) {
             $body['name'] = $name;
+        }
+
+        if ($subject !== null && $subject !== '') {
+            $body['subject'] = $subject;
         }
 
         return $this->licenseResponse($this->post('/v1/licenses/verify', $body, $timeout));
@@ -286,7 +291,7 @@ final readonly class LicensingClient
             $status = is_string($key['status'] ?? null) && $key['status'] !== '' ? $key['status'] : null;
 
             $statuses[] = is_string($prefix) && $prefix !== '' && $status !== null
-                ? new KeyStatus($plaintext, $prefix, is_string($key['entitlement'] ?? null) ? $key['entitlement'] : null, $status)
+                ? new KeyStatus($plaintext, $prefix, is_string($key['entitlement'] ?? null) ? $key['entitlement'] : null, $status, is_string($key['subject'] ?? null) ? $key['subject'] : null)
                 : new KeyStatus($plaintext, '', entitlement: null, status: $status ?? KeyStatus::UNKNOWN);
         }
 

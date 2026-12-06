@@ -74,4 +74,12 @@ final readonly class ProductCatalog
 
         return $offers === null ? null : array_values(array_filter($offers, static fn (ProductOffer $o): bool => $o->entitlement === $entitlement));
     }
+
+    /**
+     * The first offer for an entitlement; null when there is none or the service can't be reached.
+     */
+    public function offerFor(string $entitlement): ?ProductOffer
+    {
+        return $this->offersFor($entitlement)[0] ?? null;
+    }
 }
