@@ -49,12 +49,17 @@ final class NotificationComponentsTest extends KernelTestCase
         $bell = $crawler->filter('[data-controller="notification"]');
         self::assertCount(1, $bell);
         self::assertSame('3', $bell->attr('data-notification-count-value'));
-        self::assertSame('Show notifications', $crawler->filter('button[data-bs-toggle="dropdown"]')->attr('aria-label'));
+        // Visually-hidden text, not aria-label, which would hide the badge's unread count from screen readers.
+        $button = $crawler->filter('button[data-bs-toggle="dropdown"]');
+        self::assertNull($button->attr('aria-label'));
+        self::assertSame('Show notifications', $button->filter('.visually-hidden')->first()->text());
 
         $badge = $crawler->filter('[data-notification-target="badge"]');
         self::assertCount(1, $badge);
         self::assertStringStartsWith('3', $badge->text());
         self::assertCount(1, $badge->filter('.visually-hidden'));
+
+        self::assertNotNull($crawler->filter('[data-notification-target="empty"]')->attr('hidden'));
 
         $items = $crawler->filter('[data-notification-target="item"]');
         self::assertCount(2, $items);
@@ -81,6 +86,10 @@ final class NotificationComponentsTest extends KernelTestCase
         self::assertCount(1, $crawler->filter('[data-controller="notification"]'));
         self::assertCount(0, $crawler->filter('[data-notification-target="badge"]'));
         self::assertCount(0, $crawler->filter('.badge'));
+        // The same empty state the controller reveals after the last dismiss.
+        $empty = $crawler->filter('[data-notification-target="empty"]');
+        self::assertNull($empty->attr('hidden'));
+        self::assertSame('No new notifications', $empty->text());
     }
 
     public function testTitlesAreEscaped(): void

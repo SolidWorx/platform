@@ -94,6 +94,13 @@ final class NotificationLayoutTest extends KernelTestCase
         self::assertCount(4, $bell->filter('[data-notification-target="item"]'));
         self::assertSame('/notifications', $bell->filter('a[href="/notifications"]')->attr('href'));
 
+        if ($page === '@LayoutTest/app_page.html.twig') {
+            // The top navbar is hidden on phones in the sidebar layout; the sidebar's mobile nav has its own bell.
+            $mobileBell = $crawler->filter('aside .navbar-nav.d-lg-none [data-controller="notification"]');
+            self::assertCount(1, $mobileBell);
+            self::assertStringStartsWith('4', $mobileBell->filter('[data-notification-target="badge"]')->text());
+        }
+
         // The banner sits at the top of the page body, before the content; only the newest urgent one.
         $banner = $crawler->filter('.page-body .alert-danger');
         self::assertCount(1, $banner);
@@ -116,7 +123,7 @@ final class NotificationLayoutTest extends KernelTestCase
 
         $crawler = new Crawler($this->render('@LayoutTest/app_page.html.twig'));
 
-        self::assertCount(1, $crawler->filter('[data-controller="notification"]'), 'The bell is always there for a signed-in user.');
+        self::assertCount(1, $crawler->filter('header.navbar [data-controller="notification"]'), 'The bell is always there for a signed-in user.');
         self::assertCount(0, $crawler->filter('[data-notification-target="badge"]'));
         self::assertCount(0, $crawler->filter('.alert-danger, .toast'));
     }

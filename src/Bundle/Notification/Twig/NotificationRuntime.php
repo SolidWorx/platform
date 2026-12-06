@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\NotificationBundle\Twig;
 
 use DateTimeImmutable;
+use Override;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
@@ -22,28 +23,53 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\Service\ResetInterface;
 use Twig\Extension\RuntimeExtensionInterface;
+use Webmozart\Assert\Assert;
+use function implode;
 
 /**
  * The bell, card and banner data for the signed-in user in the current tenant. Anonymous pages get nothing.
+ *
+ * Results are memoised per user, tenant and arguments: a page renders the bell twice (navbar and mobile sidebar),
+ * and each query should still run once. Reset between requests in long-running workers.
  */
-final readonly class NotificationRuntime implements RuntimeExtensionInterface
+final class NotificationRuntime implements RuntimeExtensionInterface, ResetInterface
 {
+    /**
+     * @var array<string, int|list<Notification>>
+     */
+    private array $memo = [];
+
     public function __construct(
-        private NotificationRepository $repository,
-        private Security $security,
-        private TenantContext $tenantContext,
-        private ClockInterface $clock,
+        private readonly NotificationRepository $repository,
+        private readonly Security $security,
+        private readonly TenantContext $tenantContext,
+        private readonly ClockInterface $clock,
         #[Autowire(param: 'solidworx_platform.notification.remote.install_id')]
-        private ?string $installId,
+        private readonly ?string $installId,
     ) {
+    }
+
+    #[Override]
+    public function reset(): void
+    {
+        $this->memo = [];
     }
 
     public function count(): int
     {
         $user = $this->user();
 
-        return $user instanceof UserInterface ? $this->repository->countActive($user, $this->tenantContext->getTenantId(), $this->now()) : 0;
+        if (! $user instanceof UserInterface) {
+            return 0;
+        }
+
+        $tenantId = $this->tenantContext->getTenantId();
+        $count = $this->memo[$this->key($user, 'count')] ??= $this->repository->countActive($user, $tenantId, $this->now());
+        Assert::integer($count);
+
+        return $count;
     }
 
     /**
@@ -57,7 +83,12 @@ final readonly class NotificationRuntime implements RuntimeExtensionInterface
             return [];
         }
 
-        return $this->repository->findActive($user, $this->tenantContext->getTenantId(), $this->now(), $level === null ? null : Level::from($level), $limit);
+        $levelCase = $level === null ? null : Level::from($level);
+        $tenantId = $this->tenantContext->getTenantId();
+        $notifications = $this->memo[$this->key($user, 'list', $level ?? '', (string) $limit)] ??= $this->repository->findActive($user, $tenantId, $this->now(), $levelCase, $limit);
+        Assert::isList($notifications);
+
+        return $notifications;
     }
 
     /**
@@ -70,6 +101,11 @@ final readonly class NotificationRuntime implements RuntimeExtensionInterface
         }
 
         return $this->tenantContext->getTenantId()?->toString() ?? $this->installId ?? '';
+    }
+
+    private function key(UserInterface $user, string ...$parts): string
+    {
+        return implode('|', [$user->getUserIdentifier(), $this->tenantContext->getTenantId()?->toString() ?? '', ...$parts]);
     }
 
     private function user(): ?UserInterface
