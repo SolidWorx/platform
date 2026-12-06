@@ -73,6 +73,11 @@ class NotificationCenter
             throw new MissingTenantException();
         }
 
+        // With multi-tenancy off, notifications are never tenant-scoped.
+        if (! $this->multiTenancyEnabled) {
+            $tenantId = null;
+        }
+
         $now = DateTimeImmutable::createFromInterface($this->clock->now());
 
         $notification = new Notification(

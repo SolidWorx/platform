@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\NotificationBundle\Repository;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
@@ -27,6 +28,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Ulid;
 use function array_filter;
 use function array_values;
+use function date_default_timezone_get;
 use function max;
 
 /**
@@ -121,7 +123,7 @@ class NotificationRepository extends EntityRepository
             ->andWhere('n.publishedAt >= :joined')
             ->andWhere(\sprintf('NOT EXISTS (%s)', $dismissed))
             ->setParameter('now', $now, 'datetime_immutable')
-            ->setParameter('joined', DateTimeImmutable::createFromInterface($user->getId()->getDateTime()), 'datetime_immutable');
+            ->setParameter('joined', DateTimeImmutable::createFromInterface($user->getId()->getDateTime())->setTimezone(new DateTimeZone(date_default_timezone_get())), 'datetime_immutable');
     }
 
     /**
