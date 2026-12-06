@@ -16,6 +16,8 @@ namespace SolidWorx\Platform\Tests\Bundle\Notification\DependencyInjection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\NotificationBundle\DependencyInjection\SolidWorxPlatformNotificationExtension;
+use SolidWorx\Platform\NotificationBundle\Remote\FeedClient;
+use SolidWorx\Platform\NotificationBundle\Remote\PublicKeys;
 use SolidWorx\Platform\NotificationBundle\SolidWorxPlatformNotificationBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -42,16 +44,19 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
         ])->load([], $container);
 
         $p = 'solidworx_platform.notification.';
-        self::assertSame(['example.com'], $container->getParameter($p . 'allowed_link_hosts'));
-        self::assertTrue($container->getParameter($p . 'remote.enabled'));
-        self::assertSame('https://n.example.com', $container->getParameter($p . 'remote.url'));
-        self::assertSame('app', $container->getParameter($p . 'remote.app_id'));
-        self::assertSame('inst', $container->getParameter($p . 'remote.install_id'));
-        self::assertSame('2.0', $container->getParameter($p . 'remote.app_version'));
-        self::assertSame('bare', $container->getParameter($p . 'remote.deployment'));
-        self::assertSame([
+        $this->assertSame(['example.com'], $container->getParameter($p . 'allowed_link_hosts'));
+        $this->assertTrue($container->getParameter($p . 'remote.enabled'));
+        $this->assertSame('https://n.example.com', $container->getParameter($p . 'remote.url'));
+        $this->assertSame('app', $container->getParameter($p . 'remote.app_id'));
+        $this->assertSame('inst', $container->getParameter($p . 'remote.install_id'));
+        $this->assertSame('2.0', $container->getParameter($p . 'remote.app_version'));
+        $this->assertSame('bare', $container->getParameter($p . 'remote.deployment'));
+        $this->assertSame([
             'k1' => 'abc',
         ], $container->getParameter($p . 'remote.public_keys'));
+        $this->assertSame([
+            'k1' => 'abc',
+        ], $container->getDefinition($p . 'payload_verifier')->getArgument('$publicKeys'));
     }
 
     public function testDefaultsWhenRemoteDisabled(): void
@@ -59,9 +64,11 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
         $container = new ContainerBuilder();
         new SolidWorxPlatformNotificationExtension([])->load([], $container);
 
-        self::assertFalse($container->getParameter('solidworx_platform.notification.remote.enabled'));
-        self::assertNull($container->getParameter('solidworx_platform.notification.remote.deployment'));
-        self::assertNull($container->getParameter('solidworx_platform.notification.remote.public_keys'));
+        $this->assertFalse($container->getParameter('solidworx_platform.notification.remote.enabled'));
+        $this->assertNull($container->getParameter('solidworx_platform.notification.remote.deployment'));
+        $this->assertNull($container->getParameter('solidworx_platform.notification.remote.public_keys'));
+        $this->assertSame(PublicKeys::LIVE, $container->getDefinition('solidworx_platform.notification.payload_verifier')->getArgument('$publicKeys'));
+        $this->assertTrue($container->getDefinition(FeedClient::class)->isLazy());
     }
 
     public function testPrependsDoctrineMapping(): void
@@ -83,10 +90,10 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
         /** @var array{orm: array{mappings: array{notification: array{type: string, is_bundle: bool, prefix: string, alias: string, dir: string}}}} $doctrine */
         $doctrine = $container->getExtensionConfig('doctrine')[0];
         $mapping = $doctrine['orm']['mappings']['notification'];
-        self::assertSame('attribute', $mapping['type']);
-        self::assertFalse($mapping['is_bundle']);
-        self::assertSame(SolidWorxPlatformNotificationBundle::NAMESPACE . '\\Entity', $mapping['prefix']);
-        self::assertSame('Notification', $mapping['alias']);
-        self::assertDirectoryExists($mapping['dir']);
+        $this->assertSame('attribute', $mapping['type']);
+        $this->assertFalse($mapping['is_bundle']);
+        $this->assertSame(SolidWorxPlatformNotificationBundle::NAMESPACE . '\\Entity', $mapping['prefix']);
+        $this->assertSame('Notification', $mapping['alias']);
+        $this->assertDirectoryExists($mapping['dir']);
     }
 }
