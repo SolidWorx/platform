@@ -42,6 +42,10 @@ export default defineConfig({
                     items: [{ label: 'Overview', slug: 'multi-tenancy' }],
                 },
                 {
+                    label: 'Notifications',
+                    items: [{ label: 'Overview', slug: 'notifications' }],
+                },
+                {
                     label: 'SaaS & subscriptions',
                     items: ['saas/plan-features'],
                 },
