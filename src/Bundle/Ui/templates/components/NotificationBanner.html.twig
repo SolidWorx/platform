@@ -1,0 +1,19 @@
+{##
+    An urgent notification across the top of the page: a danger `Alert` whose × posts the dismissal.
+
+    `item` is `{id, title, body_html, level, published_at, dismiss_url, csrf}`; `body_html` must already be
+    sanitised HTML.
+##}
+{% props item %}
+
+<twig:Ui:Alert
+    type="danger"
+    :dismissible="true"
+    :title="item.title"
+    icon="tabler:alert-circle"
+    :dismiss_url="item.dismiss_url"
+    :dismiss_token="item.csrf"
+    data-controller="notification"
+    data-notification-target="item"
+    data-action="submit->notification#dismiss notification:dismissed@window->notification#forget"
+>{{ item.body_html|raw }}</twig:Ui:Alert>

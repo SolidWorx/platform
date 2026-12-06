@@ -53,6 +53,10 @@
 
             <div class="page-body">
                 <div class="{{ container_class }}">
+                    {## Page-wide banners above the flash messages. Filled by the Notification bundle (urgent
+                        notifications) when it is installed; empty otherwise. ##}
+                    {% block page_banners %}{{ include('@Notification/slots/banner.html.twig', ignore_missing = true) }}{% endblock %}
+
                     {{ block('flashes') }}
 
                     {## The page body, inside the page container. ##}
@@ -62,5 +66,9 @@
 
             {{ block('footer') }}
         </div>
+
+        {## Toasts pinned to a corner of the page. Filled by the Notification bundle (notice cards) when it is
+            installed; empty otherwise. ##}
+        {% block page_toasts %}{{ include('@Notification/slots/card.html.twig', ignore_missing = true) }}{% endblock %}
     </div>
 {% endblock body %}

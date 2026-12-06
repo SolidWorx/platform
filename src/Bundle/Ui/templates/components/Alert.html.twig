@@ -5,8 +5,12 @@
     title = '',
     icon = '',
     avatar = '',
-    link = ''
+    link = '',
+    dismiss_url = '',
+    dismiss_token = '',
 %}
+
+{# With `dismiss_url` (and its CSRF `dismiss_token`) the × posts a dismissal instead of only hiding the alert. #}
 
 {% set alert = html_cva(base='alert', variants={
     type: {
@@ -58,7 +62,9 @@
             </div>
         </div>
 
-        {% if dismissible %}
+        {% if dismissible and dismiss_url is not empty %}
+            <twig:Ui:DismissButton :url="dismiss_url" :token="dismiss_token" />
+        {% elseif dismissible %}
             <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></a>
         {% endif %}
     </div>
