@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "solidworx-platform",
+  "version": "0.4.0",
+  "description": "Agent skills for building Symfony applications on SolidWorx Platform.",
+  "author": {
+    "name": "SolidWorx",
+    "url": "https://github.com/SolidWorx"
+  },
+  "homepage": "https://github.com/SolidWorx/platform",
+  "repository": "https://github.com/SolidWorx/platform",
+  "license": "MIT",
+  "keywords": ["solidworx", "platform", "php", "symfony", "saas"]
+}

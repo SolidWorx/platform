@@ -1,0 +1,16 @@
+{
+  "name": "solidworx",
+  "owner": {
+    "name": "SolidWorx",
+    "url": "https://github.com/SolidWorx"
+  },
+  "plugins": [
+    {
+      "name": "solidworx-platform",
+      "source": "./",
+      "description": "Agent skills for building Symfony applications on SolidWorx Platform.",
+      "homepage": "https://github.com/SolidWorx/platform",
+      "license": "MIT"
+    }
+  ]
+}
