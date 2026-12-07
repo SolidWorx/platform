@@ -54,9 +54,15 @@ abstract class Kernel extends BaseKernel
 
     /**
      * Keys of `platform.yaml` whose `%env()%` values are resolved at runtime instead of when the
-     * container is built.
+     * container is built. A value resolved at build time is written in plain text to the cache,
+     * so every secret belongs here.
      */
-    private const array RUNTIME_ENV_PATHS = ['platform.security.base_url'];
+    private const array RUNTIME_ENV_PATHS = [
+        'platform.security.base_url',
+        'saas.integration.lemon_squeezy.api_key',
+        'saas.integration.lemon_squeezy.webhook_secret',
+        'saas.integration.lemon_squeezy.store_id',
+    ];
 
     /**
      * @var array<string, mixed>|null

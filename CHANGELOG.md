@@ -26,6 +26,11 @@
   signed-in user.
 - The email verification link signs the user in only once. Opening it again, while it is still
   valid, leads to the login page, so a used link left in a mailbox no longer signs anyone in.
+- `%env()%` values for `saas.integration.lemon_squeezy.api_key`, `webhook_secret` and `store_id`
+  in `platform.yaml` are now resolved at runtime. The kernel used to resolve them while building
+  the container and wrote the secrets in plain text to `var/cache`. Run `cache:clear` after
+  upgrading to remove them from an existing cache, and rotate them if the cache directory may have
+  been exposed.
 - `platform.security.base_url: '%env(APP_URL)%'` is now resolved when a link is built, as the
   configuration reference says. The kernel used to resolve it while building the container, so
   the value in the cache was whatever the variable held at build time, or empty with
