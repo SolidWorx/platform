@@ -258,7 +258,8 @@ saas:
       enabled: false
 
       # LemonSqueezy API credentials. The defaults read these env vars;
-      # keep using %env()% placeholders rather than hard-coded values.
+      # keep using %env()% placeholders rather than hard-coded values. They are
+      # resolved at runtime, so the secrets are never written to the cache.
       api_key: '%env(LEMON_SQUEEZY_API_KEY)%'
       webhook_secret: '%env(LEMON_SQUEEZY_WEBHOOK_SECRET)%'
       store_id: '%env(LEMON_SQUEEZY_STORE_ID)%'

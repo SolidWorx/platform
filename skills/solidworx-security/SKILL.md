@@ -136,9 +136,9 @@ Off by default. Every step matters; a missed one produces a reset form that sile
    - `framework.trusted_hosts` for apps served on several domains (per-tenant domains), with
      `platform.security.base_url: ''` if `default_uri` is also set.
    In debug mode the request host is used as is, so this only bites in production. Never hard-code a
-   real domain; read it from the environment. `base_url` is the one `platform.yaml` value whose
-   `%env()%` is read when a link is built; every other `%env()%` in `platform.yaml` is fixed when
-   the cache is built.
+   real domain; read it from the environment. `base_url` and the LemonSqueezy credentials are the only
+   `platform.yaml` values whose `%env()%` is read at runtime; every other `%env()%` in
+   `platform.yaml` is fixed when the cache is built.
 5. `php bin/console cache:clear`.
 
 The login page and the change-password page then show **Forgot password?** by themselves. The helper

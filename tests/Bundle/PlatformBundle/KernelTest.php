@@ -82,6 +82,48 @@ final class KernelTest extends TestCase
         }
     }
 
+    /**
+     * A secret resolved while the container is built would be written in plain text to the cache.
+     */
+    public function testLemonSqueezyCredentialsAreLeftForRuntime(): void
+    {
+        $_ENV['PLATFORM_TEST_NAME'] = 'secret-value';
+        $_ENV['PLATFORM_TEST_FLAG'] = '1';
+
+        $credentials = [
+            'api_key' => '%env(PLATFORM_TEST_NAME)%',
+            'webhook_secret' => '%env(PLATFORM_TEST_NAME)%',
+            'store_id' => '%env(PLATFORM_TEST_NAME)%',
+        ];
+
+        try {
+            $resolved = Kernel::resolveEnvValues([
+                'saas' => [
+                    'integration' => [
+                        'lemon_squeezy' => [
+                            'enabled' => '%env(bool:PLATFORM_TEST_FLAG)%',
+                            ...$credentials,
+                        ],
+                    ],
+                ],
+            ]);
+        } finally {
+            unset($_ENV['PLATFORM_TEST_NAME'], $_ENV['PLATFORM_TEST_FLAG']);
+        }
+
+        $this->assertSame([
+            'saas' => [
+                'integration' => [
+                    'lemon_squeezy' => [
+                        'enabled' => true,
+                        ...$credentials,
+                    ],
+                ],
+            ],
+        ], $resolved);
+        $this->assertStringNotContainsString('secret-value', var_export($resolved, true));
+    }
+
     public function testFalsyBoolEnvValue(): void
     {
         $_ENV['PLATFORM_TEST_FLAG'] = 'false';
