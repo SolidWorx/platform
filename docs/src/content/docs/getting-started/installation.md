@@ -18,13 +18,14 @@ description: Install SolidWorx Platform into a Symfony application — requireme
 composer require solidworx/platform
 ```
 
-The package contains three bundles:
+The package contains four bundles:
 
 | Bundle | Class | Provides |
 |--------|-------|----------|
 | Platform | `SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle` | Authentication, 2FA, profile, multi-tenancy, form and Doctrine types |
 | UI | `SolidWorx\Platform\UiBundle\SolidWorxPlatformUiBundle` | Tabler layouts, Twig components, frontend assets |
 | SaaS | `SolidWorx\Platform\SaasBundle\SolidWorxPlatformSaasBundle` | Plans, subscriptions, feature limits, payment webhooks |
+| Licensing | `SolidWorx\Platform\LicensingBundle\SolidWorxPlatformLicensingBundle` | Add-on licences bound to a subject |
 
 ## 2. Extend the platform kernel
 
@@ -46,7 +47,19 @@ final class Kernel extends PlatformKernel
 ## 3. Register the bundles you use
 
 The kernel registers the Platform bundle for you. Add the UI bundle — and the SaaS bundle if you
-sell subscriptions — to `config/bundles.php`:
+sell subscriptions — to `config/bundles.php`.
+
+Symfony Flex adds every bundle it finds to `config/bundles.php` when you install the package, and
+runs their recipes. Remove the ones you do not use yet, or the app will not boot:
+
+- `SchebTwoFactorBundle`, `SymfonyCastsVerifyEmailBundle` and `SymfonyCastsResetPasswordBundle`:
+  the kernel registers these itself when `platform.yaml` turns their feature on.
+- `SolidWorxPlatformSaasBundle` and `SolidWorxPlatformLicensingBundle`: each needs config of its own
+  (the Licensing bundle fails on a missing `licensing.app_id`).
+
+Delete the recipe files that came with them (`config/packages/scheb_2fa.yaml`,
+`config/routes/scheb_2fa.yaml`, `config/packages/reset_password.yaml`) and the recipe's
+`config/packages/security.yaml`, which [Quick start](./quick-start.md) replaces.
 
 ```php
 // config/bundles.php
