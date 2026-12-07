@@ -261,6 +261,9 @@ return App::config(LoginExtension::defaultFormLoginConfig([
 ]));
 ```
 
+Firewalls you add are placed before `main`. Symfony uses the first firewall whose pattern
+matches, and `main` matches every path, so it always comes last.
+
 ### Tune remember-me, throttling or logout
 
 Override just the leaf keys you care about — siblings are preserved:

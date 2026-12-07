@@ -59,6 +59,9 @@ final class LoginExtension
      * ]));
      * ```
      *
+     * Firewalls the overrides add are placed before `main`, whose `^/` pattern would otherwise
+     * catch their requests first.
+     *
      * Merge rules ({@see self::mergeSecurityConfig()}): associative arrays merge by key, scalars
      * are overwritten, and sequential lists are concatenated (defaults first). The list rule is
      * why your `access_control` rules land *after* the platform's 2FA rules — `access_control` is
@@ -125,6 +128,14 @@ final class LoginExtension
             $accessControl = [...$accessControl, ...$twoFactor['access_control']];
         }
 
+        // Symfony uses the first firewall whose pattern matches, and `main` matches every path,
+        // so any firewall the application adds (an `api` firewall, say) has to come before it.
+        $firewalls = self::mergeSecurityConfig([
+            'main' => $main,
+        ], $overrides['firewalls'] ?? []);
+        $mainFirewall = $firewalls['main'];
+        unset($firewalls['main'], $overrides['firewalls']);
+
         $security = [
             'password_hashers' => [
                 UserInterface::class => [
@@ -132,7 +143,8 @@ final class LoginExtension
                 ],
             ],
             'firewalls' => [
-                'main' => $main,
+                ...$firewalls,
+                'main' => $mainFirewall,
             ],
             'access_control' => $accessControl,
         ];

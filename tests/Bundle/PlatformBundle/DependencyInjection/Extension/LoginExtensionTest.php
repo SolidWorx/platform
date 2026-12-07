@@ -217,11 +217,11 @@ final class LoginExtensionTest extends TestCase
                     ],
                 ],
                 'firewalls' => [
-                    'main' => $main,
                     'api' => [
                         'pattern' => '^/api',
                         'stateless' => true,
                     ],
+                    'main' => $main,
                 ],
                 'access_control' => [],
                 'providers' => [
