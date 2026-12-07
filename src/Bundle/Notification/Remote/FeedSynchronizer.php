@@ -34,7 +34,6 @@ use Throwable;
 use function array_chunk;
 use function array_map;
 use function is_int;
-use function max;
 use function min;
 use function sprintf;
 use function version_compare;
@@ -130,7 +129,6 @@ final readonly class FeedSynchronizer
         }
 
         $oldest = min(array_map(static fn (FeedResponse $r): int => $r->issuedAt, $responses));
-        $newest = max(array_map(static fn (FeedResponse $r): int => $r->issuedAt, $responses));
 
         if ($since !== null && $oldest <= $since) {
             $this->logger->warning('Remote notification feed is not newer than the last accepted one; ignoring.');
@@ -139,7 +137,7 @@ final readonly class FeedSynchronizer
         }
 
         try {
-            return $this->entityManager->wrapInTransaction(function () use ($responses, $tenantIds, $newest, $state): SyncResult {
+            return $this->entityManager->wrapInTransaction(function () use ($responses, $tenantIds, $oldest, $state): SyncResult {
                 $result = $this->apply($responses, $tenantIds);
 
                 if (! $state instanceof SyncState) {
@@ -147,7 +145,9 @@ final readonly class FeedSynchronizer
                     $this->entityManager->persist($state);
                 }
 
-                $state->setLastIssuedAt($newest);
+                // The oldest, not the newest: a change made between two chunks' iat is in neither response, so
+                // the next run must ask from the earliest chunk. Overlap is harmless, upserts are idempotent.
+                $state->setLastIssuedAt($oldest);
 
                 return $result;
             });
@@ -169,7 +169,10 @@ final readonly class FeedSynchronizer
         $revoked = [];
         foreach ($responses as $response) {
             foreach ($response->revoked as $id) {
-                $revoked[$id] = true;
+                // The release notice is local; only latest_version controls it.
+                if ($id !== self::RELEASE_ID) {
+                    $revoked[$id] = true;
+                }
             }
         }
 
@@ -178,8 +181,8 @@ final readonly class FeedSynchronizer
         $seen = [];
         foreach ($responses as $response) {
             foreach ($response->notifications as $remote) {
-                // Revoked ones are never (re)created.
-                if (isset($revoked[$remote->id]) || ! $this->accepted($remote)) {
+                // Revoked ones are never (re)created; the release id is reserved for latest_version.
+                if ($remote->id === self::RELEASE_ID || isset($revoked[$remote->id]) || ! $this->accepted($remote)) {
                     continue;
                 }
 
@@ -267,6 +270,7 @@ final readonly class FeedSynchronizer
             return false;
         }
 
+        // The title carries the version, so a different title is how a version change is detected.
         if ($existing->getTitle() === $title) {
             // Same version, new link: not news, so dismissals and arrival time stay.
             $existing->updateFromRemote($remote->level, $remote->audience, $remote->kind, $title, $body, $existing->getPublishedAt(), expiresAt: null);

@@ -243,6 +243,9 @@ final readonly class HideManagedUpgrades implements RemoteNotificationFilterInte
 `kind` is a free tag set by the server (`security`, `promotion`, `news`, others). `release` is
 reserved for the release notice.
 
+A notification a filter rejects is not offered again later: the feed only sends changes, so
+loosening a filter does not bring back what it already rejected.
+
 ### Release notice
 
 Releases are not feed entries. The feed reports the newest version in `latest_version` (and
@@ -251,7 +254,8 @@ optionally `latest_version_url`, a link to the release notes). When it is newer 
 for it, titled "Version 3.4.0 is available". A later version updates that same notice and shows it
 again to users who dismissed the previous one. Once you upgrade to that version (or past it), the
 notice is removed. The link is rendered like any remote body, so its host must be in
-`allowed_link_hosts`.
+`allowed_link_hosts`. The id `release:latest` is reserved for this notice: feed entries and
+revocations with that id are ignored.
 
 ## Security model
 
@@ -267,8 +271,9 @@ until the SolidWorx notification public key is published in a release. For stagi
 `remote.public_keys` to your own `kid => base64 public key` map.
 :::
 
-**Replay protection.** The last accepted `iat` is stored and sent back as `since`; a response that
-is not newer is ignored.
+**Replay protection.** The oldest `iat` of the last accepted sync is stored and sent back as
+`since`; a response that is not newer is ignored. To force a full re-sync, delete the row in
+`platform_notification_sync_state`; the next run is then a first sync.
 A sync is atomic: every request is fetched first and the result is written in one transaction.
 Any failure (unreachable, bad signature, bad payload, stale) logs a warning, changes nothing, and
 retries on the next run.
@@ -353,7 +358,7 @@ The feed server is a separate service. This is the contract the bundle speaks.
 ### Request
 
 `POST {url}/v1/feed` with a JSON body. `tenants` is omitted on single-tenant installs. `since` is
-the `iat` of the last accepted response, omitted on the first sync.
+the oldest `iat` of the last accepted sync, omitted on the first sync.
 
 ```json
 {
@@ -400,15 +405,21 @@ signature is Ed25519 over `v1.<kid>.<payload>`. The payload:
 ```
 
 - The feed is a **delta**. With `since`, the server returns only notifications created or edited
-  after it, and ids revoked after it. Without `since` (first sync) the server decides what a new
-  install gets: typically what was published after its `installed_at` fact, plus active campaigns
-  flagged for new installs. Re-sending an entry is harmless; upserts are idempotent.
+  at or after (`>=`) it, and ids revoked at or after it. The server must take `iat` no later than
+  the moment it reads its data, so nothing changed in between is missed. Overlap is harmless;
+  upserts are idempotent. Without `since` (first sync) the server decides what a new install
+  gets: typically what was published after its `installed_at` fact, plus active campaigns flagged
+  for new installs.
 - `tenant_ids` is a list of tenant ULIDs the entry is for; absent, `null` or `[]` means install-wide.
   The bundle stores one row per listed tenant of this install and drops ids it does not know. A
   notification for many tenants is therefore sent once, not once per tenant.
+- **Narrowing an audience needs a new id.** The bundle never prunes rows, so changing an entry from
+  install-wide to `tenant_ids`, or removing tenants from `tenant_ids`, leaves the old copies
+  visible. Revoke the id and re-issue under a new one; the server should enforce this.
 - `latest_version` (at most 32 characters of `[0-9A-Za-z.+-]`) and `latest_version_url` (`https`)
   drive the [release notice](#release-notice). Invalid values are ignored; an absent
-  `latest_version` leaves the notice as it is. All responses of one sync should carry the same
+  `latest_version` leaves the notice as it is, so the server should always send it. Versions must
+  be comparable with PHP's `version_compare`. All responses of one sync should carry the same
   value; the first valid one is used.
 - `app` and `ins` must equal the request's `app_id` and `install_id`, and `iat` (an integer) must
   be newer than the last accepted response.
