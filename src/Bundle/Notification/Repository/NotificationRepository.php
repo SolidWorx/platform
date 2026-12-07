@@ -46,7 +46,7 @@ class NotificationRepository extends EntityRepository
     }
 
     /**
-     * Notifications for the bell/card/banner: not dismissed, not expired, published after the user joined.
+     * Notifications for the bell/card/banner: not dismissed, not expired, arrived after the user joined.
      *
      * @return list<Notification>
      */
@@ -120,7 +120,7 @@ class NotificationRepository extends EntityRepository
 
         return $this->visibleQuery($user, $tenantId)
             ->andWhere('n.expiresAt IS NULL OR n.expiresAt > :now')
-            ->andWhere('n.publishedAt >= :joined')
+            ->andWhere('n.createdAt >= :joined')
             ->andWhere(\sprintf('NOT EXISTS (%s)', $dismissed))
             ->setParameter('now', $now, 'datetime_immutable')
             ->setParameter('joined', DateTimeImmutable::createFromInterface($user->getId()->getDateTime())->setTimezone(new DateTimeZone(date_default_timezone_get())), 'datetime_immutable');

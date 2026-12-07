@@ -37,8 +37,11 @@ class Notification
     #[ORM\Column(type: UlidType::NAME)]
     private Ulid $id;
 
+    /**
+     * Local arrival time; the join cutoff compares against it, not publishedAt.
+     */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
-    private readonly DateTimeImmutable $createdAt;
+    private DateTimeImmutable $createdAt;
 
     public function __construct(
         #[ORM\Column(type: Types::STRING, length: 16, enumType: Source::class)]
@@ -156,5 +159,17 @@ class Notification
         $this->body = $body;
         $this->publishedAt = $publishedAt;
         $this->expiresAt = $expiresAt;
+    }
+
+    /**
+     * A new version replaces the release notice. It counts as arriving now, so users who joined after the
+     * previous release still see it.
+     */
+    public function refreshRelease(string $title, string $body, DateTimeImmutable $now): void
+    {
+        $this->title = $title;
+        $this->body = $body;
+        $this->publishedAt = $now;
+        $this->createdAt = $now;
     }
 }

@@ -70,6 +70,7 @@ final class SyncNotificationsCommandTest extends NotificationOrmTestCase
             $enabled,
             multiTenancyEnabled: false,
             tenantClass: null,
+            appVersion: '1.0.0',
             lockFactory: new LockFactory(new InMemoryStore()),
         ));
         $output = new BufferedOutput();

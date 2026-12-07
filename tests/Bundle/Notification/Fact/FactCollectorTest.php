@@ -77,6 +77,15 @@ final class FactCollectorTest extends TestCase
         ], $collector->installFacts());
     }
 
+    public function testInstalledAtUnixTimestampPassesThrough(): void
+    {
+        $this->assertSame([
+            'installed_at' => '1764000000',
+        ], new FactCollector([$this->install([
+            'installed_at' => '1764000000',
+        ])], [])->installFacts());
+    }
+
     public function testTenantFacts(): void
     {
         $tenant = self::createStub(TenantInterface::class);

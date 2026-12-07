@@ -20,11 +20,14 @@ use Symfony\Component\Uid\Ulid;
 
 final readonly class RemoteNotification
 {
+    /**
+     * @param list<Ulid> $tenantIds empty for an install-wide notification
+     */
     public function __construct(
         public string $id,
         public Level $level,
         public Audience $audience,
-        public ?Ulid $tenantId,
+        public array $tenantIds,
         public ?string $kind,
         public string $title,
         public string $body,
