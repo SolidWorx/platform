@@ -55,7 +55,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $this->assertCount(1, $this->repository->findActive($user, $tenantA, $this->now));
         $this->assertCount(0, $this->repository->findActive($user, $tenantB, $this->now));
         $this->assertSame(0, $this->repository->countActive($user, $tenantB, $this->now));
-        $this->assertCount(0, $this->repository->findHistory($user, $tenantB, 1));
+        $this->assertCount(0, $this->repository->findHistory($user, $tenantB, $this->now, 1));
     }
 
     public function testInstallWideVisibleToAllTenants(): void
@@ -89,7 +89,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
 
         $this->assertCount(1, $this->repository->findActive($user, tenantId: null, now: $this->now));
         $this->assertCount(0, $this->repository->findActive($other, tenantId: null, now: $this->now));
-        $this->assertCount(0, $this->repository->findHistory($other, tenantId: null, page: 1));
+        $this->assertCount(0, $this->repository->findHistory($other, tenantId: null, now: $this->now, page: 1));
     }
 
     public function testDismissedHiddenFromActiveButInHistory(): void
@@ -102,7 +102,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
 
         $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
         $this->assertSame(0, $this->repository->countActive($user, tenantId: null, now: $this->now));
-        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, page: 1));
+        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, now: $this->now, page: 1));
         $this->assertCount(1, $this->repository->findActive($other, tenantId: null, now: $this->now));
     }
 
@@ -112,7 +112,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $this->add(expiresAt: CarbonImmutable::parse('2026-11-30'));
 
         $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
-        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, page: 1));
+        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, now: $this->now, page: 1));
     }
 
     public function testArrivedBeforeUserJoinedHiddenFromActiveButInHistory(): void
@@ -122,7 +122,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
 
         $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
         $this->assertSame(0, $this->repository->countActive($user, tenantId: null, now: $this->now));
-        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, page: 1));
+        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, now: $this->now, page: 1));
     }
 
     public function testPublishedBeforeUserJoinedButArrivedAfterIsActive(): void
@@ -162,15 +162,32 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $tenantA = $this->ulid();
         $notification = $this->add(tenantId: $tenantA);
 
-        $this->assertInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $user, $tenantA));
-        $this->assertNotInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $user, $this->ulid()));
+        $this->assertInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $user, $tenantA, now: $this->now));
+        $this->assertNotInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $user, $this->ulid(), now: $this->now));
     }
 
     public function testFindVisibleReturnsNullForOtherRecipient(): void
     {
         $notification = $this->add(recipientId: $this->createUser()->getId());
 
-        $this->assertNotInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $this->createUser(), tenantId: null));
+        $this->assertNotInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $this->createUser(), tenantId: null, now: $this->now));
+    }
+
+    public function testScheduledHiddenEverywhereUntilPublished(): void
+    {
+        $user = $this->createUser('2026-06-01');
+        $notification = $this->add(publishedAt: CarbonImmutable::parse('2026-12-02'));
+        $later = CarbonImmutable::parse('2026-12-02 00:00:01');
+
+        $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
+        $this->assertSame(0, $this->repository->countActive($user, tenantId: null, now: $this->now));
+        $this->assertCount(0, $this->repository->findHistory($user, tenantId: null, now: $this->now, page: 1));
+        $this->assertNotInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $user, tenantId: null, now: $this->now));
+
+        $this->assertCount(1, $this->repository->findActive($user, tenantId: null, now: $later));
+        $this->assertSame(1, $this->repository->countActive($user, tenantId: null, now: $later));
+        $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, now: $later, page: 1));
+        $this->assertInstanceOf(Notification::class, $this->repository->findVisible($notification->getId(), $user, tenantId: null, now: $later));
     }
 
     public function testLevelFilter(): void
@@ -192,7 +209,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $this->add(title: 'new', publishedAt: CarbonImmutable::parse('2026-03-01'));
 
         $this->assertSame('new', $this->repository->findActive($user, tenantId: null, now: $this->now)[0]->getTitle());
-        $this->assertSame('old', $this->repository->findHistory($user, tenantId: null, page: 2, perPage: 1)[0]->getTitle());
+        $this->assertSame('old', $this->repository->findHistory($user, tenantId: null, now: $this->now, page: 2, perPage: 1)[0]->getTitle());
     }
 
     private function add(

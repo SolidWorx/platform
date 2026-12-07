@@ -13,11 +13,13 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\NotificationBundle\Controller;
 
+use DateTimeImmutable;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\NotificationCenter;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -40,6 +42,7 @@ final class DismissController extends BaseController
         private readonly NotificationRepository $repository,
         private readonly NotificationCenter $notificationCenter,
         private readonly TenantContext $tenantContext,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -55,7 +58,7 @@ final class DismissController extends BaseController
         $user = $this->currentUser();
 
         // Unknown, another tenant's and another user's notifications all get the same 404: existence is never revealed.
-        $notification = $this->repository->findVisible($id, $user, $this->tenantContext->getTenantId());
+        $notification = $this->repository->findVisible($id, $user, $this->tenantContext->getTenantId(), DateTimeImmutable::createFromInterface($this->clock->now()));
         if (! $notification instanceof Notification) {
             throw $this->createNotFoundException();
         }
