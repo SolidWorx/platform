@@ -47,13 +47,14 @@ final class HistoryController extends BaseController
         $user = $this->currentUser();
         $tenantId = $this->tenantContext->getTenantId();
         $page = max(1, $request->query->getInt('page', 1));
+        $now = DateTimeImmutable::createFromInterface($this->clock->now());
 
         return $this->render('@SolidWorxPlatformNotification/history.html.twig', [
-            'notifications' => $this->repository->findHistory($user, $tenantId, $page, self::PER_PAGE),
+            'notifications' => $this->repository->findHistory($user, $tenantId, $now, $page, self::PER_PAGE),
             'page' => $page,
             // Probe the first item of the next page (a one-item page at that offset).
-            'has_next' => $this->repository->findHistory($user, $tenantId, $page * self::PER_PAGE + 1, 1) !== [],
-            'now' => DateTimeImmutable::createFromInterface($this->clock->now()),
+            'has_next' => $this->repository->findHistory($user, $tenantId, $now, $page * self::PER_PAGE + 1, 1) !== [],
+            'now' => $now,
         ]);
     }
 }
