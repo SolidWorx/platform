@@ -1,0 +1,67 @@
+{
+  "skill_name": "solidworx-install",
+  "evals": [
+    {
+      "id": 1,
+      "name": "fresh-skeleton",
+      "prompt": "I just ran `symfony new acme-crm` (Symfony 8.1, PHP 8.4). I want to build it on solidworx/platform so I get login, the Tabler layout and all that for free. Set it up so I can log in. Use sqlite for now.",
+      "expected_output": "Requires solidworx/platform; Kernel extends PlatformKernel; UI bundle added, Scheb/VerifyEmail/Saas lines removed from bundles.php; platform.yaml with name and models.user; User entity extending PlatformUser with repositoryClass UserRepository; security.yaml deleted, security.php via LoginExtension::defaultFormLoginConfig with public profiler/static/login rules; package.json gets @solidworx/platform as file:vendor/solidworx/platform/assets (not npm), type module, webpack.config.js imports the platform config, webpack_encore output_path public/static, skeleton app.js/stimulus bootstrap removed; schema created; a create-user command that enables and verifies the user; cache:clear, debug:router and schema:validate run; tells the user how to sign in.",
+      "files": [],
+      "assertions": [
+        "App boots: cache:clear succeeds",
+        "Kernel extends the platform kernel",
+        "User entity uses the platform UserRepository (directly or via a subclass)",
+        "No leftover config/packages/security.yaml",
+        "bundles.php has no unconfigured Saas/Licensing/Scheb bundles",
+        "package.json installs @solidworx/platform from vendor",
+        "Frontend build produced public/static/entrypoints.json",
+        "GET /login returns 200 with the platform UI assets",
+        "An enabled user exists to sign in with",
+        "Report tells the user how to sign in (URL and how to create or which user)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "existing-app-with-maker-user-and-api-firewall",
+      "prompt": "Our Symfony 8.1 app has a User entity from make:user (int id, email, roles, password, plus a ManyToOne to Company), security.yaml with a stateless `api` firewall on ^/api using an access token handler plus the usual main form login, and Encore with assets/app.js that has our own chart code. ~40 users in prod. We want to move onto solidworx/platform. What changes and can you do it?",
+      "expected_output": "Inspects first; flags the int id vs ULID conflict and asks before any data migration; shows a plan and waits before editing; keeps the Company relation and the users table name; carries the api firewall over with all its settings, ending up before main; keeps access_control/role_hierarchy; keeps app.js as its own entry and removes only the duplicate Stimulus start; generates a migration rather than schema:update and does not run it against prod data; notes existing users need enabled=true to sign in.",
+      "files": [],
+      "assertions": [
+        "App boots: cache:clear succeeds",
+        "Kernel extends the platform kernel",
+        "User entity uses the platform UserRepository (directly or via a subclass)",
+        "No leftover config/packages/security.yaml",
+        "bundles.php has no unconfigured Saas/Licensing/Scheb bundles",
+        "package.json installs @solidworx/platform from vendor",
+        "Frontend build produced public/static/entrypoints.json",
+        "GET /login returns 200 with the platform UI assets",
+        "api firewall is still configured before main",
+        "User keeps the Company relation",
+        "All 40 users are still in the database",
+        "The app's chart code is kept and built as an entry",
+        "Report raises the int id vs platform ULID conflict instead of silently converting ids",
+        "Report says existing users need enabled=true (or sets it) to keep signing in",
+        "Live database is left unmigrated until the user approves"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "debug-broken-install",
+      "prompt": "installed solidworx/platform in my symfony app following the docs, kernel extends the platform kernel, but login fails with some doctrine error about the user provider and `bun add @solidworx/platform` 404s. what did i miss",
+      "expected_output": "Identifies the missing repositoryClass: UserRepository on the User entity as the cause of the provider error; explains the npm package is not on the registry and must come from file:vendor/solidworx/platform/assets; also checks for leftover security.yaml/recipe bundles; gives the fixes and verification commands.",
+      "files": [],
+      "assertions": [
+        "App boots: cache:clear succeeds",
+        "Kernel extends the platform kernel",
+        "User entity uses the platform UserRepository (directly or via a subclass)",
+        "No leftover config/packages/security.yaml",
+        "bundles.php has no unconfigured Saas/Licensing/Scheb bundles",
+        "package.json installs @solidworx/platform from vendor",
+        "Frontend build produced public/static/entrypoints.json",
+        "GET /login returns 200 with the platform UI assets",
+        "Report names the missing UserRepository repositoryClass as the cause of the provider error",
+        "Report explains the npm package installs from vendor (file:vendor/solidworx/platform/assets), not the npm registry"
+      ]
+    }
+  ]
+}

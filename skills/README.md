@@ -14,6 +14,7 @@ when your request matches it.
 <!-- skills:start -->
 | Skill | What it does |
 |-------|--------------|
+| [`solidworx-install`](solidworx-install/) | Adds SolidWorx Platform to a new or existing Symfony app and gets a styled login working: kernel, platform.yaml, User entity, security, frontend build and a first user |
 <!-- skills:end -->
 
 ## Install
