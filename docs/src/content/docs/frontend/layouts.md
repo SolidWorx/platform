@@ -117,12 +117,12 @@ Options are resolved once, in the base layout, from three sources in increasing 
 
 That table is generated from
 [`LayoutOption`](../../../../../src/Bundle/Ui/Layout/LayoutOption.php), which is the single source of truth:
-the `platform.ui.layout` configuration tree, the `ui_layout()` signature and the runtime defaults
+the `ui.layout` configuration tree, the `ui_layout()` signature and the runtime defaults
 all come from it. Adding an option is one enum case.
 
 `container` and `centered` are the only two that are template-only — a global container override or
 a globally centred page is never what an application wants, so they are absent from
-`platform.ui.layout`.
+`ui.layout`.
 
 Two more variables follow the same convention:
 

@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension;
 
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Util\Time;
 use Symfony\Component\RateLimiter\RateLimit;
@@ -118,6 +119,15 @@ final class LoginExtension
             // Someone who forgot their password is not signed in, whatever the app's own rules say.
             $accessControl[] = [
                 'path' => '^' . RequestResetPassword::PATH,
+                'roles' => ['PUBLIC_ACCESS'],
+            ];
+        }
+
+        if (PlatformConfigState::isEmailVerificationEnabled()) {
+            // The link is opened from a mail client, usually signed out. Only the link itself:
+            // asking for another one stays behind sign-in.
+            $accessControl[] = [
+                'path' => '^' . VerifyEmail::PATH . '$',
                 'roles' => ['PUBLIC_ACCESS'],
             ];
         }

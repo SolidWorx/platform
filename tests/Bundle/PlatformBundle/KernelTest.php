@@ -53,6 +53,35 @@ final class KernelTest extends TestCase
         ]));
     }
 
+    /**
+     * The emailed-link base URL only reaches a service, so it stays a runtime placeholder: a URL
+     * from the secrets vault, or one set after the cache is built, still applies.
+     */
+    public function testTheBaseUrlIsLeftForRuntime(): void
+    {
+        $_ENV['PLATFORM_TEST_NAME'] = 'https://app.example.test';
+
+        try {
+            $this->assertSame([
+                'platform' => [
+                    'name' => 'https://app.example.test',
+                    'security' => [
+                        'base_url' => '%env(PLATFORM_TEST_NAME)%',
+                    ],
+                ],
+            ], Kernel::resolveEnvValues([
+                'platform' => [
+                    'name' => '%env(PLATFORM_TEST_NAME)%',
+                    'security' => [
+                        'base_url' => '%env(PLATFORM_TEST_NAME)%',
+                    ],
+                ],
+            ]));
+        } finally {
+            unset($_ENV['PLATFORM_TEST_NAME']);
+        }
+    }
+
     public function testFalsyBoolEnvValue(): void
     {
         $_ENV['PLATFORM_TEST_FLAG'] = 'false';

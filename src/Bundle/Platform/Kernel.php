@@ -53,6 +53,12 @@ abstract class Kernel extends BaseKernel
     private const string DEFAULT_CONFIG_GLOB = 'platform.{yml,yaml,json,php}';
 
     /**
+     * Keys of `platform.yaml` whose `%env()%` values are resolved at runtime instead of when the
+     * container is built.
+     */
+    private const array RUNTIME_ENV_PATHS = ['platform.security.base_url'];
+
+    /**
      * @var array<string, mixed>|null
      */
     private ?array $rawConfig = null;
@@ -249,11 +255,26 @@ abstract class Kernel extends BaseKernel
      * use the container's runtime env placeholders: the value is baked into the cache, and
      * changing the variable requires a `cache:clear`. Custom application env var processors are
      * not available this early, and only strings containing `%env(` are resolved.
+     *
+     * Values that only reach a service, never the shape of the container, are left as runtime
+     * placeholders ({@see self::RUNTIME_ENV_PATHS}), so they can change without a rebuild.
+     *
+     * @param list<string> $path the keys leading to `$value`, from the root of the file
      */
-    public static function resolveEnvValues(mixed $value, ContainerBuilder $container = new ContainerBuilder()): mixed
+    public static function resolveEnvValues(mixed $value, ContainerBuilder $container = new ContainerBuilder(), array $path = []): mixed
     {
         if (is_array($value)) {
-            return array_map(static fn (mixed $item): mixed => self::resolveEnvValues($item, $container), $value);
+            $resolved = [];
+
+            foreach ($value as $key => $item) {
+                $resolved[$key] = self::resolveEnvValues($item, $container, [...$path, (string) $key]);
+            }
+
+            return $resolved;
+        }
+
+        if (in_array(implode('.', $path), self::RUNTIME_ENV_PATHS, strict: true)) {
+            return $value;
         }
 
         if (! is_string($value) || ! str_contains($value, '%env(')) {

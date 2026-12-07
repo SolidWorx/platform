@@ -61,6 +61,9 @@ final class LoginExtensionTest extends TestCase
     {
         PlatformConfigState::set([
             'security' => [
+                'email_verification' => [
+                    'enabled' => false,
+                ],
                 'two_factor' => [
                     'enabled' => false,
                 ],
@@ -107,6 +110,10 @@ final class LoginExtensionTest extends TestCase
                     'roles' => ['PUBLIC_ACCESS'],
                 ],
                 [
+                    'path' => '^/verify$',
+                    'roles' => ['PUBLIC_ACCESS'],
+                ],
+                [
                     'path' => '^/2fa/resend',
                     'roles' => ['IS_AUTHENTICATED_2FA_IN_PROGRESS'],
                 ],
@@ -130,10 +137,64 @@ final class LoginExtensionTest extends TestCase
         );
     }
 
+    /**
+     * The verification link is opened from a mail client, usually signed out, so it has to get
+     * past an application's catch-all `^/` rule. Asking for another link stays behind sign-in.
+     */
+    public function testTheVerificationLinkIsPublicWhileEmailVerificationIsOn(): void
+    {
+        PlatformConfigState::set([]);
+
+        $overrides = [
+            'access_control' => [
+                [
+                    'path' => '^/',
+                    'roles' => ['ROLE_USER'],
+                ],
+            ],
+        ];
+
+        self::assertSame(
+            [
+                [
+                    'path' => '^/verify$',
+                    'roles' => ['PUBLIC_ACCESS'],
+                ],
+                [
+                    'path' => '^/',
+                    'roles' => ['ROLE_USER'],
+                ],
+            ],
+            LoginExtension::defaultFormLoginConfig($overrides)['security']['access_control'],
+        );
+        self::assertDoesNotMatchRegularExpression('#^/verify$#', '/verify/resend');
+
+        PlatformConfigState::set([
+            'security' => [
+                'email_verification' => [
+                    'enabled' => false,
+                ],
+            ],
+        ]);
+
+        self::assertSame(
+            [
+                [
+                    'path' => '^/',
+                    'roles' => ['ROLE_USER'],
+                ],
+            ],
+            LoginExtension::defaultFormLoginConfig($overrides)['security']['access_control'],
+        );
+    }
+
     public function testTwoFactorIsAutoDetectedFromPlatformConfig(): void
     {
         PlatformConfigState::set([
             'security' => [
+                'email_verification' => [
+                    'enabled' => false,
+                ],
                 'two_factor' => [
                     'enabled' => true,
                 ],
@@ -253,6 +314,9 @@ final class LoginExtensionTest extends TestCase
     {
         PlatformConfigState::set([
             'security' => [
+                'email_verification' => [
+                    'enabled' => false,
+                ],
                 'two_factor' => [
                     'enabled' => true,
                 ],
