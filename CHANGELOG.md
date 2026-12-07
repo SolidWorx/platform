@@ -20,6 +20,16 @@
 - The tenant filter now works on PostgreSQL and SQLite. It bound the tenant id as raw binary,
   which the PostgreSQL driver cannot quote (every filtered query threw a `TypeError`) and SQLite
   truncates at the first NUL byte. Enable it with `TenantFilter::enableFor()`.
+- `LoginExtension::defaultFormLoginConfig()` now places firewalls passed in `$overrides` (an `api`
+  firewall, say) before `main`. They used to come after it, and `main` matches every path, so they
+  never ran.
+- `doctrine:schema:validate` no longer reports the platform's `UserTenant` mappings as invalid
+  while multi-tenancy is off.
+- The frontend package pins TypeScript 5.9 and declares it and `@symfony/stimulus-bridge` as peer
+  dependencies, so an application's build no longer fails in ts-loader on TypeScript 7 or on the
+  missing Stimulus bridge.
+- The platform's Encore config runs ESLint only when the application has an ESLint config. An app
+  with JavaScript of its own and no config used to fail every build.
 - `PlatformConfigBuilder::withSaasConfig()` and `withUiConfig()` now emit root-level `saas` and
   `ui` sections. They used to nest them under `platform`, which failed at boot with
   `Unrecognized option "saas" under "platform"`, so a `platform.php` using them could not load.

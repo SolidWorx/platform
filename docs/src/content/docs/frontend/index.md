@@ -80,6 +80,10 @@ The platform output path is `/static` and the manifest file is generated automat
 # config/packages/webpack_encore.yaml
 webpack_encore:
     output_path: '%kernel.project_dir%/public/static'
+
+framework:
+    assets:
+        json_manifest_path: '%kernel.project_dir%/public/static/manifest.json'
 ```
 
 Include the platform's compiled runtime and entry in your base Twig layout:
