@@ -84,7 +84,56 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
         ])], multiTenancy: true)->sync();
 
         $this->assertSame([1764000000, 1764000000], array_map(static fn (array $r): ?int => $r['since'] ?? null, $this->requests));
-        $this->assertSame(1765000001, $this->em->find(SyncState::class, 'remote')?->getLastIssuedAt());
+        $this->assertSame(1765000000, $this->em->find(SyncState::class, 'remote')?->getLastIssuedAt());
+    }
+
+    public function testCursorIsTheOldestChunkIssueTime(): void
+    {
+        // Chunk 1 is issued at 100 and chunk 2 at 101. Something created for a chunk-1 tenant at 100.5 is in
+        // neither response, so the next run must ask from 100, not 101.
+        for ($i = 0; $i < 501; ++$i) {
+            $this->em->persist(new SyncTenant($this->ulid()));
+        }
+
+        $this->em->flush();
+
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+        ]), $this->payload([
+            'iat' => 1765000101,
+        ])], multiTenancy: true)->sync();
+
+        $this->assertSame(1765000100, $this->em->find(SyncState::class, 'remote')?->getLastIssuedAt());
+
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000200,
+        ]), $this->payload([
+            'iat' => 1765000200,
+        ])], multiTenancy: true)->sync();
+
+        $this->assertSame([1765000100, 1765000100], array_map(static fn (array $r): ?int => $r['since'] ?? null, \array_slice($this->requests, 2)));
+    }
+
+    public function testReleaseIdIsReservedInTheFeed(): void
+    {
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+
+        $result = $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+            'notifications' => [
+                $this->entry([
+                    'id' => 'release:latest',
+                    'title' => 'Hijacked',
+                ]),
+            ],
+            'revoked' => ['release:latest'],
+        ])])->sync();
+
+        $this->assertSame(0, $result->upserted);
+        $this->assertSame(0, $result->revoked);
+        $this->assertSame(['Version 3.4.0 is available'], array_map(static fn (Notification $n): string => $n->getTitle(), $this->all()));
     }
 
     public function testTenantIdsExpandToOneRowPerTenantOfThisInstall(): void
