@@ -21,12 +21,16 @@ use SolidWorx\Platform\PlatformBundle\Security\SignedPayloadVerifier;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use function array_is_list;
 use function array_map;
+use function array_values;
 use function date_default_timezone_get;
+use function filter_var;
 use function is_array;
 use function is_int;
 use function is_string;
 use function mb_strlen;
+use function preg_match;
 use function rtrim;
 use function str_contains;
 use function strlen;
@@ -46,6 +50,11 @@ final readonly class FeedClient
 
     private const int MAX_TIMESTAMP = 4102444800; // year 2100
 
+    private const string VERSION = '/^[0-9A-Za-z.+-]{1,32}\z/';
+
+    // https only, and nothing that could end the markdown link the URL is put into.
+    private const string RELEASE_URL = '/^https:\/\/[^\s\x00-\x1f\x7f()<>\[\]\\\\]{1,2040}\z/';
+
     public function __construct(
         private HttpClientInterface $httpClient,
         private SignedPayloadVerifier $verifier,
@@ -58,8 +67,9 @@ final readonly class FeedClient
     /**
      * @param array<string, string>                                            $installFacts
      * @param list<array{tenant_id: string, facts: array<string, string>}> $tenants
+     * @param int|null                                                       $since the `iat` of the last accepted feed; null on the first sync
      */
-    public function fetch(array $installFacts, array $tenants): FeedResponse
+    public function fetch(array $installFacts, array $tenants, ?int $since = null): FeedResponse
     {
         $options = [
             'timeout' => self::TIMEOUT,
@@ -80,6 +90,10 @@ final readonly class FeedClient
                 'facts' => (object) $installFacts,
             ],
         ];
+
+        if ($since !== null) {
+            $options['json']['since'] = $since;
+        }
 
         // Single-tenant installs send no tenants list at all.
         if ($tenants !== []) {
@@ -139,7 +153,16 @@ final readonly class FeedClient
             }
         }
 
-        return new FeedResponse($payload['iat'], $notifications, $revoked);
+        $version = $payload['latest_version'] ?? null;
+        $url = $payload['latest_version_url'] ?? null;
+
+        return new FeedResponse(
+            $payload['iat'],
+            $notifications,
+            $revoked,
+            is_string($version) && preg_match(self::VERSION, $version) === 1 ? $version : null,
+            is_string($url) && preg_match(self::RELEASE_URL, $url) === 1 && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : null,
+        );
     }
 
     /**
@@ -152,7 +175,7 @@ final readonly class FeedClient
         $body = $e['body'] ?? null;
         $published = $e['published_at'] ?? null;
         $expires = $e['expires_at'] ?? null;
-        $tenantId = $e['tenant_id'] ?? null;
+        $tenantIds = $this->tenantIds($e['tenant_ids'] ?? null);
 
         if (
             ! is_string($id) || $id === '' || strlen($id) > 255 || str_contains($id, "\0")
@@ -160,7 +183,7 @@ final readonly class FeedClient
             || ! is_string($body) || strlen($body) > 4096 || str_contains($body, "\0")
             || ! is_int($published) || $published < 0 || $published > self::MAX_TIMESTAMP
             || ($expires !== null && (! is_int($expires) || $expires < 0 || $expires > self::MAX_TIMESTAMP))
-            || ($tenantId !== null && (! is_string($tenantId) || ! Ulid::isValid($tenantId, Ulid::FORMAT_BASE_32)))
+            || $tenantIds === null
         ) {
             return null;
         }
@@ -175,13 +198,39 @@ final readonly class FeedClient
             $id,
             $level,
             $audience,
-            $tenantId === null ? null : Ulid::fromString($tenantId),
+            $tenantIds,
             $this->kind($e['kind'] ?? null),
             $title,
             $body,
             $this->date($published),
             $expires === null ? null : $this->date($expires),
         );
+    }
+
+    /**
+     * Null rejects the entry: a tenant list that is malformed, or names no valid tenant at all, must never
+     * fall back to install-wide. Absent, null or empty means install-wide.
+     *
+     * @return list<Ulid>|null
+     */
+    private function tenantIds(mixed $ids): ?array
+    {
+        if ($ids === null || $ids === []) {
+            return [];
+        }
+
+        if (! is_array($ids) || ! array_is_list($ids)) {
+            return null;
+        }
+
+        $valid = [];
+        foreach ($ids as $id) {
+            if (is_string($id) && Ulid::isValid($id, Ulid::FORMAT_BASE_32)) {
+                $valid[(string) Ulid::fromString($id)] = Ulid::fromString($id);
+            }
+        }
+
+        return $valid === [] ? null : array_values($valid);
     }
 
     private function kind(mixed $kind): ?string

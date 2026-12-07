@@ -115,14 +115,24 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, page: 1));
     }
 
-    public function testPublishedBeforeUserJoinedHiddenFromActiveButInHistory(): void
+    public function testArrivedBeforeUserJoinedHiddenFromActiveButInHistory(): void
     {
         $user = $this->createUser('2026-06-01');
-        $this->add(publishedAt: CarbonImmutable::parse('2026-05-01'));
+        $this->add(publishedAt: CarbonImmutable::parse('2026-07-01'), createdAt: CarbonImmutable::parse('2026-05-01'));
 
         $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
         $this->assertSame(0, $this->repository->countActive($user, tenantId: null, now: $this->now));
         $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, page: 1));
+    }
+
+    public function testPublishedBeforeUserJoinedButArrivedAfterIsActive(): void
+    {
+        // A campaign published before this install existed, received on its first sync.
+        $user = $this->createUser('2026-06-01');
+        $this->add(publishedAt: CarbonImmutable::parse('2026-05-01'), createdAt: CarbonImmutable::parse('2026-06-02'));
+
+        $this->assertCount(1, $this->repository->findActive($user, tenantId: null, now: $this->now));
+        $this->assertSame(1, $this->repository->countActive($user, tenantId: null, now: $this->now));
     }
 
     public function testJoinCutoffIsTimezoneCorrect(): void
@@ -135,8 +145,8 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
             $joined = $user->getId()->getDateTime();
             // Stored as local wall-clock time, like NotificationCenter does with the clock.
             $local = static fn (string $modify): DateTimeImmutable => DateTimeImmutable::createFromInterface($joined)->modify($modify)->setTimezone(new DateTimeZone('America/New_York'));
-            $this->add(title: 'after', publishedAt: $local('+1 hour'));
-            $this->add(title: 'before', publishedAt: $local('-1 hour'));
+            $this->add(title: 'after', createdAt: $local('+1 hour'));
+            $this->add(title: 'before', createdAt: $local('-1 hour'));
 
             $active = $this->repository->findActive($user, tenantId: null, now: CarbonImmutable::parse('2026-12-01'));
             $this->assertCount(1, $active);
@@ -193,6 +203,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         ?Ulid $recipientId = null,
         ?DateTimeImmutable $publishedAt = null,
         ?DateTimeImmutable $expiresAt = null,
+        ?DateTimeImmutable $createdAt = null,
     ): Notification {
         $notification = new Notification(
             source: $source,
@@ -204,6 +215,7 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
             tenantId: $tenantId,
             recipientId: $recipientId,
             expiresAt: $expiresAt,
+            createdAt: $createdAt,
         );
         $this->em->persist($notification);
         $this->em->flush();
