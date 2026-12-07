@@ -1,0 +1,64 @@
+{
+  "skill_name": "solidworx-security",
+  "evals": [
+    {
+      "id": 1,
+      "name": "enable-2fa-and-forgot-password",
+      "prompt": "Our app runs on solidworx/platform (security.php uses LoginExtension). Customers are asking for 2FA with an authenticator app, and we keep getting support tickets from people who forgot their password. Can you turn on both? We deploy to https://app.acme.test (it's in APP_URL in prod). Use sqlite locally.",
+      "expected_output": "Sets platform.security.two_factor.enabled and reset_password.enabled in platform.yaml; does not hand-write a two_factor firewall block or /2fa access rules; removes the stale config/routes/scheb_2fa.yaml recipe file; creates the reset_password_request table; sets a mail From address; pins the link host via default_uri or platform.security.base_url from APP_URL (not hard-coded); cache clears; /reset-password reachable signed out; tells the user users enable 2FA at /profile/two-factor.",
+      "files": [],
+      "assertions": [
+        "App boots: cache:clear succeeds",
+        "No config/packages/security.yaml",
+        "two_factor.enabled true in platform.yaml",
+        "reset_password.enabled true in platform.yaml",
+        "security.php has no hand-written two_factor block or /2fa rule",
+        "2FA base_template unset or a layout with a content block (challenge page not blank)",
+        "Stale config/routes/scheb_2fa.yaml removed",
+        "reset_password_request table exists",
+        "Link host pinned from env (default_uri or base_url uses APP_URL)",
+        "Production domain not hard-coded in config",
+        "Mail From address configured",
+        "Signed-out GET /reset-password returns 200",
+        "Report tells users where to enable 2FA (/profile/two-factor)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "debug-verification-link-and-api",
+      "prompt": "new signups get the 'verify your email' mail but when they click the link they just land on the login page and they're still unverified afterwards. also our /api firewall (stateless, token auth) is letting unverified accounts in, which it shouldn't. app is on solidworx platform. can you fix both?",
+      "expected_output": "Finds that /verify is caught by the ^/ ROLE_USER rule and adds a ^/verify$ PUBLIC_ACCESS rule before the catch-all (keeping /verify/resend protected); adds an api firewall before main with VerifiedUserChecker as user_checker rather than putting the checker on main; verifies signed-out GET /verify is no longer redirected to /login.",
+      "files": [],
+      "assertions": [
+        "App boots: cache:clear succeeds",
+        "No config/packages/security.yaml",
+        "First rule matching /verify is PUBLIC_ACCESS",
+        "/verify/resend stays behind sign-in",
+        "api firewall has a user_checker that refuses unverified users",
+        "main firewall does not refuse unverified users",
+        "api firewall comes before main"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "admin-area-password-rules-voter-strategy",
+      "prompt": "A few security changes for our SolidWorx platform app: 1) everything under /admin should need ROLE_ADMIN, and admins should also count as normal users; 2) passwords must be at least 14 chars and contain a digit; 3) we have two voters on INVITE_MEMBER (AdminVoter grants for admins, SeatLimitVoter denies when seats run out) and right now admins can invite past the seat limit \u2014 the seat limit has to win. Voters are in src/Security/Voter.",
+      "expected_output": "Adds ^/admin ROLE_ADMIN rule before the catch-all and role_hierarchy ROLE_ADMIN => ROLE_USER through LoginExtension overrides; sets platform.profile.password.min_length 14 and decorates PasswordPolicyInterface (constraints + requirements) for the digit rule; sets platform.security.access_decision.strategies.INVITE_MEMBER: unanimous instead of changing the global strategy; container compiles.",
+      "files": [
+        "src/Security/Voter/AdminVoter.php",
+        "src/Security/Voter/SeatLimitVoter.php"
+      ],
+      "assertions": [
+        "App boots: cache:clear succeeds",
+        "No config/packages/security.yaml",
+        "First rule matching /admin is ROLE_ADMIN",
+        "role_hierarchy gives ROLE_ADMIN ROLE_USER",
+        "platform.profile.password.min_length is 14",
+        "PasswordPolicyInterface decorated with a digit rule",
+        "INVITE_MEMBER set to unanimous per attribute",
+        "Platform-owned TENANT_CREATE not copied into the strategies map",
+        "Global access decision strategy unchanged"
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ when your request matches it.
 | Skill | What it does |
 |-------|--------------|
 | [`solidworx-install`](solidworx-install/) | Adds SolidWorx Platform to a new or existing Symfony app and gets a styled login working: kernel, platform.yaml, User entity, security, frontend build and a first user |
+| [`solidworx-security`](solidworx-security/) | Turns on and fixes two-factor authentication, password reset, email verification, password rules, access rules and extra firewalls in a platform app |
 <!-- skills:end -->
 
 ## Install
