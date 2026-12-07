@@ -23,6 +23,8 @@ final readonly class FeedResponse
         public int $issuedAt,
         public array $notifications,
         public array $revoked,
+        public ?string $latestVersion = null,
+        public ?string $latestVersionUrl = null,
     ) {
     }
 }

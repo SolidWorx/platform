@@ -80,9 +80,11 @@ final class NotificationRenderingTest extends KernelTestCase
         yield 'relative link on remote' => [Source::Remote, '[x](/invoices/1)', [], ['href']];
         yield 'style inside block' => [Source::Remote, '<div><style>body{}</style>kept</div>', ['kept'], ['<style', 'body{}', '<div']];
         yield 'script inside block' => [Source::Remote, '<div><script>alert(1)</script>kept</div>', ['kept'], ['<script', 'alert(1)', '<div']];
+        yield 'release notes on foreign host' => [Source::Remote, '[Read the release notes](https://evil.com/releases/3.4.0)', ['Read the release notes'], ['href', 'evil.com']];
         yield 'app host on remote' => [Source::Remote, '[x](https://' . NotificationRenderingTestKernel::APP_HOST . '/i/1)', [], ['href']];
 
         // Allowed output.
+        yield 'release notes link' => [Source::Remote, '[Read the release notes](https://solidworx.co/releases/3.4.0)', [$link('https://solidworx.co/releases/3.4.0'), '>Read the release notes</a>', 'rel="noopener noreferrer"'], []];
         yield 'allowed link' => [Source::Remote, '[notes](https://solidworx.co/blog)', [$link('https://solidworx.co/blog'), 'rel="noopener noreferrer"', 'target="_blank"'], []];
         yield 'apex host' => [Source::Remote, '[x](https://solidworx.co)', [$link('https://solidworx.co')], []];
         yield 'subdomain' => [Source::Remote, '[x](https://blog.solidworx.co)', [$link('https://blog.solidworx.co')], []];

@@ -13,15 +13,19 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\NotificationBundle\Remote;
 
+use Carbon\CarbonImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\Entity\SyncState;
+use SolidWorx\Platform\NotificationBundle\Enum\Audience;
+use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Enum\Source;
 use SolidWorx\Platform\NotificationBundle\Fact\FactCollector;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Lock\LockFactory;
@@ -32,16 +36,25 @@ use function array_map;
 use function is_int;
 use function max;
 use function min;
+use function sprintf;
+use function version_compare;
 
 /**
  * Pulls the signed feed and applies it atomically: every chunk is fetched first, and the result is only
  * written (in one transaction) when all of them succeeded and are newer than the last accepted response.
+ *
+ * The feed is a delta: each request sends `since` (the last accepted `iat`) and gets back only what was
+ * created, edited or revoked after it. Local rows missing from a response are therefore never deleted.
  */
 final readonly class FeedSynchronizer
 {
     private const int CHUNK_SIZE = 500;
 
     private const string STATE_ID = 'remote';
+
+    private const string RELEASE_ID = 'release:latest';
+
+    private const string RELEASE_KIND = 'release';
 
     /**
      * @param iterable<RemoteNotificationFilterInterface> $filters
@@ -59,6 +72,8 @@ final readonly class FeedSynchronizer
         private bool $multiTenancyEnabled,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.models.tenant')]
         private ?string $tenantClass,
+        #[Autowire(param: 'solidworx_platform.notification.remote.app_version')]
+        private ?string $appVersion,
         private LockFactory $lockFactory,
         private LoggerInterface $logger = new NullLogger(),
     ) {
@@ -88,6 +103,9 @@ final readonly class FeedSynchronizer
     private function doSync(): SyncResult
     {
         $installFacts = $this->facts->installFacts();
+        $state = $this->entityManager->find(SyncState::class, self::STATE_ID);
+        // Read once, so every tenant chunk of this run asks for the same delta.
+        $since = $state?->getLastIssuedAt();
         $tenantIds = [];
         $responses = [];
 
@@ -97,7 +115,7 @@ final readonly class FeedSynchronizer
                     $tenantIds[$tenant['tenant_id']] = true;
                 }
 
-                $responses[] = $this->feedClient->fetch($installFacts, $chunk);
+                $responses[] = $this->feedClient->fetch($installFacts, $chunk, $since);
             }
         } catch (FeedException $feedException) {
             $this->logger->warning('Remote notification sync failed; nothing was changed.', [
@@ -114,8 +132,7 @@ final readonly class FeedSynchronizer
         $oldest = min(array_map(static fn (FeedResponse $r): int => $r->issuedAt, $responses));
         $newest = max(array_map(static fn (FeedResponse $r): int => $r->issuedAt, $responses));
 
-        $state = $this->entityManager->find(SyncState::class, self::STATE_ID);
-        if ($state instanceof SyncState && $state->getLastIssuedAt() !== null && $oldest <= $state->getLastIssuedAt()) {
+        if ($since !== null && $oldest <= $since) {
             $this->logger->warning('Remote notification feed is not newer than the last accepted one; ignoring.');
 
             return new SyncResult(skipped: 'The notification feed is stale.');
@@ -161,36 +178,127 @@ final readonly class FeedSynchronizer
         $seen = [];
         foreach ($responses as $response) {
             foreach ($response->notifications as $remote) {
-                $tenantKey = $remote->tenantId instanceof Ulid ? (string) $remote->tenantId : null;
-                $key = $remote->id . "\0" . $tenantKey;
-
-                // Tenant-targeted entries only count for tenants of this install; revoked ones are never (re)created.
-                if (isset($seen[$key]) || isset($revoked[$remote->id]) || ($tenantKey !== null && ! isset($tenantIds[$tenantKey])) || ! $this->accepted($remote)) {
+                // Revoked ones are never (re)created.
+                if (isset($revoked[$remote->id]) || ! $this->accepted($remote)) {
                     continue;
                 }
 
-                $seen[$key] = true;
-                $this->upsert($remote, $existing[$key] ?? null);
-                ++$upserted;
+                // Install-wide, or one row per listed tenant that belongs to this install; foreign ids are dropped.
+                $targets = $remote->tenantIds === [] ? [null] : [];
+                foreach ($remote->tenantIds as $tenantId) {
+                    if (isset($tenantIds[(string) $tenantId])) {
+                        $targets[] = $tenantId;
+                    }
+                }
+
+                foreach ($targets as $tenantId) {
+                    $key = $remote->id . "\0" . $tenantId;
+                    if (isset($seen[$key])) {
+                        continue;
+                    }
+
+                    $seen[$key] = true;
+                    $this->upsert($remote, $tenantId, $existing[$key] ?? null);
+                    ++$upserted;
+                }
             }
         }
 
         $this->entityManager->flush();
 
-        $deleted = 0;
-        if ($revoked !== []) {
-            $ids = array_map(strval(...), array_keys($revoked));
-            // Explicit, so removal does not depend on the database enforcing the foreign key cascade.
-            $this->entityManager->createQuery('DELETE FROM ' . Dismissal::class . ' d WHERE d.notification IN (SELECT n.id FROM ' . Notification::class . ' n WHERE n.remoteId IN (:ids))')
-                ->setParameter('ids', $ids)
-                ->execute();
-            $count = $this->entityManager->createQuery('DELETE FROM ' . Notification::class . ' n WHERE n.remoteId IN (:ids)')
-                ->setParameter('ids', array_map(strval(...), array_keys($revoked)))
-                ->execute();
-            $deleted = is_int($count) ? $count : 0;
+        $deleted = $revoked === [] ? 0 : $this->deleteRemote(array_map(strval(...), array_keys($revoked)));
+
+        if ($this->release($responses)) {
+            ++$upserted;
         }
 
         return new SyncResult($upserted, $deleted);
+    }
+
+    /**
+     * Keeps the single install-wide notice for `latest_version`. Absent leaves it as is; not newer than the
+     * installed version (or rejected by a filter) removes it. Returns whether it was created or changed.
+     *
+     * @param list<FeedResponse> $responses
+     */
+    private function release(array $responses): bool
+    {
+        $version = null;
+        $url = null;
+        foreach ($responses as $response) {
+            // All chunks carry the same value; the first valid one wins.
+            if ($response->latestVersion !== null) {
+                $version = $response->latestVersion;
+                $url = $response->latestVersionUrl;
+
+                break;
+            }
+        }
+
+        if ($version === null || $this->appVersion === null) {
+            return false;
+        }
+
+        $now = CarbonImmutable::now();
+        // Plain English: the row is stored once for every user, so it cannot follow a viewer's locale.
+        $title = sprintf('Version %s is available', $version);
+        // Rendered through notification_body like any remote body, so the link still has to pass the allowed hosts.
+        $body = $url === null ? '' : sprintf('[Read the release notes](%s)', $url);
+        $remote = new RemoteNotification(self::RELEASE_ID, Level::Notice, Audience::All, [], self::RELEASE_KIND, $title, $body, $now, expiresAt: null);
+
+        if (version_compare($version, $this->appVersion, '<=') || ! $this->accepted($remote)) {
+            $this->deleteRemote([self::RELEASE_ID]);
+
+            return false;
+        }
+
+        $existing = $this->entityManager->createQuery('SELECT n FROM ' . Notification::class . ' n WHERE n.remoteId = :id AND n.tenantId IS NULL')
+            ->setParameter('id', self::RELEASE_ID)
+            ->getOneOrNullResult();
+
+        if (! $existing instanceof Notification) {
+            $this->upsert($remote, tenantId: null, existing: null);
+            $this->entityManager->flush();
+
+            return true;
+        }
+
+        if ($existing->getTitle() === $title && $existing->getBody() === $body) {
+            return false;
+        }
+
+        if ($existing->getTitle() === $title) {
+            // Same version, new link: not news, so dismissals and arrival time stay.
+            $existing->updateFromRemote($remote->level, $remote->audience, $remote->kind, $title, $body, $existing->getPublishedAt(), expiresAt: null);
+        } else {
+            // Users dismissed the old version, not this one.
+            $this->entityManager->createQuery('DELETE FROM ' . Dismissal::class . ' d WHERE d.notification = :n')
+                ->setParameter('n', $existing->getId(), UlidType::NAME)
+                ->execute();
+            $existing->refreshRelease($title, $body, $now);
+        }
+
+        $this->entityManager->flush();
+
+        return true;
+    }
+
+    /**
+     * Every tenant copy of the given remote ids, with their dismissals.
+     *
+     * @param list<string> $ids
+     */
+    private function deleteRemote(array $ids): int
+    {
+        // Explicit, so removal does not depend on the database enforcing the foreign key cascade.
+        $this->entityManager->createQuery('DELETE FROM ' . Dismissal::class . ' d WHERE d.notification IN (SELECT n.id FROM ' . Notification::class . ' n WHERE n.remoteId IN (:ids))')
+            ->setParameter('ids', $ids)
+            ->execute();
+        $count = $this->entityManager->createQuery('DELETE FROM ' . Notification::class . ' n WHERE n.remoteId IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->execute();
+
+        return is_int($count) ? $count : 0;
     }
 
     private function accepted(RemoteNotification $remote): bool
@@ -204,7 +312,7 @@ final readonly class FeedSynchronizer
         return true;
     }
 
-    private function upsert(RemoteNotification $remote, ?Notification $existing): void
+    private function upsert(RemoteNotification $remote, ?Ulid $tenantId, ?Notification $existing): void
     {
         if ($existing instanceof Notification) {
             $existing->updateFromRemote($remote->level, $remote->audience, $remote->kind, $remote->title, $remote->body, $remote->publishedAt, $remote->expiresAt);
@@ -220,7 +328,7 @@ final readonly class FeedSynchronizer
             body: $remote->body,
             publishedAt: $remote->publishedAt,
             remoteId: $remote->id,
-            tenantId: $remote->tenantId,
+            tenantId: $tenantId,
             kind: $remote->kind,
             expiresAt: $remote->expiresAt,
         ));
