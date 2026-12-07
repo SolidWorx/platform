@@ -44,10 +44,11 @@ final class NotificationRuntime implements RuntimeExtensionInterface, ResetInter
     public function __construct(
         private readonly NotificationRepository $repository,
         private readonly Security $security,
-        private readonly TenantContext $tenantContext,
         private readonly ClockInterface $clock,
         #[Autowire(param: 'solidworx_platform.notification.remote.install_id')]
         private readonly ?string $installId,
+        // Absent when multi-tenancy is off: the platform removes the service.
+        private readonly ?TenantContext $tenantContext = null,
     ) {
     }
 
@@ -65,7 +66,7 @@ final class NotificationRuntime implements RuntimeExtensionInterface, ResetInter
             return 0;
         }
 
-        $tenantId = $this->tenantContext->getTenantId();
+        $tenantId = $this->tenantContext?->getTenantId();
         $count = $this->memo[$this->key($user, 'count')] ??= $this->repository->countActive($user, $tenantId, $this->now());
         Assert::integer($count);
 
@@ -84,7 +85,7 @@ final class NotificationRuntime implements RuntimeExtensionInterface, ResetInter
         }
 
         $levelCase = $level === null ? null : Level::from($level);
-        $tenantId = $this->tenantContext->getTenantId();
+        $tenantId = $this->tenantContext?->getTenantId();
         $notifications = $this->memo[$this->key($user, 'list', $level ?? '', (string) $limit)] ??= $this->repository->findActive($user, $tenantId, $this->now(), $levelCase, $limit);
         Assert::isList($notifications);
 
@@ -100,12 +101,12 @@ final class NotificationRuntime implements RuntimeExtensionInterface, ResetInter
             return '';
         }
 
-        return $this->tenantContext->getTenantId()?->toString() ?? $this->installId ?? '';
+        return $this->tenantContext?->getTenantId()?->toString() ?? $this->installId ?? '';
     }
 
     private function key(UserInterface $user, string ...$parts): string
     {
-        return implode('|', [$user->getUserIdentifier(), $this->tenantContext->getTenantId()?->toString() ?? '', ...$parts]);
+        return implode('|', [$user->getUserIdentifier(), $this->tenantContext?->getTenantId()?->toString() ?? '', ...$parts]);
     }
 
     private function user(): ?UserInterface
