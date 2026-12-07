@@ -153,8 +153,10 @@ history page, marked as expired.
 
 A notification is visible to a user when its tenant is the current one (or it has none, as with
 install-wide remote notifications) and it is addressed to everyone or to that user. Dismissal is
-per user. New users only see notifications published **after they joined** in the bell, card and
-banner (the join time is read from the user's ULID); the history page has no such cut-off.
+per user. New users only see notifications that **arrived after they joined** in the bell, card
+and banner (the join time is read from the user's ULID, and arrival is when the row was stored
+locally, not its `published_at`); the history page has no such cut-off. A campaign published before
+your install existed but received on its first sync is therefore shown to that install's users.
 
 ## Facts and targeting
 
@@ -166,6 +168,10 @@ Add your own with a provider. Install facts describe the whole install; tenant f
 per tenant (up to 500 tenants per request; more tenants mean more requests in the same run).
 Providers are tagged automatically.
 
+`installed_at` is a convention, not something the bundle sends itself: if your app knows when it was
+installed, report it as a Unix timestamp string. On the first sync the server uses it to decide what
+a brand new install should receive.
+
 ```php
 use SolidWorx\Platform\NotificationBundle\Fact\InstallFactProviderInterface;
 use SolidWorx\Platform\NotificationBundle\Fact\TenantFactProviderInterface;
@@ -176,6 +182,16 @@ final readonly class EditionFact implements InstallFactProviderInterface
     public function provide(): array
     {
         return ['edition' => 'community'];
+    }
+}
+
+// Lets the server send a fresh install what was published since it was installed.
+final readonly class InstalledAtFact implements InstallFactProviderInterface
+{
+    public function provide(): array
+    {
+        // Unix timestamp as a string, e.g. "1764000000"
+        return ['installed_at' => (string) $this->settings->installedAt()->getTimestamp()];
     }
 }
 
@@ -203,8 +219,8 @@ value. Free text, and so accidental PII, cannot leave the install.
 ## Remote filters
 
 A filter can veto remote notifications locally, at sync time. Rejected notifications are not
-stored. Tenant-targeted notifications whose tenant is not a tenant of this install are dropped
-automatically.
+stored. Tenant ids that are not tenants of this install are dropped automatically. The
+[release notice](#release-notice) also goes through filters, with `kind` set to `release`.
 
 ```php
 use SolidWorx\Platform\NotificationBundle\Remote\RemoteNotification;
@@ -219,12 +235,23 @@ final readonly class HideManagedUpgrades implements RemoteNotificationFilterInte
 
     public function accepts(RemoteNotification $notification): bool
     {
-        return ! ($this->upgradesManaged && $notification->kind === 'upgrade');
+        return ! ($this->upgradesManaged && $notification->kind === 'release');
     }
 }
 ```
 
-`kind` is a free tag set by the server (`upgrade`, `security`, `promotion`, `news`, others).
+`kind` is a free tag set by the server (`security`, `promotion`, `news`, others). `release` is
+reserved for the release notice.
+
+### Release notice
+
+Releases are not feed entries. The feed reports the newest version in `latest_version` (and
+optionally `latest_version_url`, a link to the release notes). When it is newer than your configured
+`remote.app_version` (compared with `version_compare`), the bundle keeps **one** install-wide notice
+for it, titled "Version 3.4.0 is available". A later version updates that same notice and shows it
+again to users who dismissed the previous one. Once you upgrade to that version (or past it), the
+notice is removed. The link is rendered like any remote body, so its host must be in
+`allowed_link_hosts`.
 
 ## Security model
 
@@ -240,7 +267,8 @@ until the SolidWorx notification public key is published in a release. For stagi
 `remote.public_keys` to your own `kid => base64 public key` map.
 :::
 
-**Replay protection.** The last accepted `iat` is stored; a response that is not newer is ignored.
+**Replay protection.** The last accepted `iat` is stored and sent back as `since`; a response that
+is not newer is ignored.
 A sync is atomic: every request is fetched first and the result is written in one transaction.
 Any failure (unreachable, bad signature, bad payload, stale) logs a warning, changes nothing, and
 retries on the next run.
@@ -250,7 +278,8 @@ forced on regardless of the app's HTTP client defaults, and a **1 MiB** response
 streaming.
 
 **Validated entries.** Each entry is checked on its own: title at most 120 characters, body at most
-4096 bytes, sane timestamps, a valid tenant ULID. Unknown `level` or `audience` values skip the
+4096 bytes, sane timestamps, valid tenant ULIDs. An entry whose `tenant_ids` is not a list, or lists
+no valid ULID at all, is skipped rather than shown install-wide. Unknown `level` or `audience` values skip the
 entry, so newer servers stay compatible with older apps. Rendering happens at display time, so
 tightening `allowed_link_hosts` applies to notifications already stored.
 
@@ -323,13 +352,15 @@ The feed server is a separate service. This is the contract the bundle speaks.
 
 ### Request
 
-`POST {url}/v1/feed` with a JSON body. `tenants` is omitted on single-tenant installs.
+`POST {url}/v1/feed` with a JSON body. `tenants` is omitted on single-tenant installs. `since` is
+the `iat` of the last accepted response, omitted on the first sync.
 
 ```json
 {
   "app_id": "solidinvoice",
   "install_id": "…",
-  "facts": { "app_version": "3.1.2", "deployment": "docker" },
+  "since": 1764900000,
+  "facts": { "app_version": "3.1.2", "deployment": "docker", "installed_at": "1764000000" },
   "tenants": [
     { "tenant_id": "01JD…", "facts": { "country": "ZA" } },
     { "tenant_id": "01JE…", "facts": { "country": "DE" } }
@@ -337,7 +368,7 @@ The feed server is a separate service. This is the contract the bundle speaks.
 }
 ```
 
-At most 500 tenants are sent per request.
+At most 500 tenants are sent per request. Every request of one sync sends the same `since`.
 
 ### Response
 
@@ -354,26 +385,37 @@ signature is Ed25519 over `v1.<kid>.<payload>`. The payload:
       "id": "n_01J…",
       "level": "notice",
       "audience": "all",
-      "tenant_id": null,
-      "kind": "upgrade",
-      "title": "SolidInvoice 3.2 is out",
-      "body": "Read the [release notes](https://solidworx.co/blog/3-2).",
+      "tenant_ids": null,
+      "kind": "news",
+      "title": "Recurring invoices got smarter",
+      "body": "Read [the post](https://solidworx.co/blog/recurring).",
       "published_at": 1764900000,
       "expires_at": null
     }
   ],
-  "revoked": ["n_01H…"]
+  "revoked": ["n_01H…"],
+  "latest_version": "3.4.0",
+  "latest_version_url": "https://solidworx.co/releases/3.4.0"
 }
 ```
 
-- The server returns all **currently active** notifications matching the install's facts, plus
-  those matching each listed tenant's facts with `tenant_id` set. It is a full snapshot, not a
-  diff; a notification matching several tenants appears once per tenant.
+- The feed is a **delta**. With `since`, the server returns only notifications created or edited
+  after it, and ids revoked after it. Without `since` (first sync) the server decides what a new
+  install gets: typically what was published after its `installed_at` fact, plus active campaigns
+  flagged for new installs. Re-sending an entry is harmless; upserts are idempotent.
+- `tenant_ids` is a list of tenant ULIDs the entry is for; absent, `null` or `[]` means install-wide.
+  The bundle stores one row per listed tenant of this install and drops ids it does not know. A
+  notification for many tenants is therefore sent once, not once per tenant.
+- `latest_version` (at most 32 characters of `[0-9A-Za-z.+-]`) and `latest_version_url` (`https`)
+  drive the [release notice](#release-notice). Invalid values are ignored; an absent
+  `latest_version` leaves the notice as it is. All responses of one sync should carry the same
+  value; the first valid one is used.
 - `app` and `ins` must equal the request's `app_id` and `install_id`, and `iat` (an integer) must
   be newer than the last accepted response.
 - `level` is `quiet`, `notice` or `urgent`; `audience` is currently always `all`. Unknown values
   skip that entry.
 - `kind` is a free tag (at most 64 characters) for local filters.
 - Notifications are upserted by `id` (per tenant). Ones missing from a response are left alone, so
-  history stays; only ids in `revoked` are deleted, along with their dismissals.
+  history stays; only ids in `revoked` are deleted (every tenant copy), along with their
+  dismissals.
 - The server owns targeting: fact matching, version ranges and per-install allow-lists.
