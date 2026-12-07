@@ -8,11 +8,28 @@ if (!Encore.isRuntimeEnvironmentConfigured()) {
     Encore.configureRuntimeEnvironment(process.env.NODE_ENV || 'dev');
 }
 
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 //we need to change up how __dirname is used for ES6 purposes
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// ESLint fails the build when it has files to lint but no config, so lint only when the
+// application has one. ESLint looks for its flat config from the working directory upwards.
+const hasEslintConfig = (() => {
+    const names = ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'].map((ext) => `eslint.config.${ext}`);
+
+    for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+        if (names.some((name) => fs.existsSync(path.join(dir, name)))) {
+            return true;
+        }
+
+        if (path.dirname(dir) === dir) {
+            return false;
+        }
+    }
+})();
 
 Encore
     // directory where compiled assets will be stored
@@ -73,9 +90,11 @@ Encore
         rule.exclude = /node_modules[\\/](?!@solidworx[\\/]platform[\\/])/;
     })
 
-    .addPlugin(new ESLintPlugin())
-
     .enableIntegrityHashes(Encore.isProduction())
 ;
+
+if (hasEslintConfig) {
+    Encore.addPlugin(new ESLintPlugin());
+}
 
 export default Encore
