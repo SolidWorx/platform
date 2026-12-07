@@ -50,7 +50,7 @@ final class SyncRemoteNotificationsTaskTest extends TestCase
      */
     public static function installIds(): iterable
     {
-        yield 'a' => ['install-a', '47 18 * * *'];
-        yield 'b' => ['install-b', '38 16 * * *'];
+        yield 'a' => ['install-a', '47 2,6,10,14,18,22 * * *'];
+        yield 'b' => ['install-b', '38 0,4,8,12,16,20 * * *'];
     }
 }

@@ -74,7 +74,7 @@ for your own entities.
 
 ### Run the scheduler
 
-The daily sync is a Symfony Scheduler task named `notification_sync`, so it needs Symfony Messenger
+The sync runs every 4 hours (at minutes derived from the install id, so installs don't all call at once). It is a Symfony Scheduler task named `notification_sync`, so it needs Symfony Messenger
 (`composer require symfony/messenger`) and a worker consuming its transport:
 
 ```bash
