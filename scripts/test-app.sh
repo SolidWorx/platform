@@ -61,7 +61,6 @@ platform:
     two_factor:
       # Flip to true to test the 2FA flow — the kernel registers SchebTwoFactorBundle itself.
       enabled: false
-      base_template: '@Ui/Layout/base.html.twig'
 
   doctrine:
     types:

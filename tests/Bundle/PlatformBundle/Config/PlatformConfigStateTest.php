@@ -52,6 +52,23 @@ final class PlatformConfigStateTest extends TestCase
         self::assertFalse(PlatformConfigState::isTwoFactorEnabled());
     }
 
+    public function testEmailVerificationIsOnUnlessTurnedOff(): void
+    {
+        self::assertFalse(PlatformConfigState::isEmailVerificationEnabled());
+
+        PlatformConfigState::set([]);
+        self::assertTrue(PlatformConfigState::isEmailVerificationEnabled());
+
+        PlatformConfigState::set([
+            'security' => [
+                'email_verification' => [
+                    'enabled' => false,
+                ],
+            ],
+        ]);
+        self::assertFalse(PlatformConfigState::isEmailVerificationEnabled());
+    }
+
     public function testSetAndGetRoundTrip(): void
     {
         $config = [

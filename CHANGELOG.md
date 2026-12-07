@@ -20,6 +20,14 @@
 - The tenant filter now works on PostgreSQL and SQLite. It bound the tenant id as raw binary,
   which the PostgreSQL driver cannot quote (every filtered query threw a `TypeError`) and SQLite
   truncates at the first NUL byte. Enable it with `TenantFilter::enableFor()`.
+- The email verification link works when it is opened signed out. `LoginExtension::defaultFormLoginConfig()`
+  now makes `/verify` public while email verification is on. A catch-all `^/` rule used to send
+  the user to the login page, so the address was never verified. `/verify/resend` still needs a
+  signed-in user.
+- `platform.security.base_url: '%env(APP_URL)%'` is now resolved when a link is built, as the
+  configuration reference says. The kernel used to resolve it while building the container, so
+  the value in the cache was whatever the variable held at build time, or empty with
+  `default::`.
 - `LoginExtension::defaultFormLoginConfig()` now places firewalls passed in `$overrides` (an `api`
   firewall, say) before `main`. They used to come after it, and `main` matches every path, so they
   never ran.

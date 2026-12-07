@@ -166,10 +166,11 @@ produces is:
 | `login_throttling.max_attempts` | `5` | Per interval, per IP/username. |
 | `login_throttling.interval` | `15 minutes` | |
 
-The password hasher fragment maps the platform `User` class to the `auto` algorithm:
+The password hasher fragment maps the platform `UserInterface`, which every platform user
+implements, to the `auto` algorithm:
 
 ```php
-['password_hashers' => [SolidWorx\Platform\PlatformBundle\Model\User::class => ['algorithm' => 'auto']]]
+['password_hashers' => [SolidWorx\Platform\PlatformBundle\Model\UserInterface::class => ['algorithm' => 'auto']]]
 ```
 
 ---
@@ -185,16 +186,19 @@ route loader inspects your firewall's `form_login` configuration and generates:
   authenticator listens on.
 
 The `Login` controller renders the template configured under
-`platform.ui.templates.login`, passing the last username, the last authentication
-error, and the form-login options. Override the template to brand your login page:
+`ui.templates.login`, passing the last username, the last authentication
+error, and the form-login options. Override the template to brand your login page. `ui` is a
+root-level section of `platform.yaml`, next to `platform`, not inside it:
 
 ```yaml
 # platform.yaml
 platform:
-  ui:
-    templates:
-      # Default: '@Ui/Security/login.html.twig'
-      login: '@App/security/login.html.twig'
+  name: 'My App'
+
+ui:
+  templates:
+    # Default: '@Ui/Security/login.html.twig'
+    login: '@App/security/login.html.twig'
 ```
 
 Because the routes are derived from the firewall config, changing `login_path` /
@@ -294,6 +298,15 @@ return App::config(LoginExtension::defaultFormLoginConfig([
 ]));
 ```
 
+The platform's own rules let signed-out and half-signed-in users reach the pages they need, so a
+catch-all `^/` rule like the one above is safe:
+
+| Rule | Added while |
+|------|-------------|
+| `^/reset-password` → `PUBLIC_ACCESS` | `platform.security.reset_password.enabled` |
+| `^/verify$` → `PUBLIC_ACCESS` | `platform.security.email_verification.enabled` (on by default). The emailed verification link is usually opened signed out; `/verify/resend` stays behind sign-in. |
+| `^/2fa/resend`, `^/2fa` → `IS_AUTHENTICATED_2FA_IN_PROGRESS` | `platform.security.two_factor.enabled` |
+
 > Need to *replace* (not extend) the platform config wholesale? Skip the helper and
 > write the `security` array yourself — the helper is for the common
 > defaults-plus-tweaks case.
@@ -342,4 +355,4 @@ final class LoginExtension
 - [User Profile](./profile.md) — the profile pages, the password rules, and how to add
   your own fields to them.
 - [Configuration](../configuration/index.md) — the `platform.yaml` reference
-  (`platform.models.user`, `platform.security.two_factor`, `platform.ui.templates`).
+  (`platform.models.user`, `platform.security.two_factor`, `ui.templates`).

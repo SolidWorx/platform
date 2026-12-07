@@ -69,6 +69,22 @@ final class PlatformConfigState
         return self::isSecurityFeatureEnabled('reset_password');
     }
 
+    /**
+     * Whether email verification is enabled. It is on unless the configuration turns it off, but
+     * false when no platform configuration has been published.
+     */
+    public static function isEmailVerificationEnabled(): bool
+    {
+        if (self::$config === null) {
+            return false;
+        }
+
+        $security = self::$config['security'] ?? null;
+        $config = is_array($security) ? ($security['email_verification'] ?? null) : null;
+
+        return ! is_array($config) || ($config['enabled'] ?? true) === true;
+    }
+
     public static function clear(): void
     {
         self::$config = null;
