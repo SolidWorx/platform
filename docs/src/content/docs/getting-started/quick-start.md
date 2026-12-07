@@ -10,14 +10,18 @@ This page assumes you have finished [Installation](./installation.md).
 Extend the platform's user model. It already implements Symfony's `UserInterface`,
 `PasswordAuthenticatedUserInterface` and the two-factor contract.
 
+Keep `repositoryClass: UserRepository::class`: the platform's user provider loads users through
+it, and login fails with a Doctrine provider error without it.
+
 ```php
 // src/Entity/User.php
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use SolidWorx\Platform\PlatformBundle\Model\User as PlatformUser;
+use SolidWorx\Platform\PlatformBundle\Repository\UserRepository;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
 class User extends PlatformUser
 {

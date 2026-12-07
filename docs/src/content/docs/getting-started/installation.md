@@ -74,8 +74,19 @@ Every option has a default. See the [configuration reference](../configuration/i
 
 ## 5. Install the frontend package
 
+The npm package is not on the npm registry: it ships inside the Composer package. Add it to
+`package.json` from `vendor/` (Symfony Flex may already have done this), then install:
+
+```json
+{
+  "devDependencies": {
+    "@solidworx/platform": "file:vendor/solidworx/platform/assets"
+  }
+}
+```
+
 ```bash
-bun add @solidworx/platform   # or: npm install @solidworx/platform
+bun install   # or: npm install
 ```
 
 Then build on the platform's Encore config in `webpack.config.js`:

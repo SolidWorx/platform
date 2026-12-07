@@ -19,21 +19,19 @@ SolidWorx Platform ships a ready-to-use Webpack Encore configuration and a Stimu
 
 ## Installation
 
-Install the platform's npm package from your application's `assets/` directory:
-
-```bash
-cd assets
-bun install @solidworx/platform
-```
-
-Or add it to your `package.json` manually and run `bun install`:
+The npm package is not on the npm registry: it ships inside the Composer package. Add it to
+`package.json` from `vendor/` (Symfony Flex may already have done this), then install:
 
 ```json
 {
-  "dependencies": {
-    "@solidworx/platform": "*"
+  "devDependencies": {
+    "@solidworx/platform": "file:vendor/solidworx/platform/assets"
   }
 }
+```
+
+```bash
+bun install   # or: npm install
 ```
 
 ---
