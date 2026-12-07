@@ -13,11 +13,14 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\Notification\Remote;
 
+use Carbon\CarbonImmutable;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Id\AssignedGenerator;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SolidWorx\Platform\NotificationBundle\Entity\Dismissal;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\Entity\SyncState;
@@ -38,6 +41,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use function array_map;
 use function json_decode;
+use function sort;
 
 #[CoversClass(FeedSynchronizer::class)]
 final class FeedSynchronizerTest extends NotificationOrmTestCase
@@ -45,9 +49,269 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
     private EntityManagerInterface $em;
 
     /**
-     * @var list<array{tenants?: list<array{tenant_id: string}>}>
+     * @var list<array{since?: int, tenants?: list<array{tenant_id: string}>}>
      */
     private array $requests = [];
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        CarbonImmutable::setTestNow();
+    }
+
+    public function testFirstSyncSendsNoSinceThenTheLastIssueTime(): void
+    {
+        $this->synchronizer([$this->payload([])])->sync();
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+        ])])->sync();
+
+        $this->assertArrayNotHasKey('since', $this->requests[0]);
+        $this->assertSame(1765000000, $this->requests[1]['since'] ?? null);
+    }
+
+    public function testEveryTenantChunkSendsTheSameSince(): void
+    {
+        $this->em->persist(new SyncState(lastIssuedAt: 1764000000));
+        for ($i = 0; $i < 501; ++$i) {
+            $this->em->persist(new SyncTenant($this->ulid()));
+        }
+
+        $this->em->flush();
+
+        $this->synchronizer([$this->payload([]), $this->payload([
+            'iat' => 1765000001,
+        ])], multiTenancy: true)->sync();
+
+        $this->assertSame([1764000000, 1764000000], array_map(static fn (array $r): ?int => $r['since'] ?? null, $this->requests));
+        $this->assertSame(1765000001, $this->em->find(SyncState::class, 'remote')?->getLastIssuedAt());
+    }
+
+    public function testTenantIdsExpandToOneRowPerTenantOfThisInstall(): void
+    {
+        $t1 = $this->ulid();
+        $t2 = $this->ulid();
+        $this->em->persist(new SyncTenant($t1));
+        $this->em->persist(new SyncTenant($t2));
+        $this->em->flush();
+
+        $foreign = (string) $this->ulid();
+
+        $result = $this->synchronizer([
+            $this->payload([
+                'notifications' => [
+                    $this->entry([
+                        'id' => 'x',
+                        'tenant_ids' => [(string) $t1, $foreign, (string) $t2],
+                    ]),
+                    $this->entry([
+                        'id' => 'only-foreign',
+                        'tenant_ids' => [$foreign],
+                    ]),
+                    $this->entry([
+                        'id' => 'wide',
+                        'tenant_ids' => [],
+                    ]),
+                ],
+            ])], multiTenancy: true)->sync();
+
+        $this->assertSame(3, $result->upserted);
+        $rows = array_map(static fn (Notification $n): string => $n->getRemoteId() . '@' . $n->getTenantId(), $this->all());
+        $expected = ['wide@', 'x@' . $t1, 'x@' . $t2];
+        sort($rows);
+        sort($expected);
+        $this->assertSame($expected, $rows);
+    }
+
+    public function testLatestVersionCreatesOneReleaseNotification(): void
+    {
+        $result = $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+            'latest_version_url' => 'https://solidworx.co/releases/3.4.0',
+        ])])->sync();
+
+        $this->assertSame(1, $result->upserted);
+        $all = $this->all();
+        $this->assertCount(1, $all);
+        $release = $all[0];
+        $this->assertSame('release:latest', $release->getRemoteId());
+        $this->assertSame(Source::Remote, $release->getSource());
+        $this->assertSame(Level::Notice, $release->getLevel());
+        $this->assertSame('release', $release->getKind());
+        $this->assertNull($release->getTenantId());
+        $this->assertSame('Version 3.4.0 is available', $release->getTitle());
+        $this->assertSame('[Read the release notes](https://solidworx.co/releases/3.4.0)', $release->getBody());
+    }
+
+    public function testLatestVersionWithoutUrlHasNoLink(): void
+    {
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+
+        $this->assertSame('', $this->all()[0]->getBody());
+    }
+
+    public function testNewerLatestVersionRefreshesTheSameRow(): void
+    {
+        CarbonImmutable::setTestNow('2026-12-01 10:00:00');
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+        $first = $this->all()[0];
+        $this->em->persist(new Dismissal($first, $this->ulid()));
+        $this->em->flush();
+
+        $id = $first->getId();
+        $this->em->clear();
+
+        CarbonImmutable::setTestNow('2026-12-05 10:00:00');
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+            'latest_version' => '3.5.0',
+            'latest_version_url' => 'https://solidworx.co/releases/3.5.0',
+        ])])->sync();
+
+        $all = $this->all();
+        $this->assertCount(1, $all);
+        $this->assertEquals($id, $all[0]->getId());
+        $this->assertSame('Version 3.5.0 is available', $all[0]->getTitle());
+        $this->assertSame('[Read the release notes](https://solidworx.co/releases/3.5.0)', $all[0]->getBody());
+        $this->assertEquals(CarbonImmutable::parse('2026-12-05 10:00:00'), $all[0]->getCreatedAt());
+        $this->assertEquals(CarbonImmutable::parse('2026-12-05 10:00:00'), $all[0]->getPublishedAt());
+        $this->assertSame(0, $this->rowCount('platform_notification_dismissal'));
+    }
+
+    public function testSameLatestVersionKeepsDismissalsAndCreatedAt(): void
+    {
+        CarbonImmutable::setTestNow('2026-12-01 10:00:00');
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+        $this->em->persist(new Dismissal($this->all()[0], $this->ulid()));
+        $this->em->flush();
+        $this->em->clear();
+
+        CarbonImmutable::setTestNow('2026-12-05 10:00:00');
+        $result = $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+            'latest_version' => '3.4.0',
+        ])])->sync();
+
+        $this->assertSame(0, $result->upserted);
+        $this->assertEquals(CarbonImmutable::parse('2026-12-01 10:00:00'), $this->all()[0]->getCreatedAt());
+        $this->assertSame(1, $this->rowCount('platform_notification_dismissal'));
+    }
+
+    public function testChangedLinkForSameVersionKeepsDismissals(): void
+    {
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+        $this->em->persist(new Dismissal($this->all()[0], $this->ulid()));
+        $this->em->flush();
+        $this->em->clear();
+
+        $result = $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+            'latest_version' => '3.4.0',
+            'latest_version_url' => 'https://solidworx.co/releases/3.4.0',
+        ])])->sync();
+
+        $this->assertSame(1, $result->upserted);
+        $this->assertSame('[Read the release notes](https://solidworx.co/releases/3.4.0)', $this->all()[0]->getBody());
+        $this->assertSame(1, $this->rowCount('platform_notification_dismissal'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function notNewerVersions(): iterable
+    {
+        yield 'equal' => ['3.3.0'];
+        yield 'older' => ['3.2.9'];
+    }
+
+    #[DataProvider('notNewerVersions')]
+    public function testLatestVersionNotNewerThanInstalledDeletesTheRow(string $latest): void
+    {
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])], appVersion: '3.3.0')->sync();
+        $this->em->persist(new Dismissal($this->all()[0], $this->ulid()));
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+            'latest_version' => $latest,
+        ])], appVersion: '3.3.0')->sync();
+
+        $this->assertCount(0, $this->all());
+        $this->assertSame(0, $this->rowCount('platform_notification_dismissal'));
+    }
+
+    public function testAbsentLatestVersionLeavesTheRow(): void
+    {
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+        ])])->sync();
+
+        $this->assertSame(['release:latest'], array_map(static fn (Notification $n): ?string => $n->getRemoteId(), $this->all()));
+    }
+
+    public function testFirstValidLatestVersionAcrossChunksWins(): void
+    {
+        for ($i = 0; $i < 501; ++$i) {
+            $this->em->persist(new SyncTenant($this->ulid()));
+        }
+
+        $this->em->flush();
+
+        $this->synchronizer([$this->payload([
+            'latest_version' => 'not valid!',
+        ]), $this->payload([
+            'latest_version' => '3.4.0',
+        ])], multiTenancy: true)->sync();
+
+        $this->assertSame(['Version 3.4.0 is available'], array_map(static fn (Notification $n): string => $n->getTitle(), $this->all()));
+    }
+
+    public function testReleaseGoesThroughFiltersAsKindRelease(): void
+    {
+        $this->synchronizer([$this->payload([
+            'latest_version' => '3.4.0',
+        ])])->sync();
+        $this->assertCount(1, $this->all());
+
+        $filter = new class() implements RemoteNotificationFilterInterface {
+            /**
+             * @var list<RemoteNotification>
+             */
+            public array $seen = [];
+
+            public function accepts(RemoteNotification $notification): bool
+            {
+                $this->seen[] = $notification;
+
+                return $notification->kind !== 'release';
+            }
+        };
+
+        $this->synchronizer([$this->payload([
+            'iat' => 1765000100,
+            'latest_version' => '3.5.0',
+        ])], filters: [$filter])->sync();
+
+        $this->assertCount(1, $filter->seen);
+        $this->assertSame('release:latest', $filter->seen[0]->id);
+        $this->assertSame('Version 3.5.0 is available', $filter->seen[0]->title);
+        // A rejected release also removes the one already stored.
+        $this->assertCount(0, $this->all());
+    }
 
     protected function setUp(): void
     {
@@ -203,11 +467,11 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
                 'notifications' => [
                     $this->entry([
                         'id' => 'mine',
-                        'tenant_id' => (string) $mine,
+                        'tenant_ids' => [(string) $mine],
                     ]),
                     $this->entry([
                         'id' => 'foreign',
-                        'tenant_id' => (string) $foreign,
+                        'tenant_ids' => [(string) $foreign],
                     ]),
                     $this->entry([
                         'id' => 'wide',
@@ -227,7 +491,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
                 'notifications' => [
                     $this->entry([
                         'id' => 'x',
-                        'tenant_id' => (string) $this->ulid(),
+                        'tenant_ids' => [(string) $this->ulid()],
                     ])],
             ])])->sync();
 
@@ -359,11 +623,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
                 'notifications' => [
                     $this->entry([
                         'id' => 'x',
-                        'tenant_id' => (string) $t1,
-                    ]),
-                    $this->entry([
-                        'id' => 'x',
-                        'tenant_id' => (string) $t2,
+                        'tenant_ids' => [(string) $t1, (string) $t2],
                     ]),
                     $this->entry([
                         'id' => 'x',
@@ -408,14 +668,14 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
      * @param list<array<string, mixed>|string> $responses payloads to sign, or raw bodies; one per request
      * @param list<RemoteNotificationFilterInterface> $filters
      */
-    private function synchronizer(array $responses, bool $multiTenancy = false, bool $enabled = true, array $filters = [], ?LockFactory $lockFactory = null): FeedSynchronizer
+    private function synchronizer(array $responses, bool $multiTenancy = false, bool $enabled = true, array $filters = [], ?LockFactory $lockFactory = null, string $appVersion = '3.3.0'): FeedSynchronizer
     {
         $tokens = new TokenFactory();
         $calls = 0;
         $http = new MockHttpClient(function (string $method, string $url, array $options) use ($responses, $tokens, &$calls): MockResponse {
             $body = $options['body'];
             $this->assertIsString($body);
-            /** @var array{tenants?: list<array{tenant_id: string}>} $request */
+            /** @var array{since?: int, tenants?: list<array{tenant_id: string}>} $request */
             $request = json_decode($body, associative: true);
             $this->requests[] = $request;
             $response = $responses[$calls++];
@@ -431,6 +691,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
             $enabled,
             $multiTenancy,
             SyncTenant::class,
+            $appVersion,
             $lockFactory ?? new LockFactory(new InMemoryStore()),
         );
     }
@@ -462,7 +723,7 @@ final class FeedSynchronizerTest extends NotificationOrmTestCase
             'id' => 'n1',
             'level' => 'notice',
             'audience' => 'all',
-            'tenant_id' => null,
+            'tenant_ids' => null,
             'kind' => null,
             'title' => 'Title',
             'body' => 'Body',

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\Notification\Remote;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Remote\FeedClient;
@@ -62,7 +63,7 @@ final class FeedClientTest extends TestCase
                 ]),
                 $this->entry([
                     'id' => 'b',
-                    'tenant_id' => self::TENANT,
+                    'tenant_ids' => [self::TENANT],
                     'level' => 'urgent',
                 ]),
             ],
@@ -84,11 +85,11 @@ final class FeedClientTest extends TestCase
         [$a, $b] = $response->notifications;
         $this->assertSame(Level::Notice, $a->level);
         $this->assertSame('upgrade', $a->kind);
-        $this->assertNull($a->tenantId);
+        $this->assertSame([], $a->tenantIds);
         $this->assertSame(1764900000, $a->publishedAt->getTimestamp());
         $this->assertSame(1765000500, $a->expiresAt?->getTimestamp());
         $this->assertSame(date_default_timezone_get(), $a->publishedAt->getTimezone()->getName());
-        $this->assertEquals(Ulid::fromString(self::TENANT), $b->tenantId);
+        $this->assertEquals([Ulid::fromString(self::TENANT)], $b->tenantIds);
         $this->assertSame(Level::Urgent, $b->level);
 
         $this->assertSame('POST', $this->captured['method']);
@@ -110,6 +111,121 @@ final class FeedClientTest extends TestCase
                 ],
             ]],
         ], json_decode($this->body(), associative: true));
+    }
+
+    public function testFirstSyncSendsNoSince(): void
+    {
+        $this->client($this->token([]))->fetch([], []);
+
+        $this->assertArrayNotHasKey('since', (array) json_decode($this->body(), associative: true));
+    }
+
+    public function testSinceIsSent(): void
+    {
+        $this->client($this->token([]))->fetch([], [], since: 1764000000);
+
+        $this->assertSame(1764000000, ((array) json_decode($this->body(), associative: true))['since'] ?? null);
+    }
+
+    public function testTenantIdsDropNonUlidEntries(): void
+    {
+        $other = '01JD0000000000000000000001';
+        $response = $this->client($this->token([
+            'notifications' => [
+                $this->entry([
+                    'id' => 'mixed',
+                    'tenant_ids' => [self::TENANT, 'nope', 5, $other, self::TENANT],
+                ]),
+                $this->entry([
+                    'id' => 'empty',
+                    'tenant_ids' => [],
+                ]),
+            ],
+        ]))->fetch([], []);
+
+        $this->assertSame(['mixed', 'empty'], array_map(static fn (RemoteNotification $n): string => $n->id, $response->notifications));
+        $this->assertEquals([Ulid::fromString(self::TENANT), Ulid::fromString($other)], $response->notifications[0]->tenantIds);
+        $this->assertSame([], $response->notifications[1]->tenantIds);
+    }
+
+    public function testSingularTenantIdIsIgnored(): void
+    {
+        $response = $this->client($this->token([
+            'notifications' => [$this->entry([
+                'tenant_id' => self::TENANT,
+            ])],
+        ]))->fetch([], []);
+
+        $this->assertSame([], $response->notifications[0]->tenantIds);
+    }
+
+    public function testParsesLatestVersion(): void
+    {
+        $response = $this->client($this->token([
+            'latest_version' => '3.4.0-beta.1+build',
+            'latest_version_url' => 'https://solidworx.co/releases/3.4.0',
+        ]))->fetch([], []);
+
+        $this->assertSame('3.4.0-beta.1+build', $response->latestVersion);
+        $this->assertSame('https://solidworx.co/releases/3.4.0', $response->latestVersionUrl);
+    }
+
+    public function testLatestVersionAbsentIsNull(): void
+    {
+        $response = $this->client($this->token([]))->fetch([], []);
+
+        $this->assertNull($response->latestVersion);
+        $this->assertNull($response->latestVersionUrl);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidLatestVersions(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'too long' => [str_repeat('1', 33)];
+        yield 'markdown' => ['3.4.0](https://evil.com)'];
+        yield 'space' => ['3.4 0'];
+        yield 'newline' => ["3.4.0\n"];
+        yield 'int' => [340];
+        yield 'array' => [['3.4.0']];
+    }
+
+    #[DataProvider('invalidLatestVersions')]
+    public function testInvalidLatestVersionIgnored(mixed $version): void
+    {
+        $response = $this->client($this->token([
+            'latest_version' => $version,
+        ]))->fetch([], []);
+
+        $this->assertNull($response->latestVersion);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidLatestVersionUrls(): iterable
+    {
+        yield 'http' => ['http://solidworx.co/r'];
+        yield 'javascript' => ['javascript:alert(1)'];
+        yield 'relative' => ['/releases'];
+        yield 'markdown breakout' => ['https://solidworx.co/r) [x](https://evil.com'];
+        yield 'space' => ['https://solidworx.co/a b'];
+        yield 'too long' => ['https://solidworx.co/' . str_repeat('a', 2048)];
+        yield 'int' => [5];
+    }
+
+    #[DataProvider('invalidLatestVersionUrls')]
+    public function testInvalidLatestVersionUrlIgnored(mixed $url): void
+    {
+        $response = $this->client($this->token([
+            'latest_version' => '3.4.0',
+            'latest_version_url' => $url,
+        ]))->fetch([], []);
+
+        $this->assertSame('3.4.0', $response->latestVersion);
+        $this->assertNull($response->latestVersionUrl);
     }
 
     public function testNoTenantsKeyWithoutTenants(): void
@@ -281,12 +397,12 @@ final class FeedClientTest extends TestCase
                     'body' => str_repeat('a', 4097),
                 ]),
                 $this->entry([
-                    'id' => 'bad-tenant',
-                    'tenant_id' => 'nope',
+                    'id' => 'bad-tenants',
+                    'tenant_ids' => ['nope', 5],
                 ]),
                 $this->entry([
-                    'id' => 'int-tenant',
-                    'tenant_id' => 5,
+                    'id' => 'string-tenants',
+                    'tenant_ids' => self::TENANT,
                 ]),
                 $this->entry([
                     'id' => 'bad-time',
@@ -373,7 +489,7 @@ final class FeedClientTest extends TestCase
             'id' => 'n1',
             'level' => 'notice',
             'audience' => 'all',
-            'tenant_id' => null,
+            'tenant_ids' => null,
             'kind' => null,
             'title' => 'Title',
             'body' => 'Body',
