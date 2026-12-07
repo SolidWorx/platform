@@ -25,8 +25,12 @@
     navbar_standalone?: 'boolean',
 #}
 
-{## Right-hand side of the navbar, before the user menu. Empty by default — put search,
-    notifications or any other quick action here. ##}
+{## The notification bell, next to the user menu. Filled by the Notification bundle when it is installed
+    (`@SolidWorxPlatformNotification/slots/navbar.html.twig`); empty otherwise. Override it to move or drop the bell. ##}
+{% block navbar_notifications %}{{ include('@SolidWorxPlatformNotification/slots/navbar.html.twig', ignore_missing = true) }}{% endblock %}
+
+{## Right-hand side of the navbar, before the user menu. Empty by default — put search
+    or any other quick action here. ##}
 {% block navbar_actions %}{% endblock %}
 
 {## The navigation links, rendered from the KnpMenu menu named `navbar`. ##}
@@ -72,6 +76,7 @@
 
             {{ block('navbar_actions') }}
             <div class="navbar-nav flex-row order-md-last">
+                {{ block('navbar_notifications') }}
                 {{ block('workspace_switcher') }}
                 {{ block('user_menu') }}
             </div>

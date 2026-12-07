@@ -1,0 +1,19 @@
+{##
+    Fills the Ui layouts' `navbar_notifications` block: the bell, for signed-in users only.
+##}
+{% if app.user %}
+    {% set csrf = csrf_token('notification_dismiss') %}
+    <twig:Ui:NotificationBell
+        :count="notification_count()"
+        :items="notifications()|map(n => {
+            id: n.id,
+            title: n.title,
+            body_html: notification_body(n),
+            level: n.level.value,
+            published_at: n.publishedAt,
+            dismiss_url: path('platform_notification_dismiss', {id: n.id}),
+            csrf: csrf,
+        })"
+        :history_url="path('platform_notification_history')"
+    />
+{% endif %}

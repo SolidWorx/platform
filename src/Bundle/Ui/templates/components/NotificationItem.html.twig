@@ -1,0 +1,38 @@
+{##
+    One notification in a `list-group`: level dot, title, date and body, plus an × when `dismiss_url` is set.
+    Used by the notification bell and the history page. `body_html` must already be sanitised HTML.
+##}
+{% props
+    title,
+    body_html,
+    published_at,
+    level = 'notice',
+    dismiss_url = '',
+    csrf = '',
+    expired = false,
+%}
+
+{% set dot = {quiet: 'bg-secondary', notice: 'bg-blue', urgent: 'bg-red'}[level]|default('bg-secondary') %}
+
+<div {{ attributes.defaults({class: 'list-group-item'}) }}>
+    <div class="row g-2 align-items-start">
+        <div class="col-auto pt-2"><span class="status-dot {{ dot }} d-block"></span></div>
+        <div class="col">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+                <strong>{{ title }}</strong>
+                <span class="d-flex align-items-center gap-2">
+                    {% if expired %}
+                        <span class="badge bg-secondary-lt">{{ 'Expired'|trans }}</span>
+                    {% endif %}
+                    <time class="text-secondary" datetime="{{ published_at|date('c') }}">{{ published_at|date('Y-m-d H:i') }}</time>
+                </span>
+            </div>
+            <div class="text-secondary mt-1">{{ body_html|raw }}</div>
+        </div>
+        {% if dismiss_url is not empty %}
+            <div class="col-auto">
+                <twig:Ui:DismissButton :url="dismiss_url" :token="csrf" />
+            </div>
+        {% endif %}
+    </div>
+</div>

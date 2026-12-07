@@ -54,6 +54,12 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "notification": {
+        "main": "controllers/notification_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "text-editor": {
         "main": "controllers/text_editor_controller.js",
         "webpackMode": "lazy",

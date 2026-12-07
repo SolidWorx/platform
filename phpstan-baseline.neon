@@ -67,3 +67,22 @@ parameters:
 			identifier: staticMethod.deprecated
 			count: 1
 			path: tests/Bundle/PlatformBundle/Fixtures/TenantOrmTestCase.php
+
+		-
+			rawMessage: '''
+				Call to deprecated method addType() of class Doctrine\DBAL\Types\Type:
+				since doctrine/dbal 4.6. Register the type in the type provider of the
+				            connection instead.
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: tests/Bundle/Notification/NotificationOrmTestCase.php
+
+		-
+			rawMessage: '''
+				Call to deprecated method hasType() of class Doctrine\DBAL\Types\Type:
+				since doctrine/dbal 4.6. Ask the type provider of the connection instead.
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: tests/Bundle/Notification/NotificationOrmTestCase.php

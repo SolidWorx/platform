@@ -10,8 +10,10 @@
         "ext-sodium": "*",
         "doctrine/doctrine-bundle": "^2.13 || ^3.0",
         "doctrine/orm": "^2.15 || ^3.6",
+        "dragonmantank/cron-expression": "^3.6",
         "endroid/qr-code": "^6.0",
         "knplabs/knp-menu-bundle": "^3.6",
+        "league/commonmark": "^2.10",
         "league/uri": "^7.8",
         "mattketmo/email-checker": "^3.0",
         "nesbot/carbon": "^3.9",
@@ -20,6 +22,7 @@
         "scheb/2fa-email": "^8.0",
         "scheb/2fa-totp": "^8.0",
         "scheb/2fa-trusted-device": "^8.0",
+        "symfony/clock": "^8.1",
         "symfony/console": "^8.1",
         "symfony/dependency-injection": "^8.1",
         "symfony/event-dispatcher": "^8.1",
@@ -50,6 +53,7 @@
         "symfonycasts/verify-email-bundle": "^1.18",
         "twig/extra-bundle": "^3.21",
         "twig/html-extra": "^3.24",
+        "twig/markdown-extra": "^3.31",
         "twig/twig": "^3.13",
         "webmozart/assert": "^2.4"
     },
@@ -75,12 +79,16 @@
         "symfony/messenger": "^8.1",
         "symplify/easy-coding-standard": "^13.3"
     },
+    "suggest": {
+        "symfony/messenger": "Required by NotificationBundle to run the daily remote notification sync (the scheduler task needs a messenger worker)"
+    },
     "minimum-stability": "stable",
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "SolidWorx\\Platform\\Component\\": "src/Component",
             "SolidWorx\\Platform\\LicensingBundle\\": "src/Bundle/Licensing",
+            "SolidWorx\\Platform\\NotificationBundle\\": "src/Bundle/Notification",
             "SolidWorx\\Platform\\PlatformBundle\\": "src/Bundle/Platform",
             "SolidWorx\\Platform\\SaasBundle\\": "src/Bundle/Saas",
             "SolidWorx\\Platform\\Test\\": "src/Test",

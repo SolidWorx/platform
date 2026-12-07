@@ -1,0 +1,20 @@
+{##
+    A notice in the bottom corner of the page: a Tabler toast, shown until dismissed.
+
+    `item` is `{id, title, body_html, level, published_at, dismiss_url, csrf}`; `body_html` must already be
+    sanitised HTML.
+##}
+{% props item %}
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"
+     data-controller="notification"
+     data-action="submit->notification#dismiss notification:dismissed@window->notification#forget">
+    <div class="toast show" role="status" aria-live="polite" aria-atomic="true" data-notification-target="item">
+        <div class="toast-header">
+            <strong class="me-auto">{{ item.title }}</strong>
+            <time class="text-secondary me-2" datetime="{{ item.published_at|date('c') }}">{{ item.published_at|date('Y-m-d H:i') }}</time>
+            <twig:Ui:DismissButton :url="item.dismiss_url" :token="item.csrf" />
+        </div>
+        <div class="toast-body">{{ item.body_html|raw }}</div>
+    </div>
+</div>
