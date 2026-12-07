@@ -19,6 +19,7 @@ use Doctrine\ORM\Events;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
+use SolidWorx\Platform\PlatformBundle\Model\UserTenant as UserTenantModel;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use function in_array;
 
@@ -31,6 +32,10 @@ use function in_array;
  * still create a duplicate table. This listener marks the superseded default as a mapped superclass
  * so it produces no table and is not treated as an entity; the configured class (wired via
  * `resolve_target_entities`) takes over.
+ *
+ * With multi-tenancy off no tenant table exists, so the user-tenant mappings also lose their
+ * associations: they would otherwise point at the demoted tenant, which Doctrine's schema
+ * validator reports as an invalid mapping.
  */
 #[AsDoctrineListener(event: Events::loadClassMetadata)]
 final readonly class DefaultEntityMappingListener
@@ -51,6 +56,10 @@ final readonly class DefaultEntityMappingListener
     {
         $metadata = $event->getClassMetadata();
         $name = $metadata->getName();
+
+        if (! $this->multiTenancyEnabled && in_array($name, [UserTenantModel::class, UserTenant::class], strict: true)) {
+            $metadata->associationMappings = [];
+        }
 
         if (! in_array($name, [Tenant::class, UserTenant::class, User::class], strict: true)) {
             return;
