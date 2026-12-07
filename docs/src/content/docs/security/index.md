@@ -304,7 +304,7 @@ catch-all `^/` rule like the one above is safe:
 | Rule | Added while |
 |------|-------------|
 | `^/reset-password` → `PUBLIC_ACCESS` | `platform.security.reset_password.enabled` |
-| `^/verify$` → `PUBLIC_ACCESS` | `platform.security.email_verification.enabled` (on by default). The emailed verification link is usually opened signed out; `/verify/resend` stays behind sign-in. |
+| `^/verify$` → `PUBLIC_ACCESS` | `platform.security.email_verification.enabled` (on by default). The emailed verification link is usually opened signed out. It signs the user in once; opened again it leads to the login page. `/verify/resend` stays behind sign-in. |
 | `^/2fa/resend`, `^/2fa` → `IS_AUTHENTICATED_2FA_IN_PROGRESS` | `platform.security.two_factor.enabled` |
 
 > Need to *replace* (not extend) the platform config wholesale? Skip the helper and
