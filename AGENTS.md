@@ -43,6 +43,7 @@ The project is organized as a Monorepo of Symfony Bundles located in `src/Bundle
 - `tests/` - Application-level tests (`SolidWorx\Platform\Tests\`).
 - `assets/` - Frontend source (JS/SCSS).
 - `docs/` - Documentation site (Astro Starlight, deployed to Cloudflare Workers). Pages live in `docs/src/content/docs/`; link between them with relative `.md` paths. A new page must also be added to the `sidebar` in `docs/astro.config.mjs`.
+- `skills/` - Published AI agent skills for developers building apps on the platform. Read `skills/CLAUDE.md` before touching them. When you change a config key, public class, attribute, Twig function or route, grep `skills/` and update any skill that teaches it in the same commit.
 - `vendor/` - Composer dependencies.
 
 ## 3. Coding Standards & Quality

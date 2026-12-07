@@ -87,6 +87,10 @@ export default defineConfig({
                     ],
                 },
                 {
+                    label: 'AI agent skills',
+                    items: [{ label: 'Install', slug: 'agent-skills' }],
+                },
+                {
                     label: 'Releases',
                     items: ['upgrade', 'changelog'],
                 },
