@@ -163,7 +163,8 @@ add your own rate limit to that endpoint.
 
 **On by default.** Every new user saved unverified gets a signed link by email (valid 7 days); an
 unverified signed-in user sees a "verify your email" banner with a resend button on every page.
-Clicking the link marks the user verified and signs them in. Unverified users can still sign in;
+Clicking the link marks the user verified and signs them in; a link already used leads to the
+login page instead. Unverified users can still sign in;
 verification limits only what the app chooses to gate.
 
 Settings under `platform.security.email_verification`: `enabled`, `lifetime` (seconds), `firewall`,

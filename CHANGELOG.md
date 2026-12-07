@@ -24,6 +24,8 @@
   now makes `/verify` public while email verification is on. A catch-all `^/` rule used to send
   the user to the login page, so the address was never verified. `/verify/resend` still needs a
   signed-in user.
+- The email verification link signs the user in only once. Opening it again, while it is still
+  valid, leads to the login page, so a used link left in a mailbox no longer signs anyone in.
 - `platform.security.base_url: '%env(APP_URL)%'` is now resolved when a link is built, as the
   configuration reference says. The kernel used to resolve it while building the container, so
   the value in the cache was whatever the variable held at build time, or empty with

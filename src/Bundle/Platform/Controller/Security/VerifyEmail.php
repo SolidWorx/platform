@@ -60,6 +60,14 @@ final class VerifyEmail extends BaseController
             return $this->redirectToLogin();
         }
 
+        // The link signs the user in, so it may do that once: an address already verified means the
+        // link was used, and whoever holds it now gets the login page like everyone else.
+        if ($user->isVerified()) {
+            $this->addFlash(Flash::Info->value, 'Your email address is already verified. Please sign in.');
+
+            return $this->redirectToLogin();
+        }
+
         try {
             $this->emailVerifier->handleEmailConfirmation($request, $user);
         } catch (VerifyEmailExceptionInterface $verifyEmailException) {
