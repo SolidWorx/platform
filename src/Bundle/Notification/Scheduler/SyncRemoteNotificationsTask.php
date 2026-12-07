@@ -24,7 +24,7 @@ use function intdiv;
 use function sprintf;
 
 /**
- * Daily sync, at a time derived from the install id so that installs do not all call the feed at the same moment.
+ * Sync every 4 hours, at times derived from the install id so that installs do not all call the feed at the same moment.
  */
 #[AsSchedule(name: 'notification_sync')]
 final readonly class SyncRemoteNotificationsTask implements ScheduleProviderInterface
@@ -46,9 +46,10 @@ final readonly class SyncRemoteNotificationsTask implements ScheduleProviderInte
         }
 
         $hash = crc32($this->installId);
+        $hour = $hash % 4;
 
         return $schedule->add(RecurringMessage::cron(
-            sprintf('%d %d * * *', intdiv($hash, 24) % 60, $hash % 24),
+            sprintf('%d %d,%d,%d,%d,%d,%d * * *', intdiv($hash, 24) % 60, $hour, $hour + 4, $hour + 8, $hour + 12, $hour + 16, $hour + 20),
             new SyncRemoteNotifications(),
         ));
     }
