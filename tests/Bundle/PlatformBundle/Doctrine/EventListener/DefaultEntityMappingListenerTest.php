@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\DefaultEntityMappingListener;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
+use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
+use SolidWorx\Platform\PlatformBundle\Model\UserTenant as UserTenantModel;
 use stdClass;
 
 #[CoversClass(DefaultEntityMappingListener::class)]
@@ -70,6 +72,36 @@ final class DefaultEntityMappingListenerTest extends TestCase
         );
 
         $this->assertFalse($metadata->isMappedSuperclass);
+    }
+
+    public function testDropsUserTenantAssociationsWhenMultiTenancyIsDisabled(): void
+    {
+        foreach ([UserTenantModel::class, UserTenant::class] as $class) {
+            $metadata = $this->metadataFor($class);
+            $metadata->mapManyToOne([
+                'fieldName' => 'tenant',
+                'targetEntity' => Tenant::class,
+            ]);
+
+            new DefaultEntityMappingListener(false, Tenant::class, UserTenant::class, User::class)->loadClassMetadata(
+                $this->event($metadata),
+            );
+
+            $this->assertSame([], $metadata->associationMappings, $class);
+        }
+    }
+
+    public function testKeepsUserTenantAssociationsWhenMultiTenancyIsEnabled(): void
+    {
+        $metadata = $this->metadataFor(UserTenant::class);
+        $metadata->mapManyToOne([
+            'fieldName' => 'tenant',
+            'targetEntity' => Tenant::class,
+        ]);
+
+        $this->listener(Tenant::class, UserTenant::class, User::class)->loadClassMetadata($this->event($metadata));
+
+        $this->assertArrayHasKey('tenant', $metadata->associationMappings);
     }
 
     /**
