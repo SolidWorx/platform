@@ -36,8 +36,9 @@ final class HistoryController extends BaseController
 
     public function __construct(
         private readonly NotificationRepository $repository,
-        private readonly TenantContext $tenantContext,
         private readonly ClockInterface $clock,
+        // Absent when multi-tenancy is off: the platform removes the service.
+        private readonly ?TenantContext $tenantContext = null,
     ) {
     }
 
@@ -45,7 +46,7 @@ final class HistoryController extends BaseController
     public function __invoke(Request $request): Response
     {
         $user = $this->currentUser();
-        $tenantId = $this->tenantContext->getTenantId();
+        $tenantId = $this->tenantContext?->getTenantId();
         $page = max(1, $request->query->getInt('page', 1));
         $now = DateTimeImmutable::createFromInterface($this->clock->now());
 

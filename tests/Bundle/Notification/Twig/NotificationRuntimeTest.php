@@ -91,9 +91,9 @@ final class NotificationRuntimeTest extends NotificationWebTestCase
         $runtime = new NotificationRuntime(
             self::createStub(NotificationRepository::class),
             $security,
-            new TenantContext(new EventDispatcher()),
             new MockClock(),
             installId: null,
+            tenantContext: new TenantContext(new EventDispatcher()),
         );
 
         self::assertSame('', $runtime->supportId());
@@ -110,7 +110,7 @@ final class NotificationRuntimeTest extends NotificationWebTestCase
         $repository->expects(self::exactly(2))->method('countActive')->willReturn(3);
         $repository->expects(self::exactly(3))->method('findActive')->willReturn([]);
 
-        $runtime = new NotificationRuntime($repository, $security, new TenantContext(new EventDispatcher()), new MockClock(), installId: null);
+        $runtime = new NotificationRuntime($repository, $security, new MockClock(), installId: null, tenantContext: new TenantContext(new EventDispatcher()));
 
         self::assertSame(3, $runtime->count());
         self::assertSame(3, $runtime->count());

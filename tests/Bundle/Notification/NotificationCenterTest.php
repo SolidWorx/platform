@@ -90,7 +90,7 @@ final class NotificationCenterTest extends NotificationOrmTestCase
     public function testDismissIsIdempotent(): void
     {
         $em = $this->createEntityManager();
-        $center = new NotificationCenter($em, $this->context, new MockClock('2026-12-01'), multiTenancyEnabled: false);
+        $center = new NotificationCenter($em, new MockClock('2026-12-01'), multiTenancyEnabled: false, tenantContext: $this->context);
         $user = $this->createUser();
         $notification = $center->send(recipient: null, title: 'Hi', body: 'Body');
 
@@ -102,6 +102,6 @@ final class NotificationCenterTest extends NotificationOrmTestCase
 
     private function center(bool $multiTenancy): NotificationCenter
     {
-        return new NotificationCenter($this->createEntityManager(), $this->context, new MockClock('2026-12-01'), $multiTenancy);
+        return new NotificationCenter($this->createEntityManager(), new MockClock('2026-12-01'), $multiTenancy, $this->context);
     }
 }

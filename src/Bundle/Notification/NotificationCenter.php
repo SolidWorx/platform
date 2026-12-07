@@ -40,10 +40,11 @@ class NotificationCenter
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly TenantContext $tenantContext,
         private readonly ClockInterface $clock,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.enabled')]
         private readonly bool $multiTenancyEnabled,
+        // Absent when multi-tenancy is off: the platform removes the service.
+        private readonly ?TenantContext $tenantContext = null,
     ) {
     }
 
@@ -67,7 +68,7 @@ class NotificationCenter
         }
 
         $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;
-        $tenantId ??= $this->tenantContext->getTenantId();
+        $tenantId ??= $this->tenantContext?->getTenantId();
 
         if (! $tenantId instanceof Ulid && $this->multiTenancyEnabled) {
             throw new MissingTenantException();
