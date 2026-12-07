@@ -19,10 +19,14 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SolidWorx\Platform\NotificationBundle\Controller\DismissController;
+use SolidWorx\Platform\NotificationBundle\Controller\HistoryController;
 use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\Enum\Audience;
 use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Enum\Source;
+use SolidWorx\Platform\NotificationBundle\NotificationCenter;
+use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\Tests\Bundle\Notification\Fixtures\NotificationUserProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -139,6 +143,37 @@ final class NotificationLayoutTest extends KernelTestCase
     }
 
     /**
+     * With multi-tenancy off the platform removes TenantContext; the bundle must still boot, send and render.
+     */
+    public function testWorksWithoutMultiTenancy(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel([
+            'environment' => 'single_tenant',
+        ]);
+        self::assertFalse(self::getContainer()->has(TenantContext::class));
+        $entityManager = $this->entityManager();
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $request = Request::create('/dashboard');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $requestStack = self::getContainer()->get('request_stack');
+        self::assertInstanceOf(RequestStack::class, $requestStack);
+        $requestStack->push($request);
+
+        $center = self::getContainer()->get(NotificationCenter::class);
+        self::assertInstanceOf(NotificationCenter::class, $center);
+        $center->send(recipient: null, title: 'Outage tonight', body: 'Body', level: Level::Urgent, tenant: new Ulid());
+        self::assertInstanceOf(HistoryController::class, self::getContainer()->get(HistoryController::class));
+        self::assertInstanceOf(DismissController::class, self::getContainer()->get(DismissController::class));
+        $this->authenticate();
+
+        $crawler = new Crawler($this->render('@LayoutTest/app_page.html.twig'));
+
+        self::assertStringStartsWith('1', $crawler->filter('header.navbar [data-notification-target="badge"]')->text());
+        self::assertStringContainsString('Outage tonight', $crawler->filter('.page-body .alert-danger')->text());
+    }
+
+    /**
      * Review focus: page rendering never calls the remote feed (or anything else) over HTTP.
      */
     public function testRenderingAPageMakesNoHttpCalls(): void
@@ -162,7 +197,10 @@ final class NotificationLayoutTest extends KernelTestCase
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new NotificationLayoutTestKernel('test', debug: true);
+        $environment = $options['environment'] ?? 'test';
+        self::assertIsString($environment);
+
+        return new NotificationLayoutTestKernel($environment, debug: true);
     }
 
     private function render(string $template): string

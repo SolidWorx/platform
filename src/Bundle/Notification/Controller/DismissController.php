@@ -41,8 +41,9 @@ final class DismissController extends BaseController
     public function __construct(
         private readonly NotificationRepository $repository,
         private readonly NotificationCenter $notificationCenter,
-        private readonly TenantContext $tenantContext,
         private readonly ClockInterface $clock,
+        // Absent when multi-tenancy is off: the platform removes the service.
+        private readonly ?TenantContext $tenantContext = null,
     ) {
     }
 
@@ -58,7 +59,7 @@ final class DismissController extends BaseController
         $user = $this->currentUser();
 
         // Unknown, another tenant's and another user's notifications all get the same 404: existence is never revealed.
-        $notification = $this->repository->findVisible($id, $user, $this->tenantContext->getTenantId(), DateTimeImmutable::createFromInterface($this->clock->now()));
+        $notification = $this->repository->findVisible($id, $user, $this->tenantContext?->getTenantId(), DateTimeImmutable::createFromInterface($this->clock->now()));
         if (! $notification instanceof Notification) {
             throw $this->createNotFoundException();
         }

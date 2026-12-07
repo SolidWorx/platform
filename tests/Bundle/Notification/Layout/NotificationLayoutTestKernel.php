@@ -112,8 +112,11 @@ final class NotificationLayoutTestKernel extends Kernel
         ]));
         $container->extension('solid_worx_platform_notification', []);
 
+        // The "single_tenant" environment mirrors the platform with multi-tenancy off: no TenantContext service.
+        $multiTenancy = $this->environment !== 'single_tenant';
+
         $container->parameters()
-            ->set('solidworx_platform.multi_tenancy.enabled', value: true)
+            ->set('solidworx_platform.multi_tenancy.enabled', value: $multiTenancy)
             ->set('solidworx_platform.multi_tenancy.models.tenant', value: null);
 
         $container->extension('framework', [
@@ -201,7 +204,9 @@ final class NotificationLayoutTestKernel extends Kernel
 
         $services->set(FailingResponseFactory::class)->public();
         $services->set(NotificationUserProvider::class);
-        $services->set(TenantContext::class);
+        if ($multiTenancy) {
+            $services->set(TenantContext::class);
+        }
         $services->set('clock', MockClock::class)
             ->args([self::NOW]);
 
