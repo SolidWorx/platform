@@ -10,8 +10,8 @@ history page.
 Two kinds of notification end up in the inbox:
 
 - **App notifications**, raised by your code with `NotificationCenter::send()`.
-- **Remote notifications** from SolidWorx (releases, security notices, promotions), pulled once a
-  day from a **signed** feed. This is the only way to reach self-hosted installs.
+- **Remote notifications** from SolidWorx (releases, security notices, promotions), pulled every
+  4 hours from a **signed** feed. This is the only way to reach self-hosted installs.
 
 A page load never waits on the network: the feed is fetched by a scheduled job and stored locally.
 
@@ -81,9 +81,9 @@ The sync runs every 4 hours (at minutes derived from the install id, so installs
 php bin/console messenger:consume scheduler_notification_sync
 ```
 
-Run that under your process manager (Supervisor, systemd, a Docker service). The task fires once a
-day, at a minute and hour derived from a hash of the `install_id`, so installs do not all call the
-feed at the same moment. It registers nothing unless `remote.enabled` is `true` and an `install_id`
+Run that under your process manager (Supervisor, systemd, a Docker service). The task fires every 4
+hours, at a minute and hour offset derived from a hash of the `install_id`, so installs do not all
+call the feed at the same moment. It registers nothing unless `remote.enabled` is `true` and an `install_id`
 is set.
 
 To fetch right now (first setup, debugging, or a cron-based deployment):
