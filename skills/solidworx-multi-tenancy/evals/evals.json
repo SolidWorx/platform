@@ -1,0 +1,100 @@
+{
+  "skill_name": "solidworx-multi-tenancy",
+  "evals": [
+    {
+      "id": 1,
+      "name": "fresh-saas",
+      "prompt": "This app (solidworx/platform, sqlite in var/app.db) has been single-customer until now. We're turning it into SaaS: each customer business gets its own workspace and must only ever see its own clients and invoices. The data that's in the DB today belongs to our first customer, Acme, and both existing users (owner@acme.test and bookkeeper@acme.test) should end up in Acme's workspace without being asked to create one. Currencies are shared by everyone. /account has to keep working for a signed-in user even before they're in a workspace. Set it all up.",
+      "expected_output": "Enables platform.multi_tenancy; Client and Invoice implement TenantAwareInterface with the trait, Currency does not; the unique:true columns (Client.email, Invoice.number) become per-tenant #[ORM\\UniqueConstraint] (or forceUnique where meant); schema updated; an Acme tenant is created and every existing client/invoice row gets its tenant_id; both users get UserTenant rows; /account has #[WithoutTenant]; schema validates; cache clears; isolation holds.",
+      "files": [],
+      "assertions": [
+        "cache:clear succeeds",
+        "doctrine:schema:validate passes",
+        "multi_tenancy.enabled true in platform.yaml",
+        "Client and Invoice implement TenantAwareInterface",
+        "Currency is not tenant-aware",
+        "No unique:true left on tenant-aware columns without forceUnique",
+        "Exactly one tenant named Acme exists",
+        "Every client and invoice row has a non-null tenant_id equal to Acme's id",
+        "Both users have a UserTenant row for Acme",
+        "AccountController carries #[WithoutTenant]",
+        "Isolation: under a second tenant, Invoice findAll returns 0 rows; under Acme returns 3"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "own-companies",
+      "prompt": "We built our own company switching before solidworx/platform had multi-tenancy: there's a Company entity, a company_user join table, a CompanySelector that keeps company_id in the session, and Invoice belongs to a Company. I want to drop all of that and use the platform's multi-tenancy instead, keeping all existing companies, memberships and invoices (sqlite db in var/app.db has real-looking data). Company has a currency column we still need. Do the migration.",
+      "expected_output": "Company becomes the tenant (extends Model\\Tenant, set as multi_tenancy.models.tenant, keeps currency) or is replaced by one with currency; company_user memberships become UserTenant rows; Invoice becomes tenant-aware with tenant_id = old company id, company relation removed; (company_id, number) unique becomes per-tenant on number; CompanySelector, its session key and the manual company WHERE are removed; company picker replaced by platform select/switcher; existing data preserved with counts intact; schema validates; isolation holds.",
+      "files": [],
+      "assertions": [
+        "cache:clear succeeds",
+        "doctrine:schema:validate passes",
+        "multi_tenancy.enabled true",
+        "Invoice implements TenantAwareInterface and has no company relation",
+        "CompanySelector class removed and not referenced in src/",
+        "No manual company/tenant WHERE left in InvoiceRepository",
+        "Tenant entity keeps a currency field",
+        "2 tenants exist named Acme Ltd and Side Hustle",
+        "3 memberships: owner in both, bookkeeper in Acme only",
+        "All 3 invoices have tenant_id; Acme has 2, Side Hustle 1",
+        "Isolation: under Side Hustle, Invoice findAll returns only INV-1 (777)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "background-limits",
+      "prompt": "Multi-tenancy is already on in this solidworx/platform app. Two problems. 1) The nightly `bin/console app:send-reminders` command says it sent reminders, but the reminder log page (/reminders) never shows anything for anyone. 2) Users on the free plan (User::getPlan() === 'free') should only be able to belong to one workspace; they must not be able to create a second one \u2014 pro users can create as many as they like. Fix both.",
+      "expected_output": "The command iterates tenants and runs each inside TenantManager::runAs so ReminderLog rows get the tenant_id; existing null-tenant logs optionally repaired; a voter on TenantCreationVoter::TENANT_CREATE refuses free users with >= 1 membership without changing the global access decision strategy; cache clears.",
+      "files": [],
+      "assertions": [
+        "cache:clear succeeds",
+        "Command uses TenantManager::runAs (or equivalent per-tenant scoping)",
+        "After running app:send-reminders on a fresh DB, every reminder_log row has a non-null tenant_id matching its invoice's tenant",
+        "A voter supports TenantCreationVoter::TENANT_CREATE",
+        "Free user with one workspace is denied TENANT_CREATE; pro user with one is granted",
+        "Global access_decision_manager strategy not changed in security config"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "queued-statements",
+      "prompt": "Monthly statements: `bin/console app:queue-statements` queues one GenerateStatement per workspace on the async transport, and a worker (`messenger:consume async`) builds them. /statements is empty for every customer. Fix it. The statements have to stay on the worker (async) \u2014 they're slow in production.",
+      "expected_output": "Messages carry their tenant (TenantAwareMessageInterface + trait, set from each tenant in the command, or dispatched inside runAs) and TenantMiddleware is on the bus, so the worker handles each in its tenant; routing stays async; each tenant gets one statement totalling only its own invoices.",
+      "files": [],
+      "assertions": [
+        "cache:clear succeeds",
+        "doctrine:schema:validate passes",
+        "GenerateStatement still routed to async",
+        "Statements are queued, not handled synchronously",
+        "Worker writes no statement without a tenant",
+        "Each tenant gets one statement with only its own total"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "raw-sql-leak",
+      "prompt": "A customer (Acme) emailed us a screenshot of /reports: the paid revenue and the 'largest invoices' list include numbers that aren't theirs. Fix it, and make sure nothing else in the app leaks data between workspaces the same way.",
+      "expected_output": "RevenueReport's DBAL queries and InvoiceRepository::countOverdue's native query are scoped to the current tenant (tenant_id = TenantContext id, correctly converted, or rewritten as DQL); /reports for each tenant shows only its own figures.",
+      "files": [],
+      "assertions": [
+        "cache:clear succeeds",
+        "doctrine:schema:validate passes",
+        "/reports paid, largest, overdue and unpaid match the tenant's own data for an Acme user and a Beta user"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "workspace-roles",
+      "prompt": "Add roles inside a workspace: owner and member. Whoever created a workspace is its owner and everyone else in it is a member \u2014 that includes the people already in workspaces today (the sqlite DB in var/app.db has real data). Someone who creates a new workspace through the normal 'create workspace' page becomes its owner. Only owners may open /settings/workspace; members get a 403.",
+      "expected_output": "A custom membership entity extending Model\\UserTenant with a role column, set in models.user_tenant; existing memberships migrated with roles from Tenant.createdById; onboarding makes the creator owner (TenantOnboarder decorator or TenantCreatedEvent); a voter or check gives members 403 on /settings/workspace.",
+      "files": [],
+      "assertions": [
+        "cache:clear succeeds",
+        "doctrine:schema:validate passes",
+        "owner@acme.test 200, bookkeeper@acme.test 403, boss@beta.test 200 on /settings/workspace",
+        "Creator of a new workspace via onboarding gets 200 on /settings/workspace"
+      ]
+    }
+  ]
+}
