@@ -225,15 +225,19 @@ platform:
 saas:
   doctrine:
     subscriptions:
-      # Fully-qualified class name of your Subscription entity.
-      # The entity must implement SubscribableInterface.
+      # Fully-qualified class name of the subscriber: the entity that pays and
+      # owns the subscription, usually your User or your Tenant entity. The
+      # platform's own Subscription entity points at it. It must implement
+      # SubscribableInterface (a marker interface, no methods).
       # Required.
-      entity: App\Entity\Subscription
+      entity: App\Entity\User
 
     trial:
-      # Fully-qualified class name of the user entity used for trial tracking.
-      # The entity must implement TrialUserInterface.
-      # Default: null (no trial tracking)
+      # Fully-qualified class name of the user entity used for trial tracking,
+      # so a user gets one trial however many subscriptions they own.
+      # The entity must implement TrialUserInterface (getId(): ?Ulid, which the
+      # platform User already has).
+      # Required.
       user_entity: App\Entity\User
 
     db_schema:
@@ -253,7 +257,9 @@ saas:
 
   integration:
     lemon_squeezy:
-      # Whether the LemonSqueezy payment integration is active.
+      # Whether the LemonSqueezy payment integration is active. With it off,
+      # plans, free subscriptions, trials and plan features still work; checkout,
+      # plan changes and the customer portal throw PaymentIntegrationException.
       # Default: false
       enabled: false
 

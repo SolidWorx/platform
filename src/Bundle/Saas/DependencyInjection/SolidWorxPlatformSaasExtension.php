@@ -25,6 +25,8 @@ use SolidWorx\Platform\SaasBundle\Entity\Trial;
 use SolidWorx\Platform\SaasBundle\Exception\ExtensionRequiredException;
 use SolidWorx\Platform\SaasBundle\Feature\FeatureConfigRegistry;
 use SolidWorx\Platform\SaasBundle\Integration\LemonSqueezy;
+use SolidWorx\Platform\SaasBundle\Integration\NoPaymentIntegration;
+use SolidWorx\Platform\SaasBundle\Integration\PaymentIntegrationInterface;
 use SolidWorx\Platform\SaasBundle\SolidWorxPlatformSaasBundle;
 use SolidWorx\Platform\SaasBundle\Trial\TrialUserInterface;
 use Symfony\Component\Config\Definition\Processor;
@@ -39,7 +41,7 @@ use Webmozart\Assert\Assert;
  * @phpstan-type ConfigSchema = array{
  *    doctrine: array{
  *      subscriptions: array{entity: string},
- *      trial: array{user_entity?: string|null},
+ *      trial: array{user_entity: string},
  *      db_schema: array{table_names: array<string, string>}
  *    },
  *    payment: array{return_route: string},
@@ -102,9 +104,7 @@ final class SolidWorxPlatformSaasExtension extends Extension implements PrependE
 
         $container->setParameter('solidworx_platform.saas.doctrine.subscribable_class', $config['doctrine']['subscriptions']['entity']);
 
-        if (($config['doctrine']['trial']['user_entity'] ?? null) !== null) {
-            $container->setParameter('solidworx_platform.saas.doctrine.trial_user_class', $config['doctrine']['trial']['user_entity']);
-        }
+        $container->setParameter('solidworx_platform.saas.doctrine.trial_user_class', $config['doctrine']['trial']['user_entity']);
 
         $container->setParameter('solidworx_platform.saas.payment.return_route', $config['payment']['return_route']);
 
@@ -126,6 +126,10 @@ final class SolidWorxPlatformSaasExtension extends Extension implements PrependE
             $container->setParameter('solidworx_platform.saas.integration.payment.lemon_squeezy.store_id', $lemonSqueezy['store_id']);
             $container->setParameter('solidworx_platform.saas.integration.payment.lemon_squeezy.webhook_secret', $lemonSqueezy['webhook_secret']);
             $container->setParameter('solidworx_platform.saas.integration.payment.lemon_squeezy.enabled', value: true);
+            $container->setAlias(PaymentIntegrationInterface::class, LemonSqueezy::class);
+        } else {
+            $container->removeDefinition(LemonSqueezy::class);
+            $container->setAlias(PaymentIntegrationInterface::class, NoPaymentIntegration::class);
         }
 
         $features = $config['features'];

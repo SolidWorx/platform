@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\Saas\Feature;
 
+use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -24,6 +26,7 @@ use SolidWorx\Platform\PlatformBundle\Feature\SubscribableInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\PlanFeature;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
+use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use SolidWorx\Platform\SaasBundle\Exception\UndefinedFeatureException;
 use SolidWorx\Platform\SaasBundle\Feature\FeatureConfig;
 use SolidWorx\Platform\SaasBundle\Feature\FeatureConfigRegistry;
@@ -38,6 +41,7 @@ use Symfony\Component\Uid\Ulid;
 #[UsesClass(Plan::class)]
 #[UsesClass(PlanFeature::class)]
 #[UsesClass(Subscription::class)]
+#[UsesClass(SubscriptionStatus::class)]
 #[UsesClass(UndefinedFeatureException::class)]
 #[UsesClass(FeatureConfig::class)]
 #[UsesClass(FeatureConfigRegistry::class)]
@@ -202,6 +206,61 @@ final class PlanFeatureManagerTest extends TestCase
         self::assertSame(10, $feature->value);
     }
 
+    /**
+     * @return iterable<string, array{SubscriptionStatus, int}>
+     */
+    public static function subscriptionStatusProvider(): iterable
+    {
+        yield 'active' => [SubscriptionStatus::ACTIVE, 50];
+        yield 'trial' => [SubscriptionStatus::TRIAL, 50];
+        yield 'cancelled in grace period' => [SubscriptionStatus::CANCELLED, 50];
+        yield 'past due' => [SubscriptionStatus::PAST_DUE, 50];
+        yield 'pending checkout' => [SubscriptionStatus::PENDING, 10];
+        yield 'expired' => [SubscriptionStatus::EXPIRED, 10];
+        yield 'paused' => [SubscriptionStatus::PAUSED, 10];
+        yield 'unpaid' => [SubscriptionStatus::UNPAID, 10];
+        yield 'inactive' => [SubscriptionStatus::INACTIVE, 10];
+    }
+
+    #[DataProvider('lapsedStatuses')]
+    public function testCancelledOrTrialPastItsEndDateFallsBackToDefault(SubscriptionStatus $status): void
+    {
+        // The expiry webhook or the trial command has not run yet.
+        $override = new PlanFeature();
+        $override->setFeatureKey('max_users');
+        $override->setType(FeatureType::INTEGER);
+        $override->setValue(50);
+
+        $subscription = $this->createSubscription($this->plan, $status);
+        $subscription->setEndDate(new DateTimeImmutable('-1 minute'));
+
+        $manager = $this->createManager([$override], $subscription);
+
+        self::assertSame(10, $manager->getFeatureForSubscriber(self::createStub(SubscribableInterface::class), 'max_users')->value);
+    }
+
+    /**
+     * @return iterable<string, array{SubscriptionStatus}>
+     */
+    public static function lapsedStatuses(): iterable
+    {
+        yield 'cancelled' => [SubscriptionStatus::CANCELLED];
+        yield 'trial' => [SubscriptionStatus::TRIAL];
+    }
+
+    #[DataProvider('subscriptionStatusProvider')]
+    public function testGetFeatureForSubscriberUsesThePlanOnlyWhileTheStatusGrantsIt(SubscriptionStatus $status, int $expected): void
+    {
+        $override = new PlanFeature();
+        $override->setFeatureKey('max_users');
+        $override->setType(FeatureType::INTEGER);
+        $override->setValue(50);
+
+        $manager = $this->createManager([$override], $this->createSubscription($this->plan, $status));
+
+        self::assertSame($expected, $manager->getFeatureForSubscriber(self::createStub(SubscribableInterface::class), 'max_users')->value);
+    }
+
     public function testGetFeatureForSubscriberWithoutSubscriptionReturnsDefault(): void
     {
         $subscriber = self::createStub(SubscribableInterface::class);
@@ -336,10 +395,12 @@ final class PlanFeatureManagerTest extends TestCase
         return $plan;
     }
 
-    private function createSubscription(Plan $plan): Subscription
+    private function createSubscription(Plan $plan, SubscriptionStatus $status = SubscriptionStatus::ACTIVE): Subscription
     {
         $subscription = new Subscription();
         $subscription->setPlan($plan);
+        $subscription->setStatus($status);
+        $subscription->setEndDate(new DateTimeImmutable('+1 month'));
 
         return $subscription;
     }

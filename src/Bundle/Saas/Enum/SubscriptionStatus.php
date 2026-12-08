@@ -24,4 +24,17 @@ enum SubscriptionStatus: string
     case PAUSED = 'paused';
     case PAST_DUE = 'past_due';
     case UNPAID = 'unpaid';
+
+    /**
+     * Whether a subscription in this status still gets its plan's features. A cancelled
+     * subscription keeps them until the provider expires it at the end of the paid period;
+     * a past-due one keeps them while the provider retries the payment.
+     */
+    public function grantsPlanFeatures(): bool
+    {
+        return match ($this) {
+            self::ACTIVE, self::TRIAL, self::CANCELLED, self::PAST_DUE => true,
+            default => false,
+        };
+    }
 }

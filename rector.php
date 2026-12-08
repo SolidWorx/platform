@@ -15,6 +15,7 @@ use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Class_\RemoveRefactorDuplicatedNodeInstanceCheckRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
+use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 use Rector\Symfony\Configs\Rector\Closure\ServiceArgsToServiceNamedArgRector;
@@ -93,4 +94,8 @@ return RectorConfig::configure()
 
         // Keep #[SensitiveParameter] on the token argument.
         ArgumentAdderRector::class => [__DIR__ . '/src/Bundle/Platform/Security/EmailVerification/VerifiedUserChecker.php'],
+
+        // instantiateBundle() must return the HttpKernel BundleInterface the parent declares; the
+        // DependencyInjection one it renames to is wider and fails on Symfony 8.2.
+        RenameClassRector::class => [__DIR__ . '/src/Bundle/Platform/Kernel.php'],
     ]);

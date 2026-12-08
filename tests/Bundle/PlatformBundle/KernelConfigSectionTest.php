@@ -20,6 +20,7 @@ use RuntimeException;
 use SolidWorx\Platform\PlatformBundle\Config\Builder\PlatformConfigBuilder;
 use SolidWorx\Platform\PlatformBundle\Kernel;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ConfigSectionTestKernel;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\LazyConfigSectionBundle;
 use Symfony\Component\Filesystem\Filesystem;
 use function sys_get_temp_dir;
 use function uniqid;
@@ -63,6 +64,32 @@ final class KernelConfigSectionTest extends TestCase
         $this->assertSame([
             'icon_pack' => 'tabler',
         ], $kernel->spy->receivedConfig);
+
+        $kernel->shutdown();
+    }
+
+    public function testABundleCreatedOnDemandGetsItsSection(): void
+    {
+        new Filesystem()->dumpFile($this->projectDir . '/platform.yaml', <<<'YAML'
+            platform:
+              name: 'Lazy App'
+            saas:
+              payment:
+                return_route: app_billing
+            YAML);
+
+        $kernel = new ConfigSectionTestKernel($this->projectDir, 'ui');
+        $kernel->boot();
+
+        // What Symfony 8.2 does for a bundle it did not need at boot, e.g. under debug:config.
+        $bundle = (fn (): object => $this->instantiateBundle(LazyConfigSectionBundle::class))->call($kernel);
+
+        $this->assertInstanceOf(LazyConfigSectionBundle::class, $bundle);
+        $this->assertSame([
+            'payment' => [
+                'return_route' => 'app_billing',
+            ],
+        ], $bundle->receivedConfig);
 
         $kernel->shutdown();
     }

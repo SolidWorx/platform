@@ -613,7 +613,7 @@
                             "type": "object",
                             "properties": {
                                 "entity": {
-                                    "description": "The class name of the subscription entity. Must implement SolidWorx\\Platform\\PlatformBundle\\Feature\\SubscribableInterface",
+                                    "description": "The class name of the subscriber: the entity that owns a subscription, usually your User or Tenant. Must implement SolidWorx\\Platform\\PlatformBundle\\Feature\\SubscribableInterface",
                                     "type": "string"
                                 }
                             },
@@ -623,20 +623,16 @@
                             "additionalProperties": false
                         },
                         "trial": {
-                            "default": {
-                                "user_entity": null
-                            },
                             "type": "object",
                             "properties": {
                                 "user_entity": {
-                                    "description": "The class name of the user entity for trial tracking. Must implement SolidWorx\\Platform\\SaasBundle\\Trial\\TrialUserInterface",
-                                    "default": null,
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "description": "The class name of the user entity for trial tracking, usually your User. Must implement SolidWorx\\Platform\\SaasBundle\\Trial\\TrialUserInterface",
+                                    "type": "string"
                                 }
                             },
+                            "required": [
+                                "user_entity"
+                            ],
                             "additionalProperties": false
                         },
                         "db_schema": {
@@ -694,7 +690,8 @@
                         }
                     },
                     "required": [
-                        "subscriptions"
+                        "subscriptions",
+                        "trial"
                     ],
                     "additionalProperties": false
                 },

@@ -252,6 +252,24 @@ class Subscription
         return $this;
     }
 
+    /**
+     * Whether the subscriber gets this subscription's plan features at $now. A cancelled
+     * subscription or a trial only grants them until its end date, even when the expiry
+     * webhook or the trial command has not run yet.
+     */
+    public function grantsPlanFeatures(DateTimeInterface $now): bool
+    {
+        if (! $this->status->grantsPlanFeatures()) {
+            return false;
+        }
+
+        if ($this->status === SubscriptionStatus::CANCELLED || $this->status === SubscriptionStatus::TRIAL) {
+            return $this->endDate > $now;
+        }
+
+        return true;
+    }
+
     public function hasPendingPlanChange(): bool
     {
         return $this->pendingPlan instanceof Plan;
