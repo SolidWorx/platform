@@ -34,7 +34,6 @@ platform:
         tenant_column:
             name: tenant_id              # join column of tenant-aware entities
             nullable: true               # false: inserts with no tenant in scope fail
-            lead_indexes: true           # make it lead every index and unique constraint
         resolvers:
             domain: true                 # resolve by custom request host (highest priority)
             session: true                # resolve from the session (post-login default)
@@ -159,12 +158,6 @@ uniqueness semantics.
 
 Note that unique constraints become **per-tenant** automatically (the constraint is over the column
 set including `tenant_id`), which is usually what you want.
-
-An app with hand-tuned indexes can turn this off with `tenant_column.lead_indexes: false`. Indexes
-and unique constraints then stay as declared: one that serves a query across all tenants (a
-scheduled scan by due date, say) keeps its own leading column, and a unique constraint is only per
-tenant if it names the tenant column itself. The standalone index on the tenant column is still
-added.
 
 ### Users
 

@@ -8,9 +8,6 @@
   non-form callers (an API, a console command) send exactly the same email.
 - `platform.multi_tenancy.tenant_column` (`name`, `nullable`): the join column of every tenant-aware
   entity, so an app can keep an existing column such as `company_id`.
-- `platform.multi_tenancy.tenant_column.lead_indexes`: set it to false to keep the indexes and
-  unique constraints of tenant-aware entities as declared, instead of making the tenant column lead
-  each of them.
 - The tenant filter limits the user entity to the members of the tenant in scope.
 
 ### Changed
@@ -20,6 +17,8 @@
 
 ### Fixed
 
+- Tenant-aware entities that extend a mapped superclass no longer each inherit a tenant column
+  index named after the superclass. Only the entities' own tables get one.
 - The tenant filter now works on PostgreSQL and SQLite. It bound the tenant id as raw binary,
   which the PostgreSQL driver cannot quote (every filtered query threw a `TypeError`) and SQLite
   truncates at the first NUL byte. Enable it with `TenantFilter::enableFor()`.

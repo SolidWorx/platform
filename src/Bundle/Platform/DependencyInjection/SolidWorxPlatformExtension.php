@@ -93,7 +93,7 @@ use function interface_exists;
  *   default_route: string|null,
  *   onboarding: array{enabled: bool, form_type: class-string},
  *   models: array{tenant: class-string, user_tenant: class-string},
- *   tenant_column: array{name: string, nullable: bool, lead_indexes: bool},
+ *   tenant_column: array{name: string, nullable: bool},
  *   resolvers: array{domain: bool, session: bool, route: bool},
  *   write_guard: array{check_user_access: bool}
  * }
@@ -348,7 +348,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.multi_tenancy.models.user_tenant', $config['models']['user_tenant']);
         $container->setParameter('solidworx_platform.multi_tenancy.tenant_column.name', $config['tenant_column']['name']);
         $container->setParameter('solidworx_platform.multi_tenancy.tenant_column.nullable', $config['tenant_column']['nullable']);
-        $container->setParameter('solidworx_platform.multi_tenancy.tenant_column.lead_indexes', $config['tenant_column']['lead_indexes']);
         $container->setParameter('solidworx_platform.multi_tenancy.write_guard.check_user_access', $config['write_guard']['check_user_access']);
         $container->setParameter('solidworx_platform.multi_tenancy.require_tenant', $config['require_tenant']);
         $container->setParameter('solidworx_platform.multi_tenancy.default_route', $config['default_route']);
