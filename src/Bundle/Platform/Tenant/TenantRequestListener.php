@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Tenant;
 
+use SolidWorx\Platform\PlatformBundle\Exception\TenantAccessDeniedException;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\LockingTenantResolverInterface;
+use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\SessionTenantResolver;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\TenantResolverInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -29,6 +31,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * When the winning resolver is a {@see LockingTenantResolverInterface}, the tenant is additionally
  * locked for the request and can no longer be switched.
  *
+ * A tenant remembered in the session that the user can no longer enter (their membership was
+ * removed, or the app hides the tenant) is forgotten and the next resolver is asked, so the scope
+ * guard can offer the user their remaining tenants. Any other refused tenant is a 403.
+ *
  * @see TenantResolverInterface
  */
 #[AsEventListener(event: KernelEvents::REQUEST)]
@@ -42,6 +48,7 @@ final readonly class TenantRequestListener
         private iterable $resolvers,
         private TenantContext $tenantContext,
         private TenantLock $tenantLock,
+        private TenantSessionStorage $sessionStorage,
     ) {
     }
 
@@ -57,7 +64,18 @@ final readonly class TenantRequestListener
             $tenantId = $resolver->resolve($request);
 
             if ($tenantId !== null) {
-                $this->tenantContext->setTenant($tenantId);
+                try {
+                    $this->tenantContext->setTenant($tenantId);
+                } catch (TenantAccessDeniedException $exception) {
+                    if (! $resolver instanceof SessionTenantResolver) {
+                        throw $exception;
+                    }
+
+                    // The veto came before the context committed, so nothing is scoped yet.
+                    $this->sessionStorage->clearTenantId();
+
+                    continue;
+                }
 
                 // Locked only after the context has committed: the access-validation listener may
                 // veto the switch by throwing, and a vetoed tenant must not leave a lock behind.
