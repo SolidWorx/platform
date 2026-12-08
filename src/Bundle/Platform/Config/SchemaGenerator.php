@@ -37,6 +37,16 @@ use Throwable;
 final readonly class SchemaGenerator implements SchemaGeneratorInterface
 {
     /**
+     * A whole value that is a container parameter or env var: `%kernel.debug%`, `%env(bool:X)%`.
+     */
+    private const string PLACEHOLDER_PATTERN = '^%[^%\\s]+%$';
+
+    private const array PLACEHOLDER_SCHEMA = [
+        'type' => 'string',
+        'pattern' => self::PLACEHOLDER_PATTERN,
+    ];
+
+    /**
      * @param iterable<PlatformConfigurationInterface> $configurations
      */
     public function __construct(
@@ -123,16 +133,10 @@ final readonly class SchemaGenerator implements SchemaGeneratorInterface
         $typeSchema = match (true) {
             $node instanceof PrototypedArrayNode => $this->prototypedArrayToSchema($node),
             $node instanceof ArrayNode => $this->arrayNodeToSchema($node),
-            $node instanceof BooleanNode => [
-                'type' => 'boolean',
-            ],
+            $node instanceof BooleanNode => $this->typedOrPlaceholder('boolean'),
             $node instanceof EnumNode => $this->enumNodeToSchema($node),
-            $node instanceof IntegerNode => [
-                'type' => 'integer',
-            ],
-            $node instanceof FloatNode => [
-                'type' => 'number',
-            ],
+            $node instanceof IntegerNode => $this->typedOrPlaceholder('integer'),
+            $node instanceof FloatNode => $this->typedOrPlaceholder('number'),
             // ScalarNode extends VariableNode — must be checked before VariableNode
             $node instanceof ScalarNode => $this->scalarNodeToSchema($node),
             default => [], // VariableNode and any other node — no type constraint
@@ -202,10 +206,30 @@ final readonly class SchemaGenerator implements SchemaGeneratorInterface
         $values = array_values($node->getValues());
 
         return [
-            // A nullable enum (`->values([null, 'light', 'dark'])`) must advertise the null type as
-            // well, otherwise the schema contradicts its own enum list.
-            'type' => in_array(needle: null, haystack: $values, strict: true) ? ['string', 'null'] : 'string',
-            'enum' => $values,
+            'anyOf' => [
+                [
+                    // A nullable enum (`->values([null, 'light', 'dark'])`) must advertise the null type as
+                    // well, otherwise the schema contradicts its own enum list.
+                    'type' => in_array(needle: null, haystack: $values, strict: true) ? ['string', 'null'] : 'string',
+                    'enum' => $values,
+                ],
+                self::PLACEHOLDER_SCHEMA,
+            ],
+        ];
+    }
+
+    /**
+     * A boolean or numeric value, or a placeholder resolved when the container is built, such as
+     * `%env(bool:FEATURE_ENABLED)%`, which Symfony accepts for any scalar. `pattern` only applies to
+     * strings, so any other string is still refused.
+     *
+     * @return array<string, mixed>
+     */
+    private function typedOrPlaceholder(string $type): array
+    {
+        return [
+            'type' => [$type, 'string'],
+            'pattern' => self::PLACEHOLDER_PATTERN,
         ];
     }
 

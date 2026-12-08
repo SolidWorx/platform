@@ -158,7 +158,8 @@ final class SchemaGeneratorTest extends TestCase
         $schema = (new SchemaGenerator([$config]))->generate();
         $prop = self::section($schema, 'properties', 'platform', 'properties', 'enabled');
 
-        self::assertSame('boolean', $prop['type']);
+        // A string is allowed only as a parameter placeholder (see testTypedNodesAcceptOnlyWholePlaceholders).
+        self::assertSame(['boolean', 'string'], $prop['type']);
     }
 
     public function testIntegerNodeGeneratesIntegerType(): void
@@ -172,7 +173,8 @@ final class SchemaGeneratorTest extends TestCase
         $schema = (new SchemaGenerator([$config]))->generate();
         $prop = self::section($schema, 'properties', 'platform', 'properties', 'count');
 
-        self::assertSame('integer', $prop['type']);
+        // A string is allowed only as a parameter placeholder (see testTypedNodesAcceptOnlyWholePlaceholders).
+        self::assertSame(['integer', 'string'], $prop['type']);
     }
 
     public function testFloatNodeGeneratesNumberType(): void
@@ -186,7 +188,8 @@ final class SchemaGeneratorTest extends TestCase
         $schema = (new SchemaGenerator([$config]))->generate();
         $prop = self::section($schema, 'properties', 'platform', 'properties', 'ratio');
 
-        self::assertSame('number', $prop['type']);
+        // A string is allowed only as a parameter placeholder (see testTypedNodesAcceptOnlyWholePlaceholders).
+        self::assertSame(['number', 'string'], $prop['type']);
     }
 
     public function testEnumNodeGeneratesStringTypeWithEnumValues(): void
@@ -200,8 +203,33 @@ final class SchemaGeneratorTest extends TestCase
         $schema = (new SchemaGenerator([$config]))->generate();
         $prop = self::section($schema, 'properties', 'platform', 'properties', 'color');
 
-        self::assertSame('string', $prop['type']);
-        self::assertSame(['red', 'green', 'blue'], $prop['enum']);
+        [$enum, $placeholder] = self::section($prop, 'anyOf');
+        self::assertIsArray($enum);
+        self::assertIsArray($placeholder);
+        self::assertSame('string', $enum['type']);
+        self::assertSame(['red', 'green', 'blue'], $enum['enum']);
+        self::assertSame('string', $placeholder['type']);
+        self::assertArrayHasKey('pattern', $placeholder);
+    }
+
+    public function testTypedNodesAcceptOnlyWholePlaceholders(): void
+    {
+        $config = $this->makeConfig('', static function (ArrayNodeDefinition $root): void {
+            $root->addDefaultsIfNotSet()->children()
+                ->booleanNode('enabled')->defaultFalse()->end()
+            ->end();
+        });
+
+        $schema = (new SchemaGenerator([$config]))->generate();
+        $pattern = self::section($schema, 'properties', 'platform', 'properties', 'enabled')['pattern'];
+        self::assertIsString($pattern);
+        $pattern = '/' . $pattern . '/';
+
+        self::assertSame(1, preg_match($pattern, '%env(bool:default:verification_enabled:APP_VERIFICATION_ENABLED)%'));
+        self::assertSame(1, preg_match($pattern, '%kernel.debug%'));
+        self::assertSame(0, preg_match($pattern, 'yes'));
+        self::assertSame(0, preg_match($pattern, '%kernel.debug% and more'));
+        self::assertSame(0, preg_match($pattern, 'prefix-%kernel.debug%'));
     }
 
     public function testVariableNodeGeneratesNoTypeConstraint(): void
@@ -431,7 +459,7 @@ final class SchemaGeneratorTest extends TestCase
 
         self::assertSame('string', self::section($props, 'name')['type']);
         self::assertSame('SolidWorx Platform', self::section($props, 'name')['default']);
-        self::assertSame('boolean', self::section($props, 'security', 'properties', 'two_factor', 'properties', 'enabled')['type']);
+        self::assertSame(['boolean', 'string'], self::section($props, 'security', 'properties', 'two_factor', 'properties', 'enabled')['type']);
         self::assertSame(User::class, self::section($props, 'models', 'properties', 'user')['default']);
     }
 
