@@ -36,6 +36,9 @@
 
 ### Fixed
 
+- A tenant remembered in the session that the user can no longer enter (their membership was
+  removed, or the app hides that tenant) is forgotten and the user is asked to pick again. Every
+  request used to fail with a 403 until they logged out.
 - Tenant-aware entities that extend a mapped superclass no longer each inherit a tenant column
   index named after the superclass. Only the entities' own tables get one.
 - The tenant filter now works on PostgreSQL and SQLite. It bound the tenant id as raw binary,

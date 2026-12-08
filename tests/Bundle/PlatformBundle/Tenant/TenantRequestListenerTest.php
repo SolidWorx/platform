@@ -19,12 +19,17 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Exception\TenantAccessDeniedException;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\TenantSwitchedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\LockingTenantResolverInterface;
+use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\SessionTenantResolver;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\TenantResolverInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantLock;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantRequestListener;
+use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Uid\Ulid;
@@ -33,6 +38,8 @@ use Symfony\Component\Uid\Ulid;
 #[UsesClass(TenantContext::class)]
 #[UsesClass(TenantLock::class)]
 #[UsesClass(TenantSwitchedEvent::class)]
+#[UsesClass(SessionTenantResolver::class)]
+#[UsesClass(TenantSessionStorage::class)]
 final class TenantRequestListenerTest extends TestCase
 {
     private TenantContext $context;
@@ -41,11 +48,14 @@ final class TenantRequestListenerTest extends TestCase
 
     private EventDispatcher $eventDispatcher;
 
+    private RequestStack $requestStack;
+
     protected function setUp(): void
     {
         $this->eventDispatcher = new EventDispatcher();
         $this->context = new TenantContext($this->eventDispatcher);
         $this->lock = new TenantLock();
+        $this->requestStack = new RequestStack();
     }
 
     public function testAppliesTheFirstResolvedTenant(): void
@@ -101,6 +111,48 @@ final class TenantRequestListenerTest extends TestCase
         $this->assertFalse($this->lock->isLocked());
     }
 
+    /**
+     * A tenant remembered in the session can stop being one the user may enter, for example when
+     * their membership is removed. Refusing every request with a 403 would strand them until they
+     * log out, so the session forgets it and the scope guard can offer their other tenants.
+     */
+    public function testForgetsARefusedSessionTenantAndAsksTheNextResolver(): void
+    {
+        $refused = new Ulid();
+        $fallback = new Ulid();
+
+        $this->eventDispatcher->addListener(
+            TenantSwitchedEvent::class,
+            static function (TenantSwitchedEvent $event) use ($refused): void {
+                if ($event->getTenantId()?->equals($refused) === true) {
+                    throw new TenantAccessDeniedException();
+                }
+            },
+        );
+
+        $event = $this->createEvent();
+        $event->getRequest()->getSession()->set('_tenant_id', $refused->toBase58());
+
+        $this->listener([new SessionTenantResolver('_tenant_id'), $this->resolver($fallback)])($event);
+
+        $this->assertFalse($event->getRequest()->getSession()->has('_tenant_id'));
+        $this->assertSame($fallback->toBase58(), $this->context->getTenantId()?->toBase58());
+    }
+
+    public function testRefusesATenantFromAnyOtherResolver(): void
+    {
+        $this->eventDispatcher->addListener(
+            TenantSwitchedEvent::class,
+            static function (): void {
+                throw new TenantAccessDeniedException();
+            },
+        );
+
+        $this->expectException(TenantAccessDeniedException::class);
+
+        $this->listener([$this->resolver(new Ulid())])($this->createEvent());
+    }
+
     public function testIgnoresSubRequests(): void
     {
         $this->listener([$this->resolver(new Ulid())])(
@@ -123,7 +175,7 @@ final class TenantRequestListenerTest extends TestCase
      */
     private function listener(array $resolvers): TenantRequestListener
     {
-        return new TenantRequestListener($resolvers, $this->context, $this->lock);
+        return new TenantRequestListener($resolvers, $this->context, $this->lock, new TenantSessionStorage($this->requestStack, '_tenant_id'));
     }
 
     private function resolver(?Ulid $tenantId): TenantResolverInterface
@@ -144,10 +196,10 @@ final class TenantRequestListenerTest extends TestCase
 
     private function createEvent(int $requestType = HttpKernelInterface::MAIN_REQUEST): RequestEvent
     {
-        return new RequestEvent(
-            self::createStub(HttpKernelInterface::class),
-            Request::create('https://acme.example.com/'),
-            $requestType,
-        );
+        $request = Request::create('https://acme.example.com/');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $this->requestStack->push($request);
+
+        return new RequestEvent(self::createStub(HttpKernelInterface::class), $request, $requestType);
     }
 }
