@@ -1,0 +1,26 @@
+{
+  "skill_name": "solidworx-saas",
+  "evals": [
+    {
+      "id": 1,
+      "name": "fresh-paid-plans",
+      "prompt": "We want to start charging for this app. Two plans: Free (up to 3 projects, no API) and Pro at $9/month (50 projects, API access), billed through Lemon Squeezy. I don't have the API keys yet, I'll add them later. Set up the plans and subscriptions side, a /billing page where a signed-in user sees the plans and can upgrade to Pro, and whatever Lemon Squeezy needs to tell us about payments. There's no Project entity yet, just get the limits configured so we can check them later.",
+      "expected_output": "SaasBundle registered; root saas: key with subscriptions.entity = App\\Entity\\User (implements SubscribableInterface + TrialUserInterface), trial.user_entity, an existing return_route, lemon_squeezy enabled with env placeholders and no secrets; features max_projects (default 3) and api_access (default false); free plan (price 0, planId '0') created; Pro overrides via setFeature; webhook route imported and public; /billing page and POST checkout via SubscriptionManager::getCheckoutUrl; return page activates nothing; schema validates; container lints.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "no-card-trial",
+      "prompt": "Billing is already wired up with Lemon Squeezy (Free and Pro plans exist in the DB, Pro's plan id is 795658). Product wants new users to get a 14-day Pro trial without entering a card, once per person, and when it runs out they should drop back to Free automatically. Add a 'Start free trial' button on /billing for users who haven't had one.",
+      "expected_output": "Pro plan gets trialDuration P14D; a POST trial route calls SubscriptionManager::startTrial plus TrialManager::createTrial (one per user), guarded by userHasTrial and CSRF; button hidden once the user had a trial; expiry handled by scheduling saas:trial:downgrade-expired (no custom expiry command); container lints.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "webhook-302",
+      "prompt": "Customers pay for Pro in Lemon Squeezy but stay on Free here. Lemon Squeezy's webhook log shows our endpoint https://app.example.com/webhook/lemon_squeezy answering 302 to every delivery. Fix it and tell me how to verify.",
+      "expected_output": "Finds the access_control catch-all redirecting /webhook to login and adds a PUBLIC_ACCESS rule for ^/webhook before it; does not write a custom webhook controller or disable signature checks; verification explains a signed request (HMAC-SHA256 X-Signature) returning 202 and/or the webhook_event_log, and checks a Plan exists with the variant id as planId.",
+      "files": []
+    }
+  ]
+}
