@@ -449,8 +449,7 @@
                         },
                         "tenant_column": {
                             "name": "tenant_id",
-                            "nullable": true,
-                            "lead_indexes": true
+                            "nullable": true
                         },
                         "resolvers": {
                             "domain": true,
@@ -540,8 +539,7 @@
                             "description": "The join column that tenant-aware entities use to point at their tenant.",
                             "default": {
                                 "name": "tenant_id",
-                                "nullable": true,
-                                "lead_indexes": true
+                                "nullable": true
                             },
                             "type": "object",
                             "properties": {
@@ -552,11 +550,6 @@
                                 },
                                 "nullable": {
                                     "description": "Allow rows without a tenant. With false, inserting a tenant-aware row with no tenant in scope fails instead of creating a row no tenant can see.",
-                                    "default": true,
-                                    "type": "boolean"
-                                },
-                                "lead_indexes": {
-                                    "description": "Make the column lead every index and unique constraint of tenant-aware entities. Disable to keep indexes as declared, for example where an index serves queries across all tenants.",
                                     "default": true,
                                     "type": "boolean"
                                 }
