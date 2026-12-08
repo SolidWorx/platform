@@ -23,7 +23,6 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantLock;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantManager;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
-use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Uid\Ulid;
 
@@ -70,9 +69,7 @@ final class TenantManagerTest extends TenantOrmTestCase
 
     public function testRunWithoutFilterSuspendsAndRestores(): void
     {
-        $this->entityManager->getFilters()
-            ->enable(TenantFilter::NAME)
-            ->setParameter(TenantFilter::PARAMETER, $this->ulid()->toBinary(), UlidType::NAME);
+        TenantFilter::enableFor($this->entityManager, $this->ulid());
 
         $insideEnabled = true;
 

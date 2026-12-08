@@ -15,45 +15,115 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures;
 
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Events;
+use Doctrine\ORM\Id\AssignedGenerator;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\ORMSetup;
+use Doctrine\ORM\Tools\ResolveTargetEntityListener;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
-use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\Entity\TenantAwareItem;
+use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
+use SolidWorx\Platform\PlatformBundle\Entity\User;
+use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
+use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
+use function getenv;
+use function is_string;
 use function str_contains;
 
 /**
- * Base test case that boots an in-memory SQLite EntityManager mapped for {@see TenantAwareItem}
- * with the tenant filter registered.
+ * Base test case that boots an EntityManager mapped for the platform's tenant, user and membership
+ * entities and {@see TenantAwareItem}, with the tenant filter registered.
+ *
+ * It uses an in-memory SQLite database, or the database in `PLATFORM_TEST_DATABASE_URL` (for
+ * example `mysql://root@127.0.0.1/platform_test` or `postgresql://postgres@127.0.0.1/platform_test`),
+ * so the tenant filter can be checked against every platform's ULID storage.
  */
 abstract class TenantOrmTestCase extends TestCase
 {
-    protected function createTenantEntityManager(?EventManager $eventManager = null): EntityManagerInterface
+    protected function createTenantEntityManager(?EventManager $eventManager = null, ?TenantMetadataListener $metadataListener = null): EntityManagerInterface
     {
         if (! Type::hasType(UlidType::NAME)) {
             Type::addType(UlidType::NAME, UlidType::class);
         }
 
-        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/Entity'], true);
+        $eventManager ??= new EventManager();
+
+        $resolver = new ResolveTargetEntityListener();
+        $resolver->addResolveTargetEntity(TenantInterface::class, Tenant::class, []);
+        $resolver->addResolveTargetEntity(UserInterface::class, User::class, []);
+        $resolver->addResolveTargetEntity(UserTenantInterface::class, UserTenant::class, []);
+        $eventManager->addEventSubscriber($resolver);
+        $eventManager->addEventListener([Events::loadClassMetadata], $metadataListener ?? new TenantMetadataListener());
+
+        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/Entity', __DIR__ . '/../../../../src/Bundle/Platform/Entity'], true);
         $config->enableNativeLazyObjects(true);
         $config->addFilter(TenantFilter::NAME, TenantFilter::class);
 
-        $connection = DriverManager::getConnection([
+        $url = getenv('PLATFORM_TEST_DATABASE_URL');
+        $params = is_string($url) && $url !== '' ? new DsnParser([
+            'mysql' => 'pdo_mysql',
+            'postgresql' => 'pdo_pgsql',
+        ])->parse($url) : [
             'driver' => 'pdo_sqlite',
             'memory' => true,
-        ], $config);
+        ];
+
+        $connection = DriverManager::getConnection($params, $config);
 
         $entityManager = new EntityManager($connection, $config, $eventManager);
 
+        // Ids are assigned by the tests (see ulid()), so the generators must not replace them.
+        foreach ([Tenant::class, User::class] as $class) {
+            $metadata = $entityManager->getClassMetadata($class);
+            $metadata->setIdGeneratorType(ClassMetadata::GENERATOR_TYPE_NONE);
+            $metadata->setIdGenerator(new AssignedGenerator());
+        }
+
         $schemaTool = new SchemaTool($entityManager);
-        $schemaTool->createSchema([$entityManager->getClassMetadata(TenantAwareItem::class)]);
+        $classes = $entityManager->getMetadataFactory()->getAllMetadata();
+
+        if (! $connection->getDatabasePlatform() instanceof SQLitePlatform) {
+            $schemaTool->dropSchema($classes);
+        }
+
+        $schemaTool->createSchema($classes);
 
         return $entityManager;
+    }
+
+    protected function persistTenant(EntityManagerInterface $entityManager, string $name = 'Tenant'): Tenant
+    {
+        $tenant = new Tenant($name);
+        new ReflectionProperty($tenant, 'id')->setValue($tenant, $this->ulid());
+        $entityManager->persist($tenant);
+
+        return $tenant;
+    }
+
+    protected function persistUser(EntityManagerInterface $entityManager, string $email, TenantInterface ...$tenants): User
+    {
+        $user = new User();
+        new ReflectionProperty($user, 'id')->setValue($user, $this->ulid());
+        $user->setEmail($email);
+        $entityManager->persist($user);
+
+        foreach ($tenants as $tenant) {
+            $entityManager->persist(new UserTenant($user, $tenant));
+        }
+
+        return $user;
     }
 
     /**

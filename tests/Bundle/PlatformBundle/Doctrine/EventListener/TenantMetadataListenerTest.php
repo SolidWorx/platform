@@ -15,10 +15,12 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Doctrine\EventListener;
 
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\Entity\TenantAwareItem;
 use stdClass;
 use function is_array;
@@ -28,24 +30,9 @@ final class TenantMetadataListenerTest extends TestCase
 {
     public function testAddsTenantIndexAndLeadsCompositeIndex(): void
     {
-        $metadata = new ClassMetadata(TenantAwareItem::class);
-        $metadata->initializeReflection(new RuntimeReflectionService());
-        $metadata->mapField([
-            'fieldName' => 'tenantId',
-            'type' => 'ulid',
-            'columnName' => 'tenant_id',
-            'nullable' => true,
-        ]);
-        $metadata->setPrimaryTable([
-            'name' => 'tenant_aware_item',
-            'indexes' => [
-                'idx_item_name_tenant' => [
-                    'columns' => ['name', 'tenant_id'],
-                ],
-            ],
-        ]);
+        $metadata = $this->tenantAwareMetadata('tenant_id', ['name', 'tenant_id']);
 
-        $this->listenerFor($metadata);
+        $this->listenerFor($metadata, new TenantMetadataListener());
 
         $indexes = $metadata->table['indexes'] ?? [];
         $this->assertIsArray($indexes);
@@ -56,15 +43,35 @@ final class TenantMetadataListenerTest extends TestCase
         $this->assertIsArray($composite);
         $this->assertSame(['tenant_id', 'name'], $composite['columns'] ?? null);
 
-        // A standalone tenant_id index was added.
-        $standalone = 0;
-        foreach ($indexes as $definition) {
-            if (is_array($definition) && ($definition['columns'] ?? null) === ['tenant_id']) {
-                ++$standalone;
-            }
-        }
+        $this->assertSame(1, $this->standaloneIndexes($indexes, 'tenant_id'));
+    }
 
-        $this->assertSame(1, $standalone);
+    public function testConfiguredColumnRenamesTheJoinColumn(): void
+    {
+        $metadata = $this->tenantAwareMetadata('tenant_id', ['name', 'company_id']);
+
+        $this->listenerFor($metadata, new TenantMetadataListener('company_id', false));
+
+        $mapping = $metadata->getAssociationMapping('tenant');
+        $this->assertInstanceOf(ManyToOneAssociationMapping::class, $mapping);
+        $joinColumn = $mapping->joinColumns[0];
+        $this->assertSame('company_id', $joinColumn->name);
+        $this->assertFalse($joinColumn->nullable);
+        $this->assertSame('CASCADE', $joinColumn->onDelete);
+
+        $indexes = $metadata->table['indexes'] ?? [];
+        $this->assertIsArray($indexes);
+        $this->assertSame(['company_id', 'name'], $indexes['idx_item_name_tenant']['columns'] ?? null);
+        $this->assertSame(1, $this->standaloneIndexes($indexes, 'company_id'));
+    }
+
+    public function testEntityOverrideWinsOverConfiguredColumn(): void
+    {
+        $metadata = $this->tenantAwareMetadata('owner_id', []);
+
+        $this->listenerFor($metadata, new TenantMetadataListener('company_id', false));
+
+        $this->assertSame('owner_id', $metadata->getSingleAssociationJoinColumnName('tenant'));
     }
 
     public function testIgnoresNonTenantAwareEntities(): void
@@ -75,20 +82,66 @@ final class TenantMetadataListenerTest extends TestCase
             'name' => 'plain',
         ]);
 
-        $this->listenerFor($metadata);
+        $this->listenerFor($metadata, new TenantMetadataListener());
 
         $this->assertArrayNotHasKey('indexes', $metadata->table);
     }
 
     /**
+     * @param list<string> $indexColumns
+     *
+     * @return ClassMetadata<TenantAwareItem>
+     */
+    private function tenantAwareMetadata(string $joinColumn, array $indexColumns): ClassMetadata
+    {
+        $metadata = new ClassMetadata(TenantAwareItem::class);
+        $metadata->initializeReflection(new RuntimeReflectionService());
+        $metadata->mapManyToOne([
+            'fieldName' => 'tenant',
+            'targetEntity' => TenantInterface::class,
+            'joinColumns' => [[
+                'name' => $joinColumn,
+                'referencedColumnName' => 'id',
+                'nullable' => true,
+                'onDelete' => 'CASCADE',
+            ]],
+        ]);
+        $metadata->setPrimaryTable([
+            'name' => 'tenant_aware_item',
+            'indexes' => $indexColumns === [] ? [] : [
+                'idx_item_name_tenant' => [
+                    'columns' => $indexColumns,
+                ],
+            ],
+        ]);
+
+        return $metadata;
+    }
+
+    /**
+     * @param array<mixed> $indexes
+     */
+    private function standaloneIndexes(array $indexes, string $column): int
+    {
+        $standalone = 0;
+
+        foreach ($indexes as $definition) {
+            if (is_array($definition) && ($definition['columns'] ?? null) === [$column]) {
+                ++$standalone;
+            }
+        }
+
+        return $standalone;
+    }
+
+    /**
      * @param ClassMetadata<object> $metadata
      */
-    private function listenerFor(ClassMetadata $metadata): void
+    private function listenerFor(ClassMetadata $metadata, TenantMetadataListener $listener): void
     {
         $event = self::createStub(LoadClassMetadataEventArgs::class);
         $event->method('getClassMetadata')->willReturn($metadata);
 
-        $listener = new TenantMetadataListener();
         $listener->loadClassMetadata($event);
     }
 }

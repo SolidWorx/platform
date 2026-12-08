@@ -31,6 +31,9 @@ platform:
             # override with your own to add fields (see "Customizing the tenant entity").
             tenant: SolidWorx\Platform\PlatformBundle\Entity\Tenant
             user_tenant: SolidWorx\Platform\PlatformBundle\Entity\UserTenant
+        tenant_column:
+            name: tenant_id              # join column of tenant-aware entities
+            nullable: true               # false: inserts with no tenant in scope fail
         resolvers:
             domain: true                 # resolve by custom request host (highest priority)
             session: true                # resolve from the session (post-login default)
@@ -78,6 +81,37 @@ entity is automatically demoted to a mapped superclass so it does not create a s
 membership entity (`UserTenant` / `UserTenantInterface`) is customizable the same way via
 `models.user_tenant`.
 
+### Keeping an existing schema
+
+An app that already has its own tenant table (a `company` table, say) can keep it, its column names
+and its membership table. Name the table with `#[ORM\Table]`, and rename the base model's columns
+with Doctrine overrides:
+
+```php
+#[ORM\Entity]
+#[ORM\Table(name: 'company')]
+#[ORM\AttributeOverrides([
+    new ORM\AttributeOverride(name: 'domain', column: new ORM\Column(name: 'custom_domain', length: 253, unique: true, nullable: true)),
+    new ORM\AttributeOverride(name: 'createdAt', column: new ORM\Column(name: 'created', type: 'datetime_immutable')),
+])]
+class Company extends BaseTenant
+{
+}
+
+#[ORM\Entity]
+#[ORM\Table(name: 'user_company')]
+#[ORM\AssociationOverrides([
+    new ORM\AssociationOverride(name: 'tenant', joinColumns: [new ORM\JoinColumn(name: 'company_id', nullable: false, onDelete: 'CASCADE')]),
+])]
+class Membership extends BaseUserTenant
+{
+}
+```
+
+Doctrine rejects two fields on one column, so an override onto a column the class already maps
+(`created` from a timestamp trait, for example) means dropping that field and using the base
+model's instead. Set `tenant_column` (below) to keep the existing column on tenant-aware entities.
+
 ## Making an entity tenant-aware
 
 Implement `TenantAwareInterface` and use `TenantAwareTrait`:
@@ -90,24 +124,47 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantAwareTrait;
 #[ORM\Entity]
 class Invoice implements TenantAwareInterface
 {
-    use TenantAwareTrait; // adds the nullable `tenant_id` ULID column + accessors
+    use TenantAwareTrait; // adds the `tenant` relation and its `tenant_id` column
 }
 ```
 
-The trait adds a nullable `tenant_id` column. On insert, it is populated automatically from the
-tenant in scope; you never set it by hand.
+The trait adds a `ManyToOne` to `TenantInterface`, which resolves to your tenant class, so
+`getTenant()` returns your own entity. `getTenantId()` reads the id without loading the tenant. On
+insert, the relation is filled automatically from the tenant in scope; you never set it by hand.
+Deleting a tenant deletes its rows (`ON DELETE CASCADE`).
+
+The join column is `tenant_id` and nullable. To keep an existing column, or to make inserts with
+no tenant in scope fail instead of creating rows no tenant can see, set it for every entity at once:
+
+```yaml
+platform:
+    multi_tenancy:
+        tenant_column:
+            name: company_id
+            nullable: false
+```
+
+An entity that needs a different column overrides the association itself with
+`#[ORM\AssociationOverride(name: 'tenant', ...)]`; the setting then leaves it alone.
 
 ### Indexing
 
-A standalone index on `tenant_id` is added automatically to every tenant-aware entity, and
-`tenant_id` is forced to be the **leading column** of any composite index or unique constraint it
-appears in (optimal for tenant-scoped lookups). Design composite indexes knowing tenant comes
-first — e.g. an index on `['status', 'tenantId']` is automatically reordered to lead with
-`tenant_id`. Reordering is safe: column order is a read optimisation and does not change uniqueness
-semantics.
+A standalone index on the tenant column is added automatically to every tenant-aware entity, and
+the tenant column is forced to be the **leading column** of any composite index or unique
+constraint it appears in (optimal for tenant-scoped lookups). Design composite indexes knowing
+tenant comes first — e.g. an index on `['status', 'tenant_id']` is automatically reordered to lead
+with `tenant_id`. Reordering is safe: column order is a read optimisation and does not change
+uniqueness semantics.
 
 Note that unique constraints become **per-tenant** automatically (the constraint is over the column
 set including `tenant_id`), which is usually what you want.
+
+### Users
+
+With a tenant in scope, the filter also limits the user entity to the members of that tenant, so a
+user list never shows another tenant's users. A user who is removed from the tenant they are
+signed in to can no longer be loaded, and is signed out on their next request. To list every user
+(a staff console), use `runWithoutFilter()` or a `#[WithoutTenant]` page.
 
 ## How a tenant is established
 

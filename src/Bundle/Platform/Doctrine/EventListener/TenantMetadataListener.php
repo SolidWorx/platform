@@ -17,9 +17,12 @@ use const PHP_EOL;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ManyToOneAssociationMapping;
 use Doctrine\ORM\Mapping\MappingException;
 use LogicException;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantAwareInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use function array_filter;
 use function array_map;
 use function array_merge;
@@ -32,20 +35,35 @@ use function sprintf;
 use function strtoupper;
 
 /**
- * Enforces tenant indexing conventions on every {@see TenantAwareInterface} entity:
+ * Enforces tenant mapping conventions on every {@see TenantAwareInterface} entity:
  *
- *  - a standalone index on the `tenant_id` column is added when none exists, so tenant-scoped
+ *  - the tenant join column takes the name and nullability set in
+ *    `platform.multi_tenancy.tenant_column`, unless the entity overrides the association itself;
+ *  - a standalone index on the tenant column is added when none exists, so tenant-scoped
  *    queries are always indexed without per-entity boilerplate;
- *  - any composite index or unique constraint that includes the `tenant_id` column is reordered so
- *    `tenant_id` is the leading column, which is optimal for tenant-scoped lookups.
+ *  - any composite index or unique constraint that includes the tenant column is reordered so
+ *    it is the leading column, which is optimal for tenant-scoped lookups.
  *
  * Reordering index columns is safe: column order is a read-time optimization and does not affect
  * uniqueness semantics (a unique constraint is defined over the set of columns).
  */
 #[AsDoctrineListener(event: Events::loadClassMetadata)]
-final class TenantMetadataListener
+final readonly class TenantMetadataListener
 {
-    private const string FIELD = 'tenantId';
+    private const string ASSOCIATION = 'tenant';
+
+    /**
+     * The join column name declared by {@see \SolidWorx\Platform\PlatformBundle\Tenant\TenantAwareTrait}.
+     */
+    private const string DEFAULT_COLUMN = 'tenant_id';
+
+    public function __construct(
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.tenant_column.name')]
+        private string $columnName = self::DEFAULT_COLUMN,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.tenant_column.nullable')]
+        private bool $nullable = true,
+    ) {
+    }
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void
     {
@@ -55,9 +73,11 @@ final class TenantMetadataListener
             return;
         }
 
-        if (! $metadata->hasField(self::FIELD)) {
+        if (! $metadata->hasAssociation(self::ASSOCIATION)) {
             return;
         }
+
+        $this->configureJoinColumn($metadata);
 
         $globallyUniqueFields = [];
 
@@ -84,7 +104,7 @@ final class TenantMetadataListener
             }
         }
 
-        $column = $metadata->getColumnName(self::FIELD);
+        $column = $metadata->getSingleAssociationJoinColumnName(self::ASSOCIATION);
 
         /** @var array<string, array{columns: list<string>}> $indexes */
         $indexes = $metadata->table['indexes'] ?? [];
@@ -117,6 +137,39 @@ final class TenantMetadataListener
         $metadata->setPrimaryTable([
             'indexes' => $indexes,
             'uniqueConstraints' => $uniqueConstraints,
+        ]);
+    }
+
+    /**
+     * @param ClassMetadata<object> $metadata
+     */
+    private function configureJoinColumn(ClassMetadata $metadata): void
+    {
+        $mapping = $metadata->getAssociationMapping(self::ASSOCIATION);
+
+        // An association inherited from a parent entity was configured on the parent already.
+        if (! $mapping instanceof ManyToOneAssociationMapping || $mapping->inherited !== null) {
+            return;
+        }
+
+        $joinColumn = $mapping->joinColumns[0];
+
+        // A name other than the trait's means the entity overrides the association itself.
+        if ($joinColumn->name !== self::DEFAULT_COLUMN) {
+            return;
+        }
+
+        if ($this->columnName === self::DEFAULT_COLUMN && $joinColumn->nullable === $this->nullable) {
+            return;
+        }
+
+        $metadata->setAssociationOverride(self::ASSOCIATION, [
+            'joinColumns' => [[
+                'name' => $this->columnName,
+                'referencedColumnName' => $joinColumn->referencedColumnName,
+                'nullable' => $this->nullable,
+                'onDelete' => $joinColumn->onDelete,
+            ]],
         ]);
     }
 
