@@ -106,10 +106,8 @@ final readonly class TenantMetadataListener
 
         $column = $metadata->getSingleAssociationJoinColumnName(self::ASSOCIATION);
 
-        /** @var array<string, array{columns: list<string>}> $indexes */
-        $indexes = $metadata->table['indexes'] ?? [];
-        /** @var array<string, array{columns: list<string>}> $uniqueConstraints */
-        $uniqueConstraints = $metadata->table['uniqueConstraints'] ?? [];
+        $indexes = $this->definitions($metadata->table['indexes'] ?? []);
+        $uniqueConstraints = $this->definitions($metadata->table['uniqueConstraints'] ?? []);
 
         foreach ($indexes as $name => $definition) {
             $indexes[$name]['columns'] = $this->lead($definition['columns'] ?? [], $column);
@@ -200,5 +198,19 @@ final readonly class TenantMetadataListener
         $columnSets = array_map(static fn (array $definition): array => $definition['columns'] ?? [], $indexes);
 
         return in_array([$column], $columnSets, strict: true);
+    }
+
+    /**
+     * Doctrine types index and unique constraint definitions as its `IndexMapping` alias, which
+     * PHPStan cannot resolve outside ClassMetadata.
+     *
+     * @return array<string, array{columns: list<string>}>
+     */
+    private function definitions(mixed $definitions): array
+    {
+        assert(is_array($definitions));
+
+        /** @var array<string, array{columns: list<string>}> $definitions */
+        return $definitions;
     }
 }
