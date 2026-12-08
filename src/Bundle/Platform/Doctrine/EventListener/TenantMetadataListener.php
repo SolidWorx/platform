@@ -41,8 +41,9 @@ use function strtoupper;
  *    `platform.multi_tenancy.tenant_column`, unless the entity overrides the association itself;
  *  - a standalone index on the tenant column is added when none exists, so tenant-scoped
  *    queries are always indexed without per-entity boilerplate;
- *  - any composite index or unique constraint that includes the tenant column is reordered so
- *    it is the leading column, which is optimal for tenant-scoped lookups.
+ *  - unless `tenant_column.lead_indexes` is false, the tenant column is made the leading column
+ *    of every index and unique constraint, which is optimal for tenant-scoped lookups and makes
+ *    unique constraints per tenant.
  *
  * Reordering index columns is safe: column order is a read-time optimization and does not affect
  * uniqueness semantics (a unique constraint is defined over the set of columns).
@@ -62,6 +63,8 @@ final readonly class TenantMetadataListener
         private string $columnName = self::DEFAULT_COLUMN,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.tenant_column.nullable')]
         private bool $nullable = true,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.tenant_column.lead_indexes')]
+        private bool $leadIndexes = true,
     ) {
     }
 
@@ -109,18 +112,20 @@ final readonly class TenantMetadataListener
         $indexes = $this->definitions($metadata->table['indexes'] ?? []);
         $uniqueConstraints = $this->definitions($metadata->table['uniqueConstraints'] ?? []);
 
-        foreach ($indexes as $name => $definition) {
-            $indexes[$name]['columns'] = $this->lead($definition['columns'] ?? [], $column);
-        }
-
-        foreach ($uniqueConstraints as $name => $definition) {
-            $columns = $definition['columns'] ?? [];
-
-            if (count($columns) === 1 && in_array($columns[0], $globallyUniqueFields, strict: true)) {
-                continue;
+        if ($this->leadIndexes) {
+            foreach ($indexes as $name => $definition) {
+                $indexes[$name]['columns'] = $this->lead($definition['columns'] ?? [], $column);
             }
 
-            $uniqueConstraints[$name]['columns'] = $this->lead($definition['columns'] ?? [], $column);
+            foreach ($uniqueConstraints as $name => $definition) {
+                $columns = $definition['columns'] ?? [];
+
+                if (count($columns) === 1 && in_array($columns[0], $globallyUniqueFields, strict: true)) {
+                    continue;
+                }
+
+                $uniqueConstraints[$name]['columns'] = $this->lead($definition['columns'] ?? [], $column);
+            }
         }
 
         if (! $this->hasStandaloneIndex($indexes, $column)) {

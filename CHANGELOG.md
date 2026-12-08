@@ -8,6 +8,9 @@
   non-form callers (an API, a console command) send exactly the same email.
 - `platform.multi_tenancy.tenant_column` (`name`, `nullable`): the join column of every tenant-aware
   entity, so an app can keep an existing column such as `company_id`.
+- `platform.multi_tenancy.tenant_column.lead_indexes`: set it to false to keep the indexes and
+  unique constraints of tenant-aware entities as declared, instead of making the tenant column lead
+  each of them.
 - The tenant filter limits the user entity to the members of the tenant in scope.
 - `saas:trial:downgrade-expired` moves lapsed in-app trials onto the free plan and dispatches
   `TrialDowngradedEvent` for each one. Schedule it (hourly is enough). Trials the payment provider
