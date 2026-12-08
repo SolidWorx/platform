@@ -96,7 +96,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantAwareTrait;
 #[ORM\Entity]
 class Invoice implements TenantAwareInterface
 {
-    use TenantAwareTrait; // nullable `tenant_id` ULID column, getTenantId() / setTenantId()
+    use TenantAwareTrait; // nullable ManyToOne to the tenant (`tenant_id`), getTenant() / setTenant(), getTenantId()
 }
 ```
 

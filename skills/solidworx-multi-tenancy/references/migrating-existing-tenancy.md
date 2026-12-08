@@ -56,8 +56,8 @@ For each entity with a `ManyToOne` to the owner:
    `unique: true` from single columns (see SKILL.md section 3).
 4. Remove `company` conditions from repositories and query builders.
 
-Code that reads `$invoice->getCompany()` for display (the company's name on a PDF) should load the
-tenant through `TenantRepository::find($invoice->getTenantId())`.
+Code that reads `$invoice->getCompany()` for display (the company's name on a PDF) should use
+`$invoice->getTenant()`.
 
 ## 4. One migration, data included
 
