@@ -18,7 +18,6 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Exception\TenantAccessDeniedException;
 use SolidWorx\Platform\PlatformBundle\Exception\TenantLockedException;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
-use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 use function sprintf;
 
@@ -87,9 +86,7 @@ final readonly class TenantManager
             return;
         }
 
-        $this->entityManager->getFilters()
-            ->enable(TenantFilter::NAME)
-            ->setParameter(TenantFilter::PARAMETER, $tenantId->toBinary(), UlidType::NAME);
+        TenantFilter::enableFor($this->entityManager, $tenantId);
     }
 
     public function disableFilter(): void

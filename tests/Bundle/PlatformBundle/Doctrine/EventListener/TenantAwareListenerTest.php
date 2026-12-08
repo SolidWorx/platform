@@ -36,13 +36,14 @@ final class TenantAwareListenerTest extends TenantOrmTestCase
     public function testAutoSetsTenantOnPersist(): void
     {
         $context = new TenantContext(new EventDispatcher());
-        $tenantId = $this->ulid();
-        $context->setTenant($tenantId);
 
         $eventManager = new EventManager();
         $eventManager->addEventListener([Events::prePersist], new TenantAwareListener($context));
 
         $entityManager = $this->createTenantEntityManager($eventManager);
+        $tenantId = $this->persistTenant($entityManager)->getId();
+        $entityManager->flush();
+        $context->setTenant($tenantId);
 
         $item = new TenantAwareItem('item', $this->ulid());
         $entityManager->persist($item);

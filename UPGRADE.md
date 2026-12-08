@@ -1,5 +1,42 @@
 # Upgrade Guide
 
+## Unreleased
+
+### Tenant-aware entities hold a relation to the tenant
+
+`TenantAwareTrait` now maps a `ManyToOne` to `TenantInterface` instead of a plain `tenantId` ULID
+column. The column keeps its name (`tenant_id`) and type, so no data moves, but the generated
+migration adds a foreign key to the tenant table with `ON DELETE CASCADE`. Before running it,
+remove rows whose `tenant_id` names no tenant, or the foreign key cannot be created:
+
+```sql
+DELETE FROM invoice WHERE tenant_id IS NOT NULL AND tenant_id NOT IN (SELECT id FROM platform_tenant);
+```
+
+In code:
+
+- `TenantAwareInterface::setTenantId()` is gone. Use `setTenant($tenant)`, or
+  `setTenant($entityManager->getReference(TenantInterface::class, $tenantId))` when you only have
+  the id. `getTenantId()` still works and does not load the tenant.
+- An entity implementing the interface without the trait must add `getTenant()` and `setTenant()`.
+- DQL that compared the field (`WHERE i.tenantId = :id`) uses the relation instead:
+  `WHERE IDENTITY(i.tenant) = :id`.
+
+### Enable the tenant filter with `TenantFilter::enableFor()`
+
+The filter used to bind the tenant id as raw binary. The PostgreSQL driver cannot quote that, so
+every filtered query threw a `TypeError`, and SQLite truncates it at the first NUL byte.
+It now compares against the id's hex form, decoded per platform. Code that enabled the filter
+itself with `enable('tenant')->setParameter('tenant_id', $id->toBinary(), ...)` must call
+`TenantFilter::enableFor($entityManager, $id)`; the old parameter no longer matches any row.
+`TenantManager` and the tenant switch already do this.
+
+### Users are filtered to the tenant's members
+
+With a tenant in scope, queries on the user entity only return members of that tenant. Pages that
+list every user (a staff console) need `#[WithoutTenant]` or `TenantManager::runWithoutFilter()`.
+A user removed from the tenant they are signed in to is signed out on their next request.
+
 ## 0.2 → 0.3
 
 ### Disabled users

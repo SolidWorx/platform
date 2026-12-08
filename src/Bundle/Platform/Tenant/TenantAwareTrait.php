@@ -14,27 +14,36 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Tenant;
 
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Types\UlidType;
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use Symfony\Component\Uid\Ulid;
 
 /**
- * Provides the `tenant_id` mapping and accessors for {@see TenantAwareInterface} entities.
+ * Provides the tenant relation and accessors for {@see TenantAwareInterface} entities.
  *
- * The column is indexed automatically (and forced to lead any composite index it appears in) by
- * the tenant metadata listener, so consumers only need to `use` this trait.
+ * The relation targets {@see TenantInterface}, which Doctrine resolves to the configured tenant
+ * class, so `getTenant()` returns the app's own tenant entity. The tenant metadata listener names
+ * the join column after `platform.multi_tenancy.tenant_column`, indexes it, and makes it lead any
+ * composite index it appears in, so consumers only need to `use` this trait.
  */
 trait TenantAwareTrait
 {
-    #[ORM\Column(name: 'tenant_id', type: UlidType::NAME, nullable: true)]
-    private ?Ulid $tenantId = null;
+    #[ORM\ManyToOne(targetEntity: TenantInterface::class)]
+    #[ORM\JoinColumn(name: 'tenant_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
+    private ?TenantInterface $tenant = null;
+
+    public function getTenant(): ?TenantInterface
+    {
+        return $this->tenant;
+    }
+
+    public function setTenant(?TenantInterface $tenant): void
+    {
+        $this->tenant = $tenant;
+    }
 
     public function getTenantId(): ?Ulid
     {
-        return $this->tenantId;
-    }
-
-    public function setTenantId(?Ulid $tenantId): void
-    {
-        $this->tenantId = $tenantId;
+        // A lazy tenant reference already holds its id, so this does not load the tenant.
+        return $this->tenant?->getId();
     }
 }

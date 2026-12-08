@@ -37,6 +37,59 @@ jobs:
       - name: Run test suite
         run: vendor/bin/phpunit
 
+  tenancy-databases:
+    name: Tenancy ( ${{ matrix.database }} )
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 5
+
+    strategy:
+      matrix:
+        include:
+          - database: MySQL 8
+            url: mysql://root:root@127.0.0.1:3306/platform_test
+          - database: PostgreSQL 17
+            url: postgresql://postgres:postgres@127.0.0.1:5432/platform_test
+      fail-fast: false
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: platform_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=10
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_test
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=5s --health-timeout=5s --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          coverage: none
+          php-version: '8.4'
+          extensions: intl, ctype, iconv, pdo_mysql, pdo_pgsql
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      # The tenant filter compares ULIDs as each database stores them, so it is checked on each.
+      - name: Run tenancy ORM tests
+        env:
+          PLATFORM_TEST_DATABASE_URL: ${{ matrix.url }}
+        run: vendor/bin/phpunit tests/Bundle/PlatformBundle/Doctrine tests/Bundle/PlatformBundle/Repository/TenantFilterAwareTraitTest.php tests/Bundle/PlatformBundle/Tenant/TenantManagerTest.php
+
   coverage:
     name: Code Coverage ( PHP ${{ matrix.php }} )
 

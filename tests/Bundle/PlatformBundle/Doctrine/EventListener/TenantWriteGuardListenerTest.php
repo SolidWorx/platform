@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantWriteGuardListener;
+use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Exception\CrossTenantOperationException;
 use SolidWorx\Platform\PlatformBundle\Exception\TenantAccessDeniedException;
@@ -50,7 +51,7 @@ final class TenantWriteGuardListenerTest extends TenantOrmTestCase
         $this->registerGuard($eventManager, $entityManager, $tenantA, false);
 
         $item = new TenantAwareItem('item', $this->ulid());
-        $item->setTenantId($tenantB);
+        $item->setTenant($entityManager->getReference(Tenant::class, $tenantB));
 
         $entityManager->persist($item);
 
@@ -61,14 +62,14 @@ final class TenantWriteGuardListenerTest extends TenantOrmTestCase
 
     public function testAllowsSameTenantWrite(): void
     {
-        $tenantA = $this->ulid();
-
         $eventManager = new EventManager();
         $entityManager = $this->createTenantEntityManager($eventManager);
+        $tenant = $this->persistTenant($entityManager);
+        $tenantA = $tenant->getId();
         $this->registerGuard($eventManager, $entityManager, $tenantA, false);
 
         $item = new TenantAwareItem('item', $this->ulid());
-        $item->setTenantId($tenantA);
+        $item->setTenant($tenant);
 
         $entityManager->persist($item);
         $entityManager->flush();
@@ -101,7 +102,7 @@ final class TenantWriteGuardListenerTest extends TenantOrmTestCase
         );
 
         $item = new TenantAwareItem('item', $this->ulid());
-        $item->setTenantId($tenantA);
+        $item->setTenant($entityManager->getReference(Tenant::class, $tenantA));
 
         $entityManager->persist($item);
 

@@ -16,7 +16,6 @@ namespace SolidWorx\Platform\PlatformBundle\Tenant;
 use Doctrine\ORM\EntityManagerInterface;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\TenantSwitchedEvent;
-use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Uid\Ulid;
 
@@ -48,7 +47,6 @@ final readonly class TenantFilterSynchronizer
             return;
         }
 
-        $filters->enable(TenantFilter::NAME)
-            ->setParameter(TenantFilter::PARAMETER, $tenantId->toBinary(), UlidType::NAME);
+        TenantFilter::enableFor($this->entityManager, $tenantId);
     }
 }

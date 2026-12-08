@@ -447,6 +447,10 @@
                             "tenant": "SolidWorx\\Platform\\PlatformBundle\\Entity\\Tenant",
                             "user_tenant": "SolidWorx\\Platform\\PlatformBundle\\Entity\\UserTenant"
                         },
+                        "tenant_column": {
+                            "name": "tenant_id",
+                            "nullable": true
+                        },
                         "resolvers": {
                             "domain": true,
                             "session": true,
@@ -527,6 +531,27 @@
                                     "description": "The UserTenant (membership) entity class. Must implement SolidWorx\\Platform\\PlatformBundle\\Model\\UserTenantInterface",
                                     "default": "SolidWorx\\Platform\\PlatformBundle\\Entity\\UserTenant",
                                     "type": "string"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "tenant_column": {
+                            "description": "The join column that tenant-aware entities use to point at their tenant.",
+                            "default": {
+                                "name": "tenant_id",
+                                "nullable": true
+                            },
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "description": "The column name, for example \"company_id\" to keep an existing schema.",
+                                    "default": "tenant_id",
+                                    "type": "string"
+                                },
+                                "nullable": {
+                                    "description": "Allow rows without a tenant. With false, inserting a tenant-aware row with no tenant in scope fails instead of creating a row no tenant can see.",
+                                    "default": true,
+                                    "type": "boolean"
                                 }
                             },
                             "additionalProperties": false
@@ -1053,7 +1078,7 @@
                     "type": "string"
                 },
                 "products": {
-                    "description": "Purchasable add-ons, keyed by entitlement",
+                    "description": "Purchasable add-ons, keyed by entitlement. Products and prices come from the licensing service.",
                     "default": [],
                     "type": "object",
                     "additionalProperties": {
@@ -1068,27 +1093,12 @@
                                 ]
                             },
                             "scope": {
-                                "description": "What the entitlement is bound to: the install, or a subject such as a template",
+                                "description": "What the entitlement is bound to: the install, or a subject such as a company or workspace",
                                 "default": "install",
                                 "type": "string",
                                 "enum": [
                                     "install",
                                     "subject"
-                                ]
-                            },
-                            "billing": {
-                                "type": "string",
-                                "enum": [
-                                    "subscription",
-                                    "one_time"
-                                ]
-                            },
-                            "product": {
-                                "description": "Product identifier on the licensing service",
-                                "default": null,
-                                "type": [
-                                    "string",
-                                    "null"
                                 ]
                             },
                             "label": {
@@ -1098,15 +1108,8 @@
                             "description": {
                                 "default": "",
                                 "type": "string"
-                            },
-                            "price": {
-                                "default": "",
-                                "type": "string"
                             }
                         },
-                        "required": [
-                            "billing"
-                        ],
                         "additionalProperties": false
                     }
                 }

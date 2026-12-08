@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\PlatformBundle\Doctrine\EventListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Events;
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantAwareInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Component\Uid\Ulid;
@@ -39,7 +40,7 @@ final readonly class TenantAwareListener
     {
         $entity = $args->getObject();
 
-        if (! $entity instanceof TenantAwareInterface || $entity->getTenantId() instanceof Ulid) {
+        if (! $entity instanceof TenantAwareInterface || $entity->getTenant() instanceof TenantInterface) {
             return;
         }
 
@@ -49,6 +50,6 @@ final readonly class TenantAwareListener
             return;
         }
 
-        $entity->setTenantId($tenantId);
+        $entity->setTenant($args->getObjectManager()->getReference(TenantInterface::class, $tenantId));
     }
 }

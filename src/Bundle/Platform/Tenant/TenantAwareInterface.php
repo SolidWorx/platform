@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Tenant;
 
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -22,7 +23,12 @@ use Symfony\Component\Uid\Ulid;
  */
 interface TenantAwareInterface
 {
-    public function getTenantId(): ?Ulid;
+    public function getTenant(): ?TenantInterface;
 
-    public function setTenantId(?Ulid $tenantId): void;
+    public function setTenant(?TenantInterface $tenant): void;
+
+    /**
+     * The id of the tenant, read without loading the tenant entity.
+     */
+    public function getTenantId(): ?Ulid;
 }

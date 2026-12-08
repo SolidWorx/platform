@@ -18,7 +18,6 @@ use PHPUnit\Framework\Attributes\CoversTrait;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantFilterAwareTrait;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
-use Symfony\Bridge\Doctrine\Types\UlidType;
 
 #[CoversTrait(TenantFilterAwareTrait::class)]
 final class TenantFilterAwareTraitTest extends TenantOrmTestCase
@@ -26,9 +25,7 @@ final class TenantFilterAwareTraitTest extends TenantOrmTestCase
     public function testWithoutTenantFilterSuspendsAndRestores(): void
     {
         $entityManager = $this->createTenantEntityManager();
-        $entityManager->getFilters()
-            ->enable(TenantFilter::NAME)
-            ->setParameter(TenantFilter::PARAMETER, $this->ulid()->toBinary(), UlidType::NAME);
+        TenantFilter::enableFor($entityManager, $this->ulid());
 
         $repository = new readonly class($entityManager) {
             use TenantFilterAwareTrait;
