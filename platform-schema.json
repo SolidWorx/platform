@@ -103,7 +103,11 @@
                                 "enabled": {
                                     "description": "Enable two-factor authentication.",
                                     "default": false,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "base_template": {
                                     "description": "The base layout template for 2FA pages.",
@@ -132,12 +136,20 @@
                                 "enabled": {
                                     "description": "Send new users a verification link, show unverified users a banner, and gate actions through EmailVerificationGateInterface.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "lifetime": {
                                     "description": "How long, in seconds, a verification link stays valid. Defaults to 7 days.",
                                     "default": 604800,
-                                    "type": "integer"
+                                    "type": [
+                                        "integer",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "firewall": {
                                     "description": "The firewall whose form login signs the user in once they verify, and whose login page they land on when a link is invalid.",
@@ -199,22 +211,38 @@
                                 "enabled": {
                                     "description": "Let users who forgot their password reset it through a link sent to their email address. Needs the reset_password_request table.",
                                     "default": false,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "lifetime": {
                                     "description": "How long, in seconds, a reset link stays valid. Defaults to 1 hour.",
                                     "default": 3600,
-                                    "type": "integer"
+                                    "type": [
+                                        "integer",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "throttle_limit": {
                                     "description": "How long, in seconds, a user has to wait before another reset link is sent to them. Defaults to 15 minutes.",
                                     "default": 900,
-                                    "type": "integer"
+                                    "type": [
+                                        "integer",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "enable_garbage_collection": {
                                     "description": "Delete expired reset requests whenever a new one is made. Turn off to clean up with the reset-password:remove-expired command instead.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "firewall": {
                                     "description": "The firewall whose login page links to the reset form, and where the user lands after choosing a new password.",
@@ -232,12 +260,20 @@
                                     "properties": {
                                         "enabled": {
                                             "default": true,
-                                            "type": "boolean"
+                                            "type": [
+                                                "boolean",
+                                                "string"
+                                            ],
+                                            "pattern": "^%[^%\\s]+%$"
                                         },
                                         "limit": {
                                             "description": "Requests allowed per interval.",
                                             "default": 5,
-                                            "type": "integer"
+                                            "type": [
+                                                "integer",
+                                                "string"
+                                            ],
+                                            "pattern": "^%[^%\\s]+%$"
                                         },
                                         "interval": {
                                             "description": "The window the limit applies to, as a relative date string.",
@@ -317,7 +353,11 @@
                                 "enable_utc_date": {
                                     "description": "Enable UTC date type.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 }
                             },
                             "additionalProperties": false
@@ -406,24 +446,40 @@
                                 "min_length": {
                                     "description": "The minimum number of characters a password must have.",
                                     "default": 12,
-                                    "type": "integer"
+                                    "type": [
+                                        "integer",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "strength": {
                                     "description": "The estimated strength a password must reach; \"none\" disables the check.",
                                     "default": "medium",
-                                    "type": "string",
-                                    "enum": [
-                                        "none",
-                                        "weak",
-                                        "medium",
-                                        "strong",
-                                        "very_strong"
+                                    "anyOf": [
+                                        {
+                                            "type": "string",
+                                            "enum": [
+                                                "none",
+                                                "weak",
+                                                "medium",
+                                                "strong",
+                                                "very_strong"
+                                            ]
+                                        },
+                                        {
+                                            "type": "string",
+                                            "pattern": "^%[^%\\s]+%$"
+                                        }
                                     ]
                                 },
                                 "check_compromised": {
                                     "description": "Reject passwords that appear in a known data breach (calls the haveibeenpwned range API).",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 }
                             },
                             "additionalProperties": false
@@ -465,7 +521,11 @@
                         "enabled": {
                             "description": "Enable multi-tenancy (data isolation per tenant).",
                             "default": false,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "session_key": {
                             "description": "The session key holding the selected tenant id.",
@@ -480,12 +540,20 @@
                         "validate_user_access": {
                             "description": "Deny entering a tenant the authenticated user is not a member of.",
                             "default": true,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "require_tenant": {
                             "description": "Require an authenticated user to always have a tenant in scope, redirecting to selection or onboarding otherwise.",
                             "default": true,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "default_route": {
                             "description": "Route to land on after selecting or creating a tenant, when no page was interrupted. Defaults to \"/\".",
@@ -505,7 +573,11 @@
                                 "enabled": {
                                     "description": "Let users create workspaces, both their first and any after it. Disable for invite-only apps, where tenants are provisioned out of band.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "form_type": {
                                     "description": "The form type used on the onboarding page. Must implement Symfony\\Component\\Form\\FormTypeInterface",
@@ -551,7 +623,11 @@
                                 "nullable": {
                                     "description": "Allow rows without a tenant. With false, inserting a tenant-aware row with no tenant in scope fails instead of creating a row no tenant can see.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 }
                             },
                             "additionalProperties": false
@@ -567,17 +643,29 @@
                                 "domain": {
                                     "description": "Resolve the tenant from a custom request host.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "session": {
                                     "description": "Resolve the tenant from the session.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "route": {
                                     "description": "Resolve the tenant from a route parameter.",
                                     "default": false,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 }
                             },
                             "additionalProperties": false
@@ -591,7 +679,11 @@
                                 "check_user_access": {
                                     "description": "Also verify the current user is a member of the tenant on write.",
                                     "default": true,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 }
                             },
                             "additionalProperties": false
@@ -729,7 +821,11 @@
                             "properties": {
                                 "enabled": {
                                     "default": false,
-                                    "type": "boolean"
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
                                 },
                                 "api_key": {
                                     "default": "%env(LEMON_SQUEEZY_API_KEY)%",
@@ -758,12 +854,20 @@
                         "properties": {
                             "type": {
                                 "description": "The data type of the feature value",
-                                "type": "string",
-                                "enum": [
-                                    "boolean",
-                                    "integer",
-                                    "string",
-                                    "array"
+                                "anyOf": [
+                                    {
+                                        "type": "string",
+                                        "enum": [
+                                            "boolean",
+                                            "integer",
+                                            "string",
+                                            "array"
+                                        ]
+                                    },
+                                    {
+                                        "type": "string",
+                                        "pattern": "^%[^%\\s]+%$"
+                                    }
                                 ]
                             },
                             "default": {
@@ -940,117 +1044,201 @@
                         "theme": {
                             "description": "Forces the colour scheme instead of following the user preference",
                             "default": null,
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "enum": [
-                                null,
-                                "light",
-                                "dark"
+                            "anyOf": [
+                                {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        null,
+                                        "light",
+                                        "dark"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
                             ]
                         },
                         "fluid": {
                             "description": "Use the full width of the viewport",
                             "default": false,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "boxed": {
                             "description": "Constrain the page to a boxed width",
                             "default": false,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "navbar": {
                             "description": "Render the top navigation bar",
                             "default": true,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "navbar_theme": {
                             "description": "Colour scheme of the top navigation bar",
                             "default": null,
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "enum": [
-                                null,
-                                "light",
-                                "dark"
+                            "anyOf": [
+                                {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        null,
+                                        "light",
+                                        "dark"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
                             ]
                         },
                         "navbar_sticky": {
                             "description": "Keep the top navigation bar visible while scrolling",
                             "default": false,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "navbar_overlap": {
                             "description": "Let the page body overlap the top navigation bar",
                             "default": false,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "navbar_expand": {
                             "description": "Breakpoint at which the top navigation bar expands",
                             "default": "md",
-                            "type": "string",
-                            "enum": [
-                                "sm",
-                                "md",
-                                "lg",
-                                "xl"
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "sm",
+                                        "md",
+                                        "lg",
+                                        "xl"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
                             ]
                         },
                         "sidebar": {
                             "description": "Render the sidebar",
                             "default": true,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "sidebar_theme": {
                             "description": "Colour scheme of the sidebar",
                             "default": "dark",
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "enum": [
-                                null,
-                                "light",
-                                "dark"
+                            "anyOf": [
+                                {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        null,
+                                        "light",
+                                        "dark"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
                             ]
                         },
                         "sidebar_position": {
                             "description": "Side the sidebar sits on",
                             "default": "start",
-                            "type": "string",
-                            "enum": [
-                                "start",
-                                "end"
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "start",
+                                        "end"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
                             ]
                         },
                         "sidebar_transparent": {
                             "description": "Remove the sidebar background",
                             "default": false,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "sidebar_expand": {
                             "description": "Breakpoint at which the sidebar expands",
                             "default": "lg",
-                            "type": "string",
-                            "enum": [
-                                "sm",
-                                "md",
-                                "lg",
-                                "xl"
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "sm",
+                                        "md",
+                                        "lg",
+                                        "xl"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
                             ]
                         },
                         "page_header": {
                             "description": "Render the page header",
                             "default": true,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "footer": {
                             "description": "Render the page footer",
                             "default": true,
-                            "type": "boolean"
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         }
                     },
                     "additionalProperties": false
@@ -1092,10 +1280,18 @@
                             "scope": {
                                 "description": "What the entitlement is bound to: the install, or a subject such as a company or workspace",
                                 "default": "install",
-                                "type": "string",
-                                "enum": [
-                                    "install",
-                                    "subject"
+                                "anyOf": [
+                                    {
+                                        "type": "string",
+                                        "enum": [
+                                            "install",
+                                            "subject"
+                                        ]
+                                    },
+                                    {
+                                        "type": "string",
+                                        "pattern": "^%[^%\\s]+%$"
+                                    }
                                 ]
                             },
                             "label": {
