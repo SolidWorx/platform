@@ -17,6 +17,7 @@ when your request matches it.
 | [`solidworx-install`](solidworx-install/) | Adds SolidWorx Platform to a new or existing Symfony app and gets a styled login working: kernel, platform.yaml, User entity, security, frontend build and a first user |
 | [`solidworx-security`](solidworx-security/) | Turns on and fixes two-factor authentication, password reset, email verification, password rules, access rules and extra firewalls in a platform app |
 | [`solidworx-multi-tenancy`](solidworx-multi-tenancy/) | Turns on workspaces (tenants) and scopes entities to them: tenant-aware entities, members, the switcher, workspace limits, background jobs and moving an app's own company scoping onto the platform |
+| [`solidworx-ui`](solidworx-ui/) | Builds pages, menus and branding in a platform app: layouts, page headers, sidebar and profile menu entries, Ui components, logo and brand colours, and the app's own SCSS and Stimulus controllers |
 <!-- skills:end -->
 
 ## Install

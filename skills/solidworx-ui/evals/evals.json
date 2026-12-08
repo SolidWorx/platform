@@ -1,0 +1,64 @@
+{
+  "skill_name": "solidworx-ui",
+  "evals": [
+    {
+      "id": 1,
+      "name": "invoices-page-and-admin-menu",
+      "prompt": "Add an Invoices page at /invoices to our app (it's on solidworx platform). For now just hard-code 3 sample invoices in the controller: number, client, amount, status (paid/overdue/draft). Show the status as coloured badges, and put a 'New invoice' button at the top of the page (it can link to # for now). Add Invoices to the sidebar with an icon. Also add a 'Reports' dropdown in the sidebar with 'Revenue' and 'Aging' pages (stub pages are fine) that only admins (ROLE_ADMIN) can see and open.",
+      "expected_output": "Controller + template extending ui_layout_app with page_title and the button in page_title_actions; a Tabler table inside Ui:Card with badge classes and no custom CSS; a #[MenuBuilder(name: 'sidebar')] class with Options icons (bare Tabler names); Reports entry with role ROLE_ADMIN (item or builder role) and children; report routes protected with #[IsGranted('ROLE_ADMIN')] or an access rule.",
+      "files": [],
+      "assertions": [
+        "cache:clear and lint:twig pass",
+        "GET /invoices returns 200 for a signed-in user",
+        "Invoices template extends the ui_layout_app global, not a file path",
+        "Page title is set via page_title block",
+        "'New invoice' button is in page_title_actions",
+        "Statuses rendered with Tabler/Bootstrap badge classes",
+        "No page-scoped CSS: no <style> block and no new SCSS for this page",
+        "Sidebar entry comes from a #[MenuBuilder(name: 'sidebar')] method using Options",
+        "Menu icons use bare Tabler names (no 'tabler:' prefix in Options::icon)",
+        "Reports/Revenue/Aging hidden in the sidebar for a non-admin user",
+        "Reports/Revenue/Aging shown for an admin user",
+        "Report routes refuse a non-admin user (403 or redirect)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "branding-and-copy-referral-code",
+      "prompt": "Can you brand our platform app? Company name is Acme Books. Our logo is already at public/images/acme-logo.svg. Primary brand colour is #7c3aed. We want a dark top navbar that stays stuck to the top on every page. Also, on the dashboard (templates/home/index.html.twig) show the signed-in user's referral code (just 'ACME-' followed by their user id) in a box with a button that copies it to the clipboard.",
+      "expected_output": "platform.name 'Acme Books'; ui.layout navbar_theme dark + navbar_sticky true in platform.yaml; an app base template set as ui.templates.base that overrides brand_content with the logo and adds the app entry with parent() kept; --tblr-primary (and -rgb) set in app SCSS loaded through an Encore entry; build succeeds; referral code uses the shipped clipboard Stimulus controller rather than a new one.",
+      "files": ["public/images/acme-logo.svg"],
+      "assertions": [
+        "cache:clear and lint:twig pass",
+        "Asset build succeeds",
+        "platform.name is 'Acme Books'",
+        "Dark sticky navbar set app-wide in ui.layout, not per page",
+        "Logo rendered via brand_content override in an app base template wired through ui.templates.base",
+        "App base template keeps parent() in stylesheets and javascripts",
+        "Primary colour #7c3aed set as --tblr-primary in app SCSS",
+        "Compiled CSS in public/static contains the brand colour",
+        "Dashboard returns 200 and shows the logo, sticky-top dark navbar and the ACME- referral code",
+        "Copy button uses the platform's shipped clipboard controller (no new clipboard controller written)",
+        "Platform _platform_ui assets still included on the page"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "profile-notifications-settings",
+      "prompt": "Users need a 'Notifications' page in their account/profile settings where they can switch two emails on or off: 'Weekly summary' and 'Product updates'. Store the choices on our User entity (two boolean columns, both on by default) — sqlite, just update the schema. Make it look like the other account pages.",
+      "expected_output": "Two boolean fields on App\\Entity\\User and schema updated; controller route; a ProfileMenu builder entry with an icon; template extends profile_layout and fills profile_content, using Ui:Card with Ui:SettingRow (or a form inside a Ui:Card); platform form theme registered if a Symfony form is used; saving updates the user; no custom CSS.",
+      "files": [],
+      "assertions": [
+        "cache:clear and lint:twig pass",
+        "doctrine:schema:validate passes (mapping and DB in sync)",
+        "User entity has two boolean notification fields defaulting to true",
+        "Entry added to profile_menu via #[MenuBuilder(name: ProfileMenu::NAME)] or 'profile_menu'",
+        "Template extends profile_layout and fills profile_content",
+        "Uses Ui:Card (and Ui:SettingRow or a form in the card) for the settings",
+        "GET of the page returns 200 and shows the profile navigation with the Notifications entry active",
+        "Platform form theme registered if a Symfony form is rendered",
+        "No page-scoped CSS"
+      ]
+    }
+  ]
+}
