@@ -74,6 +74,26 @@ final class TenantMetadataListenerTest extends TestCase
         $this->assertSame('owner_id', $metadata->getSingleAssociationJoinColumnName('tenant'));
     }
 
+    public function testKeepsIndexesAsDeclaredWhenLeadingIsDisabled(): void
+    {
+        $metadata = $this->tenantAwareMetadata('tenant_id', ['due', 'status']);
+        $metadata->table['uniqueConstraints'] = [
+            'uniq_item_name' => [
+                'columns' => ['name', 'tenant_id'],
+            ],
+        ];
+
+        $this->listenerFor($metadata, new TenantMetadataListener(leadIndexes: false));
+
+        $this->assertSame(['due', 'status'], $metadata->table['indexes']['idx_item_name_tenant']['columns'] ?? null);
+        $this->assertSame(['name', 'tenant_id'], $metadata->table['uniqueConstraints']['uniq_item_name']['columns'] ?? null);
+
+        // The tenant column is still indexed on its own.
+        $indexes = $metadata->table['indexes'] ?? [];
+        $this->assertIsArray($indexes);
+        $this->assertSame(1, $this->standaloneIndexes($indexes, 'tenant_id'));
+    }
+
     public function testIgnoresNonTenantAwareEntities(): void
     {
         $metadata = new ClassMetadata(stdClass::class);
