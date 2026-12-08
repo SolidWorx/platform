@@ -72,8 +72,8 @@ platform:
 ui:
   icon_pack: tabler
 
-# The SaaS bundle needs entities of its own (a Subscription implementing SubscribableInterface,
-# a trial user entity) so it is left out of config/bundles.php. Add it back there together with
+# The SaaS bundle needs a subscriber entity (one implementing SubscribableInterface, usually
+# the User) and required config of its own, so it is left out of config/bundles.php. Add it back there together with
 # a `saas:` section here to test subscriptions — see docs/configuration/index.md.
 YAML
 

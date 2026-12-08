@@ -322,10 +322,12 @@ final class SaasConfigurationTest extends TestCase
         self::assertArrayHasKey('theme', $result['features']);
     }
 
-    public function testTrialSectionIsOptional(): void
+    public function testTrialUserEntityIsRequired(): void
     {
-        $result = $this->process($this->minimalConfig());
-        self::assertNull($result['doctrine']['trial']['user_entity']);
+        $this->expectException(InvalidConfigurationException::class);
+        $config = $this->minimalConfig();
+        unset($config['doctrine']['trial']);
+        $this->process($config);
     }
 
     public function testTrialUserEntityCanBeConfigured(): void
@@ -361,7 +363,7 @@ final class SaasConfigurationTest extends TestCase
     }
 
     /**
-     * @return array{doctrine: array{subscriptions: array{entity: string}}, payment: array{return_route: string}}
+     * @return array{doctrine: array{subscriptions: array{entity: string}, trial?: array{user_entity: string}}, payment: array{return_route: string}}
      */
     private function minimalConfig(): array
     {
@@ -369,6 +371,9 @@ final class SaasConfigurationTest extends TestCase
             'doctrine' => [
                 'subscriptions' => [
                     'entity' => $this->validEntityClass,
+                ],
+                'trial' => [
+                    'user_entity' => $this->validTrialUserClass,
                 ],
             ],
             'payment' => [
@@ -380,11 +385,11 @@ final class SaasConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{doctrine: array{subscriptions: array{entity: string}, trial: array{user_entity: string|null}, db_schema: array{table_names: array{plan: string, subscription: string, subscription_log: string, plan_feature: string, trial: string}}}, payment: array{return_route: string}, integration: array{lemon_squeezy: array{enabled: bool, api_key: string, webhook_secret: string, store_id: string}}, features: array<string, array{type: string, default: mixed, description: string}>}
+     * @return array{doctrine: array{subscriptions: array{entity: string}, trial: array{user_entity: string}, db_schema: array{table_names: array{plan: string, subscription: string, subscription_log: string, plan_feature: string, trial: string}}}, payment: array{return_route: string}, integration: array{lemon_squeezy: array{enabled: bool, api_key: string, webhook_secret: string, store_id: string}}, features: array<string, array{type: string, default: mixed, description: string}>}
      */
     private function process(array $config): array
     {
-        /** @var array{doctrine: array{subscriptions: array{entity: string}, trial: array{user_entity: string|null}, db_schema: array{table_names: array{plan: string, subscription: string, subscription_log: string, plan_feature: string, trial: string}}}, payment: array{return_route: string}, integration: array{lemon_squeezy: array{enabled: bool, api_key: string, webhook_secret: string, store_id: string}}, features: array<string, array{type: string, default: mixed, description: string}>} */
+        /** @var array{doctrine: array{subscriptions: array{entity: string}, trial: array{user_entity: string}, db_schema: array{table_names: array{plan: string, subscription: string, subscription_log: string, plan_feature: string, trial: string}}}, payment: array{return_route: string}, integration: array{lemon_squeezy: array{enabled: bool, api_key: string, webhook_secret: string, store_id: string}}, features: array<string, array{type: string, default: mixed, description: string}>} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }

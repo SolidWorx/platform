@@ -292,6 +292,12 @@ final readonly class SubscriptionManager implements SubscriptionProviderInterfac
             // Drop the now-stale external billing id so the subscription
             // matches the canonical free-plan shape (active, no provider id).
             $subscription->setSubscriptionId(subscriptionId: null);
+        } else {
+            // The provider subscription ended with the period; nobody bills the new paid plan
+            // yet, so it waits for a checkout like any new subscription.
+            $subscription->setStatus(SubscriptionStatus::PENDING);
+            $subscription->setEndDate(CarbonImmutable::now('UTC'));
+            $subscription->setSubscriptionId(subscriptionId: null);
         }
 
         $this->subscriptionRepository->save($subscription);

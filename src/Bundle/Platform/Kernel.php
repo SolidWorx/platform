@@ -27,6 +27,7 @@ use Symfony\Component\DependencyInjection\Exception\EnvNotFoundException;
 use Symfony\Component\DependencyInjection\Kernel\BundleInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Bundle\BundleInterface as HttpKernelBundleInterface;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -147,12 +148,37 @@ abstract class Kernel extends BaseKernel
                     ));
                 }
 
-                $section = $key !== ''
-                    ? ($this->rawConfig[$key] ?? [])
-                    : ($this->rawConfig['platform'] ?? []);
-                $bundle->setPlatformRawConfig($this->toConfigArray($section));
+                $this->applyPlatformConfig($bundle);
             }
         }
+    }
+
+    /**
+     * Symfony 8.2 creates a bundle with nothing to run at boot only when something asks for it,
+     * after initializeBundles(). debug:config does that when it builds a fresh container, so such
+     * a bundle needs its section of platform.yaml here too. Symfony 8.1 never calls this.
+     *
+     * @param class-string<BundleInterface> $class
+     */
+    protected function instantiateBundle(string $class): HttpKernelBundleInterface
+    {
+        $bundle = parent::instantiateBundle($class);
+        $this->applyPlatformConfig($bundle);
+
+        return $bundle;
+    }
+
+    private function applyPlatformConfig(object $bundle): void
+    {
+        if (! $bundle instanceof PlatformConfigSectionInterface) {
+            return;
+        }
+
+        $key = $bundle->getConfigSectionKey();
+        $section = $key !== ''
+            ? ($this->rawConfig[$key] ?? [])
+            : ($this->rawConfig['platform'] ?? []);
+        $bundle->setPlatformRawConfig($this->toConfigArray($section));
     }
 
     #[Override]

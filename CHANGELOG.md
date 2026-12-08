@@ -9,17 +9,49 @@
 - `platform.multi_tenancy.tenant_column` (`name`, `nullable`): the join column of every tenant-aware
   entity, so an app can keep an existing column such as `company_id`.
 - The tenant filter limits the user entity to the members of the tenant in scope.
+- `saas:trial:downgrade-expired` moves lapsed in-app trials onto the free plan and dispatches
+  `TrialDowngradedEvent` for each one. Schedule it (hourly is enough). Trials the payment provider
+  runs are left to its webhooks. `--dry-run` lists what it would change.
 
 ### Changed
 
 - `TenantAwareTrait` maps a `ManyToOne` to the tenant: `getTenant()` returns the app's tenant
   entity, and `setTenantId()` is replaced by `setTenant()`. See UPGRADE.md.
+- Plan features follow the subscription status. A subscriber whose subscription is pending
+  checkout, expired, paused, unpaid or inactive now gets the configured defaults, not the plan's
+  values. Active, trial, cancelled (until the paid period ends) and past-due subscriptions keep
+  the plan. A cancelled subscription or a trial grants it only until its end date, even when the
+  expiry webhook or `saas:trial:downgrade-expired` has not run yet. See
+  `Subscription::grantsPlanFeatures()`.
+- A scheduled downgrade to a paid plan now leaves the subscription `pending` on that plan when the
+  period ends, because the provider subscription was cancelled. The subscriber checks out again to
+  start paying for it. It used to keep the paid plan's features without anyone paying.
+- The LemonSqueezy `subscription_created` and `subscription_updated` webhooks now move the
+  subscription to the plan whose plan id matches the webhook's `variant_id`, so a checkout or a
+  plan change made in the customer portal shows up locally. An unknown variant leaves the plan
+  as it is and logs a warning. Apps that synced the plan in their own listener can remove it.
+- `saas.doctrine.trial.user_entity` is now required. Without it the `Trial` entity could not be
+  mapped and every Doctrine schema command failed with `Class 'TrialUserInterface' does not
+  exist`. Set it to your User and add `TrialUserInterface` to that class.
 
 ### Fixed
 
 - The tenant filter now works on PostgreSQL and SQLite. It bound the tenant id as raw binary,
   which the PostgreSQL driver cannot quote (every filtered query threw a `TypeError`) and SQLite
   truncates at the first NUL byte. Enable it with `TenantFilter::enableFor()`.
+- `bin/console debug:config` works with the SaaS bundle enabled on Symfony 8.2. Symfony 8.2 creates
+  some bundles only when asked for one, and those never received their section of `platform.yaml`,
+  so the command failed with `The child config "doctrine" under "saas" must be configured`.
+- Webhooks the parser rejects (bad signature, malformed payload) are logged in
+  `webhook_event_log` as `failed` with the HTTP status, not `processed`.
+- An empty `saas.integration.lemon_squeezy.webhook_secret` rejects every webhook with a 500. Any
+  request signed with the empty key used to pass the signature check.
+- LemonSqueezy `subscription_updated` and `subscription_expired` webhooks for a provider
+  subscription that is no longer linked are ignored. A late `expired` for the old subscription used
+  to expire the free plan a subscriber had just been moved to, or a newer paid subscription.
+- The SaaS bundle boots with `saas.integration.lemon_squeezy.enabled: false`. The container used
+  to fail on the LemonSqueezy service's unset `$apiKey`. Without a provider, checkout, plan changes
+  and the customer portal throw `PaymentIntegrationException`.
 - The email verification link works when it is opened signed out. `LoginExtension::defaultFormLoginConfig()`
   now makes `/verify` public while email verification is on. A catch-all `^/` rule used to send
   the user to the login page, so the address was never verified. `/verify/resend` still needs a

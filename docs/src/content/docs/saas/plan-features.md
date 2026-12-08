@@ -42,7 +42,8 @@ Define your features in your application's configuration file:
 Features are defined in the `saas` section of `platform.yaml`. `saas` is a **root-level key**,
 a sibling of `platform:`, not nested inside it. The section only applies when
 `SolidWorxPlatformSaasBundle` is registered in `config/bundles.php`, and it also needs your
-subscription entity. See [Configuration](../configuration/index.md#saas-saas) for those keys.
+subscriber entity (the class that implements `SubscribableInterface`). See
+[Configuration](../configuration/index.md#saas-saas) for those keys.
 
 ```yaml
 # platform.yaml
@@ -52,7 +53,9 @@ platform:
 saas:
     doctrine:
         subscriptions:
-            entity: App\Entity\Subscription
+            entity: App\Entity\User   # the subscriber, not a subscription class
+        trial:
+            user_entity: App\Entity\User
     features:
         # Boolean feature - simple on/off toggle
         api_access:
@@ -346,12 +349,26 @@ public function dashboard(#[CurrentUser] User $user): Response
 }
 ```
 
-### When No Subscription Exists
+### When the subscription does not grant features
 
-If a subscriber doesn't have an active subscription, the system returns the default value from configuration:
+A subscriber gets their plan's values only while the subscription's status grants them
+(`Subscription::grantsPlanFeatures()`):
+
+| Status | Features from |
+|--------|---------------|
+| `active` | The plan |
+| `trial` | The plan, until the trial's end date |
+| `cancelled` | The plan, until the end of the paid period |
+| `past_due` | The plan, while the provider retries the payment |
+| `pending`, `expired`, `paused`, `unpaid`, `inactive` | The configured defaults |
+| No subscription | The configured defaults |
+
+So a subscription created for checkout (status `pending`) does not unlock the paid plan before the
+payment arrives, and an expired one falls back to the defaults. Make the defaults what a
+non-paying subscriber may use.
 
 ```php
-// User without subscription gets config defaults
+// User without a granting subscription gets config defaults
 $feature = $this->featureManager->getFeatureForSubscriber($newUser, 'max_users');
 // Returns FeatureValue with default value (e.g., 5)
 ```
@@ -790,6 +807,6 @@ Unique constraint on `(plan_id, feature_key)` ensures one override per feature p
 
 ### Subscriber Returns Default Values
 
-1. Verify the subscriber has an active subscription
+1. Verify the subscription's status grants features (`active`, `trial`, `cancelled` or `past_due`)
 2. Check that the subscription is linked to a plan
 3. Ensure `SubscriptionManager::getSubscriptionFor()` returns the subscription

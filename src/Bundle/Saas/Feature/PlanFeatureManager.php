@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\SaasBundle\Feature;
 
+use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureType;
@@ -111,7 +112,8 @@ readonly class PlanFeatureManager implements ResetInterface
     }
 
     /**
-     * Get a feature value for a subscriber (uses their current subscription's plan).
+     * Get a feature value for a subscriber: their subscription's plan while its status grants
+     * features (see Subscription::grantsPlanFeatures()), otherwise the configured default.
      *
      * @throws UndefinedFeatureException If the feature is not defined
      */
@@ -119,7 +121,7 @@ readonly class PlanFeatureManager implements ResetInterface
     {
         $subscription = $this->subscriptionProvider->getSubscriptionFor($subscriber);
 
-        if (! $subscription instanceof Subscription) {
+        if (! $subscription instanceof Subscription || ! $subscription->grantsPlanFeatures(CarbonImmutable::now('UTC'))) {
             return $this->configRegistry->get($featureKey)->toFeatureValue();
         }
 

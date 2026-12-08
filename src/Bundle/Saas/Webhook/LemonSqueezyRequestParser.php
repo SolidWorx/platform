@@ -57,6 +57,11 @@ final class LemonSqueezyRequestParser extends AbstractRequestParser
     #[Override]
     protected function doParse(Request $request, #[SensitiveParameter] string $secret): RemoteEvent
     {
+        // With an empty secret anyone could compute a valid signature.
+        if ($secret === '') {
+            throw new RejectWebhookException(Response::HTTP_INTERNAL_SERVER_ERROR, 'The Lemon Squeezy webhook secret is not configured.');
+        }
+
         // Validate the request against $secret.
         $authToken = $request->headers->get('X-Signature');
 

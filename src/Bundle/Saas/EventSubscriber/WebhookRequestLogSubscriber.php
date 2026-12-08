@@ -18,6 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use SolidWorx\Platform\SaasBundle\Entity\WebhookEventLog;
 use SolidWorx\Platform\SaasBundle\Enum\WebhookEventStatus;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -92,11 +93,22 @@ final readonly class WebhookRequestLogSubscriber
 
         $log = $event->getRequest()->attributes->get('_webhook_event_log');
 
-        if (! $log instanceof WebhookEventLog) {
+        // onKernelException already recorded the real error.
+        if (! $log instanceof WebhookEventLog || $log->getStatus() === WebhookEventStatus::FAILED) {
             return;
         }
 
-        $log->setStatus(WebhookEventStatus::PROCESSED);
+        // A rejected webhook (bad signature, malformed payload) is answered with an error
+        // response rather than an exception, so the status code is what tells it apart.
+        $response = $event->getResponse();
+
+        if ($response->getStatusCode() >= Response::HTTP_BAD_REQUEST) {
+            $log->setStatus(WebhookEventStatus::FAILED);
+            $log->setErrorMessage(sprintf('HTTP %d: %s', $response->getStatusCode(), mb_substr((string) $response->getContent(), 0, 500)));
+        } else {
+            $log->setStatus(WebhookEventStatus::PROCESSED);
+        }
+
         $log->setProcessedAt(CarbonImmutable::now());
 
         $this->entityManager->flush();

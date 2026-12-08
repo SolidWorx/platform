@@ -145,6 +145,32 @@ final class SubscriptionManagerPlanChangeTest extends TestCase
         self::assertSame(SubscriptionStatus::ACTIVE, $subscription->getStatus());
     }
 
+    public function testApplyScheduledPlanChangeToAPaidPlanWaitsForCheckout(): void
+    {
+        $manager = $this->manager(self::createStub(PaymentIntegrationInterface::class));
+
+        $basic = new Plan();
+        $basic->setPlanId('123');
+        $basic->setPrice(500);
+        $basic->setName('Basic');
+
+        $subscription = new Subscription();
+        $subscription->setStatus(SubscriptionStatus::CANCELLED);
+        $subscription->setSubscriptionId('ls_sub_42');
+        $subscription->setPendingPlan($basic);
+        $subscription->setPendingPlanChangeAt(new DateTimeImmutable('-1 minute'));
+
+        $this->subscriptionRepository->expects(self::once())->method('save');
+
+        $manager->applyScheduledPlanChange($subscription);
+
+        // The provider subscription was cancelled at period end, so nothing pays for Basic yet.
+        self::assertSame($basic, $subscription->getPlan());
+        self::assertSame(SubscriptionStatus::PENDING, $subscription->getStatus());
+        self::assertNull($subscription->getSubscriptionId());
+        self::assertFalse($subscription->grantsPlanFeatures(new DateTimeImmutable()));
+    }
+
     public function testApplyScheduledPlanChangeNoOpWhenNoPendingPlan(): void
     {
         $paymentIntegration = self::createStub(PaymentIntegrationInterface::class);

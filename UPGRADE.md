@@ -37,6 +37,43 @@ With a tenant in scope, queries on the user entity only return members of that t
 list every user (a staff console) need `#[WithoutTenant]` or `TenantManager::runWithoutFilter()`.
 A user removed from the tenant they are signed in to is signed out on their next request.
 
+### SaaS: `trial.user_entity` is required
+
+**Breaking:** add it to `platform.yaml` and implement `TrialUserInterface` on that class. Without
+it the `Trial` entity could not be mapped, so schema commands already failed:
+
+```yaml
+saas:
+    doctrine:
+        trial:
+            user_entity: App\Entity\User
+```
+
+```php
+use SolidWorx\Platform\SaasBundle\Trial\TrialUserInterface;
+
+class User extends PlatformUser implements SubscribableInterface, TrialUserInterface
+```
+
+### SaaS: plan features follow the subscription status
+
+A subscriber now gets their plan's feature values only while the subscription is `active`,
+`trial`, `cancelled` (until the paid period ends) or `past_due`. A `pending`, `expired`, `paused`,
+`unpaid` or `inactive` subscription gets the configured defaults, as if there were none. If your
+defaults are generous because nobody without a plan could reach the app, make them what a
+non-paying subscriber may use.
+
+### SaaS: set the LemonSqueezy webhook secret
+
+An empty `webhook_secret` now rejects every webhook with a 500, because anyone could sign a request
+with an empty key. Set `LEMON_SQUEEZY_WEBHOOK_SECRET` to the signing secret of the webhook in
+LemonSqueezy.
+
+### SaaS: webhooks sync the plan
+
+`subscription_created` and `subscription_updated` webhooks now switch the local plan to the one
+whose plan id equals the webhook's `variant_id`. Remove your own listener that did the same.
+
 ## 0.2 → 0.3
 
 ### Disabled users
