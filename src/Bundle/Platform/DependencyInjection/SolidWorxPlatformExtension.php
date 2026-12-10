@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\DependencyInjection;
 
 use Knp\Menu\Provider\MenuProviderInterface;
+use LogicException;
 use Override;
 use ReflectionMethod;
 use Reflector;
@@ -38,6 +39,14 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\URLType;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\TenantOnboardingType;
+use SolidWorx\Platform\PlatformBundle\Kms\Command\GenerateKeyCommand;
+use SolidWorx\Platform\PlatformBundle\Kms\Command\RotateTenantKeyCommand;
+use SolidWorx\Platform\PlatformBundle\Kms\KmsCacheWarmer;
+use SolidWorx\Platform\PlatformBundle\Kms\KmsSupport;
+use SolidWorx\Platform\PlatformBundle\Kms\LocalKeyGuardEnvelopeEncrypter;
+use SolidWorx\Platform\PlatformBundle\Kms\LocalKeyManager;
+use SolidWorx\Platform\PlatformBundle\Kms\TenantEnvelopeEncrypter;
+use SolidWorx\Platform\PlatformBundle\Kms\TenantScopeRegistry;
 use SolidWorx\Platform\PlatformBundle\Logger\Processor\TenantLoggingProcessor;
 use SolidWorx\Platform\PlatformBundle\Menu\TwoFactorMenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Messenger\TenantMiddleware;
@@ -71,13 +80,17 @@ use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Tenant\Switcher;
 use SolidWorx\Platform\PlatformBundle\Validator\Constraint\TwoFactorCodeValidator;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
+use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Webmozart\Assert\Assert;
@@ -136,6 +149,7 @@ use function interface_exists;
  *   doctrine: array{types: array{enable_utc_date: bool}},
  *   models: array{user: string},
  *   profile: ProfileConfig,
+ *   kms: array{enabled: bool|null, dsn: string, key_id: string, allow_local_key_in_prod: bool},
  *   multi_tenancy: MultiTenancyConfig
  * }
  */
@@ -188,10 +202,17 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
     private ?array $config = null;
 
     /**
+     * Whether prepend() saw KeyManagementBundle; null until it runs.
+     */
+    private ?bool $keyManagementRegistered = null;
+
+    /**
      * @param array<string, mixed> $rawSection The raw (unvalidated) `platform:` config section.
+     * @param bool|null $kmsAvailable Overrides KmsSupport::isAvailable(); a test seam.
      */
     public function __construct(
-        private readonly array $rawSection
+        private readonly array $rawSection,
+        private readonly ?bool $kmsAvailable = null,
     ) {
         Assert::allString(array_keys($rawSection));
     }
@@ -256,6 +277,88 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $this->loadResetPassword($container, $config['security']['reset_password']);
 
         $this->loadMultiTenancy($container, $config['multi_tenancy']);
+
+        $container->setParameter('solidworx_platform.kms.default_dsn', 'sodium+dir://%kernel.project_dir%/config/kms?ext=.key');
+        $kmsEnabled = $this->isKmsEnabled();
+        $container->setParameter('solidworx_platform.kms.enabled', $kmsEnabled);
+        $container->setParameter('solidworx_platform.kms.dsn', $config['kms']['dsn']);
+        $container->setParameter('solidworx_platform.kms.key_id', $config['kms']['key_id']);
+        $container->setParameter('solidworx_platform.kms.allow_local_key_in_prod', $config['kms']['allow_local_key_in_prod']);
+
+        if ($kmsEnabled && $this->keyManagementRegistered === false) {
+            // Without the bundle there is no stored encrypter to guard or scope per tenant; refuse
+            // loudly instead of failing later on a missing service, or silently encrypting nothing.
+            throw new LogicException('Encrypted columns are enabled, but KeyManagementBundle is not registered: require symfony/framework-bundle ^8.2 (which registers it) or register Symfony\Component\KeyManagement\KeyManagementBundle in your kernel, or set platform.kms.enabled: false.');
+        }
+
+        if ($kmsEnabled) {
+            $container->getDefinition(LocalKeyManager::class)
+                ->setArguments([
+                    '%solidworx_platform.kms.dsn%',
+                    '%solidworx_platform.kms.key_id%',
+                    '%kernel.environment%',
+                    '%solidworx_platform.kms.allow_local_key_in_prod%',
+                    new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                    '%env(default::KMS_STORE_SECRET)%',
+                ]);
+
+            // Lazy: building the manager resolves KMS_DSN, which a production warm-up may not have.
+            $container->getDefinition(KmsCacheWarmer::class)
+                ->setArguments([
+                    '%kernel.environment%',
+                    new ServiceClosureArgument(new Reference(LocalKeyManager::class)),
+                ]);
+
+            // Priority 5: inside the traceable wrapper (0), outside the tenant decorator (10).
+            $container->getDefinition(LocalKeyGuardEnvelopeEncrypter::class)
+                ->setDecoratedService('key_management.stored_envelope_encrypter', priority: 5)
+                ->setArguments([
+                    new Reference('.inner'),
+                    new Reference(LocalKeyManager::class),
+                ]);
+        } else {
+            $container->removeDefinition(LocalKeyManager::class);
+            $container->removeDefinition(KmsCacheWarmer::class);
+            $container->removeDefinition(LocalKeyGuardEnvelopeEncrypter::class);
+            $container->removeDefinition(GenerateKeyCommand::class);
+        }
+
+        if ($kmsEnabled && $config['multi_tenancy']['enabled']) {
+            // In debug a newly encrypted column must count at once, not after a cache clear.
+            $container->getDefinition(TenantScopeRegistry::class)
+                ->setArguments($container->getParameter('kernel.debug') === true ? [new Reference('doctrine'), null] : [
+                    new Reference('doctrine'),
+                    new Reference('cache.system'),
+                    // Set by the dumped container, as for cache.system's own namespace.
+                    new Parameter('container.build_id'),
+                ]);
+
+            // Priority 10 runs before KeyManagementPass's traceable decorator (priority 0), which
+            // therefore wraps this one in debug, so the profiler still sees every call.
+            $container->getDefinition(TenantEnvelopeEncrypter::class)
+                ->setDecoratedService('key_management.stored_envelope_encrypter', priority: 10)
+                ->setArguments([
+                    new Reference('.inner'),
+                    new Reference(TenantScopeRegistry::class),
+                    new Reference(TenantContext::class),
+                ]);
+        } else {
+            $container->removeDefinition(TenantScopeRegistry::class);
+            $container->removeDefinition(TenantEnvelopeEncrypter::class);
+            $container->removeDefinition(RotateTenantKeyCommand::class);
+        }
+    }
+
+    private function isKmsEnabled(): bool
+    {
+        $available = $this->kmsAvailable ?? KmsSupport::isAvailable();
+        $enabled = $this->getConfig()['kms']['enabled'];
+
+        if ($enabled === true && ! $available) {
+            throw new InvalidConfigurationException('platform.kms.enabled is true, but encrypted columns need symfony/doctrine-orm-key-management installed, doctrine/orm ^3 and doctrine/dbal ^4.6.');
+        }
+
+        return $enabled ?? $available;
     }
 
     /**
@@ -406,6 +509,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
     public function prepend(ContainerBuilder $container): void
     {
         $config = $this->getConfig();
+        $this->keyManagementRegistered = $container->hasExtension('key_management');
 
         if ($container->hasExtension('doctrine')) {
             $orm = [
@@ -553,6 +657,20 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                         'limit' => $resetPassword['rate_limit']['limit'],
                         'interval' => $resetPassword['rate_limit']['interval'],
                     ],
+                ],
+            ]);
+        }
+
+        if ($container->hasExtension('key_management') && $this->isKmsEnabled()) {
+            $container->prependExtensionConfig('key_management', [
+                'clients' => [
+                    'platform' => $config['kms']['dsn'],
+                ],
+                'default_client' => 'platform',
+                'store' => [
+                    'key_id' => $config['kms']['key_id'],
+                    'client' => 'platform',
+                    'secret' => '%env(default:kernel.secret:KMS_STORE_SECRET)%',
                 ],
             ]);
         }
