@@ -23,14 +23,21 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\NamingStrategy;
 use Doctrine\ORM\ORMSetup;
+use Doctrine\ORM\Tools\ResolveTargetEntityListener;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use ReflectionClass;
+use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
+use SolidWorx\Platform\PlatformBundle\Entity\User;
+use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
+use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\DependencyInjection\ChildDefinition;
-use Symfony\Component\KeyManagement\Bridge\DoctrineDbal\EncryptedTypes;
+use Symfony\Component\KeyManagement\Bridge\DoctrineDbal\EncryptedType;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\DependencyInjection\RegisterEncryptedColumnsPass;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\EventListener\EncryptedColumnListener;
@@ -85,10 +92,11 @@ abstract class KmsOrmTestCase extends TenantOrmTestCase
     {
         $this->entityManager = null;
 
-        $config = ORMSetup::createAttributeMetadataConfiguration([$entityDir], true);
+        // The platform entities, for the tenant relation of TenantAwareTrait.
+        $config = ORMSetup::createAttributeMetadataConfiguration([$entityDir, __DIR__ . '/../../../../../src/Bundle/Platform/Entity'], true);
         // A registry of its own, so the encrypted types of one test never leak into another.
-        $config->setTypeProvider(new TypeRegistry([
-            UlidType::NAME => UlidType::class,
+        $config->setTypeProvider($registry = new TypeRegistry([
+            UlidType::NAME => new UlidType(),
         ]));
         $config->enableNativeLazyObjects(true);
 
@@ -144,12 +152,21 @@ abstract class KmsOrmTestCase extends TenantOrmTestCase
         $eventManager = new EventManager();
         $eventManager->addEventListener(Events::loadClassMetadata, $listener);
 
+        $resolver = new ResolveTargetEntityListener();
+        $resolver->addResolveTargetEntity(TenantInterface::class, Tenant::class, []);
+        $resolver->addResolveTargetEntity(UserInterface::class, User::class, []);
+        $resolver->addResolveTargetEntity(UserTenantInterface::class, UserTenant::class, []);
+        $eventManager->addEventSubscriber($resolver);
+
         $connection = DriverManager::getConnection([
             'driver' => 'pdo_sqlite',
             'memory' => true,
         ], $config);
 
-        new EncryptedTypes($envelopes, $types)->register($connection);
+        // Explicit keys get one type each, as KeyManagementBundle declares them for doctrine.dbal.type.
+        foreach ($types as $name => ['type' => $type, 'key' => $key]) {
+            $registry->register($name, new EncryptedType($registry->get($type), $envelopes, $key, $type));
+        }
 
         $entityManager = new EntityManager($connection, $config, $eventManager);
         $listener->register($entityManager);
