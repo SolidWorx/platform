@@ -67,6 +67,13 @@ final class GenerateKeyCommand extends Command
             return self::FAILURE;
         }
 
+        // A remote KMS holds its own master key: there is nothing to generate, so a boot-time run is a no-op.
+        if ($existing === null && $this->io->getOption('if-missing') === true) {
+            $this->io->note('The KMS DSN does not use a local key file, so there is no master key to generate.');
+
+            return self::SUCCESS;
+        }
+
         // A missing key with stored data keys means the key was lost, not that this is a first run:
         // a new key cannot unwrap them, and new data would be written under a different master key.
         if (! $force && $this->hasDataKeys()) {
