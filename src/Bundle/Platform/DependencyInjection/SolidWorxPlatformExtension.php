@@ -39,6 +39,7 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\URLType;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\TenantOnboardingType;
+use SolidWorx\Platform\PlatformBundle\Kms\ColumnEncrypter;
 use SolidWorx\Platform\PlatformBundle\Kms\Command\GenerateKeyCommand;
 use SolidWorx\Platform\PlatformBundle\Kms\Command\RotateTenantKeyCommand;
 use SolidWorx\Platform\PlatformBundle\Kms\KmsCacheWarmer;
@@ -321,6 +322,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             $container->removeDefinition(KmsCacheWarmer::class);
             $container->removeDefinition(LocalKeyGuardEnvelopeEncrypter::class);
             $container->removeDefinition(GenerateKeyCommand::class);
+            $container->removeDefinition(ColumnEncrypter::class);
         }
 
         if ($kmsEnabled && $config['multi_tenancy']['enabled']) {
