@@ -26,6 +26,8 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
+use Symfony\Component\KeyManagement\RewrappableDataKeyStoreInterface;
+use Symfony\Component\KeyManagement\Test\InMemoryDataKeyStore;
 use function base64_encode;
 use function bin2hex;
 use function class_exists;
@@ -108,6 +110,52 @@ final class GenerateKeyCommandTest extends TestCase
         $this->assertSame(32, filesize($this->dir . '/platform.key'));
     }
 
+    public function testIfMissingSucceedsWithoutTouchingAnExistingKey(): void
+    {
+        mkdir($this->dir, 0700);
+        file_put_contents($this->dir . '/platform.key', 'existing');
+
+        $this->assertSame(Command::SUCCESS, $this->execute([
+            '--if-missing' => true,
+        ]));
+
+        $this->assertSame('existing', file_get_contents($this->dir . '/platform.key'));
+    }
+
+    public function testIfMissingWritesAMissingKey(): void
+    {
+        $this->assertSame(Command::SUCCESS, $this->execute([
+            '--if-missing' => true,
+        ], store: new InMemoryDataKeyStore()));
+
+        $this->assertSame(32, filesize($this->dir . '/platform.key'));
+    }
+
+    public function testCommandRefusesANewKeyWhenDataKeysExist(): void
+    {
+        $store = new InMemoryDataKeyStore();
+        $store->current('platform.tenant:1');
+
+        $this->assertSame(Command::FAILURE, $this->execute([
+            '--if-missing' => true,
+        ], store: $store));
+
+        $this->assertFileDoesNotExist($this->dir . '/platform.key');
+        $this->assertStringContainsString('backup', $this->display());
+    }
+
+    public function testCommandForceWritesAKeyEvenWhenDataKeysExist(): void
+    {
+        $store = new InMemoryDataKeyStore();
+        $store->current('platform.tenant:1');
+
+        $this->assertSame(Command::SUCCESS, $this->execute([
+            '--force' => true,
+        ], store: $store));
+
+        $this->assertSame(32, filesize($this->dir . '/platform.key'));
+    }
+
     public function testCommandRejectsRemoteDsn(): void
     {
         $this->assertSame(Command::FAILURE, $this->execute(dsn: 'aws-kms://default?region=eu-west-1'));
@@ -118,7 +166,7 @@ final class GenerateKeyCommandTest extends TestCase
     /**
      * @param array<string, mixed> $parameters
      */
-    private function execute(array $parameters = [], ?string $dsn = null): int
+    private function execute(array $parameters = [], ?string $dsn = null, ?RewrappableDataKeyStoreInterface $store = null): int
     {
         $command = new GenerateKeyCommand(new LocalKeyManager(
             $dsn ?? 'sodium+dir://' . $this->dir . '?ext=.key',
@@ -127,7 +175,7 @@ final class GenerateKeyCommandTest extends TestCase
             false,
             null,
             null,
-        ));
+        ), $store);
 
         $input = new ArrayInput($parameters, $command->getDefinition());
         $command->setIo(new IO($input, $this->output));
