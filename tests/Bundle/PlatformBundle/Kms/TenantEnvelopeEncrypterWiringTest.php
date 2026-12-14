@@ -106,8 +106,11 @@ final class TenantEnvelopeEncrypterWiringTest extends TestCase
         ]);
         $bundle->build($container);
 
-        // What the profiler, DoctrineBundle and the platform's own services would provide.
-        $container->register('profiler', stdClass::class)->setSynthetic(true);
+        // What the profiler, DoctrineBundle and the platform's own services would provide. Only debug
+        // has a profiler, and KeyManagementBundle adds its traceable wrapper whenever there is one.
+        if ($debug) {
+            $container->register('profiler', stdClass::class)->setSynthetic(true);
+        }
         $container->register('doctrine.dbal.default_connection', Connection::class)->setSynthetic(true);
         $container->register(TenantScopeRegistry::class, TenantScopeRegistry::class)->setSynthetic(true);
         $container->register(TenantContext::class, TenantContext::class)->setSynthetic(true);

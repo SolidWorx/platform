@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Kms;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Kms\Exception\MissingTenantContextException;
 use SolidWorx\Platform\PlatformBundle\Kms\TenantEnvelopeEncrypter;
 use SolidWorx\Platform\PlatformBundle\Kms\TenantScopeRegistry;
@@ -143,7 +144,7 @@ final class EncryptedTenantEntityTest extends KmsOrmTestCase
         $em = $this->entityManagerFor('EndToEnd');
         $this->tenantContext->setTenant($tenantA = $this->ulid());
         $em->persist($a = new EncryptedTenantRecord('implicit a', 'explicit a'));
-        $a->setTenantId($tenantA);
+        $a->setTenant($em->getReference(Tenant::class, $tenantA));
         $em->flush();
         $em->clear();
 
@@ -156,7 +157,7 @@ final class EncryptedTenantEntityTest extends KmsOrmTestCase
         foreach (['implicit', 'explicit'] as $column) {
             $this->tenantContext->setTenant($tenantB = $this->ulid());
             $em->persist($b = new EncryptedTenantRecord('implicit b', 'explicit b'));
-            $b->setTenantId($tenantB);
+            $b->setTenant($em->getReference(Tenant::class, $tenantB));
             $em->flush();
             $em->clear();
 
@@ -189,7 +190,7 @@ final class EncryptedTenantEntityTest extends KmsOrmTestCase
     private function persistNote(EntityManagerInterface $em, Ulid $tenant, string $body): int
     {
         $em->persist($note = new EncryptedTenantNote($body));
-        $note->setTenantId($tenant);
+        $note->setTenant($em->getReference(Tenant::class, $tenant));
         $em->flush();
 
         return (int) $note->id;

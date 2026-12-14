@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\UsesClass;
 use ReflectionProperty;
 use SolidWorx\Platform\PlatformBundle\Console\IO;
+use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Kms\Command\RotateTenantKeyCommand;
 use SolidWorx\Platform\PlatformBundle\Kms\LocalKeyManager;
 use SolidWorx\Platform\PlatformBundle\Kms\TenantEnvelopeEncrypter;
@@ -167,7 +168,7 @@ final class RotateTenantKeyCommandTest extends KmsOrmTestCase
         $tenant = new Ulid();
         $context->setTenant($tenant);
         $em->persist($note = new EncryptedTenantNote('secret'));
-        $note->setTenantId($tenant);
+        $note->setTenant($em->getReference(Tenant::class, $tenant));
         $em->flush();
 
         $store = new ReflectionProperty(StoredEnvelopeEncrypter::class, 'store')->getValue($this->encrypter);
