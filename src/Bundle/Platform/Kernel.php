@@ -98,7 +98,7 @@ abstract class Kernel extends BaseKernel
         $bundles = [];
 
         foreach (parent::registerBundles() as $bundle) {
-            $registered[$bundle::class] = true;
+            $registered[get_debug_type($bundle)] = true;
 
             yield $bundle;
         }
