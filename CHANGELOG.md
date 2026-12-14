@@ -8,7 +8,9 @@
   are encrypted with one data key per tenant and can only be read inside that tenant's context.
   Needs Symfony 8.2 and `symfony/doctrine-orm-key-management`. Configure it under `platform.kms`;
   `platform:kms:generate-key` creates the local key and `platform:kms:rotate-tenant` rotates a
-  tenant's data key. See the Encrypted columns docs.
+  tenant's data key. `--if-missing` makes key generation safe to run on every boot, and refuses
+  to replace a lost key while data keys wrapped by it exist. `ColumnEncrypter` encrypts existing
+  plaintext in a migration. See the Encrypted columns docs.
 - `ResetPasswordMailer`: send the password reset email from code other than the form, so
   non-form callers (an API, a console command) send exactly the same email.
 - `platform.multi_tenancy.tenant_column` (`name`, `nullable`): the join column of every tenant-aware

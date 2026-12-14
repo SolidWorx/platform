@@ -43,7 +43,12 @@ class Customer
 }
 ```
 
-Only new columns are supported. Existing plaintext columns are not migrated.
+The entity class must be loaded by your service configuration. Symfony finds `#[Encrypted]` columns
+through the classes the container loads, so an `exclude` of your `Entity/` directory leaves the column
+without an encrypter, and the first request fails with "omits its key and needs a data key store".
+Doctrine entities are never registered as services, so loading the directory is safe.
+
+Existing plaintext values are not encrypted for you. See [Encrypting existing values](#encrypting-existing-values).
 
 ## Tenant-aware entities
 
@@ -112,6 +117,18 @@ bin/console platform:kms:generate-key
 
 The command refuses to overwrite an existing key. `--force` replaces it, and everything encrypted under
 the old key becomes unreadable.
+
+For a startup script, pass `--if-missing`: it does nothing when the key exists, and generates it on the
+first boot. Run it before your migrations. If the key file is missing but the data key table already
+holds data keys, the command refuses: the key was lost, and a new one cannot read them. Restore the
+file from a backup instead.
+
+Keep the key with the rest of the install's state, not in the application directory, which an upgrade
+replaces. For example, default `KMS_DSN` to a persistent directory in `config/services.php`:
+
+```php
+$parameters->set('env(KMS_DSN)', 'sodium+dir://%env(APP_DATA_DIR)%/kms?ext=.key');
+```
 
 Add the key directory to `.gitignore` in your application:
 
@@ -199,9 +216,52 @@ at the KMS. It is off by default. Some backends refuse it: sealed box clients, s
 and Vault Transit keys that are not derived. Turning it on for existing data requires a rewrap of the
 stored keys. See the Symfony [documentation](https://symfony.com/doc/8.2/key_management.html).
 
+## Encrypting existing values
+
+Adding `#[Encrypted]` to a column that already holds data needs a migration: existing rows hold
+plaintext, which the encrypted type refuses to read. Copy each value into a new binary column,
+encrypted, then drop the plaintext column and rename the new one.
+
+`ColumnEncrypter` encrypts a value exactly as the ORM writes it. Pass the row's tenant for a
+tenant-aware entity; without one it refuses, as everywhere else. Make the migration a service so it
+receives the encrypter (`doctrine_migrations.enable_service_migrations: true`, and register the
+migration class in your services):
+
+```php
+final class Version20261210 extends AbstractMigration
+{
+    public function __construct(Connection $connection, LoggerInterface $logger, private readonly ColumnEncrypter $columns)
+    {
+        parent::__construct($connection, $logger);
+    }
+
+    public function up(Schema $schema): void
+    {
+        $schema->getTable('transport_setting')->addColumn('settings_encrypted', Types::BLOB, ['notnull' => false]);
+    }
+
+    public function postUp(Schema $schema): void
+    {
+        foreach ($this->connection->fetchAllAssociative('SELECT id, tenant_id, settings FROM transport_setting') as $row) {
+            $encrypted = $this->columns->encrypt(
+                TransportSetting::class,
+                'settings',
+                Type::getType(Types::JSON)->convertToPHPValue($row['settings'], $this->platform),
+                Type::getType(UlidType::NAME)->convertToPHPValue($row['tenant_id'], $this->platform),
+            );
+
+            $this->connection->update('transport_setting', ['settings_encrypted' => $encrypted], ['id' => $row['id']], ['settings_encrypted' => ParameterType::BINARY]);
+        }
+    }
+}
+```
+
+A second migration then drops `settings` and renames `settings_encrypted` to `settings`. Create the
+data key table first, in the same migration or before it.
+
 ## Limitations
 
 - A value can be moved between rows of the same tenant without detection.
-- New columns only. Existing plaintext columns are not migrated.
+- Existing plaintext columns need a migration, see [Encrypting existing values](#encrypting-existing-values).
 - Encrypted columns cannot be searched or sorted in SQL.
 - Symfony's `#[BlindIndexed]` blind indexes are not tenant-scoped: equal values match across tenants.
