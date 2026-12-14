@@ -163,6 +163,15 @@ final class GenerateKeyCommandTest extends TestCase
         $this->assertStringContainsString('aws-kms', $this->display());
     }
 
+    public function testIfMissingSucceedsWithARemoteDsn(): void
+    {
+        $this->assertSame(Command::SUCCESS, $this->execute([
+            '--if-missing' => true,
+        ], dsn: 'aws-kms://default?region=eu-west-1'));
+
+        $this->assertStringContainsString('localkeyfile', $this->display());
+    }
+
     /**
      * @param array<string, mixed> $parameters
      */
