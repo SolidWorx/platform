@@ -24,12 +24,13 @@ use SolidWorx\Platform\NotificationBundle\Enum\Audience;
 use SolidWorx\Platform\NotificationBundle\Enum\Level;
 use SolidWorx\Platform\NotificationBundle\Enum\Source;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
+use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\Tests\Bundle\Notification\NotificationOrmTestCase;
 use Symfony\Component\Uid\Ulid;
 use function date_default_timezone_get;
 use function date_default_timezone_set;
 
-#[CoversClass(NotificationRepository::class)]
+#[CoversClass(className: NotificationRepository::class)]
 final class NotificationRepositoryTest extends NotificationOrmTestCase
 {
     private EntityManagerInterface $em;
@@ -123,6 +124,17 @@ final class NotificationRepositoryTest extends NotificationOrmTestCase
         $this->assertCount(0, $this->repository->findActive($user, tenantId: null, now: $this->now));
         $this->assertSame(0, $this->repository->countActive($user, tenantId: null, now: $this->now));
         $this->assertCount(1, $this->repository->findHistory($user, tenantId: null, now: $this->now, page: 1));
+    }
+
+    public function testUserIdWithoutARealJoinTimeSeesEverything(): void
+    {
+        // A UUIDv1 read as a ULID: its timestamp bytes decode to the year 2594. (No NUL byte: SQLite truncates at one.)
+        $user = self::createStub(UserInterface::class);
+        $user->method('getId')->willReturn(Ulid::fromBinary((string) hex2bin('11EDDD0F4CB979C2AD9CD67FEF8C0701')));
+        $this->add(createdAt: CarbonImmutable::parse('2026-05-01'));
+
+        $this->assertCount(1, $this->repository->findActive($user, tenantId: null, now: $this->now));
+        $this->assertSame(1, $this->repository->countActive($user, tenantId: null, now: $this->now));
     }
 
     public function testPublishedBeforeUserJoinedButArrivedAfterIsActive(): void
