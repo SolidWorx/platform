@@ -44,5 +44,12 @@ final class CoreInstallFactProviderTest extends TestCase
             unlink($marker);
         }
         $this->assertSame('bare', new CoreInstallFactProvider(appVersion: null, deployment: null, dockerMarker: $marker)->provide()['deployment']);
+        // An unset %env()% default is an empty string.
+        $this->assertSame('bare', new CoreInstallFactProvider(appVersion: null, deployment: '', dockerMarker: $marker)->provide()['deployment']);
+    }
+
+    public function testDeploymentIsTheAppsOwnValue(): void
+    {
+        $this->assertSame('proxmox-community', new CoreInstallFactProvider(appVersion: null, deployment: 'proxmox-community', dockerMarker: '/nonexistent')->provide()['deployment']);
     }
 }

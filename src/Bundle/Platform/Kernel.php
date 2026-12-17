@@ -60,6 +60,7 @@ abstract class Kernel extends BaseKernel
      */
     private const array RUNTIME_ENV_PATHS = [
         'platform.security.base_url',
+        'notification.remote.deployment',
         'saas.integration.lemon_squeezy.api_key',
         'saas.integration.lemon_squeezy.webhook_secret',
         'saas.integration.lemon_squeezy.store_id',

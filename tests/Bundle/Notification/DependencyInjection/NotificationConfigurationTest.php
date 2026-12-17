@@ -63,15 +63,15 @@ final class NotificationConfigurationTest extends TestCase
         ]);
     }
 
-    public function testInvalidDeploymentIsRejected(): void
+    public function testDeploymentAcceptsTheAppsOwnValue(): void
     {
-        $this->expectException(InvalidConfigurationException::class);
-
-        $this->process([
+        $config = $this->process([
             'remote' => self::REMOTE + [
-                'deployment' => 'kubernetes',
+                'deployment' => 'digitalocean-marketplace',
             ],
         ]);
+
+        self::assertSame('digitalocean-marketplace', $config['remote']['deployment']);
     }
 
     /**
