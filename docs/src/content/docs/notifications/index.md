@@ -58,7 +58,7 @@ are not loaded automatically:
 ```yaml
 # config/routes.yaml
 solidworx_notification:
-    resource: '@SolidWorxPlatformNotification/Resources/config/routing.php'
+    resource: '@SolidWorxPlatformNotificationBundle/Resources/config/routing.php'
 ```
 
 This registers:
@@ -266,9 +266,9 @@ same format as Licensing tokens, but with the notification service's **own key p
 payload must name this install's `app_id` and `install_id`, or it is rejected.
 
 :::caution
-The built-in `PublicKeys::LIVE` list is **currently empty**, so the real remote feed cannot verify
-until the SolidWorx notification public key is published in a release. For staging and tests, set
-`remote.public_keys` to your own `kid => base64 public key` map.
+The built-in `PublicKeys::LIVE` list holds the SolidWorx notification service's public key, so
+`remote.public_keys` only needs setting for staging and tests: give it your own
+`kid => base64 public key` map, which replaces the built-in keys.
 :::
 
 **Replay protection.** The oldest `iat` of the last accepted sync is stored and sent back as
