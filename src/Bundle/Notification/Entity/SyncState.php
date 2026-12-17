@@ -24,7 +24,7 @@ class SyncState
         #[ORM\Id]
         #[ORM\Column(type: Types::STRING, length: 32)]
         private readonly string $id = 'remote',
-        #[ORM\Column(type: Types::INTEGER, nullable: true)]
+        #[ORM\Column(name: 'last_issued_at', type: Types::INTEGER, nullable: true)]
         private ?int $lastIssuedAt = null,
     ) {
     }
