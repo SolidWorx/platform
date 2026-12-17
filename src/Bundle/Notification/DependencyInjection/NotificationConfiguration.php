@@ -52,7 +52,7 @@ final class NotificationConfiguration implements PlatformConfigurationInterface
                         ->scalarNode('app_id')->defaultNull()->info('Required when enabled')->end()
                         ->scalarNode('install_id')->defaultNull()->info('Required when enabled (may be an %env()% value)')->end()
                         ->scalarNode('app_version')->defaultNull()->info('Required when enabled')->end()
-                        ->enumNode('deployment')->values(['docker', 'bare', null])->defaultNull()->info('Null auto-detects')->end()
+                        ->scalarNode('deployment')->defaultNull()->info('How the app was installed, e.g. a marketplace name. May be an %env()% value, read at runtime. Empty or null detects docker or bare')->end()
                         ->arrayNode('public_keys')
                             ->info('kid => base64 public key. Null uses the built-in live keys.')
                             ->defaultNull()
