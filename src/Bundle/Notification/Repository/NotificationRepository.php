@@ -118,11 +118,20 @@ class NotificationRepository extends EntityRepository
             ->where('d.notification = n AND d.userId = :user')
             ->getDQL();
 
-        return $this->visibleQuery($user, $tenantId, $now)
+        $qb = $this->visibleQuery($user, $tenantId, $now)
             ->andWhere('n.expiresAt IS NULL OR n.expiresAt > :now')
-            ->andWhere('n.createdAt >= :joined')
-            ->andWhere(\sprintf('NOT EXISTS (%s)', $dismissed))
-            ->setParameter('joined', DateTimeImmutable::createFromInterface($user->getId()->getDateTime())->setTimezone(new DateTimeZone(date_default_timezone_get())), 'datetime_immutable');
+            ->andWhere(\sprintf('NOT EXISTS (%s)', $dismissed));
+
+        $joined = DateTimeImmutable::createFromInterface($user->getId()->getDateTime());
+
+        // An id that isn't a real ULID (e.g. a UUIDv1 from before an app moved to ULIDs) decodes centuries ahead.
+        // Its join time is unknown, so the user sees everything rather than nothing.
+        if ($joined <= $now) {
+            $qb->andWhere('n.createdAt >= :joined')
+                ->setParameter('joined', $joined->setTimezone(new DateTimeZone(date_default_timezone_get())), 'datetime_immutable');
+        }
+
+        return $qb;
     }
 
     /**
