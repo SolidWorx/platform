@@ -26,6 +26,9 @@ use Symfony\Component\Uid\Ulid;
 
 /**
  * Deliberately not TenantAwareInterface: remote notifications have a null tenant and must stay visible.
+ *
+ * Every column name is pinned, here and in Dismissal and SyncState: apps differ in naming strategy, and a
+ * hosting console may write these rows directly, so the names are a contract.
  */
 #[ORM\Entity(repositoryClass: NotificationRepository::class)]
 #[ORM\Table(name: 'platform_notification')]
@@ -40,7 +43,7 @@ class Notification
     /**
      * Local arrival time; the join cutoff compares against it, not publishedAt.
      */
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $createdAt;
 
     public function __construct(
@@ -54,17 +57,17 @@ class Notification
         private string $title,
         #[ORM\Column(type: Types::TEXT)]
         private string $body,
-        #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+        #[ORM\Column(name: 'published_at', type: Types::DATETIME_IMMUTABLE)]
         private DateTimeImmutable $publishedAt,
-        #[ORM\Column(type: Types::STRING, nullable: true)]
+        #[ORM\Column(name: 'remote_id', type: Types::STRING, nullable: true)]
         private readonly ?string $remoteId = null,
         #[ORM\Column(name: 'tenant_id', type: UlidType::NAME, nullable: true)]
         private readonly ?Ulid $tenantId = null,
-        #[ORM\Column(type: UlidType::NAME, nullable: true)]
+        #[ORM\Column(name: 'recipient_id', type: UlidType::NAME, nullable: true)]
         private readonly ?Ulid $recipientId = null,
         #[ORM\Column(type: Types::STRING, nullable: true)]
         private ?string $kind = null,
-        #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+        #[ORM\Column(name: 'expires_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
         private ?DateTimeImmutable $expiresAt = null,
         ?Ulid $id = null,
         ?DateTimeImmutable $createdAt = null,

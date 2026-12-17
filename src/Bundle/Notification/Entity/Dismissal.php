@@ -24,16 +24,16 @@ use Symfony\Component\Uid\Ulid;
 #[ORM\Table(name: 'platform_notification_dismissal')]
 class Dismissal
 {
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(name: 'dismissed_at', type: Types::DATETIME_IMMUTABLE)]
     private readonly DateTimeImmutable $dismissedAt;
 
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(targetEntity: Notification::class)]
-        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+        #[ORM\JoinColumn(name: 'notification_id', nullable: false, onDelete: 'CASCADE')]
         private readonly Notification $notification,
         #[ORM\Id]
-        #[ORM\Column(type: UlidType::NAME)]
+        #[ORM\Column(name: 'user_id', type: UlidType::NAME)]
         private readonly Ulid $userId,
         ?DateTimeImmutable $dismissedAt = null,
     ) {
