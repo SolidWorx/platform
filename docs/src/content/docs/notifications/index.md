@@ -42,7 +42,7 @@ notification:
         app_id: null         # your app's id, e.g. 'solidinvoice'
         install_id: null     # a stable, anonymous id for this install, e.g. '%env(APP_INSTALL_ID)%'
         app_version: null    # your app's version, sent as the `app_version` fact
-        deployment: null     # 'docker' | 'bare'; null detects Docker via /.dockerenv
+        deployment: null     # any value, e.g. '%env(APP_INSTALL_TYPE)%' (read at runtime); empty detects 'docker' or 'bare' via /.dockerenv
         public_keys: null    # kid => base64 Ed25519 public key; null uses the built-in live keys
 ```
 

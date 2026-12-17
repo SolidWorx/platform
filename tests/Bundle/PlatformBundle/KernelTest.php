@@ -124,6 +124,32 @@ final class KernelTest extends TestCase
         $this->assertStringNotContainsString('secret-value', var_export($resolved, true));
     }
 
+    public function testNotificationDeploymentIsReadAtRuntime(): void
+    {
+        $_ENV['PLATFORM_TEST_NAME'] = 'built-in-value';
+
+        try {
+            $resolved = Kernel::resolveEnvValues([
+                'notification' => [
+                    'remote' => [
+                        'deployment' => '%env(PLATFORM_TEST_NAME)%',
+                    ],
+                ],
+            ]);
+        } finally {
+            unset($_ENV['PLATFORM_TEST_NAME']);
+        }
+
+        // An install sets its type after the image is built, so the placeholder must reach the container unresolved.
+        $this->assertSame([
+            'notification' => [
+                'remote' => [
+                    'deployment' => '%env(PLATFORM_TEST_NAME)%',
+                ],
+            ],
+        ], $resolved);
+    }
+
     public function testFalsyBoolEnvValue(): void
     {
         $_ENV['PLATFORM_TEST_FLAG'] = 'false';

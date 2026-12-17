@@ -32,7 +32,7 @@ final readonly class CoreInstallFactProvider implements InstallFactProviderInter
         $facts = [
             'platform_version' => substr((string) preg_replace('/[^A-Za-z0-9._-]/', '_', InstalledVersions::getPrettyVersion('solidworx/platform') ?? 'dev'), 0, 32),
             'php_version' => \PHP_MAJOR_VERSION . '.' . \PHP_MINOR_VERSION,
-            'deployment' => $this->deployment ?? (is_file($this->dockerMarker) ? 'docker' : 'bare'),
+            'deployment' => ($this->deployment ?? '') !== '' ? $this->deployment : (is_file($this->dockerMarker) ? 'docker' : 'bare'),
         ];
         if ($this->appVersion !== null) {
             $facts['app_version'] = $this->appVersion;
