@@ -54,10 +54,11 @@ final class NotificationComponentsTest extends KernelTestCase
         self::assertNull($button->attr('aria-label'));
         self::assertSame('Show notifications', $button->filter('.visually-hidden')->first()->text());
 
+        // Tabler draws the navbar dot only for an empty .badge.
         $badge = $crawler->filter('[data-notification-target="badge"]');
         self::assertCount(1, $badge);
-        self::assertStringStartsWith('3', $badge->text());
-        self::assertCount(1, $badge->filter('.visually-hidden'));
+        self::assertSame('', $badge->html());
+        self::assertStringStartsWith('3', $crawler->filter('.visually-hidden[data-notification-target="unread"]')->text());
 
         self::assertNotNull($crawler->filter('[data-notification-target="empty"]')->attr('hidden'));
 
