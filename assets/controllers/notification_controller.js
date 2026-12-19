@@ -12,13 +12,14 @@ import { Controller } from '@hotwired/stimulus';
  *     <div data-controller="notification"
  *          data-notification-count-value="3"
  *          data-action="submit->notification#dismiss notification:dismissed@window->notification#forget">
- *         <span data-notification-target="badge">3<span class="visually-hidden"> unread</span></span>
+ *         <span class="badge bg-red" data-notification-target="badge"></span>
+ *         <span class="visually-hidden" data-notification-target="unread"><span data-notification-target="unreadCount">3</span> unread</span>
  *         <div data-notification-target="empty" hidden>No new notifications</div>
  *         <div data-notification-target="item"><form method="post" action="/notifications/…/dismiss">…</form></div>
  *     </div>
  */
 export default class extends Controller {
-    static targets = ['item', 'badge', 'empty'];
+    static targets = ['item', 'badge', 'unread', 'unreadCount', 'empty'];
 
     static values = { count: Number };
 
@@ -73,12 +74,13 @@ export default class extends Controller {
     }
 
     countValueChanged(count) {
-        if (!this.hasBadgeTarget) {
-            return;
+        if (this.hasUnreadCountTarget) {
+            this.unreadCountTarget.textContent = String(count);
         }
 
-        this.badgeTarget.firstChild.nodeValue = String(count);
-        this.badgeTarget.hidden = count < 1;
+        for (const element of [...this.badgeTargets, ...this.unreadTargets]) {
+            element.hidden = count < 1;
+        }
     }
 
     async #post(form) {
