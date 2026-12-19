@@ -43,6 +43,10 @@ export default defineConfig({
                     items: [{ label: 'Overview', slug: 'multi-tenancy' }],
                 },
                 {
+                    label: 'Notifications',
+                    items: [{ label: 'Overview', slug: 'notifications' }],
+                },
+                {
                     label: 'Licensing',
                     items: [{ label: 'Add-ons', slug: 'licensing' }],
                 },

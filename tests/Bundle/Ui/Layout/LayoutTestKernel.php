@@ -35,6 +35,7 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use function dirname;
+use function md5;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function sys_get_temp_dir;
 
@@ -72,19 +73,28 @@ final class LayoutTestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/solidworx_layout_test/cache/' . $this->environment;
+        return $this->tempDir() . '/cache/' . $this->environment;
     }
 
     #[Override]
     public function getBuildDir(): string
     {
-        return sys_get_temp_dir() . '/solidworx_layout_test/build/' . $this->environment;
+        return $this->tempDir() . '/build/' . $this->environment;
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/solidworx_layout_test/log';
+        return $this->tempDir() . '/log';
+    }
+
+    /**
+     * Per checkout: worktrees share the system temp dir, and a container cached by another checkout looks fresh
+     * (its resources are that checkout's files), so it would keep serving that checkout's templates.
+     */
+    private function tempDir(): string
+    {
+        return sys_get_temp_dir() . '/solidworx_layout_test/' . md5(__DIR__);
     }
 
     protected function configureContainer(ContainerConfigurator $container): void

@@ -84,6 +84,9 @@ return RectorConfig::configure()
         RemoveRefactorDuplicatedNodeInstanceCheckRector::class,
         AddParamTypeToRefactorMethodRector::class,
 
+        // False positive: it drops #[SensitiveParameter] from the user checker's $token, which we keep.
+        ArgumentAdderRector::class => [__DIR__ . '/src/Bundle/Platform/Security/EmailVerification/VerifiedUserChecker.php'],
+
         /**
          * This rule changes Symfony service config
          * from `$services->set(SomeClass::class)->args(['some_value']);` to `$services->set(SomeClass::class)->arg('$someCtorParameter', 'some_value');`
@@ -91,9 +94,6 @@ return RectorConfig::configure()
          * the service definition will break.
          */
         ServiceArgsToServiceNamedArgRector::class,
-
-        // Keep #[SensitiveParameter] on the token argument.
-        ArgumentAdderRector::class => [__DIR__ . '/src/Bundle/Platform/Security/EmailVerification/VerifiedUserChecker.php'],
 
         // instantiateBundle() must return the HttpKernel BundleInterface the parent declares; the
         // DependencyInjection one it renames to is wider and fails on Symfony 8.2.

@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\Ui\Layout;
 
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -246,6 +247,30 @@ final class LayoutRenderingTest extends KernelTestCase
         self::assertStringContainsString('<span class="avatar avatar-sm">US</span>', $html);
         self::assertStringContainsString(LayoutTestKernel::USERNAME, $html);
         self::assertStringContainsString('action="/logout"', $html);
+    }
+
+    /**
+     * The layouts include the notification slots with `ignore_missing`: without the Notification bundle the
+     * `@SolidWorxPlatformNotification` namespace does not exist, and the slots render nothing.
+     */
+    #[DataProvider('layoutPages')]
+    public function testNotificationSlotsAreEmptyWithoutTheNotificationBundle(string $page): void
+    {
+        $this->authenticate();
+
+        $html = $this->render($page);
+
+        self::assertStringNotContainsString('notification', $html);
+        self::assertStringNotContainsString('toast', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function layoutPages(): iterable
+    {
+        yield 'app' => ['@LayoutTest/app_page.html.twig'];
+        yield 'condensed' => ['@LayoutTest/condensed_page.html.twig'];
     }
 
     public function testTheUserMenuRendersTheUserMenuEntriesAboveTheLogoutLink(): void
