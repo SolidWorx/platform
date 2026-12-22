@@ -30,7 +30,7 @@ use Symfony\Component\Uid\Ulid;
 use function date_default_timezone_get;
 use function date_default_timezone_set;
 
-#[CoversClass(className: NotificationRepository::class)]
+#[CoversClass(NotificationRepository::class)]
 final class NotificationRepositoryTest extends NotificationOrmTestCase
 {
     private EntityManagerInterface $em;
