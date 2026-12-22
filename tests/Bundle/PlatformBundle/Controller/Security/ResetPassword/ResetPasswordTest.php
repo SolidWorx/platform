@@ -31,7 +31,7 @@ use SymfonyCasts\Bundle\ResetPassword\Exception\ExpiredResetPasswordTokenExcepti
 #[CoversClass(ResetPassword::class)]
 final class ResetPasswordTest extends ResetPasswordTestCase
 {
-    private const string STRONG_PASSWORD = 'Correct-Horse-Battery-Staple-42';
+    private const string STRONG_PASSWORD = 'Correct-Horse-Battery-Staple-42'; // gitleaks:allow
 
     private int $flushes = 0;
 
