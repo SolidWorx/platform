@@ -3,10 +3,10 @@
 
     Context: `user`, `resetUrl`, `expiresAtMessageKey` and `expiresAtMessageData`.
 ##}
-<p>{{ 'We received a request to reset the password of your account.'|trans }}</p>
+<p>{{ 'reset_password.email.intro'|trans({}, 'SolidWorxPlatform') }}</p>
 
-<p><a href="{{ resetUrl }}">{{ 'Choose a new password'|trans }}</a></p>
+<p><a href="{{ resetUrl }}">{{ 'password.choose_new'|trans({}, 'SolidWorxPlatform') }}</a></p>
 
-<p>{{ 'This link will expire in %count%.'|trans({'%count%': expiresAtMessageKey|trans(expiresAtMessageData, 'ResetPasswordBundle')}) }}</p>
+<p>{{ 'email.link_expires'|trans({'%expires%': expiresAtMessageKey|trans(expiresAtMessageData, 'ResetPasswordBundle')}, 'SolidWorxPlatform') }}</p>
 
-<p>{{ "If you didn't ask to reset your password, you can ignore this email. Your password will not change."|trans }}</p>
+<p>{{ 'reset_password.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>

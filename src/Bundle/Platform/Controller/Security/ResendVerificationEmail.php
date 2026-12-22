@@ -20,9 +20,11 @@ use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function is_int;
 use function str_starts_with;
 
@@ -53,6 +55,7 @@ final class ResendVerificationEmail extends BaseController
 
     public function __construct(
         private readonly EmailVerifier $emailVerifier,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -65,18 +68,18 @@ final class ResendVerificationEmail extends BaseController
         // Checked here rather than with #[IsCsrfTokenValid]: Symfony treats that failure as an
         // authentication error and sends a signed-in user to the login page.
         if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->getPayload()->getString('_token'))) {
-            $this->addFlash(Flash::Error->value, 'Your session has expired. Please try again.');
+            $this->addFlash(Flash::Error->value, $this->translator->trans('flash.session_expired', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         } elseif ($user->isVerified()) {
-            $this->addFlash(Flash::Info->value, 'Your email address is already verified.');
+            $this->addFlash(Flash::Info->value, $this->translator->trans('email_verification.flash.already_verified', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         } elseif (is_int($lastSentAt) && Carbon::now()->getTimestamp() - $lastSentAt < self::COOLDOWN) {
-            $this->addFlash(Flash::Warning->value, 'A verification email was sent recently. Please wait a minute before requesting another one.');
+            $this->addFlash(Flash::Warning->value, $this->translator->trans('email_verification.flash.sent_recently', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         } else {
             try {
                 $this->emailVerifier->sendEmailConfirmation($user);
                 $session->set(self::SESSION_KEY, Carbon::now()->getTimestamp());
-                $this->addFlash(Flash::Success->value, 'A new verification email has been sent. Please check your inbox.');
+                $this->addFlash(Flash::Success->value, $this->translator->trans('email_verification.flash.sent', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
             } catch (TransportExceptionInterface | UntrustedLinkHostException) {
-                $this->addFlash(Flash::Error->value, 'The verification email could not be sent. Please try again later.');
+                $this->addFlash(Flash::Error->value, $this->translator->trans('email_verification.flash.send_failed', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
             }
         }
 

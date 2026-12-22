@@ -42,7 +42,7 @@
     {% set page_title_actions = block('page_title_actions')|trim %}
 
     {% if layout.page_header and (page_pretitle is not empty or page_title is not empty or page_title_actions is not empty) %}
-        <div class="page-header d-print-none" aria-label="{{ 'Page header'|trans }}">
+        <div class="page-header d-print-none" aria-label="{{ 'layout.page_header'|trans({}, 'SolidWorxPlatform') }}">
             <div class="{{ container_class }}">
                 <div class="row g-2 align-items-center">
                     <div class="col">

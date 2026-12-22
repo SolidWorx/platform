@@ -22,7 +22,7 @@
     on the email, tel and password widgets. ##}
 {% form_theme form '@SolidWorxPlatform/Form/theme.html.twig' %}
 
-{% block page_title %}{{ 'Update profile'|trans }}{% endblock %}
+{% block page_title %}{{ 'profile.update'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
 
 {## Every field of the form, in the order the form type declares them. ##}
 {% block profile_form_fields %}
@@ -34,12 +34,12 @@
     <div class="d-flex justify-content-between align-items-center">
         <a href="{{ path('solidworx_platform_profile_show') }}" class="btn btn-link">
             {{ ux_icon('tabler:arrow-left', {class: 'icon'}) }}
-            {{ 'Cancel'|trans }}
+            {{ 'action.cancel'|trans({}, 'SolidWorxPlatform') }}
         </a>
 
         <button type="submit" class="btn btn-primary">
             {{ ux_icon('tabler:device-floppy', {class: 'icon'}) }}
-            {{ 'Save changes'|trans }}
+            {{ 'action.save_changes'|trans({}, 'SolidWorxPlatform') }}
         </button>
     </div>
 {% endblock %}
@@ -53,8 +53,8 @@
     {{ form_start(form) }}
         <twig:Ui:Card
             icon="tabler:user-edit"
-            title="{{ 'Personal details'|trans }}"
-            subtitle="{{ 'Your name and contact information'|trans }}"
+            title="{{ 'profile.details.title'|trans({}, 'SolidWorxPlatform') }}"
+            subtitle="{{ 'profile.details.subtitle'|trans({}, 'SolidWorxPlatform') }}"
         >
             <twig:block name="content">
                 {{ form_errors(form) }}

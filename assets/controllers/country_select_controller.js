@@ -9,6 +9,10 @@ import TomSelect from 'tom-select';
  */
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
+    static values = {
+        noResults: { type: String, default: 'No results found' },
+    };
+
     #tomSelect = null;
 
     connect() {
@@ -22,7 +26,11 @@ export default class extends Controller {
 
         this.#tomSelect = new TomSelect(this.element, {
             maxOptions: null,
-            render: { option: render, item: render },
+            render: {
+                option: render,
+                item: render,
+                no_results: (data, escape) => `<div class="no-results">${escape(this.noResultsValue)}</div>`,
+            },
         });
     }
 

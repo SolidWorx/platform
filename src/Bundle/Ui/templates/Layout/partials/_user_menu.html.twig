@@ -83,7 +83,7 @@
 {% block user_menu %}
     {% if app.user is not null %}
         <div class="nav-item dropdown">
-            <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="{{ 'Open user menu'|trans }}">
+            <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="{{ 'layout.user_menu'|trans({}, 'SolidWorxPlatform') }}">
                 {{ block('user_menu_avatar') }}
 
                 <div class="d-none d-xl-block ps-2">

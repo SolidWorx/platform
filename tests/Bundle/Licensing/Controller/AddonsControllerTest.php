@@ -221,7 +221,7 @@ final class AddonsControllerTest extends TestCase
         self::assertStringContainsString('name="product" value="pdt_yearly"', $content);
         self::assertStringNotContainsString('pdt_other', $content);
         self::assertStringContainsString('Remove branding (monthly)', $content);
-        self::assertStringContainsString('addons.price.from', $content);
+        self::assertStringContainsString('licensing.addons.price.from', $content);
         self::assertStringContainsString('<del class="text-secondary ms-1">$50.00</del>', $content);
     }
 
@@ -235,7 +235,7 @@ final class AddonsControllerTest extends TestCase
 
         self::assertStringContainsString('action="/add-ons/remove_branding/buy"', $content);
         self::assertStringNotContainsString('name="product"', $content);
-        self::assertStringNotContainsString('addons.price.from', $content);
+        self::assertStringNotContainsString('licensing.addons.price.from', $content);
     }
 
     public function testIndexHidesBuyWhenTheServiceSellsNothingForTheEntitlement(): void
@@ -246,7 +246,7 @@ final class AddonsControllerTest extends TestCase
 
         $content = (string) $this->controller()->index()->getContent();
 
-        self::assertStringContainsString('addons.not_on_sale', $content);
+        self::assertStringContainsString('licensing.addons.not_on_sale', $content);
         self::assertStringNotContainsString('action="/add-ons/remove_branding/buy"', $content);
     }
 
@@ -444,7 +444,7 @@ final class AddonsControllerTest extends TestCase
         $response = $this->controller()->index();
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
-        self::assertStringContainsString('addons.status.unknown', (string) $response->getContent());
+        self::assertStringContainsString('licensing.addons.status.unknown', (string) $response->getContent());
         self::assertStringNotContainsString('/remove"', (string) $response->getContent());
     }
 
@@ -515,7 +515,7 @@ final class AddonsControllerTest extends TestCase
 
         self::assertStringContainsString('licensing.product.remove_branding.label', $content);
         self::assertStringContainsString('SI-7Q2M', $content);
-        self::assertStringContainsString('addons.status.active', $content);
+        self::assertStringContainsString('licensing.addons.status.active', $content);
         self::assertStringContainsString('action="/add-ons/manage"', $content);
         self::assertStringNotContainsString(self::KEY, $content);
     }
@@ -527,7 +527,7 @@ final class AddonsControllerTest extends TestCase
 
         $content = (string) $this->controller()->index()->getContent();
 
-        self::assertStringContainsString('addons.status.activating', $content);
+        self::assertStringContainsString('licensing.addons.status.activating', $content);
         self::assertStringNotContainsString('action="/add-ons/remove_branding/buy"', $content);
     }
 
@@ -538,7 +538,7 @@ final class AddonsControllerTest extends TestCase
 
         $content = (string) $this->controller()->index()->getContent();
 
-        self::assertStringNotContainsString('addons.status.activating', $content);
+        self::assertStringNotContainsString('licensing.addons.status.activating', $content);
         self::assertStringContainsString('action="/add-ons/remove_branding/buy"', $content);
         self::assertCount(1, $this->store->load()->pending);
     }
@@ -550,8 +550,8 @@ final class AddonsControllerTest extends TestCase
 
         $content = (string) $this->controller()->index()->getContent();
 
-        self::assertStringContainsString('addons.other.title', $content);
-        self::assertStringContainsString('addons.status.activation_limit', $content);
+        self::assertStringContainsString('licensing.addons.other.title', $content);
+        self::assertStringContainsString('licensing.addons.status.activation_limit', $content);
         self::assertStringContainsString('action="/add-ons/SI-7Q2M-/remove"', $content);
     }
 
@@ -580,7 +580,7 @@ final class AddonsControllerTest extends TestCase
         $response = $this->controller()->index();
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
-        self::assertStringContainsString('addons.key', (string) $response->getContent());
+        self::assertStringContainsString('licensing.addons.key', (string) $response->getContent());
         self::assertStringNotContainsString('/remove"', (string) $response->getContent());
     }
 
@@ -655,7 +655,7 @@ final class AddonsControllerTest extends TestCase
 
         self::assertInstanceOf(FlashRedirectResponse::class, $response);
         self::assertSame(['warning'], self::flashTypes($response));
-        self::assertSame(['flash.subject_changed'], array_column($response->getFlashes(), 'message'));
+        self::assertSame(['licensing.flash.subject_changed'], array_column($response->getFlashes(), 'message'));
         self::assertSame('/settings#design', self::target($response));
         self::assertSame([], $this->requests);
         $this->store->reset();
@@ -755,7 +755,7 @@ final class AddonsControllerTest extends TestCase
 
         $content = (string) $this->controller(self::subject('modern-1'))->index()->getContent();
 
-        self::assertStringContainsString('addons.other.title', $content);
+        self::assertStringContainsString('licensing.addons.other.title', $content);
         self::assertStringContainsString('action="/add-ons/SI-7Q2M-/remove"', $content);
         self::assertStringNotContainsString('licensing.product.template_modern.label', $content);
         self::assertStringNotContainsString('/add-ons/template_modern/buy', $content);

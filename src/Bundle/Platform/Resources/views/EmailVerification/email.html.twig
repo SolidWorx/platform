@@ -3,10 +3,10 @@
 
     Context: `user`, `signedUrl`, `expiresAtMessageKey` and `expiresAtMessageData`.
 ##}
-<p>{{ 'Please confirm your email address by clicking the link below.'|trans }}</p>
+<p>{{ 'email_verification.email.intro'|trans({}, 'SolidWorxPlatform') }}</p>
 
-<p><a href="{{ signedUrl }}">{{ 'Confirm my email address'|trans }}</a></p>
+<p><a href="{{ signedUrl }}">{{ 'email_verification.email.confirm'|trans({}, 'SolidWorxPlatform') }}</a></p>
 
-<p>{{ 'This link will expire in %count%.'|trans({'%count%': expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle')}) }}</p>
+<p>{{ 'email.link_expires'|trans({'%expires%': expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle')}, 'SolidWorxPlatform') }}</p>
 
-<p>{{ "If you didn't create an account, you can ignore this email."|trans }}</p>
+<p>{{ 'email_verification.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>

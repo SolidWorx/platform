@@ -27,7 +27,7 @@
 {% extends ui_layout_app %}
 
 {## Shown above the page title on every page in the section. ##}
-{% block page_pretitle %}{{ 'Account'|trans }}{% endblock %}
+{% block page_pretitle %}{{ 'profile.section'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
 
 {## The navigation column. Renders nothing when no builder has registered `profile_menu`, in
     which case the content simply takes the full width. ##}

@@ -167,7 +167,7 @@ platform:
         reset: '@SolidWorxPlatform/ResetPassword/reset.html.twig'
       email:
         template: '@SolidWorxPlatform/ResetPassword/email.html.twig'
-        subject: 'Reset your password'
+        subject: null # the platform's translated subject
 ```
 
 See [Password Reset](../security/reset-password.md) for the flow, the table to migrate and the

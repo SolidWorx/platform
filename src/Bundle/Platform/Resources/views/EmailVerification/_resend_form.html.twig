@@ -7,6 +7,6 @@
 <form method="post" action="{{ path('_solidworx_platform_verify_email_resend') }}" class="d-inline">
     <input type="hidden" name="_token" value="{{ csrf_token('resend_verification_email') }}">
     <button type="submit" class="{{ button_class|default('btn') }}">
-        {{ 'Resend verification email'|trans }}
+        {{ 'email_verification.resend'|trans({}, 'SolidWorxPlatform') }}
     </button>
 </form>

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\Ui\Component;
 
 use Override;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -86,6 +87,9 @@ final class AlertComponentTestKernel extends Kernel
             'test' => true,
             'http_method_override' => false,
             'handle_all_throwables' => true,
+            'translator' => [
+                'paths' => PlatformTranslator::directories(),
+            ],
         ]);
 
         $container->extension('twig', [

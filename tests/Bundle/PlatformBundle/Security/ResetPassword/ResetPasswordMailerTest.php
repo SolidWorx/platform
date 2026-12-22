@@ -22,6 +22,7 @@ use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security\ResetPassword\ResetPasswordTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeResetPasswordHelper;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Stringable;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +32,6 @@ use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Translation\IdentityTranslator;
 use Throwable;
 
 #[CoversClass(ResetPasswordMailer::class)]
@@ -51,6 +51,8 @@ final class ResetPasswordMailerTest extends ResetPasswordTestCase
 
     private int $lookups = 0;
 
+    private ?string $subject = null;
+
     public function testAnEnabledUserIsMailedALinkAndTheTokenReturned(): void
     {
         $token = $this->mailer()->send('ada@example.com');
@@ -67,6 +69,17 @@ final class ResetPasswordMailerTest extends ResetPasswordTestCase
         self::assertSame(['user', 'resetUrl', 'expiresAtMessageKey', 'expiresAtMessageData'], array_keys($email->getContext()));
         self::assertSame($this->user, $email->getContext()['user']);
         self::assertSame('http://localhost/reset-password/reset/' . FakeResetPasswordHelper::TOKEN, $email->getContext()['resetUrl']);
+    }
+
+    public function testAConfiguredSubjectReplacesThePlatformsOwn(): void
+    {
+        $this->subject = 'Choose a new Acme password';
+
+        $this->mailer()->send('ada@example.com');
+
+        $email = $this->sent[0];
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+        self::assertSame('Choose a new Acme password', $email->getSubject());
     }
 
     public function testAnUnknownAddressReturnsNullWithoutAnEmail(): void
@@ -174,12 +187,12 @@ final class ResetPasswordMailerTest extends ResetPasswordTestCase
             $this->helper,
             $entityManager,
             $mailer,
-            new IdentityTranslator(),
+            PlatformTranslator::create(),
             $logger,
             new EmailLinkContext($router, $this->service('request_stack', RequestStack::class), null, $debug),
             $router,
             '@SolidWorxPlatform/ResetPassword/email.html.twig',
-            'Reset your password',
+            $this->subject,
         );
     }
 }

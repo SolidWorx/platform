@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\DisabledUserLoginListener;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
@@ -34,13 +35,13 @@ final class DisabledUserLoginListenerTest extends TestCase
         $this->expectException(CustomUserMessageAccountStatusException::class);
         $this->expectExceptionMessageIsOrContains('Your account has been disabled. Please contact support if you believe this is a mistake.');
 
-        new DisabledUserLoginListener()($this->createEvent(new User()->setEnabled(false)));
+        new DisabledUserLoginListener(PlatformTranslator::create())($this->createEvent(new User()->setEnabled(false)));
     }
 
     #[DoesNotPerformAssertions]
     public function testAllowsAnEnabledUser(): void
     {
-        new DisabledUserLoginListener()($this->createEvent(new User()->setEnabled(true)));
+        new DisabledUserLoginListener(PlatformTranslator::create())($this->createEvent(new User()->setEnabled(true)));
     }
 
     private function createEvent(UserInterface $user): CheckPassportEvent

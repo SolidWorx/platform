@@ -17,8 +17,8 @@
             {{ ux_icon('tabler:mail-exclamation', {width: 24, height: 24}) }}
         </div>
         <div class="flex-grow-1">
-            <strong>{% block title %}{{ 'Verify your email'|trans }}{% endblock %}</strong> -
-            {% block message %}{{ 'Please verify your email address. Check your inbox for the verification link.'|trans }}{% endblock %}
+            <strong>{% block title %}{{ 'email_verification.banner.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}</strong> -
+            {% block message %}{{ 'email_verification.banner.message'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
         </div>
         {% block actions %}
             {{ include('@SolidWorxPlatform/EmailVerification/_resend_form.html.twig', {button_class: 'btn btn-warning btn-sm'}) }}

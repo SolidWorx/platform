@@ -4,12 +4,12 @@
     <div class="card card-md">
         <div class="card-body">
             <h2 class="h2 text-center mb-4">
-                {{ 'Select a workspace'|trans }}
+                {{ 'tenant.select'|trans({}, 'SolidWorxPlatform') }}
             </h2>
 
             {% if tenants is empty %}
                 <p class="text-secondary text-center">
-                    {{ 'You do not have access to any workspace yet.'|trans }}
+                    {{ 'tenant.selection.empty'|trans({}, 'SolidWorxPlatform') }}
                 </p>
             {% else %}
                 <div class="list-group list-group-flush">
@@ -30,7 +30,7 @@
             {% if is_granted('TENANT_CREATE') %}
                 <a href="{{ path('solidworx_platform_tenant_onboarding') }}" class="btn btn-outline-primary w-100 mt-4">
                     {{ ux_icon('tabler:plus', {class: 'icon me-2'}) }}
-                    {{ 'Create new workspace'|trans }}
+                    {{ 'tenant.create_new'|trans({}, 'SolidWorxPlatform') }}
                 </a>
             {% endif %}
         </div>

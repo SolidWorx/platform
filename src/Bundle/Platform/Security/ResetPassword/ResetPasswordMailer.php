@@ -20,6 +20,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPas
 use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
@@ -49,7 +50,7 @@ final readonly class ResetPasswordMailer
         #[Autowire(param: 'solidworx_platform.security.reset_password.email.template')]
         private string $emailTemplate,
         #[Autowire(param: 'solidworx_platform.security.reset_password.email.subject')]
-        private string $emailSubject,
+        private ?string $emailSubject,
     ) {
     }
 
@@ -88,7 +89,9 @@ final readonly class ResetPasswordMailer
             $this->mailer->send(
                 new TemplatedEmail()
                     ->to($email)
-                    ->subject($this->translator->trans($this->emailSubject))
+                    ->subject($this->emailSubject === null
+                ? $this->translator->trans('reset_password.email.subject', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
+                : $this->translator->trans($this->emailSubject))
                     ->htmlTemplate($this->emailTemplate)
                     ->context([
                         'user' => $user,

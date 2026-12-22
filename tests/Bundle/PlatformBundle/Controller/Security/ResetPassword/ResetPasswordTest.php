@@ -21,11 +21,11 @@ use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeResetPasswordHelper;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
-use Symfony\Component\Translation\IdentityTranslator;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ExpiredResetPasswordTokenException;
 
 #[CoversClass(ResetPassword::class)]
@@ -165,7 +165,7 @@ final class ResetPasswordTest extends ResetPasswordTestCase
             $entityManager,
             $hasher,
             $this->service(PasswordPolicyInterface::class, PasswordPolicyInterface::class),
-            new IdentityTranslator(),
+            PlatformTranslator::create(),
             '@SolidWorxPlatform/ResetPassword/reset.html.twig',
             'main',
         );

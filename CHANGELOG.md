@@ -28,7 +28,18 @@
   `TrialDowngradedEvent` for each one. Schedule it (hourly is enough). Trials the payment provider
   runs are left to its webhooks. `--dry-run` lists what it would change.
 
+- Every user-facing string of the bundles is in a translation file, under one domain:
+  `SolidWorxPlatform`. English ships with the platform; add another language with
+  `translations/SolidWorxPlatform.<locale>.yaml` in your app. See the Translations docs.
+- `Options::label()`: a menu item's text and translation domain, separate from its name.
+
 ### Changed
+
+- **Breaking:** the platform's strings are keys in the `SolidWorxPlatform` domain. They were English
+  text in `messages`, and `licensing` for the add-ons page. Overrides must move. See UPGRADE.md.
+- `platform.security.email_verification.email.subject` and `reset_password.email.subject` default to
+  `null`, which uses the platform's translated subject. The English text of both is unchanged.
+- The two-factor challenge calls the TOTP provider "Authenticator app" instead of "Totp".
 
 - `TenantAwareTrait` maps a `ManyToOne` to the tenant: `getTenant()` returns the app's tenant
   entity, and `setTenantId()` is replaced by `setTenant()`. See UPGRADE.md.

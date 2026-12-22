@@ -15,19 +15,19 @@
             href="#"
             class="nav-link d-flex lh-1 align-items-center px-2"
             data-bs-toggle="dropdown"
-            aria-label="{{ 'Open workspace menu'|trans }}"
+            aria-label="{{ 'tenant.switcher.open'|trans({}, 'SolidWorxPlatform') }}"
         >
             {{ ux_icon('tabler:building', {class: 'icon'}) }}
 
             <span class="d-none d-lg-block ps-2">
-                {{ current ? current.name : 'Select a workspace'|trans }}
+                {{ current ? current.name : 'tenant.select'|trans({}, 'SolidWorxPlatform') }}
             </span>
 
             {{ ux_icon('tabler:chevron-down', {class: 'icon icon-sm ms-1 d-none d-lg-block'}) }}
         </a>
 
         <div class="dropdown-menu dropdown-menu-arrow">
-            <div class="dropdown-header">{{ 'Workspaces'|trans }}</div>
+            <div class="dropdown-header">{{ 'tenant.switcher.title'|trans({}, 'SolidWorxPlatform') }}</div>
 
             {% for tenant in tenants %}
                 <form method="post" action="{{ path('solidworx_platform_tenant_select') }}">
@@ -48,7 +48,7 @@
 
                 <a href="{{ path('solidworx_platform_tenant_onboarding') }}" class="dropdown-item d-flex align-items-center">
                     {{ ux_icon('tabler:plus', {class: 'icon me-2'}) }}
-                    {{ 'Create new workspace'|trans }}
+                    {{ 'tenant.create_new'|trans({}, 'SolidWorxPlatform') }}
                 </a>
             {% endif %}
         </div>

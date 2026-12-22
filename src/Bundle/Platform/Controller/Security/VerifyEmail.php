@@ -18,6 +18,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -55,7 +56,7 @@ final class VerifyEmail extends BaseController
         $user = Ulid::isValid($id, Ulid::FORMAT_BASE_58) ? $this->entityManager->find(UserInterface::class, Ulid::fromString($id)) : null;
 
         if (! $user instanceof UserInterface) {
-            $this->addFlash(Flash::Error->value, 'The email verification link is invalid.');
+            $this->addFlash(Flash::Error->value, $this->translator->trans('email_verification.flash.invalid_link', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
 
             return $this->redirectToLogin();
         }
@@ -63,7 +64,7 @@ final class VerifyEmail extends BaseController
         // The link signs the user in, so it may do that once: an address already verified means the
         // link was used, and whoever holds it now gets the login page like everyone else.
         if ($user->isVerified()) {
-            $this->addFlash(Flash::Info->value, 'Your email address is already verified. Please sign in.');
+            $this->addFlash(Flash::Info->value, $this->translator->trans('email_verification.flash.already_verified_sign_in', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
 
             return $this->redirectToLogin();
         }
@@ -76,7 +77,7 @@ final class VerifyEmail extends BaseController
             return $this->redirectToLogin();
         }
 
-        $this->addFlash(Flash::Success->value, 'Your email address has been verified.');
+        $this->addFlash(Flash::Success->value, $this->translator->trans('email_verification.flash.verified', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
 
         return $this->security->login($user, 'form_login', $this->firewall) ?? $this->redirect('/');
     }

@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\PlatformBundle\Menu;
 use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 
 /**
  * Adds the two-factor authentication entry to the profile navigation.
@@ -37,6 +38,7 @@ final class TwoFactorMenuBuilder
         $menu->addChild(
             'Two-factor authentication',
             Options::create()
+                ->label('two_factor.title', SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
                 ->route(TwoFactorConfiguration::ROUTE_NAME)
                 ->icon('shield-lock')
                 ->build(),

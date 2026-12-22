@@ -16,8 +16,10 @@ namespace SolidWorx\Platform\PlatformBundle\Controller\Security;
 use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Email\Generator\CodeGenerator;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Email\Generator\CodeGeneratorInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ResendTwoFactorCode extends AbstractController
 {
@@ -38,7 +40,8 @@ class ResendTwoFactorCode extends AbstractController
     public const string ROUTE_NAME = '_solidworx_platform_security_two_factor_resend';
 
     public function __construct(
-        private readonly CodeGeneratorInterface $codeGenerator
+        private readonly CodeGeneratorInterface $codeGenerator,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -48,7 +51,7 @@ class ResendTwoFactorCode extends AbstractController
         assert($user instanceof TwoFactorInterface);
         assert($this->codeGenerator instanceof CodeGenerator);
         $this->codeGenerator->reSend($user);
-        $this->addFlash('success', 'Two-factor authentication code has been re-sent.');
+        $this->addFlash('success', $this->translator->trans('two_factor.challenge.resent', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         return $this->redirectToRoute('2fa_login');
     }
 }

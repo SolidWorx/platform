@@ -186,7 +186,8 @@ final class MainMenu
   template adds `tabler:`. Everywhere else (`ux_icon()`, component `icon` props) the name needs the
   prefix: `'tabler:home'`. Names are from https://tabler.io/icons. A wrong name throws in dev.
 - `Options` has `route($name, $params = [], $absolute = false)`, `icon()`, `role()`, `divider()`
-  (separator above the entry; user menu only) and `build()`. For a plain URL pass `['uri' => '…']` to
+  (separator above the entry; user menu only) and `build()`. Versions whose `Options` has
+  `label($text, $domain)` also take an entry's text from another translation domain than `messages`. For a plain URL pass `['uri' => '…']` to
   `addChild()` instead.
 - `->role('ROLE_X')` hides one entry. `#[MenuBuilder(name: 'sidebar', role: 'ROLE_ADMIN')]` skips a
   whole builder for users without the role. Hiding a link is not access control: the route still

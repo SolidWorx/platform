@@ -14,9 +14,11 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Security\EventListener;
 
 use SolidWorx\Platform\PlatformBundle\Model\User;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Refuses authentication to a disabled user, on every firewall and every authenticator (form login,
@@ -32,12 +34,17 @@ use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 #[AsEventListener(event: CheckPassportEvent::class, priority: -100)]
 final readonly class DisabledUserLoginListener
 {
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
+    }
+
     public function __invoke(CheckPassportEvent $event): void
     {
         $user = $event->getPassport()->getUser();
 
         if ($user instanceof User && ! $user->isEnabled()) {
-            throw new CustomUserMessageAccountStatusException('Your account has been disabled. Please contact support if you believe this is a mistake.');
+            throw new CustomUserMessageAccountStatusException($this->translator->trans('auth.account_disabled', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
     }
 }

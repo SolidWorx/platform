@@ -115,7 +115,7 @@ final class PlatformConfigurationTest extends TestCase
         ], $resetPassword['templates']);
         self::assertSame([
             'template' => '@SolidWorxPlatform/ResetPassword/email.html.twig',
-            'subject' => 'Reset your password',
+            'subject' => null,
         ], $resetPassword['email']);
     }
 

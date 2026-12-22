@@ -18,12 +18,14 @@ use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordRequestType;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 use Webmozart\Assert\Assert;
 
@@ -52,6 +54,7 @@ final class RequestResetPassword extends BaseController
         private readonly ResetPasswordHelperInterface $resetPasswordHelper,
         private readonly ResetPasswordMailer $resetPasswordMailer,
         private readonly EmailLinkContext $linkContext,
+        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.security.reset_password.templates.request')]
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.security.reset_password.firewall')]
@@ -72,7 +75,7 @@ final class RequestResetPassword extends BaseController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if ($this->limiter instanceof RateLimiterFactoryInterface && ! $this->limiter->create($request->getClientIp() ?? 'unknown')->consume()->isAccepted()) {
-                $form->addError(new FormError('Too many password reset requests. Please try again later.'));
+                $form->addError(new FormError($this->translator->trans('reset_password.request.too_many', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN)));
 
                 return $this->renderPage($form, Response::HTTP_TOO_MANY_REQUESTS);
             }

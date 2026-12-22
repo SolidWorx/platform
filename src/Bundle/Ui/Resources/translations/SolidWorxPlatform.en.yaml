@@ -1,0 +1,27 @@
+# Merged with the other bundles' `SolidWorxPlatform` files. Shared strings live in PlatformBundle.
+
+card:
+    progress: '%progress%% Complete'
+
+layout:
+    page_header: Page header
+    toggle_navigation: Toggle navigation
+    user_menu: Open user menu
+
+login:
+    title: Login to your account
+    forgot_password: Forgot password?
+    logout: Logout
+    password_placeholder: Your password
+    remember_me: Remember me on this device
+
+tenant:
+    no_access_page:
+        title: No workspace assigned
+        ask_administrator: Ask an administrator to add you to one.
+    onboarding:
+        title: Create a workspace
+        description: A workspace keeps your data separate from everyone else's. You can invite people to it later.
+        submit: Create workspace
+    selection:
+        empty: You do not have access to any workspace yet.

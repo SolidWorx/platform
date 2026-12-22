@@ -19,12 +19,14 @@ use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Webmozart\Assert\Assert;
 
 /**
@@ -61,6 +63,7 @@ final class ChangePassword extends BaseController
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly PasswordPolicyInterface $passwordPolicy,
+        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.profile.templates.change_password')]
         private readonly string $template,
     ) {
@@ -86,7 +89,7 @@ final class ChangePassword extends BaseController
             $this->rotateSession($request);
 
             return new RedirectResponse($this->generateUrl(ShowProfile::ROUTE_NAME))
-                ->withFlash(Flash::Success, 'Your password has been changed.');
+                ->withFlash(Flash::Success, $this->translator->trans('profile.flash.password_changed', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
         return $this->render(

@@ -1,0 +1,221 @@
+# Every user-facing string of the platform bundles lives in the `SolidWorxPlatform` domain. Each
+# bundle ships its own file and Symfony merges them, so a string is only ever written down once:
+# look for an existing key (in any bundle) before adding one. Shared strings belong in this file.
+
+action:
+    back: Back
+    cancel: Cancel
+    change_password: Change password
+    close: Close
+    configure: Configure
+    copy: Copy
+    disable: Disable
+    download: Download
+    enable: Enable
+    next: Next
+    save_changes: Save changes
+    set_up: Set up
+    sign_in: Sign in
+
+status:
+    disabled: Disabled
+    enabled: Enabled
+
+field:
+    current_password: Current password
+    email: Email
+    email_address: Email address
+    email_placeholder: your@email.com
+    first_name: First name
+    last_name: Last name
+    mobile_number: Mobile number
+    new_password: New password
+    password: Password
+    repeat_new_password: Repeat new password
+    show_password: Show password
+
+select:
+    no_results: No results found
+
+flash:
+    session_expired: Your session has expired. Please try again.
+
+loading:
+    text: Loading...
+
+email:
+    link_expires: This link will expire in %expires%.
+
+auth:
+    account_disabled: Your account has been disabled. Please contact support if you believe this is a mistake.
+    back_to_sign_in: Back to sign in
+    email_not_verified: Please verify your email address before continuing.
+    no_workspace_access: You do not have access to this workspace.
+
+email_verification:
+    title: Email verification
+    description: Your email address is not verified yet. Did not get the email? Send another one.
+    resend: Resend verification email
+    # %action% is what the user tried to do, e.g. "sending an invoice".
+    required_for: Please verify your email address before %action%.
+    banner:
+        title: Verify your email
+        message: Please verify your email address. Check your inbox for the verification link.
+    email:
+        subject: Please confirm your email address
+        intro: Please confirm your email address by clicking the link below.
+        confirm: Confirm my email address
+        ignore: If you didn't create an account, you can ignore this email.
+    flash:
+        already_verified: Your email address is already verified.
+        already_verified_sign_in: Your email address is already verified. Please sign in.
+        invalid_link: The email verification link is invalid.
+        send_failed: The verification email could not be sent. Please try again later.
+        sent: A new verification email has been sent. Please check your inbox.
+        sent_recently: A verification email was sent recently. Please wait a minute before requesting another one.
+        verified: Your email address has been verified.
+
+password:
+    choose_new: Choose a new password
+    unchanged: Your new password has to be different from your current one.
+    policy:
+        title: Password requirements
+        min_length: At least %limit% characters long
+        not_compromised: Not found in any known data breach
+        strength:
+            weak: Not one of the most commonly used passwords
+            medium: Not a common word or an obvious pattern
+            strong: A long, unpredictable mix of words, numbers or symbols
+            very_strong: A long passphrase, or an unpredictable mix of letters, numbers and symbols
+
+reset_password:
+    request:
+        title: Forgot your password?
+        description: Enter the email address of your account and we'll send you a link to choose a new password.
+        remembered: Remembered it?
+        submit: Send me a reset link
+        too_many: Too many password reset requests. Please try again later.
+    check_email:
+        title: Check your email
+        message: If an account exists for the email address you entered, we've sent it a link to choose a new password.
+        expires: The link expires in %expires%.
+        not_received: Didn't get it? Check your spam folder, or ask for a new link.
+        ask_again: Ask for a new link
+    reset:
+        submit: Reset password
+    email:
+        subject: Reset your password
+        intro: We received a request to reset the password of your account.
+        ignore: If you didn't ask to reset your password, you can ignore this email. Your password will not change.
+    flash:
+        invalid_link: The password reset link is invalid. Please request a new one.
+        success: Your password has been reset. You can now sign in with your new password.
+
+profile:
+    title: Profile
+    section: Account
+    update: Update profile
+    email_help: This is also the address you sign in with.
+    details:
+        title: Personal details
+        subtitle: Your name and contact information
+    information:
+        title: Personal information
+        subtitle: Your contact details and account information
+    security:
+        title: Security
+        subtitle: Manage how you sign in to your account
+        password: Change the password you sign in with
+        two_factor: Add a second step to your sign-in
+    change_password:
+        title: Update your password
+        subtitle: Enter your current password and choose a new one
+    flash:
+        password_changed: Your password has been changed.
+        updated: Your profile has been updated.
+        updated_verification_failed: Your profile has been updated, but the verification email could not be sent. Please request a new one.
+        updated_verification_sent: Your profile has been updated. We sent a verification link to your new email address.
+
+two_factor:
+    title: Two-factor authentication
+    subtitle: Add a second step to your sign-in, so a password on its own is not enough
+    challenge:
+        title: 2-step verification
+        app_instructions: Please enter the code from your authenticator app.
+        app_lost: Lost access to your authenticator app? You can use one of your backup codes.
+        email_instructions: We sent a verification code to your email.
+        email_enter_code: Please enter the code in the field below.
+        trust_device: Trust this device
+        other_method: 'Or use another method:'
+        not_received: Didn't receive it?
+        resend: Resend code
+        resent: Two-factor authentication code has been re-sent.
+    email:
+        description: Receive a verification code by email when you sign in
+        note: Codes are sent to %email%
+    app:
+        title: Authenticator app
+        description: Use an app such as Google Authenticator or 1Password to generate codes
+        note_enabled: Codes come from the app you paired with this account
+        note_disabled: Pair an app to generate codes without waiting for an email
+    backup_codes:
+        title: Backup codes
+        subtitle: How you get back in when you lose access to your second factor
+        recovery_title: Recovery codes
+        recovery_description: Single-use codes that stand in for your second factor
+        remaining: '%count% code remaining|%count% codes remaining'
+        note: Keep them somewhere safe — each one works once, and they are shown in full only here
+        view: View codes
+        save_title: Save these now
+        save_description: Each code works once. Store them somewhere you can reach without this account — they are not shown again after you regenerate them.
+        download: Download as a text file
+        regenerate: Regenerate codes
+    trusted_devices:
+        title: Trusted devices
+        subtitle: Devices that skip the second step until the trust expires
+        this_browser: This browser
+        description: Signing in from here will not ask for a code
+        trusted: Trusted
+        note: Revoke this if the device is shared or you no longer have it
+        revoke: Revoke trust
+    setup:
+        title: Set up your authenticator app
+        step_scan: Scan the code
+        step_confirm: Confirm it works
+        qr_alt: QR code for pairing an authenticator app
+        scan_instructions: Open your authenticator app and scan this code.
+        manual_entry: Cannot scan it? Enter the key by hand
+        code_label: Enter the 6-digit code from your app
+        verification_code_label: Enter the verification code generated by your mobile application.
+        submit: Verify and enable
+
+tenant:
+    create_new: Create new workspace
+    no_access: You do not have access to any workspace.
+    none_selected: No workspace is selected.
+    select: Select a workspace
+    onboarding:
+        name: Workspace name
+        name_placeholder: Acme Inc.
+    switcher:
+        open: Open workspace menu
+        title: Workspaces
+
+text_editor:
+    blockquote: Quote
+    bold: Bold
+    bullet_list: Bullet list
+    code: Inline code
+    code_block: Code block
+    formatting: Formatting
+    heading1: Heading 1
+    heading2: Heading 2
+    heading3: Heading 3
+    horizontal_rule: Divider
+    italic: Italic
+    link: Link
+    link_prompt: Enter a URL (leave empty to remove the link)
+    ordered_list: Numbered list
+    redo: Redo
+    strike: Strikethrough
+    undo: Undo

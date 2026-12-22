@@ -23,6 +23,7 @@ use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\TenantDomainLoginListener;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
@@ -74,6 +75,7 @@ final class TenantDomainLoginListenerTest extends TestCase
             new RequestStack(),
             self::createStub(TenantRepository::class),
             self::createStub(UserTenantRepository::class),
+            PlatformTranslator::create(),
         );
 
         $listener($this->createEvent());
@@ -90,7 +92,7 @@ final class TenantDomainLoginListenerTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push(Request::create('https://acme.example.com/login'));
 
-        return new TenantDomainLoginListener($requestStack, $tenantRepository, $userTenantRepository);
+        return new TenantDomainLoginListener($requestStack, $tenantRepository, $userTenantRepository, PlatformTranslator::create());
     }
 
     private function createEvent(): CheckPassportEvent

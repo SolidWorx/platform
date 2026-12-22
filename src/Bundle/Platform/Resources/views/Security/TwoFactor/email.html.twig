@@ -21,13 +21,13 @@
                             </svg>
                         </div>
                         <h3 class="fw-normal text-dark mt-4">
-                            {{ '2-step verification'|trans }}
+                            {{ 'two_factor.challenge.title'|trans({}, 'SolidWorxPlatform') }}
                         </h3>
                         <p class="mt-4 mb-1">
-                            {{ 'We sent a verification code to your email.'|trans }}
+                            {{ 'two_factor.challenge.email_instructions'|trans({}, 'SolidWorxPlatform') }}
                         </p>
                         <p>
-                            {{ 'Please enter the code in the field below.'|trans }}
+                            {{ 'two_factor.challenge.email_enter_code'|trans({}, 'SolidWorxPlatform') }}
                         </p>
 
                         <div class="row mt-4 pt-2">
@@ -43,7 +43,7 @@
                         {% if displayTrustedOption %}
                             <div class="mt-4">
                                 <label for="_trusted">
-                                    <input id="_trusted" type="checkbox" name="{{ trustedParameterName }}" /> {{ "Trust this device"|trans }}
+                                    <input id="_trusted" type="checkbox" name="{{ trustedParameterName }}" /> {{ 'two_factor.challenge.trust_device'|trans({}, 'SolidWorxPlatform') }}
                                 </label>
                             </div>
                         {% endif %}
@@ -56,19 +56,21 @@
             </div>
 
             <p class="text-center text-muted mt-4">
-                {{ "Didn't receive it?"|trans }}
+                {{ 'two_factor.challenge.not_received'|trans({}, 'SolidWorxPlatform') }}
                 <a href="{{ path('_solidworx_platform_security_two_factor_resend') }}" class="text-decoration-none ms-2">
-                    {{ "Resend code"|trans }}
+                    {{ 'two_factor.challenge.resend'|trans({}, 'SolidWorxPlatform') }}
                 </a>
             </p>
 
             {% if availableTwoFactorProviders|length > 1 %}
                 <div class="mt-4">
-                    <p>{{ 'Or use another method:'|trans }}</p>
+                    <p>{{ 'two_factor.challenge.other_method'|trans({}, 'SolidWorxPlatform') }}</p>
                     <div class="text-center">
+                        {# Only the providers the platform ships have a key; an application's own falls back to its name. #}
+                        {% set provider_labels = {email: 'field.email'|trans({}, 'SolidWorxPlatform'), totp: 'two_factor.app.title'|trans({}, 'SolidWorxPlatform')} %}
                         {% for provider in availableTwoFactorProviders|filter(v => v != twoFactorProvider) %}
                             <a href="{{ path("2fa_login", {"preferProvider": provider}) }}" class="btn btn-outline-secondary hover-lift-light mt-2">
-                                {{ provider|title|trans() }}
+                                {{ provider_labels[provider] ?? provider|title|trans }}
                             </a>
                         {% endfor %}
                     </div>

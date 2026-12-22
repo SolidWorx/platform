@@ -3,6 +3,11 @@ import { Controller } from '@hotwired/stimulus';
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = ["overlay"];
+
+    static values = {
+        text: { type: String, default: 'Loading...' },
+    };
+
     overlay = null;
 
     connect() {
@@ -25,7 +30,7 @@ export default class extends Controller {
 
         const spinnerText = document.createElement('span');
         spinnerText.className = 'visually-hidden';
-        spinnerText.textContent = 'Loading...';
+        spinnerText.textContent = this.textValue;
 
         spinner.appendChild(spinnerText);
         overlay.appendChild(spinner);

@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\PlatformBundle\Form\Type\Tenant;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Form\Event\TenantOnboardingFormEvent;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\AbstractType;
@@ -23,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use function is_string;
@@ -53,11 +55,11 @@ final class TenantOnboardingType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('name', TextType::class, [
-            'label' => 'Workspace name',
+            'label' => new TranslatableMessage('tenant.onboarding.name', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
             'required' => true,
             'attr' => [
                 'autofocus' => true,
-                'placeholder' => 'Acme Inc.',
+                'placeholder' => new TranslatableMessage('tenant.onboarding.name_placeholder', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
             ],
             'constraints' => [
                 new NotBlank(),

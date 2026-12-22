@@ -20,7 +20,8 @@ class Options
      *     route?: string,
      *     routeParameters?: array<string, scalar>,
      *     routeAbsolute?: bool,
-     *     extras?: array{role?: string, icon?: string, divider?: bool},
+     *     label?: string,
+     *     extras?: array{role?: string, icon?: string, divider?: bool, translation_domain?: string},
      * }
      */
     private array $options = [];
@@ -42,6 +43,23 @@ class Options
         $this->options['route'] = $route;
         $this->options['routeParameters'] = $parameters;
         $this->options['routeAbsolute'] = $absolute;
+        return $this;
+    }
+
+    /**
+     * The text of the item, for when it differs from its name.
+     *
+     * It is translated in the given domain when the menu is rendered, or in `messages` without one.
+     */
+    public function label(string $label, ?string $translationDomain = null): self
+    {
+        $this->options['label'] = $label;
+
+        if ($translationDomain !== null) {
+            $this->options['extras'] ??= [];
+            $this->options['extras']['translation_domain'] = $translationDomain;
+        }
+
         return $this;
     }
 
@@ -76,7 +94,8 @@ class Options
      *     route?: string,
      *     routeParameters?: array<string, scalar>,
      *     routeAbsolute?: bool,
-     *     extras?: array{role?: string, icon?: string, divider?: bool},
+     *     label?: string,
+     *     extras?: array{role?: string, icon?: string, divider?: bool, translation_domain?: string},
      * }
      */
     public function build(): array

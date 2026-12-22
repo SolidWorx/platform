@@ -26,6 +26,7 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\ClearPlat
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\MenuCompilerPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\ResetPasswordRepositoryPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantEncryptionGuardPass;
+use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TranslationFallbackPass;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\UTCDateTimeType;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -44,6 +45,13 @@ use function sprintf;
 final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSectionInterface
 {
     public const string NAMESPACE = __NAMESPACE__;
+
+    /**
+     * The translation domain of every user-facing string the platform bundles ship.
+     *
+     * The strings live in each bundle's `Resources/translations/SolidWorxPlatform.<locale>.yaml`.
+     */
+    public const string TRANSLATION_DOMAIN = 'SolidWorxPlatform';
 
     /**
      * @var array<string, mixed>
@@ -71,6 +79,7 @@ final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSect
         $container->addCompilerPass(new AccessDecisionCompilerPass());
         $container->addCompilerPass(new AuthenticationCompilerPass());
         $container->addCompilerPass(new ResetPasswordRepositoryPass());
+        $container->addCompilerPass(new TranslationFallbackPass());
         $container->addCompilerPass(new ClearPlatformConfigStatePass(), PassConfig::TYPE_AFTER_REMOVING);
         // After KeyManagementBundle's RegisterEncryptedColumnsPass (priority 0), before decorators are applied.
         $container->addCompilerPass(new TenantEncryptionGuardPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -32);

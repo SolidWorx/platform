@@ -19,6 +19,7 @@ export default class extends Controller {
         outputFormat: { type: String, default: 'html' },
         placeholder: { type: String, default: '' },
         height: { type: String, default: '' },
+        linkPrompt: { type: String, default: 'Enter a URL (leave empty to remove the link)' },
     };
 
     #editor = null;
@@ -134,7 +135,7 @@ export default class extends Controller {
 
     #toggleLink(editor) {
         const previous = editor.getAttributes('link').href ?? '';
-        const url = window.prompt('Enter a URL (leave empty to remove the link)', previous);
+        const url = window.prompt(this.linkPromptValue, previous);
 
         if (url === null) {
             return;

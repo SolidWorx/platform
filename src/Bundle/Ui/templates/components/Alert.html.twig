@@ -65,7 +65,7 @@
         {% if dismissible and dismiss_url is not empty %}
             <twig:Ui:DismissButton :url="dismiss_url" :token="dismiss_token" />
         {% elseif dismissible %}
-            <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></a>
+            <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'action.close'|trans({}, 'SolidWorxPlatform') }}"></a>
         {% endif %}
     </div>
 </{{ tag }}>

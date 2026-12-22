@@ -31,6 +31,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\Controller\ExemptController;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\Controller\GuardedController;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -276,6 +277,7 @@ final class TenantScopeGuardListenerTest extends TestCase
             new Environment(new ArrayLoader([
                 'no_access.html.twig' => '<p>{{ message }}</p>',
             ])),
+            PlatformTranslator::create(),
             'no_access.html.twig',
         );
     }

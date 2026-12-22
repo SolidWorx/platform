@@ -15,13 +15,14 @@ namespace SolidWorx\Platform\PlatformBundle\Security\Password;
 
 use Override;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\NotCompromisedPassword;
 use Symfony\Component\Validator\Constraints\PasswordStrength;
-use function sprintf;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The password rules described by `platform.profile.password`.
@@ -48,6 +49,7 @@ final readonly class PasswordPolicy implements PasswordPolicyInterface
         private PasswordStrengthLevel $strength,
         #[Autowire(param: 'solidworx_platform.profile.password.check_compromised')]
         private bool $checkCompromised,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -62,8 +64,8 @@ final readonly class PasswordPolicy implements PasswordPolicyInterface
             new Length(
                 min: $this->minLength,
                 max: self::MAX_LENGTH,
-                minMessage: 'Your password must be at least {{ limit }} characters long.',
-                maxMessage: 'Your password cannot be longer than {{ limit }} characters.',
+                minMessage: 'solidworx_platform.password.too_short',
+                maxMessage: 'solidworx_platform.password.too_long',
             ),
         ];
 
@@ -83,16 +85,20 @@ final readonly class PasswordPolicy implements PasswordPolicyInterface
     #[Override]
     public function requirements(): array
     {
-        $requirements = [sprintf('At least %d characters long', $this->minLength)];
+        $requirements = [
+            $this->translator->trans('password.policy.min_length', [
+                '%limit%' => $this->minLength,
+            ], SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
+        ];
 
         $strength = $this->strength->requirement();
 
         if ($strength !== null) {
-            $requirements[] = $strength;
+            $requirements[] = $this->translator->trans($strength, domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
         }
 
         if ($this->checkCompromised) {
-            $requirements[] = 'Not found in any known data breach';
+            $requirements[] = $this->translator->trans('password.policy.not_compromised', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
         }
 
         return $requirements;

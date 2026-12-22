@@ -78,8 +78,8 @@
 
 {% block label %}
     {%- if options.allow_safe_labels and item.getExtra('safe_label', false) -%}
-        {{ item.label|trans|raw }}
+        {{ item.label|trans({}, item.extras.translation_domain|default('messages'))|raw }}
     {%- else -%}
-        {{ item.label|trans }}
+        {{ item.label|trans({}, item.extras.translation_domain|default('messages')) }}
     {%- endif -%}
 {% endblock %}

@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Platform strings moved to the `SolidWorxPlatform` translation domain
+
+**Breaking** if you override or translate the platform's text. It used to be English text in the
+`messages` domain (`licensing` for the add-ons page) and is now a key in `SolidWorxPlatform`. Move
+your overrides to `translations/SolidWorxPlatform.<locale>.yaml`:
+
+```yaml
+# before: translations/messages.de.yaml
+'Save changes': 'Änderungen speichern'
+
+# after: translations/SolidWorxPlatform.de.yaml
+action:
+    save_changes: 'Änderungen speichern'
+```
+
+- The keys are in `src/Bundle/{Platform,Ui,Licensing}/Resources/translations/`. The add-ons keys got
+  a `licensing.` prefix (`addons.title` is `licensing.addons.title`), and `flash.csrf` became
+  `flash.session_expired`.
+- Messages of the platform's validation constraints are `solidworx_platform.*` keys in `validators`.
+- If you set `framework.enabled_locales`, it must include `en`, or untranslated strings show as keys.
+- Profile menu items keep their names (`$menu->getChild('Change password')`), but `getLabel()` returns
+  a key. A custom menu template must translate it with
+  `item.label|trans({}, item.extras.translation_domain|default('messages'))`.
+- `PasswordStrengthLevel::requirement()` returns a key. `PasswordPolicy::requirements()` still
+  returns translated text.
+- Services that show text now need a `TranslatorInterface`. Autowiring handles it; code that builds
+  `PasswordPolicy`, `ChangePasswordType` or the profile controllers by hand must pass one.
+
 ### Tenant-aware entities hold a relation to the tenant
 
 `TenantAwareTrait` now maps a `ManyToOne` to `TenantInterface` instead of a plain `tenantId` ULID
