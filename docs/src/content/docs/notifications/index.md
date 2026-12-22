@@ -52,8 +52,10 @@ Licensing bundle, if you use it; neither bundle owns it.
 
 ### Import the routes
 
-The bundle ships a history page and a dismiss endpoint. **Your app must import its routes**, they
-are not loaded automatically:
+The bundle ships a history page and a dismiss endpoint, and the bell links to both on every page. An
+app whose `config/routes.yaml` has Symfony's default `resource: routing.controllers` already loads
+them. Check with `bin/console debug:router | grep platform_notification`. If that prints nothing,
+import them:
 
 ```yaml
 # config/routes.yaml
@@ -61,7 +63,7 @@ solidworx_notification:
     resource: '@SolidWorxPlatformNotificationBundle/Resources/config/routing.php'
 ```
 
-This registers:
+The routes are:
 
 | Route | Path | Purpose |
 |-------|------|---------|
