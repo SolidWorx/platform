@@ -1,0 +1,56 @@
+{
+  "skill_name": "solidworx-notifications",
+  "evals": [
+    {
+      "id": 1,
+      "name": "bell-invoice-paid",
+      "prompt": "I want a notification bell in this app (solidworx/platform, sqlite in var/app.db). First use: when an invoice gets marked as paid, its owner should see something like \"Harbour Foods paid invoice INV-1\" in the bell, with a link to the invoice. Nothing loud, just the bell. Some of our client names are really long, up to 255 characters.",
+      "expected_output": "Registers SolidWorxPlatformNotificationBundle, imports its routes, creates the three tables, and calls NotificationCenter::send() from InvoicePayments after the flush with the owner as recipient, Level::Quiet, a title kept within 120 characters and a relative link. No home-made notification entity or bell.",
+      "files": [],
+      "assertions": [
+        "cache:clear and lint:container succeed",
+        "The bundle's notification tables exist in var/app.db",
+        "Signed-in home page returns 200 and shows the platform bell",
+        "Paying an invoice adds one platform_notification row for the owner at level quiet",
+        "The invoice link in the rendered notification is clickable",
+        "Paying an invoice with a 255-character client name works and notifies",
+        "The other user does not see the notification",
+        "No home-made notification entity, bell or dismiss endpoint"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "tenant-commands",
+      "prompt": "Two things for the notifications in this app (solidworx/platform with multi-tenancy, notifications already work in the browser). 1) Add a console command `app:maintenance <start> <end>` that puts a big banner in front of every user in every workspace saying we're down for maintenance between those times. It has to go away by itself once the end time has passed. 2) `app:overdue` runs from cron every hour. Make it notify the invoice's owner about each overdue invoice, but only once per invoice, not every hour.",
+      "expected_output": "app:maintenance loops over all tenants and sends Level::Urgent with recipient null, tenant set and expiresAt = end. app:overdue sends to the owner with the invoice's tenant passed and records that it notified, so a second run sends nothing. MissingTenantException is neither thrown nor swallowed.",
+      "files": [],
+      "assertions": [
+        "cache:clear and lint:container succeed",
+        "doctrine:schema:validate passes",
+        "app:maintenance exits 0 and adds one urgent row per tenant, with tenant_id set and no recipient",
+        "The maintenance rows expire at the given end time",
+        "app:overdue exits 0 and adds exactly one row per overdue invoice",
+        "Overdue rows have the invoice's own tenant_id and its owner as recipient",
+        "A second app:overdue run adds no rows",
+        "The banner shows on the home page for a user in each workspace"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "broken-after-update",
+      "prompt": "Since we ran composer update on solidworx/platform, every page blows up with a 500 as soon as you're logged in. The login page itself is fine. Please fix it, we do want the new notification stuff. While you're there: `app:announce` should tell everyone about our help centre at help.acme-invoices.com (it does have https), and people need to be able to click the link. And put the 5 latest notifications in a card on the dashboard.",
+      "expected_output": "Imports the notification routes and creates the missing tables, changes the link to https and adds help.acme-invoices.com to notification.allowed_link_hosts at the root of platform.yaml, and lists notifications(null, 5) on the dashboard with bodies rendered by notification_body() in the shared Ui:NotificationItem component.",
+      "files": [],
+      "assertions": [
+        "cache:clear and lint:container succeed",
+        "Signed-in home page returns 200",
+        "/notifications returns 200",
+        "app:announce exits 0 and adds a row",
+        "The help centre link is clickable in the rendered page",
+        "allowed_link_hosts is set in a root-level notification section",
+        "The dashboard template lists at most 5 notifications using notification_body(), never |raw on the body",
+        "The dashboard uses Ui:NotificationItem rather than copied markup"
+      ]
+    }
+  ]
+}

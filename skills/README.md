@@ -2,7 +2,7 @@
 
 Skills that teach AI coding agents how to build Symfony applications on
 [SolidWorx Platform](https://github.com/SolidWorx/platform): authentication and 2FA, multi-tenancy,
-SaaS plans and subscriptions, licensing add-ons and the Tabler UI.
+SaaS plans and subscriptions, in-app notifications, licensing add-ons and the Tabler UI.
 
 Each skill is a folder with a `SKILL.md` file in the open [Agent Skills](https://agentskills.io) format,
 so the same files work in Claude, Codex, Cursor, Gemini CLI, GitHub Copilot and the other agents that
@@ -19,6 +19,7 @@ when your request matches it.
 | [`solidworx-multi-tenancy`](solidworx-multi-tenancy/) | Turns on workspaces (tenants) and scopes entities to them: tenant-aware entities, members, the switcher, workspace limits, background jobs and moving an app's own company scoping onto the platform |
 | [`solidworx-ui`](solidworx-ui/) | Builds pages, menus and branding in a platform app: layouts, page headers, sidebar and profile menu entries, Ui components, logo and brand colours, and the app's own SCSS and Stimulus controllers |
 | [`solidworx-saas`](solidworx-saas/) | Adds paid plans to a platform app: plans, subscriptions per user or workspace, LemonSqueezy checkout and webhooks, upgrades and downgrades, trials, and per-plan limits and feature flags |
+| [`solidworx-notifications`](solidworx-notifications/) | Adds an in-app inbox to a platform app: the navbar bell, corner cards and urgent banners, notifications sent from your own code to a user or a workspace, and release and security notices from a signed feed |
 <!-- skills:end -->
 
 ## Install
