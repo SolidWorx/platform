@@ -81,6 +81,7 @@ export default defineConfig({
                         'form-types/country',
                         { label: 'Doctrine types', slug: 'doctrine-types' },
                         'doctrine-types/url-type',
+                        'money',
                     ],
                 },
                 {

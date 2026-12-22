@@ -24,6 +24,15 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\SolidWorxPlatformExten
 use SolidWorx\Platform\PlatformBundle\Localization\UserClock;
 use SolidWorx\Platform\PlatformBundle\Localization\UserLocaleListener;
 use SolidWorx\Platform\PlatformBundle\Menu\PreferencesMenuBuilder;
+use SolidWorx\Platform\PlatformBundle\Money\Currency;
+use SolidWorx\Platform\PlatformBundle\Money\Form\MoneyTransformer;
+use SolidWorx\Platform\PlatformBundle\Money\Form\MoneyType;
+use SolidWorx\Platform\PlatformBundle\Money\Money;
+use SolidWorx\Platform\PlatformBundle\Money\MoneyFormatter;
+use SolidWorx\Platform\PlatformBundle\Money\MoneyParser;
+use SolidWorx\Platform\PlatformBundle\Money\Serializer\MoneyNormalizer;
+use SolidWorx\Platform\PlatformBundle\Money\Twig\MoneyExtension;
+use SolidWorx\Platform\PlatformBundle\Money\Twig\MoneyRuntime;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -214,6 +223,32 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         /** @var array{orm: array{mappings: array<string, array<string, mixed>>}} $doctrine */
         $doctrine = $container->getExtensionConfig('doctrine')[0];
         self::assertArrayHasKey('SolidWorxPlatformResetPassword', $doctrine['orm']['mappings']);
+    }
+
+    public function testTheMoneyEmbeddableIsAlwaysMapped(): void
+    {
+        $container = $this->prepend([], ['doctrine', 'framework']);
+
+        /** @var array{orm: array{mappings: array<string, array<string, mixed>>}} $doctrine */
+        $doctrine = $container->getExtensionConfig('doctrine')[0];
+        self::assertSame('SolidWorx\\Platform\\PlatformBundle\\Money', $doctrine['orm']['mappings']['SolidWorxPlatformMoney']['prefix']);
+    }
+
+    public function testTheMoneyIntegrationsAreRegisteredAndTagged(): void
+    {
+        $container = $this->load([]);
+
+        self::assertTrue($container->getDefinition(MoneyType::class)->isAutoconfigured());
+        self::assertTrue($container->getDefinition(MoneyNormalizer::class)->isAutoconfigured());
+        self::assertTrue($container->getDefinition(MoneyExtension::class)->isAutoconfigured());
+        self::assertTrue($container->hasDefinition(MoneyRuntime::class));
+        self::assertTrue($container->hasDefinition(MoneyFormatter::class));
+        self::assertTrue($container->hasDefinition(MoneyParser::class));
+
+        // Value objects are never services.
+        self::assertFalse($container->hasDefinition(Money::class));
+        self::assertFalse($container->hasDefinition(Currency::class));
+        self::assertFalse($container->hasDefinition(MoneyTransformer::class));
     }
 
     public function testWithResetPasswordDisabledTheEntityIsNotMapped(): void

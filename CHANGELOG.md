@@ -13,6 +13,12 @@
   `PreferenceProviderInterface` and read them through `UserPreferences`. See the User Profile docs.
 - Searchable dropdowns: `symfony/ux-autocomplete` is now a dependency, and every `ChoiceType`-based
   field uses it by default. Pass `'autocomplete' => false` to opt a field out. See the Form Types docs.
+- `Money`: one float-free way to store, enter, format and serialise money. `Money` wraps
+  `brick/money` with integer minor units and an ISO 4217 currency, rounds HALF_EVEN, and is a
+  Doctrine embeddable (`amount_minor BIGINT`, `currency CHAR(3)`). `MoneyType` parses an amount in
+  the user's locale straight into minor units, the `|money` Twig filter formats it, and
+  `MoneyNormalizer` serialises it as `{"amount_minor": 1050, "currency": "ZAR"}`. Needs `ext-intl`.
+  See the Money docs.
 - Encrypted Doctrine columns with per-tenant keys: `#[Encrypted]` columns on tenant-aware entities
   are encrypted with one data key per tenant and can only be read inside that tenant's context.
   Needs Symfony 8.2 and `symfony/doctrine-orm-key-management`. Configure it under `platform.kms`;
