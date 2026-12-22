@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\DependencyInjection\Com
 
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantEncryptionGuardPass;
 use SolidWorx\Platform\PlatformBundle\Kms\TenantEnvelopeEncrypter;
@@ -48,11 +49,10 @@ final class TenantEncryptionGuardPassTest extends TestCase
         new TenantEncryptionGuardPass()->process($container);
     }
 
+    #[DoesNotPerformAssertions]
     public function testTheTenantEncrypterOnTheStorePasses(): void
     {
         $container = $this->container(multiTenancy: true, encryptedTypes: 'key_management.stored_envelope_encrypter', tenantEncrypter: true);
-
-        $this->expectNotToPerformAssertions();
 
         new TenantEncryptionGuardPass()->process($container);
     }
@@ -71,22 +71,20 @@ final class TenantEncryptionGuardPassTest extends TestCase
         new TenantEncryptionGuardPass()->process($container);
     }
 
+    #[DoesNotPerformAssertions]
     public function testColumnsWithoutAKeyThroughTheTenantEncrypterPass(): void
     {
         $container = $this->container(multiTenancy: true, encryptedTypes: null, tenantEncrypter: true);
         $container->register('key_management.encrypted_column_listener')
             ->setArguments([[], new LazyProxyArgument(new Reference('key_management.stored_envelope_encrypter'))]);
 
-        $this->expectNotToPerformAssertions();
-
         new TenantEncryptionGuardPass()->process($container);
     }
 
+    #[DoesNotPerformAssertions]
     public function testNothingIsCheckedWithoutMultiTenancy(): void
     {
         $container = $this->container(multiTenancy: false, encryptedTypes: 'key_management.stored_envelope_encrypter', tenantEncrypter: false);
-
-        $this->expectNotToPerformAssertions();
 
         new TenantEncryptionGuardPass()->process($container);
     }
@@ -94,13 +92,12 @@ final class TenantEncryptionGuardPassTest extends TestCase
     /**
      * Without key management, or with it but no encrypted column, the types service does not exist.
      */
+    #[DoesNotPerformAssertions]
     public function testNothingIsCheckedWithoutEncryptedColumns(): void
     {
         $container = $this->container(multiTenancy: true, encryptedTypes: null, tenantEncrypter: false);
         // The listener exists with the bridge, but gets no encrypter while no column omits its key.
         $container->register('key_management.encrypted_column_listener')->setArguments([[]]);
-
-        $this->expectNotToPerformAssertions();
 
         new TenantEncryptionGuardPass()->process($container);
     }

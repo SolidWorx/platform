@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Kms;
 
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -140,17 +141,15 @@ final class LocalKeyManagerTest extends TestCase
         $this->manager('prod', dsn: 'sodium://default?keys[platform]=abc')->check();
     }
 
+    #[DoesNotPerformAssertions]
     public function testProdWithLocalKeyAllowedPasses(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->manager('prod', allowLocalKeyInProd: true)->check();
     }
 
+    #[DoesNotPerformAssertions]
     public function testProdWithRemoteDsnPasses(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->manager('prod', dsn: 'aws-kms://default?region=eu-west-1')->check();
     }
 
