@@ -85,7 +85,7 @@ final class AddonsControllerTest extends TestCase
 {
     private const int T = 1_800_000_000;
 
-    private const string KEY = 'SI-7Q2M-ABCD-EFGH-SECRET';
+    private const string KEY = 'SI-7Q2M-ABCD-EFGH-SECRET'; // gitleaks:allow
 
     private const string PREFIX = 'SI-7Q2M-';
 
