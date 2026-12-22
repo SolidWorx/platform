@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle\Form\Type\Profile;
 
 use Override;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
@@ -23,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * The form behind "Edit profile", covering the fields every platform user has.
@@ -72,7 +74,7 @@ final class ProfileType extends AbstractType
     {
         $builder
             ->add('firstName', TextType::class, [
-                'label' => 'First name',
+                'label' => new TranslatableMessage('field.first_name', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'required' => true,
                 'attr' => [
                     'autofocus' => true,
@@ -80,22 +82,22 @@ final class ProfileType extends AbstractType
                 ],
             ])
             ->add('lastName', TextType::class, [
-                'label' => 'Last name',
+                'label' => new TranslatableMessage('field.last_name', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'required' => true,
                 'attr' => [
                     'autocomplete' => 'family-name',
                 ],
             ])
             ->add('email', EmailType::class, [
-                'label' => 'Email address',
+                'label' => new TranslatableMessage('field.email_address', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'required' => true,
-                'help' => 'This is also the address you sign in with.',
+                'help' => new TranslatableMessage('profile.email_help', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'attr' => [
                     'autocomplete' => 'email',
                 ],
             ])
             ->add('mobile', TelType::class, [
-                'label' => 'Mobile number',
+                'label' => new TranslatableMessage('field.mobile_number', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'required' => false,
                 'attr' => [
                     'autocomplete' => 'tel',
@@ -114,7 +116,7 @@ final class ProfileType extends AbstractType
             'constraints' => [
                 new UniqueEntity(
                     fields: ['email'],
-                    message: 'An account with this email address already exists.',
+                    message: 'solidworx_platform.email.taken',
                     entityClass: $this->userClass,
                     errorPath: 'email',
                 ),

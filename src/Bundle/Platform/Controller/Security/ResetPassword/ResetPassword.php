@@ -21,6 +21,7 @@ use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -73,7 +74,7 @@ final class ResetPassword extends BaseController
         $token = $session->get(self::SESSION_TOKEN);
 
         if (! is_string($token)) {
-            return $this->restart('The password reset link is invalid. Please request a new one.');
+            return $this->restart($this->translator->trans('reset_password.flash.invalid_link', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
         try {
@@ -108,7 +109,7 @@ final class ResetPassword extends BaseController
             $session->remove(RequestResetPassword::SESSION_TOKEN);
 
             return new RedirectResponse($this->generateUrl('_login_' . $this->firewall))
-                ->withFlash(Flash::Success, 'Your password has been reset. You can now sign in with your new password.');
+                ->withFlash(Flash::Success, $this->translator->trans('reset_password.flash.success', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
         return $this->render(

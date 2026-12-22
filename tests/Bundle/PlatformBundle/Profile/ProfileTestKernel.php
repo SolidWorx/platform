@@ -42,6 +42,7 @@ use SolidWorx\Platform\PlatformBundle\Twig\Extension\MenuExtension;
 use SolidWorx\Platform\PlatformBundle\Twig\Extension\ProfileExtension;
 use SolidWorx\Platform\PlatformBundle\Twig\Runtime\MenuRuntime;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use SolidWorx\Platform\UiBundle\Layout\LayoutResolver;
 use SolidWorx\Platform\UiBundle\Twig\Runtime\LayoutRuntime;
 use SolidWorx\Platform\UiBundle\Twig\UiExtension;
@@ -131,6 +132,9 @@ final class ProfileTestKernel extends Kernel
             'test' => true,
             'http_method_override' => false,
             'handle_all_throwables' => true,
+            'translator' => [
+                'paths' => PlatformTranslator::directories(),
+            ],
             'router' => [
                 'utf8' => true,
             ],
@@ -292,10 +296,10 @@ final class ProfileTestKernel extends Kernel
             ->tag('form.type');
 
         $services->set(PasswordPolicy::class)
-            ->args([12, PasswordStrengthLevel::Medium, true]);
+            ->args([12, PasswordStrengthLevel::Medium, true, service('translator')]);
 
         $services->set(ChangePasswordType::class)
-            ->args([service(PasswordPolicy::class)])
+            ->args([service(PasswordPolicy::class), service('translator')])
             ->tag('form.type');
 
         $services->set(ResetPasswordRequestType::class)

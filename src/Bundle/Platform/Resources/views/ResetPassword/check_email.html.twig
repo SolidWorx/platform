@@ -17,11 +17,11 @@
 
 {## The text in the card. ##}
 {% block check_email_message %}
-    <p>{{ "If an account exists for the email address you entered, we've sent it a link to choose a new password."|trans }}</p>
+    <p>{{ 'reset_password.check_email.message'|trans({}, 'SolidWorxPlatform') }}</p>
 
-    <p>{{ 'The link expires in %expires%.'|trans({'%expires%': reset_token.expirationMessageKey|trans(reset_token.expirationMessageData, 'ResetPasswordBundle')}) }}</p>
+    <p>{{ 'reset_password.check_email.expires'|trans({'%expires%': reset_token.expirationMessageKey|trans(reset_token.expirationMessageData, 'ResetPasswordBundle')}, 'SolidWorxPlatform') }}</p>
 
-    <p class="text-secondary mb-0">{{ "Didn't get it? Check your spam folder, or ask for a new link."|trans }}</p>
+    <p class="text-secondary mb-0">{{ 'reset_password.check_email.not_received'|trans({}, 'SolidWorxPlatform') }}</p>
 {% endblock %}
 
 {## The buttons under the text. ##}
@@ -29,14 +29,14 @@
     <div class="form-footer">
         <a href="{{ path(login_route) }}" class="btn btn-primary w-100">
             {{ ux_icon('tabler:login', {class: 'icon'}) }}
-            {{ 'Back to sign in'|trans }}
+            {{ 'auth.back_to_sign_in'|trans({}, 'SolidWorxPlatform') }}
         </a>
     </div>
 {% endblock %}
 
 {## The line under the card. ##}
 {% block check_email_aside %}
-    <a href="{{ path('_solidworx_platform_reset_password_request') }}">{{ 'Ask for a new link'|trans }}</a>
+    <a href="{{ path('_solidworx_platform_reset_password_request') }}">{{ 'reset_password.check_email.ask_again'|trans({}, 'SolidWorxPlatform') }}</a>
 {% endblock %}
 
 {% block content %}
@@ -46,7 +46,7 @@
     {% set actions = block('check_email_actions') %}
     {% set aside = block('check_email_aside') %}
 
-    <twig:Ui:AuthCard title="{{ 'Check your email'|trans }}">
+    <twig:Ui:AuthCard title="{{ 'reset_password.check_email.title'|trans({}, 'SolidWorxPlatform') }}">
         {{ message|raw }}
         {{ actions|raw }}
 

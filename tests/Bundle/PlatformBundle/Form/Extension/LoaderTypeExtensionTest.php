@@ -17,6 +17,7 @@ use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use SolidWorx\Platform\PlatformBundle\Form\Extension\LoaderTypeExtension;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormTypeExtensionInterface;
 use Symfony\Component\Form\Test\TypeTestCase;
@@ -36,6 +37,7 @@ final class LoaderTypeExtensionTest extends TypeTestCase
         self::assertIsArray($view->vars['attr']);
         self::assertSame(self::CONTROLLER, $view->vars['attr']['data-controller']);
         self::assertSame('submit->' . self::CONTROLLER . '#onSubmit', $view->vars['attr']['data-action']);
+        self::assertSame('Loading...', $view->vars['attr']['data-' . self::CONTROLLER . '-text-value']);
     }
 
     /**
@@ -109,6 +111,6 @@ final class LoaderTypeExtensionTest extends TypeTestCase
     #[Override]
     protected function getTypeExtensions(): array
     {
-        return [new LoaderTypeExtension('_token')];
+        return [new LoaderTypeExtension('_token', PlatformTranslator::create())];
     }
 }

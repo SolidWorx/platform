@@ -11,7 +11,7 @@
 
 {% extends profile_layout %}
 
-{% block page_title %}{{ 'Two-factor authentication'|trans }}{% endblock %}
+{% block page_title %}{{ 'two_factor.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
 
 {% block profile_content %}
     <twig:Platform:Security:TwoFactor />

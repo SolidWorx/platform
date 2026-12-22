@@ -25,6 +25,7 @@ use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordRequestTyp
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeResetPasswordHelper;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Stringable;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,7 +39,6 @@ use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Translation\IdentityTranslator;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 use Throwable;
 
@@ -328,7 +328,7 @@ final class RequestResetPasswordTest extends ResetPasswordTestCase
                 $this->helper,
                 $entityManager,
                 $mailer,
-                new IdentityTranslator(),
+                PlatformTranslator::create(),
                 $logger,
                 $linkContext,
                 $this->service('router', RouterInterface::class),
@@ -336,6 +336,7 @@ final class RequestResetPasswordTest extends ResetPasswordTestCase
                 'Reset your password',
             ),
             $linkContext,
+            PlatformTranslator::create(),
             '@SolidWorxPlatform/ResetPassword/request.html.twig',
             'main',
             limiter: $limiter,

@@ -17,11 +17,13 @@ use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Refuses authentication on a tenant's custom domain when the user is not a member of that tenant.
@@ -42,6 +44,7 @@ final readonly class TenantDomainLoginListener
         private RequestStack $requestStack,
         private TenantRepository $tenantRepository,
         private UserTenantRepository $userTenantRepository,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -69,6 +72,6 @@ final readonly class TenantDomainLoginListener
             return;
         }
 
-        throw new CustomUserMessageAuthenticationException('You do not have access to this workspace.');
+        throw new CustomUserMessageAuthenticationException($this->translator->trans('auth.no_workspace_access', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
     }
 }

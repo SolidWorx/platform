@@ -14,10 +14,12 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Form\Type\Security;
 
 use Override;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -34,14 +36,14 @@ final class ResetPasswordRequestType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add(self::EMAIL, EmailType::class, [
-            'label' => 'Email address',
+            'label' => new TranslatableMessage('field.email_address', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
             'attr' => [
                 'autofocus' => true,
                 'autocomplete' => 'email',
-                'placeholder' => 'your@email.com',
+                'placeholder' => new TranslatableMessage('field.email_placeholder', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
             ],
             'constraints' => [
-                new NotBlank(message: 'Please enter your email address.'),
+                new NotBlank(message: 'solidworx_platform.email.required'),
                 new Email(),
             ],
         ]);

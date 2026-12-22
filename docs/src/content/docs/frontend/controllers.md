@@ -114,6 +114,12 @@ Overlays a Bootstrap spinner on a container element while an async operation is 
 |--------|---------|-------------|
 | `overlay` | `div` | The overlay element. Created automatically if absent. |
 
+### Values
+
+| Value | Type | Default | Description |
+|-------|------|---------|-------------|
+| `text` | `String` | `'Loading...'` | Spinner text for screen readers. Forms pass the translated text. |
+
 ### Methods
 
 | Method | Description |
@@ -155,6 +161,12 @@ Powers the extended [`CountryType`](../form-types/country.md). Mounts [tom-selec
 
 > This controller is wired automatically onto every `CountryType` field — you do not need to add it to your markup manually.
 
+### Values
+
+| Value | Type | Default | Description |
+|-------|------|---------|-------------|
+| `no-results` | `String` | `'No results found'` | Shown when no country matches. The form field passes the translated text. |
+
 ---
 
 ## text-editor
@@ -172,6 +184,7 @@ Powers the [`TextEditorType`](../form-types/text-editor.md) form field. Mounts a
 | `output-format` | `String` | `'html'` | `'html'` stores sanitized HTML; `'json'` stores a Tiptap JSON document. |
 | `placeholder` | `String` | `''` | Placeholder text shown when the editor is empty. |
 | `height` | `String` | `''` | Minimum editor height as a CSS value, e.g. `'20rem'`. |
+| `link-prompt` | `String` | `'Enter a URL (leave empty to remove the link)'` | Question asked when adding a link. The form field passes the translated text. |
 
 ### Targets
 

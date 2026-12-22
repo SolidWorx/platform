@@ -15,11 +15,13 @@ namespace SolidWorx\Platform\PlatformBundle\Form\Type\Security;
 
 use InvalidArgumentException;
 use Override;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use function is_string;
@@ -41,8 +43,8 @@ final class LoginType extends AbstractType
 
         $builder
             ->add($usernameParameter, EmailType::class, [
-                'label' => 'Email address',
-                'placeholder' => 'your@email.com',
+                'label' => new TranslatableMessage('field.email_address', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
+                'placeholder' => new TranslatableMessage('field.email_placeholder', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'required' => true,
                 'attr' => [
                     'autofocus' => true,
@@ -57,7 +59,7 @@ final class LoginType extends AbstractType
             ]);
 
         $builder->add($passwordParameter, PasswordType::class, [
-            'label' => 'Password',
+            'label' => new TranslatableMessage('field.password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
             'required' => true,
             'attr' => [
                 'autocomplete' => 'current-password',

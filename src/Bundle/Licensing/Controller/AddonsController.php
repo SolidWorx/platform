@@ -36,6 +36,7 @@ use SolidWorx\Platform\LicensingBundle\SubjectResolver;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\HttpFoundation\RedirectResponse as ExternalRedirect;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -151,7 +152,7 @@ final class AddonsController extends BaseController
     public function buy(Request $request, string $entitlement): Response
     {
         if (! $this->validCsrf($request)) {
-            return $this->back(Flash::Error, 'flash.csrf');
+            return $this->back(Flash::Error, 'flash.session_expired');
         }
 
         $product = $this->products->get($entitlement) ?? throw $this->createNotFoundException();
@@ -166,12 +167,12 @@ final class AddonsController extends BaseController
 
             // The page named another subject (switched in another tab since): the key would bind to the wrong one.
             if ($request->getPayload()->has('subject') && $request->getPayload()->getString('subject') !== $subject) {
-                return $this->back(Flash::Warning, 'flash.subject_changed', $returnTo);
+                return $this->back(Flash::Warning, 'licensing.flash.subject_changed', $returnTo);
             }
         }
 
         if (! $this->refresher->hasRoomForKey()) {
-            return $this->back(Flash::Error, 'flash.too_many_keys', $returnTo);
+            return $this->back(Flash::Error, 'licensing.flash.too_many_keys', $returnTo);
         }
 
         // Which of the entitlement's products (e.g. monthly or yearly). The service rejects one it doesn't sell.
@@ -223,12 +224,12 @@ final class AddonsController extends BaseController
         }
 
         if ($response instanceof LicenseResponse) {
-            return $this->back(Flash::Success, 'flash.activated', $pending->returnTo);
+            return $this->back(Flash::Success, 'licensing.flash.activated', $pending->returnTo);
         }
 
         // claim() dropped it: the service does not know this purchase.
         if (! $this->findPending($sessionId) instanceof PendingPurchase) {
-            return $this->back(Flash::Error, 'flash.purchase_not_found', $pending->returnTo);
+            return $this->back(Flash::Error, 'licensing.flash.purchase_not_found', $pending->returnTo);
         }
 
         return $this->render('@SolidWorxPlatformLicensing/addons/activating.html.twig', [
@@ -243,7 +244,7 @@ final class AddonsController extends BaseController
     public function manage(Request $request): Response
     {
         if (! $this->validCsrf($request)) {
-            return $this->back(Flash::Error, 'flash.csrf');
+            return $this->back(Flash::Error, 'flash.session_expired');
         }
 
         $active = $this->portalKey($this->entitlements->status()['response']->keys ?? []);
@@ -253,7 +254,7 @@ final class AddonsController extends BaseController
             : null;
 
         if ($key === null) {
-            return $this->back(Flash::Error, 'flash.no_active_key');
+            return $this->back(Flash::Error, 'licensing.flash.no_active_key');
         }
 
         try {
@@ -267,38 +268,38 @@ final class AddonsController extends BaseController
     public function remove(Request $request, string $keyPrefix): RedirectResponse
     {
         if (! $this->validCsrf($request)) {
-            return $this->back(Flash::Error, 'flash.csrf');
+            return $this->back(Flash::Error, 'flash.session_expired');
         }
 
         try {
             $this->refresher->removeKey($keyPrefix);
         } catch (NotFound) {
-            return $this->back(Flash::Error, 'flash.key_not_found');
+            return $this->back(Flash::Error, 'licensing.flash.key_not_found');
         } catch (LicensingException $licensingException) {
             return $this->failed($licensingException);
         } catch (Throwable $throwable) {
             return $this->storeFailed($throwable);
         }
 
-        return $this->back(Flash::Success, 'flash.removed');
+        return $this->back(Flash::Success, 'licensing.flash.removed');
     }
 
     #[Route(path: '/add-ons/restore', name: 'solidworx_licensing_restore', methods: ['POST'])]
     public function restore(Request $request): RedirectResponse
     {
         if (! $this->validCsrf($request)) {
-            return $this->back(Flash::Error, 'flash.csrf');
+            return $this->back(Flash::Error, 'flash.session_expired');
         }
 
         $key = trim($request->getPayload()->getString('license_key'));
         if (strlen($key) < self::MIN_KEY_LENGTH || strlen($key) > self::MAX_KEY_LENGTH) {
-            return $this->back(Flash::Error, 'flash.key_invalid');
+            return $this->back(Flash::Error, 'licensing.flash.key_invalid');
         }
 
         try {
             $response = $this->refresher->addKey($key);
         } catch (InvalidRequest) {
-            return $this->back(Flash::Error, 'flash.key_invalid');
+            return $this->back(Flash::Error, 'licensing.flash.key_invalid');
         } catch (LicensingException $licensingException) {
             return $this->failed($licensingException);
         } catch (Throwable $throwable) {
@@ -308,11 +309,11 @@ final class AddonsController extends BaseController
         $status = array_find($response->keys, static fn (KeyStatus $k): bool => $k->keyPrefix !== '' && str_starts_with($key, $k->keyPrefix))?->status;
 
         return match ($status) {
-            'inactive' => $this->back(Flash::Warning, 'flash.restore.inactive'),
-            'activation_limit' => $this->back(Flash::Warning, 'flash.restore.activation_limit'),
-            'active' => $this->back(Flash::Success, 'flash.restore.active'),
+            'inactive' => $this->back(Flash::Warning, 'licensing.flash.restore.inactive'),
+            'activation_limit' => $this->back(Flash::Warning, 'licensing.flash.restore.activation_limit'),
+            'active' => $this->back(Flash::Success, 'licensing.flash.restore.active'),
             // No entry matched the key's prefix: it was accepted, but its state is not known.
-            default => $this->back(Flash::Warning, 'flash.restore.unconfirmed'),
+            default => $this->back(Flash::Warning, 'licensing.flash.restore.unconfirmed'),
         };
     }
 
@@ -365,19 +366,19 @@ final class AddonsController extends BaseController
         $price = $this->money($offer->price, $offer->currency);
 
         if ($offer->interval !== null) {
-            $price = $this->translator->trans($offer->intervalCount === 1 ? 'addons.price.every.' . $offer->interval : 'addons.price.every_n.' . $offer->interval, [
+            $price = $this->translator->trans($offer->intervalCount === 1 ? 'licensing.addons.price.every.' . $offer->interval : 'licensing.addons.price.every_n.' . $offer->interval, [
                 '%price%' => $price,
                 '%count%' => $offer->intervalCount,
-            ], 'licensing');
+            ], SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
         }
 
         return [
             'product' => $offer->product,
             'name' => $offer->name,
             // "From": tax and local-currency pricing can change the total at checkout (SPEC.md).
-            'price' => $this->translator->trans('addons.price.from', [
+            'price' => $this->translator->trans('licensing.addons.price.from', [
                 '%price%' => $price,
-            ], 'licensing'),
+            ], SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
             'regular_price' => $offer->regularPrice === null ? null : $this->money($offer->regularPrice, $offer->currency),
         ];
     }
@@ -412,7 +413,7 @@ final class AddonsController extends BaseController
 
     private function failed(LicensingException $e, ?string $target = null): RedirectResponse
     {
-        return $this->back(Flash::Error, $e instanceof ProviderError ? 'flash.unavailable' : 'flash.try_again', $target);
+        return $this->back(Flash::Error, $e instanceof ProviderError ? 'licensing.flash.unavailable' : 'licensing.flash.try_again', $target);
     }
 
     /**
@@ -425,7 +426,7 @@ final class AddonsController extends BaseController
             'class' => $e::class,
         ]);
 
-        return $this->back(Flash::Error, 'flash.try_again', $target);
+        return $this->back(Flash::Error, 'licensing.flash.try_again', $target);
     }
 
     /**
@@ -439,6 +440,6 @@ final class AddonsController extends BaseController
     private function back(Flash $type, string $message, ?string $target = null): RedirectResponse
     {
         return new RedirectResponse($target ?? $this->generateUrl(self::INDEX))
-            ->withFlash($type, $this->translator->trans($message, domain: 'licensing'));
+            ->withFlash($type, $this->translator->trans($message, domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
     }
 }

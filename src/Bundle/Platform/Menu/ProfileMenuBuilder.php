@@ -17,6 +17,7 @@ use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangePassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ShowProfile;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 
 /**
  * The platform's own entries in the two menus the profile section uses.
@@ -39,6 +40,7 @@ final class ProfileMenuBuilder
         $menu->addChild(
             'Profile',
             Options::create()
+                ->label('profile.title', SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
                 ->route(ShowProfile::ROUTE_NAME)
                 ->icon('user')
                 ->build(),
@@ -57,6 +59,7 @@ final class ProfileMenuBuilder
         $menu->addChild(
             'Profile',
             Options::create()
+                ->label('profile.title', SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
                 ->route(ShowProfile::ROUTE_NAME)
                 ->icon('user')
                 ->build(),
@@ -65,6 +68,7 @@ final class ProfileMenuBuilder
         $menu->addChild(
             'Change password',
             Options::create()
+                ->label('action.change_password', SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
                 ->route(ChangePassword::ROUTE_NAME)
                 ->icon('lock')
                 ->build(),

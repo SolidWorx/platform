@@ -17,6 +17,7 @@ use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use SolidWorx\Platform\PlatformBundle\Form\Extension\CountryTypeExtension;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\Form\Extension\Core\Type\CountryType;
 use Symfony\Component\Form\FormTypeExtensionInterface;
 use Symfony\Component\Form\Test\TypeTestCase;
@@ -36,6 +37,7 @@ final class CountryTypeExtensionTest extends TypeTestCase
 
         $this->assertIsArray($view->vars['attr']);
         $this->assertSame($stimulusAttributes->toArray()['data-controller'], $view->vars['attr']['data-controller']);
+        self::assertSame('No results found', $view->vars['attr']['data-solidworx--platform--country-select-no-results-value']);
     }
 
     public function testItSubmitsTheCountryCode(): void
@@ -93,6 +95,6 @@ final class CountryTypeExtensionTest extends TypeTestCase
     #[Override]
     protected function getTypeExtensions(): array
     {
-        return [new CountryTypeExtension()];
+        return [new CountryTypeExtension(PlatformTranslator::create())];
     }
 }

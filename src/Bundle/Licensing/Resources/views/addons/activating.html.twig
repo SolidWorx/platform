@@ -10,7 +10,7 @@
     next_url: 'string|null',
 } %}
 
-{% block page_title %}{{ 'addons.activating.title'|trans({}, 'licensing') }}{% endblock %}
+{% block page_title %}{{ 'licensing.addons.activating.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
 
 {% block content %}
     {% if next_url is not null %}
@@ -23,12 +23,12 @@
             {% if next_url is not null %}
                 <div class="d-flex align-items-center gap-3">
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    <p class="mb-0">{{ 'addons.activating.body'|trans({}, 'licensing') }}</p>
+                    <p class="mb-0">{{ 'licensing.addons.activating.body'|trans({}, 'SolidWorxPlatform') }}</p>
                 </div>
             {% else %}
-                <p>{{ 'addons.activating.gave_up'|trans({}, 'licensing') }}</p>
+                <p>{{ 'licensing.addons.activating.gave_up'|trans({}, 'SolidWorxPlatform') }}</p>
                 <a href="{{ path('solidworx_licensing_addons') }}" class="btn btn-primary">
-                    {{ 'addons.activating.back'|trans({}, 'licensing') }}
+                    {{ 'licensing.addons.activating.back'|trans({}, 'SolidWorxPlatform') }}
                 </a>
             {% endif %}
         </div>

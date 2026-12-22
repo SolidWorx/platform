@@ -22,6 +22,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmai
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -38,7 +39,6 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
-use Symfony\Component\Translation\IdentityTranslator;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 use function time;
@@ -183,7 +183,7 @@ final class ResendVerificationEmailTest extends TestCase
         $container->set('security.token_storage', $tokenStorage);
         $container->set('security.csrf.token_manager', $this->csrfTokenManager());
 
-        $controller = new ResendVerificationEmail($this->verifier());
+        $controller = new ResendVerificationEmail($this->verifier(), PlatformTranslator::create());
         $controller->setContainer($container);
 
         return $controller($this->request)->getTargetUrl();
@@ -229,7 +229,7 @@ final class ResendVerificationEmailTest extends TestCase
             }
         };
 
-        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), new IdentityTranslator(), 'email.html.twig', 'Confirm', $this->linkContext);
+        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), PlatformTranslator::create(), 'email.html.twig', 'Confirm', $this->linkContext);
     }
 
     public function record(RawMessage $message): void

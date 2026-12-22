@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Form\Extension;
 
 use Override;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function is_array;
 use function is_string;
 use function sprintf;
@@ -41,9 +43,9 @@ final class LoaderTypeExtension extends AbstractTypeExtension
 
     public function __construct(
         #[Autowire(param: 'form.type_extension.csrf.field_name')]
-        private readonly string $csrfFieldName
+        private readonly string $csrfFieldName,
+        private readonly TranslatorInterface $translator,
     ) {
-
     }
 
     /**
@@ -79,6 +81,7 @@ final class LoaderTypeExtension extends AbstractTypeExtension
         // A form is free to declare its own controllers and actions, so append rather than overwrite.
         $attr['data-controller'] = $this->append($attr['data-controller'] ?? null, $controller);
         $attr['data-action'] = $this->append($attr['data-action'] ?? null, sprintf('submit->%s#onSubmit', $controller));
+        $attr[sprintf('data-%s-text-value', $controller)] ??= $this->translator->trans('loading.text', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
 
         $view->vars['attr'] = $attr;
     }

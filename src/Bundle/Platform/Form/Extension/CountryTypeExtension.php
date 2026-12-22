@@ -14,11 +14,13 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Form\Extension;
 
 use Override;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\CountryType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function is_array;
 use function is_string;
 
@@ -35,6 +37,11 @@ final class CountryTypeExtension extends AbstractTypeExtension
      * Stimulus identifier of `@solidworx/platform/country-select`, as `stimulus_controller()` renders it.
      */
     private const string CONTROLLER = 'solidworx--platform--country-select';
+
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
 
     /**
      * @return list<class-string>
@@ -66,6 +73,8 @@ final class CountryTypeExtension extends AbstractTypeExtension
         $attr = is_array($view->vars['attr'] ?? null) ? $view->vars['attr'] : [];
         $existing = $attr['data-controller'] ?? null;
         $attr['data-controller'] = is_string($existing) && $existing !== '' ? $existing . ' ' . self::CONTROLLER : self::CONTROLLER;
+
+        $attr['data-' . self::CONTROLLER . '-no-results-value'] ??= $this->translator->trans('select.no_results', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
 
         $view->vars['attr'] = $attr;
     }

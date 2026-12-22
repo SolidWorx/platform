@@ -25,6 +25,7 @@ use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -40,7 +41,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Translation\IdentityTranslator;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 use function array_map;
@@ -122,6 +122,7 @@ final class EditProfileTest extends TestCase
 
         $controller = new EditProfile(
             self::createStub(EntityManagerInterface::class),
+            PlatformTranslator::create(),
             'edit.html.twig',
             FormType::class,
             $withVerifier ? $this->verifier() : null,
@@ -153,7 +154,7 @@ final class EditProfileTest extends TestCase
             }
         };
 
-        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), new IdentityTranslator(), 'email.html.twig', 'Confirm', new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack()));
+        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), PlatformTranslator::create(), 'email.html.twig', 'Confirm', new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack()));
     }
 
     public function record(RawMessage $message): void

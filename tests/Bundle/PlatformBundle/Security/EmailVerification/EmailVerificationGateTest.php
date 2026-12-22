@@ -17,10 +17,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGate;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Translation\IdentityTranslator;
 
 #[CoversClass(EmailVerificationGate::class)]
 final class EmailVerificationGateTest extends TestCase
@@ -65,6 +65,6 @@ final class EmailVerificationGateTest extends TestCase
         $security = self::createStub(Security::class);
         $security->method('getUser')->willReturn($user);
 
-        return new EmailVerificationGate($security, new IdentityTranslator(), $enabled);
+        return new EmailVerificationGate($security, PlatformTranslator::create(), $enabled);
     }
 }

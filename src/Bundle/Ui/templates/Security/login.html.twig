@@ -14,15 +14,15 @@
                 {{ ux_icon('tabler:alert-circle') }}
             </div>
             {{ error.messageKey|trans(error.messageData, 'security') }}
-            <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></a>
+            <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'action.close'|trans({}, 'SolidWorxPlatform') }}"></a>
         </div>
     {% endif %}
 
-    <twig:Ui:AuthCard title="{{ 'Login to your account'|trans }}" {{ ...stimulus_controller('@solidworx/platform/loading').toArray() }}>
+    <twig:Ui:AuthCard title="{{ 'login.title'|trans({}, 'SolidWorxPlatform') }}" {{ ...stimulus_controller('@solidworx/platform/loading', {text: 'loading.text'|trans({}, 'SolidWorxPlatform')}).toArray() }}>
         <form action="{{ options.check_path starts with '/' ? options.check_path : url(options.check_path) }}" method="post" {{ stimulus_action('@solidworx/platform/loading', 'onSubmit', 'submit') }} role="form">
             <div class="mb-3">
 
-                <label class="form-label">{{ 'Email address'|trans }}</label>
+                <label class="form-label">{{ 'field.email_address'|trans({}, 'SolidWorxPlatform') }}</label>
                 <div class="input-group input-group-flat">
                     <div class="input-group-text">
                         {{ ux_icon('tabler:mail', {width: 24, height: 24}) }}
@@ -30,7 +30,7 @@
                     <input
                             type="email"
                             class="form-control"
-                            placeholder="{{ 'your@email.com'|trans }}"
+                            placeholder="{{ 'field.email_placeholder'|trans({}, 'SolidWorxPlatform') }}"
                             autocomplete="username"
                             required
                             autofocus
@@ -41,14 +41,14 @@
             </div>
             <div class="mb-2">
                 <label class="form-label">
-                    {{ 'Password'|trans }}
+                    {{ 'field.password'|trans({}, 'SolidWorxPlatform') }}
                     <twig:Ui:ForgotPasswordLink />
                 </label>
                 <twig:Ui:PasswordField>
                     <input
                             type="password"
                             class="form-control"
-                            placeholder="{{ 'Your password'|trans }}"
+                            placeholder="{{ 'login.password_placeholder'|trans({}, 'SolidWorxPlatform') }}"
                             autocomplete="current-password"
                             required
                             name="{{ options.password_parameter }}"
@@ -60,7 +60,7 @@
                 <div class="mb-2">
                     <label class="form-check">
                         <input type="checkbox" class="form-check-input" name="{{ options.remember_me_parameter }}" />
-                        <span class="form-check-label">{{ 'Remember me on this device'|trans }}</span>
+                        <span class="form-check-label">{{ 'login.remember_me'|trans({}, 'SolidWorxPlatform') }}</span>
                     </label>
                 </div>
             {% endif %}
@@ -71,7 +71,7 @@
 
             <div class="form-footer">
                 <button type="submit" class="btn btn-primary w-100">
-                    {{ 'Sign in'|trans }}
+                    {{ 'action.sign_in'|trans({}, 'SolidWorxPlatform') }}
                 </button>
             </div>
         </form>

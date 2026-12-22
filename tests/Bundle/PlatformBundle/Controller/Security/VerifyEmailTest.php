@@ -22,6 +22,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -32,7 +33,6 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Translation\IdentityTranslator;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -107,13 +107,13 @@ final class VerifyEmailTest extends TestCase
             $this->helper(),
             self::createStub(MailerInterface::class),
             $entityManager,
-            new IdentityTranslator(),
+            PlatformTranslator::create(),
             'email.html.twig',
             'Confirm',
             new EmailLinkContext(self::createStub(RouterInterface::class), $requestStack, null, true),
         );
 
-        $controller = new VerifyEmail($verifier, $entityManager, $security, new IdentityTranslator(), 'main');
+        $controller = new VerifyEmail($verifier, $entityManager, $security, PlatformTranslator::create(), 'main');
         $controller->setContainer($container);
 
         $response = $controller($this->request);

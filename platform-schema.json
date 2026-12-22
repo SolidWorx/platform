@@ -37,7 +37,7 @@
                             "banner_template": "@SolidWorxPlatform/EmailVerification/banner.html.twig",
                             "email": {
                                 "template": "@SolidWorxPlatform/EmailVerification/email.html.twig",
-                                "subject": "Please confirm your email address"
+                                "subject": null
                             }
                         },
                         "reset_password": {
@@ -58,7 +58,7 @@
                             },
                             "email": {
                                 "template": "@SolidWorxPlatform/ResetPassword/email.html.twig",
-                                "subject": "Reset your password"
+                                "subject": null
                             }
                         }
                     },
@@ -128,7 +128,7 @@
                                 "banner_template": "@SolidWorxPlatform/EmailVerification/banner.html.twig",
                                 "email": {
                                     "template": "@SolidWorxPlatform/EmailVerification/email.html.twig",
-                                    "subject": "Please confirm your email address"
+                                    "subject": null
                                 }
                             },
                             "type": "object",
@@ -164,7 +164,7 @@
                                 "email": {
                                     "default": {
                                         "template": "@SolidWorxPlatform/EmailVerification/email.html.twig",
-                                        "subject": "Please confirm your email address"
+                                        "subject": null
                                     },
                                     "type": "object",
                                     "properties": {
@@ -174,9 +174,12 @@
                                             "type": "string"
                                         },
                                         "subject": {
-                                            "description": "The subject of the verification email (translated).",
-                                            "default": "Please confirm your email address",
-                                            "type": "string"
+                                            "description": "The subject of the verification email, translated in the \"messages\" domain. The platform's own subject is used when it is not set.",
+                                            "default": null,
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         }
                                     },
                                     "additionalProperties": false
@@ -203,7 +206,7 @@
                                 },
                                 "email": {
                                     "template": "@SolidWorxPlatform/ResetPassword/email.html.twig",
-                                    "subject": "Reset your password"
+                                    "subject": null
                                 }
                             },
                             "type": "object",
@@ -313,7 +316,7 @@
                                 "email": {
                                     "default": {
                                         "template": "@SolidWorxPlatform/ResetPassword/email.html.twig",
-                                        "subject": "Reset your password"
+                                        "subject": null
                                     },
                                     "type": "object",
                                     "properties": {
@@ -323,9 +326,12 @@
                                             "type": "string"
                                         },
                                         "subject": {
-                                            "description": "The subject of the reset email (translated).",
-                                            "default": "Reset your password",
-                                            "type": "string"
+                                            "description": "The subject of the reset email, translated in the \"messages\" domain. The platform's own subject is used when it is not set.",
+                                            "default": null,
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         }
                                     },
                                     "additionalProperties": false

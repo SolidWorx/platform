@@ -61,6 +61,7 @@ export default defineConfig({
                         'frontend/layouts',
                         'frontend/controllers',
                         'frontend/customization',
+                        'frontend/translations',
                         {
                             label: 'UI components',
                             items: [

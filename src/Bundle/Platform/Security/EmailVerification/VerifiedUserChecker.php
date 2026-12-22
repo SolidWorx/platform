@@ -16,10 +16,12 @@ namespace SolidWorx\Platform\PlatformBundle\Security\EmailVerification;
 use Override;
 use SensitiveParameter;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface as PlatformUserInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Refuses authentication to users whose email address is not verified.
@@ -34,6 +36,7 @@ final readonly class VerifiedUserChecker implements UserCheckerInterface
 {
     public function __construct(
         private EmailVerificationGateInterface $gate,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -46,7 +49,7 @@ final readonly class VerifiedUserChecker implements UserCheckerInterface
     public function checkPostAuth(UserInterface $user, #[SensitiveParameter] ?TokenInterface $token = null): void
     {
         if ($user instanceof PlatformUserInterface && $this->gate->isGated($user)) {
-            throw new CustomUserMessageAccountStatusException('Please verify your email address before continuing.');
+            throw new CustomUserMessageAccountStatusException($this->translator->trans('auth.email_not_verified', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
     }
 }

@@ -23,7 +23,7 @@
 
 {## The line under the card. ##}
 {% block reset_aside %}
-    <a href="{{ path(login_route) }}">{{ 'Back to sign in'|trans }}</a>
+    <a href="{{ path(login_route) }}">{{ 'auth.back_to_sign_in'|trans({}, 'SolidWorxPlatform') }}</a>
 {% endblock %}
 
 {% block content %}
@@ -31,7 +31,7 @@
        `block()` inside one looks the block up in the component, not in this page. #}
     {% set aside = block('reset_aside') %}
 
-    <twig:Ui:AuthCard title="{{ 'Choose a new password'|trans }}">
+    <twig:Ui:AuthCard title="{{ 'password.choose_new'|trans({}, 'SolidWorxPlatform') }}">
         {{ form_start(form) }}
             {{ form_errors(form) }}
 
@@ -43,7 +43,7 @@
             <div class="form-footer">
                 <button type="submit" class="btn btn-primary w-100">
                     {{ ux_icon('tabler:lock', {class: 'icon'}) }}
-                    {{ 'Reset password'|trans }}
+                    {{ 'reset_password.reset.submit'|trans({}, 'SolidWorxPlatform') }}
                 </button>
             </div>
         {{ form_end(form) }}

@@ -17,12 +17,12 @@
 {% form_theme form '@SolidWorxPlatform/Form/theme.html.twig' %}
 
 {## The sentence under the title. ##}
-{% block reset_request_description %}{{ "Enter the email address of your account and we'll send you a link to choose a new password."|trans }}{% endblock %}
+{% block reset_request_description %}{{ 'reset_password.request.description'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
 
 {## The line under the card. ##}
 {% block reset_request_aside %}
-    {{ 'Remembered it?'|trans }}
-    <a href="{{ path(login_route) }}">{{ 'Back to sign in'|trans }}</a>
+    {{ 'reset_password.request.remembered'|trans({}, 'SolidWorxPlatform') }}
+    <a href="{{ path(login_route) }}">{{ 'auth.back_to_sign_in'|trans({}, 'SolidWorxPlatform') }}</a>
 {% endblock %}
 
 {% block content %}
@@ -31,7 +31,7 @@
     {% set description = block('reset_request_description') %}
     {% set aside = block('reset_request_aside') %}
 
-    <twig:Ui:AuthCard title="{{ 'Forgot your password?'|trans }}" description="{{ description|trim }}">
+    <twig:Ui:AuthCard title="{{ 'reset_password.request.title'|trans({}, 'SolidWorxPlatform') }}" description="{{ description|trim }}">
         {{ form_start(form) }}
             {{ form_errors(form) }}
 
@@ -40,7 +40,7 @@
             <div class="form-footer">
                 <button type="submit" class="btn btn-primary w-100">
                     {{ ux_icon('tabler:mail', {class: 'icon'}) }}
-                    {{ 'Send me a reset link'|trans }}
+                    {{ 'reset_password.request.submit'|trans({}, 'SolidWorxPlatform') }}
                 </button>
             </div>
         {{ form_end(form) }}

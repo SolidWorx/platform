@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle\Form\Type\Profile;
 
 use Override;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -24,7 +25,9 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The change-password form: prove you know the current password, then pick a new one twice.
@@ -55,6 +58,7 @@ final class ChangePasswordType extends AbstractType
 
     public function __construct(
         private readonly PasswordPolicyInterface $passwordPolicy,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -63,7 +67,7 @@ final class ChangePasswordType extends AbstractType
     {
         $builder
             ->add(self::CURRENT_PASSWORD, PasswordType::class, [
-                'label' => 'Current password',
+                'label' => new TranslatableMessage('field.current_password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'required' => true,
                 'attr' => [
                     'autofocus' => true,
@@ -71,21 +75,21 @@ final class ChangePasswordType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank(),
-                    new UserPassword(message: 'The current password you entered is not correct.'),
+                    new UserPassword(message: 'solidworx_platform.password.current_invalid'),
                 ],
             ])
             ->add(self::NEW_PASSWORD, RepeatedType::class, [
                 'type' => PasswordType::class,
                 'required' => true,
-                'invalid_message' => 'The two passwords do not match.',
+                'invalid_message' => 'solidworx_platform.password.mismatch',
                 'first_options' => [
-                    'label' => 'New password',
+                    'label' => new TranslatableMessage('field.new_password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                     'attr' => [
                         'autocomplete' => 'new-password',
                     ],
                 ],
                 'second_options' => [
-                    'label' => 'Repeat new password',
+                    'label' => new TranslatableMessage('field.repeat_new_password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                     'attr' => [
                         'autocomplete' => 'new-password',
                     ],
@@ -124,7 +128,7 @@ final class ChangePasswordType extends AbstractType
 
         if ($current !== null && $current === $new) {
             $form->get(self::NEW_PASSWORD)->addError(
-                new FormError('Your new password has to be different from your current one.')
+                new FormError($this->translator->trans('password.unchanged', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN))
             );
         }
     }

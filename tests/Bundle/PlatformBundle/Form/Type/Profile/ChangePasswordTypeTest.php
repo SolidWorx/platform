@@ -21,6 +21,7 @@ use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicy;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\Form\ConstraintsOptionExtension;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
@@ -164,7 +165,7 @@ final class ChangePasswordTypeTest extends TypeTestCase
     {
         return [
             new PreloadedExtension(
-                [new ChangePasswordType(new PasswordPolicy(12, PasswordStrengthLevel::Medium, true))],
+                [new ChangePasswordType(new PasswordPolicy(12, PasswordStrengthLevel::Medium, true, PlatformTranslator::create()), PlatformTranslator::create())],
                 [
                     FormType::class => [new ConstraintsOptionExtension()],
                 ],

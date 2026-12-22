@@ -19,6 +19,7 @@ use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Edits the signed-in user's own details.
@@ -58,6 +60,7 @@ final class EditProfile extends BaseController
      */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.profile.templates.edit')]
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.profile.form_type')]
@@ -89,16 +92,16 @@ final class EditProfile extends BaseController
             $response = new RedirectResponse($this->generateUrl(ShowProfile::ROUTE_NAME));
 
             if (! $emailChanged) {
-                return $response->withFlash(Flash::Success, 'Your profile has been updated.');
+                return $response->withFlash(Flash::Success, $this->translator->trans('profile.flash.updated', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
             }
 
             try {
                 $this->emailVerifier->sendEmailConfirmation($user);
             } catch (TransportExceptionInterface) {
-                return $response->withFlash(Flash::Warning, 'Your profile has been updated, but the verification email could not be sent. Please request a new one.');
+                return $response->withFlash(Flash::Warning, $this->translator->trans('profile.flash.updated_verification_failed', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
             }
 
-            return $response->withFlash(Flash::Info, 'Your profile has been updated. We sent a verification link to your new email address.');
+            return $response->withFlash(Flash::Info, $this->translator->trans('profile.flash.updated_verification_sent', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
         return $this->render(

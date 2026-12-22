@@ -97,30 +97,31 @@
 {% block text_editor_widget -%}
     {%- set editor_controller = '@solidworx/platform/text-editor' -%}
     {%- set toolbar_buttons = {
-        bold: { icon: 'tabler:bold', label: 'Bold' },
-        italic: { icon: 'tabler:italic', label: 'Italic' },
-        strike: { icon: 'tabler:strikethrough', label: 'Strikethrough' },
-        heading1: { icon: 'tabler:h-1', label: 'Heading 1' },
-        heading2: { icon: 'tabler:h-2', label: 'Heading 2' },
-        heading3: { icon: 'tabler:h-3', label: 'Heading 3' },
-        bulletList: { icon: 'tabler:list', label: 'Bullet list' },
-        orderedList: { icon: 'tabler:list-numbers', label: 'Numbered list' },
-        blockquote: { icon: 'tabler:blockquote', label: 'Quote' },
-        code: { icon: 'tabler:code', label: 'Inline code' },
-        codeBlock: { icon: 'tabler:source-code', label: 'Code block' },
-        horizontalRule: { icon: 'tabler:separator-horizontal', label: 'Divider' },
-        link: { icon: 'tabler:link', label: 'Link' },
-        undo: { icon: 'tabler:arrow-back-up', label: 'Undo' },
-        redo: { icon: 'tabler:arrow-forward-up', label: 'Redo' },
+        bold: { icon: 'tabler:bold', label: 'text_editor.bold' },
+        italic: { icon: 'tabler:italic', label: 'text_editor.italic' },
+        strike: { icon: 'tabler:strikethrough', label: 'text_editor.strike' },
+        heading1: { icon: 'tabler:h-1', label: 'text_editor.heading1' },
+        heading2: { icon: 'tabler:h-2', label: 'text_editor.heading2' },
+        heading3: { icon: 'tabler:h-3', label: 'text_editor.heading3' },
+        bulletList: { icon: 'tabler:list', label: 'text_editor.bullet_list' },
+        orderedList: { icon: 'tabler:list-numbers', label: 'text_editor.ordered_list' },
+        blockquote: { icon: 'tabler:blockquote', label: 'text_editor.blockquote' },
+        code: { icon: 'tabler:code', label: 'text_editor.code' },
+        codeBlock: { icon: 'tabler:source-code', label: 'text_editor.code_block' },
+        horizontalRule: { icon: 'tabler:separator-horizontal', label: 'text_editor.horizontal_rule' },
+        link: { icon: 'tabler:link', label: 'text_editor.link' },
+        undo: { icon: 'tabler:arrow-back-up', label: 'text_editor.undo' },
+        redo: { icon: 'tabler:arrow-forward-up', label: 'text_editor.redo' },
     } -%}
     <div class="swp-text-editor"
         {{ stimulus_controller(editor_controller, {
             outputFormat: output_format,
             placeholder: editor_placeholder,
             height: editor_height,
+            linkPrompt: 'text_editor.link_prompt'|trans({}, 'SolidWorxPlatform'),
         }) }}
     >
-        <div class="swp-text-editor__toolbar btn-toolbar" role="toolbar" aria-label="{{ 'Formatting'|trans }}"
+        <div class="swp-text-editor__toolbar btn-toolbar" role="toolbar" aria-label="{{ 'text_editor.formatting'|trans({}, 'SolidWorxPlatform') }}"
             {{ stimulus_target(editor_controller, 'toolbar') }}
         >
             {%- for feature in toolbar -%}
@@ -128,8 +129,8 @@
                 {%- if button is not null -%}
                     <button type="button" class="btn btn-sm btn-icon swp-text-editor__button"
                         data-editor-command="{{ feature }}"
-                        title="{{ button.label|trans }}"
-                        aria-label="{{ button.label|trans }}"
+                        title="{{ button.label|trans({}, 'SolidWorxPlatform') }}"
+                        aria-label="{{ button.label|trans({}, 'SolidWorxPlatform') }}"
                         {{ stimulus_action(editor_controller, 'run') }}
                     >{{ ux_icon(button.icon) }}</button>
                 {%- endif -%}

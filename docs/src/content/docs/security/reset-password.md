@@ -203,8 +203,8 @@ platform:
 
       email:
         template: '@SolidWorxPlatform/ResetPassword/email.html.twig'
-        # Translated before sending.
-        subject: 'Reset your password'
+        # Leave out for the platform's own subject. Yours is translated in the `messages` domain.
+        subject: 'Reset your Acme password'
 ```
 
 The host of the emailed link comes from `platform.security.base_url` (shared with email

@@ -15,11 +15,13 @@ namespace SolidWorx\Platform\PlatformBundle\Form\Type\Security;
 
 use Override;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * The new password, twice, held to the same {@see PasswordPolicyInterface} as the change-password
@@ -45,16 +47,16 @@ final class ResetPasswordType extends AbstractType
         $builder->add(self::NEW_PASSWORD, RepeatedType::class, [
             'type' => PasswordType::class,
             'required' => true,
-            'invalid_message' => 'The two passwords do not match.',
+            'invalid_message' => 'solidworx_platform.password.mismatch',
             'first_options' => [
-                'label' => 'New password',
+                'label' => new TranslatableMessage('field.new_password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'attr' => [
                     'autofocus' => true,
                     'autocomplete' => 'new-password',
                 ],
             ],
             'second_options' => [
-                'label' => 'Repeat new password',
+                'label' => new TranslatableMessage('field.repeat_new_password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'attr' => [
                     'autocomplete' => 'new-password',
                 ],

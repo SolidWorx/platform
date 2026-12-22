@@ -28,7 +28,7 @@ final class TwoFactorCode extends Constraint
 
     #[HasNamedArguments]
     public function __construct(
-        public string $message = 'The code is invalid',
+        public string $message = 'solidworx_platform.two_factor.code_invalid',
         public string $secret = '',
         ?array $groups = null,
         mixed $payload = null,

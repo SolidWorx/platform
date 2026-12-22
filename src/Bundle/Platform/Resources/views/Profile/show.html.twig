@@ -58,7 +58,7 @@
 
 {% import _self as profile %}
 
-{% block page_title %}{{ 'Profile'|trans }}{% endblock %}
+{% block page_title %}{{ 'profile.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
 
 {## The user's initials, shown in the avatar. Falls back to the sign-in identifier. ##}
 {% block profile_initials %}
@@ -88,10 +88,10 @@
 
 {## The label/value rows. Call `{{ parent() }}` and append to keep the platform fields. ##}
 {% block profile_detail_rows %}
-    {{ profile.detail('First name'|trans, user.firstName|default(null)) }}
-    {{ profile.detail('Last name'|trans, user.lastName|default(null)) }}
-    {{ profile.detail('Email address'|trans, user.email|default(null)) }}
-    {{ profile.detail('Mobile number'|trans, user.mobile|default(null)) }}
+    {{ profile.detail('field.first_name'|trans({}, 'SolidWorxPlatform'), user.firstName|default(null)) }}
+    {{ profile.detail('field.last_name'|trans({}, 'SolidWorxPlatform'), user.lastName|default(null)) }}
+    {{ profile.detail('field.email_address'|trans({}, 'SolidWorxPlatform'), user.email|default(null)) }}
+    {{ profile.detail('field.mobile_number'|trans({}, 'SolidWorxPlatform'), user.mobile|default(null)) }}
 {% endblock %}
 
 {## The whole "Personal information" card. ##}
@@ -102,8 +102,8 @@
 
     <twig:Ui:Card
         icon="tabler:user"
-        title="{{ 'Personal information'|trans }}"
-        subtitle="{{ 'Your contact details and account information'|trans }}"
+        title="{{ 'profile.information.title'|trans({}, 'SolidWorxPlatform') }}"
+        subtitle="{{ 'profile.information.subtitle'|trans({}, 'SolidWorxPlatform') }}"
     >
         <twig:block name="content">
             <div class="datagrid">
@@ -115,7 +115,7 @@
             <div class="d-flex justify-content-end">
                 <a href="{{ path('solidworx_platform_profile_edit') }}" class="btn btn-primary">
                     {{ ux_icon('tabler:edit', {class: 'icon'}) }}
-                    {{ 'Update profile'|trans }}
+                    {{ 'profile.update'|trans({}, 'SolidWorxPlatform') }}
                 </a>
             </div>
         </twig:block>
@@ -128,8 +128,8 @@
     {% if is_email_verification_gated() %}
         <twig:Ui:SettingRow
             icon="tabler:mail-exclamation"
-            title="{{ 'Email verification'|trans }}"
-            description="{{ 'Your email address is not verified yet. Did not get the email? Send another one.'|trans }}"
+            title="{{ 'email_verification.title'|trans({}, 'SolidWorxPlatform') }}"
+            description="{{ 'email_verification.description'|trans({}, 'SolidWorxPlatform') }}"
         >
             {{ include('@SolidWorxPlatform/EmailVerification/_resend_form.html.twig') }}
         </twig:Ui:SettingRow>
@@ -137,22 +137,22 @@
 
     <twig:Ui:SettingRow
         icon="tabler:lock"
-        title="{{ 'Password'|trans }}"
-        description="{{ 'Change the password you sign in with'|trans }}"
+        title="{{ 'field.password'|trans({}, 'SolidWorxPlatform') }}"
+        description="{{ 'profile.security.password'|trans({}, 'SolidWorxPlatform') }}"
     >
         <a href="{{ path('solidworx_platform_profile_change_password') }}" class="btn">
-            {{ 'Change password'|trans }}
+            {{ 'action.change_password'|trans({}, 'SolidWorxPlatform') }}
         </a>
     </twig:Ui:SettingRow>
 
     {% if two_factor_enabled %}
         <twig:Ui:SettingRow
             icon="tabler:shield-lock"
-            title="{{ 'Two-factor authentication'|trans }}"
-            description="{{ 'Add a second step to your sign-in'|trans }}"
+            title="{{ 'two_factor.title'|trans({}, 'SolidWorxPlatform') }}"
+            description="{{ 'profile.security.two_factor'|trans({}, 'SolidWorxPlatform') }}"
         >
             <a href="{{ path('solidworx_platform_security_two_factor_configure') }}" class="btn">
-                {{ 'Configure'|trans }}
+                {{ 'action.configure'|trans({}, 'SolidWorxPlatform') }}
             </a>
         </twig:Ui:SettingRow>
     {% endif %}
@@ -164,8 +164,8 @@
 
     <twig:Ui:Card
         icon="tabler:shield"
-        title="{{ 'Security'|trans }}"
-        subtitle="{{ 'Manage how you sign in to your account'|trans }}"
+        title="{{ 'profile.security.title'|trans({}, 'SolidWorxPlatform') }}"
+        subtitle="{{ 'profile.security.subtitle'|trans({}, 'SolidWorxPlatform') }}"
     >
         {# The rows are `list-group-item`s, so the card body is the list itself rather than a
            padded box around one. #}

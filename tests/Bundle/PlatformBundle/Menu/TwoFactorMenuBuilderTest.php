@@ -53,6 +53,8 @@ final class TwoFactorMenuBuilderTest extends TestCase
         self::assertNotNull($item);
         self::assertSame(TwoFactorConfiguration::PATH, $item->getUri());
         self::assertSame('shield-lock', $item->getExtra('icon'));
+        self::assertSame('two_factor.title', $item->getLabel());
+        self::assertSame('SolidWorxPlatform', $item->getExtra('translation_domain'));
     }
 
     /**

@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle\Security\EmailVerification;
 
 use Override;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -46,8 +47,8 @@ final readonly class EmailVerificationGate implements EmailVerificationGateInter
     #[Override]
     public function reason(string $action): string
     {
-        return $this->translator->trans('Please verify your email address before %action%.', [
+        return $this->translator->trans('email_verification.required_for', [
             '%action%' => $action,
-        ]);
+        ], SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
     }
 }

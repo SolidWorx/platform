@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle\Tenant\Scope;
 
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -28,6 +29,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use function in_array;
 
@@ -57,6 +59,7 @@ final readonly class TenantScopeGuardListener
         private TenantSessionStorage $sessionStorage,
         private UrlGeneratorInterface $urlGenerator,
         private Environment $twig,
+        private TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform_ui.template.tenant_no_access')]
         private string $noAccessTemplate,
     ) {
@@ -114,7 +117,7 @@ final readonly class TenantScopeGuardListener
     private function respondTo(TenantScopeOutcome $outcome, Request $request): Response
     {
         if ($outcome === TenantScopeOutcome::NoAccess) {
-            return $this->deny($request, 'You do not have access to any workspace.');
+            return $this->deny($request, $this->translator->trans('tenant.no_access', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
         $route = $outcome === TenantScopeOutcome::NeedsOnboarding
@@ -124,7 +127,7 @@ final readonly class TenantScopeGuardListener
         // A redirect to an HTML page is useless to a fetch() caller, so anything that is not a
         // browser navigation gets a machine-readable refusal instead.
         if (! $this->expectsHtml($request)) {
-            return $this->deny($request, 'No workspace is selected.');
+            return $this->deny($request, $this->translator->trans('tenant.none_selected', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
         $this->rememberTarget($request);

@@ -28,6 +28,7 @@ use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubTotpAuthenticato
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubTrustedDeviceManager;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubUserProvider;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubUserRepository;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use SolidWorx\Platform\UiBundle\Layout\LayoutResolver;
 use SolidWorx\Platform\UiBundle\Twig\Runtime\LayoutRuntime;
 use SolidWorx\Platform\UiBundle\Twig\UiExtension;
@@ -117,6 +118,9 @@ final class TwoFactorTestKernel extends Kernel
             'test' => true,
             'http_method_override' => false,
             'handle_all_throwables' => true,
+            'translator' => [
+                'paths' => PlatformTranslator::directories(),
+            ],
             'router' => [
                 'utf8' => true,
             ],

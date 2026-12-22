@@ -1,0 +1,16 @@
+# Symfony translates every constraint message in the `validators` domain, so these are the only
+# platform strings outside `SolidWorxPlatform`. The prefix keeps them apart from the application's.
+
+solidworx_platform:
+    email:
+        disposable: Disposable or temporary email addresses are not allowed. Please use a permanent email address.
+        invalid: 'The email "{{ value }}" is not a valid email address.'
+        required: Please enter your email address.
+        taken: An account with this email address already exists.
+    password:
+        current_invalid: The current password you entered is not correct.
+        mismatch: The two passwords do not match.
+        too_long: Your password cannot be longer than {{ limit }} characters.
+        too_short: Your password must be at least {{ limit }} characters long.
+    two_factor:
+        code_invalid: The code is invalid

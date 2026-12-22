@@ -57,10 +57,10 @@ abstract class User implements UserInterface
     #[ORM\Column(name: 'email', type: Types::STRING, length: 180, unique: true)]
     #[Assert\NotBlank()]
     #[Assert\Email(
-        message: 'The email "{{ value }}" is not a valid email address.',
+        message: 'solidworx_platform.email.invalid',
         mode: Assert\Email::VALIDATION_MODE_STRICT,
     )]
-    #[EmailCheckerAssert\NotThrowawayEmail(message: 'Disposable or temporary email addresses are not allowed. Please use a permanent email address.')]
+    #[EmailCheckerAssert\NotThrowawayEmail(message: 'solidworx_platform.email.disposable')]
     protected string $email = '';
 
     #[ORM\Column(name: 'enabled', type: Types::BOOLEAN)]

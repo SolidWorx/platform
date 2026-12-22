@@ -18,6 +18,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,7 +45,7 @@ final readonly class EmailVerifier
         #[Autowire(param: 'solidworx_platform.security.email_verification.email.template')]
         private string $template,
         #[Autowire(param: 'solidworx_platform.security.email_verification.email.subject')]
-        private string $subject,
+        private ?string $subject,
         private EmailLinkContext $linkContext,
     ) {
     }
@@ -66,7 +67,9 @@ final readonly class EmailVerifier
 
         $email = new TemplatedEmail()
             ->to((string) $user->getEmail())
-            ->subject($this->translator->trans($this->subject))
+            ->subject($this->subject === null
+                ? $this->translator->trans('email_verification.email.subject', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
+                : $this->translator->trans($this->subject))
             ->htmlTemplate($this->template)
             ->context([
                 'user' => $user,

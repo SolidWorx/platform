@@ -15,11 +15,11 @@
             <div class="card card-md">
                 <div class="card-body">
                     <h2 class="h2 text-center mb-2">
-                        {{ 'Create a workspace'|trans }}
+                        {{ 'tenant.onboarding.title'|trans({}, 'SolidWorxPlatform') }}
                     </h2>
 
                     <p class="text-secondary text-center mb-4">
-                        {{ 'A workspace keeps your data separate from everyone else\'s. You can invite people to it later.'|trans }}
+                        {{ 'tenant.onboarding.description'|trans({}, 'SolidWorxPlatform') }}
                     </p>
 
                     {{ form_start(form) }}
@@ -28,12 +28,12 @@
                         <div class="form-footer d-flex align-items-center gap-2">
                             {% if cancel_path is not null %}
                                 <a href="{{ cancel_path }}" class="btn btn-link">
-                                    {{ 'Cancel'|trans }}
+                                    {{ 'action.cancel'|trans({}, 'SolidWorxPlatform') }}
                                 </a>
                             {% endif %}
 
                             <button type="submit" class="btn btn-primary {{ cancel_path is not null ? 'ms-auto' : 'w-100' }}">
-                                {{ 'Create workspace'|trans }}
+                                {{ 'tenant.onboarding.submit'|trans({}, 'SolidWorxPlatform') }}
                             </button>
                         </div>
                     {{ form_end(form) }}

@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicy;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -31,7 +32,7 @@ final class PasswordPolicyTest extends TestCase
 {
     public function testTheDefaultPolicyChecksLengthStrengthAndBreaches(): void
     {
-        $policy = new PasswordPolicy(12, PasswordStrengthLevel::Medium, true);
+        $policy = new PasswordPolicy(12, PasswordStrengthLevel::Medium, true, PlatformTranslator::create());
 
         self::assertSame(
             [NotBlank::class, Length::class, PasswordStrength::class, NotCompromisedPassword::class],
@@ -41,7 +42,7 @@ final class PasswordPolicyTest extends TestCase
 
     public function testTheConfiguredMinimumLengthIsTheOneEnforced(): void
     {
-        $constraints = new PasswordPolicy(20, PasswordStrengthLevel::None, false)->constraints();
+        $constraints = new PasswordPolicy(20, PasswordStrengthLevel::None, false, PlatformTranslator::create())->constraints();
 
         $length = $constraints[1];
 
@@ -51,7 +52,7 @@ final class PasswordPolicyTest extends TestCase
 
     public function testTheConfiguredStrengthIsTheOneEnforced(): void
     {
-        $constraints = new PasswordPolicy(12, PasswordStrengthLevel::VeryStrong, false)->constraints();
+        $constraints = new PasswordPolicy(12, PasswordStrengthLevel::VeryStrong, false, PlatformTranslator::create())->constraints();
 
         $strength = $constraints[2];
 
@@ -61,7 +62,7 @@ final class PasswordPolicyTest extends TestCase
 
     public function testStrengthCanBeTurnedOff(): void
     {
-        $policy = new PasswordPolicy(12, PasswordStrengthLevel::None, true);
+        $policy = new PasswordPolicy(12, PasswordStrengthLevel::None, true, PlatformTranslator::create());
 
         self::assertSame(
             [NotBlank::class, Length::class, NotCompromisedPassword::class],
@@ -71,7 +72,7 @@ final class PasswordPolicyTest extends TestCase
 
     public function testTheBreachCheckCanBeTurnedOff(): void
     {
-        $policy = new PasswordPolicy(12, PasswordStrengthLevel::Medium, false);
+        $policy = new PasswordPolicy(12, PasswordStrengthLevel::Medium, false, PlatformTranslator::create());
 
         self::assertSame(
             [NotBlank::class, Length::class, PasswordStrength::class],
@@ -84,7 +85,7 @@ final class PasswordPolicyTest extends TestCase
      */
     public function testTheBreachCheckIsSkippedWhenTheApiCannotBeReached(): void
     {
-        $constraints = new PasswordPolicy(12, PasswordStrengthLevel::None, true)->constraints();
+        $constraints = new PasswordPolicy(12, PasswordStrengthLevel::None, true, PlatformTranslator::create())->constraints();
 
         $breachCheck = $constraints[2];
 
@@ -98,17 +99,17 @@ final class PasswordPolicyTest extends TestCase
      */
     public function testTheRequirementsDescribeExactlyTheRulesInForce(): void
     {
-        $requirements = new PasswordPolicy(16, PasswordStrengthLevel::Strong, true)->requirements();
+        $requirements = new PasswordPolicy(16, PasswordStrengthLevel::Strong, true, PlatformTranslator::create())->requirements();
 
         self::assertCount(3, $requirements);
         self::assertStringContainsString('16', $requirements[0]);
-        self::assertSame(PasswordStrengthLevel::Strong->requirement(), $requirements[1]);
+        self::assertSame('A long, unpredictable mix of words, numbers or symbols', $requirements[1]);
         self::assertStringContainsString('data breach', $requirements[2]);
     }
 
     public function testTheRequirementsDropTheRulesThatAreTurnedOff(): void
     {
-        $requirements = new PasswordPolicy(8, PasswordStrengthLevel::None, false)->requirements();
+        $requirements = new PasswordPolicy(8, PasswordStrengthLevel::None, false, PlatformTranslator::create())->requirements();
 
         self::assertCount(1, $requirements);
         self::assertStringContainsString('8', $requirements[0]);

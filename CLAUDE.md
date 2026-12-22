@@ -111,6 +111,32 @@ This applies to templates, SCSS and Stimulus controllers alike.
 3.  Use native ES2022 private fields (`#field`) instead of TypeScript `private`.
 4.  Register is automatic if using Symfony UX, otherwise ensure it's picked up by `assets/controllers.json` or `package.json`.
 
+## Translations (STRICT — no exceptions)
+
+**Every piece of text a user can see goes through Symfony's Translator.** Never put English text in
+a template, form, menu, flash message, email, validation message or Stimulus controller.
+
+1.  **One domain: `SolidWorxPlatform`.** In PHP use `SolidWorxPlatformBundle::TRANSLATION_DOMAIN`.
+    The strings live in each bundle's `Resources/translations/SolidWorxPlatform.en.yaml`, and
+    Symfony merges them. A string more than one bundle uses belongs in PlatformBundle's file.
+2.  **Reuse before you add.** Search all the files for the text first: `Save changes`, `Cancel` or
+    `Email address` exist once and are shared (`action.*`, `status.*`, `field.*`). The same text
+    under two keys fails the tests.
+3.  **Dotted keys, not English text:** `profile.security.title`. Parameters are `%name%`.
+4.  **Always name the domain.** Twig: `{{ 'action.cancel'|trans({}, 'SolidWorxPlatform') }}`. Do not
+    use `trans_default_domain`; component slots do not inherit it. Forms: `new TranslatableMessage('field.email',
+    domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN)`. Menus: `Options::label('profile.title', …)`.
+    Flash messages, `FormError`s and security exceptions: translate with the injected
+    `TranslatorInterface` when you create them.
+5.  **Constraint messages are the one exception.** Symfony translates them in the `validators`
+    domain, so they go in PlatformBundle's `validators.en.yaml` under `solidworx_platform.*`.
+6.  **JavaScript gets its text from the server,** as a Stimulus value filled with a translated string.
+7.  **Text for developers stays in English:** exceptions about misconfiguration, console commands,
+    config `info()`, logs and the profiler panel.
+
+`TranslationCatalogTest` fails on untranslated template text, a missing domain, and unknown, unused
+or duplicate keys.
+
 ## 5. Workflow for Agents
 
 When asked to implement a feature or fix a bug:

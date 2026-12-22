@@ -66,7 +66,7 @@ enum PasswordStrengthLevel: string
     }
 
     /**
-     * A human description of the level, listed to the user next to the new-password field.
+     * The translation key of a human description of the level, listed to the user next to the new-password field.
      *
      * `null` for {@see self::None}, which has nothing to tell the user about.
      */
@@ -74,10 +74,10 @@ enum PasswordStrengthLevel: string
     {
         return match ($this) {
             self::None => null,
-            self::Weak => 'Not one of the most commonly used passwords',
-            self::Medium => 'Not a common word or an obvious pattern',
-            self::Strong => 'A long, unpredictable mix of words, numbers or symbols',
-            self::VeryStrong => 'A long passphrase, or an unpredictable mix of letters, numbers and symbols',
+            self::Weak => 'password.policy.strength.weak',
+            self::Medium => 'password.policy.strength.medium',
+            self::Strong => 'password.policy.strength.strong',
+            self::VeryStrong => 'password.policy.strength.very_strong',
         };
     }
 }
