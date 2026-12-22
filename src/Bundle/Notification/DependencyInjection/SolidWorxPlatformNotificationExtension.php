@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\NotificationBundle\DependencyInjection;
 
 use const PHP_URL_HOST;
 use Override;
+use SolidWorx\Platform\NotificationBundle\Remote\FeedClient;
 use SolidWorx\Platform\NotificationBundle\Remote\PublicKeys;
 use SolidWorx\Platform\NotificationBundle\SolidWorxPlatformNotificationBundle;
 use Symfony\Component\Config\Definition\Processor;
@@ -62,6 +63,13 @@ final class SolidWorxPlatformNotificationExtension extends Extension implements 
         }
 
         $container->getDefinition($prefix . 'payload_verifier')->setArgument('$publicKeys', $config['remote']['public_keys'] ?? PublicKeys::LIVE);
+
+        // Null while remote is disabled, but the client takes strings and lint:container checks them. It is never
+        // called in that case.
+        $container->getDefinition(FeedClient::class)
+            ->setArgument('$url', $config['remote']['url'] ?? '')
+            ->setArgument('$appId', $config['remote']['app_id'] ?? '')
+            ->setArgument('$installId', $config['remote']['install_id'] ?? '');
     }
 
     #[Override]
