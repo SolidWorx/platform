@@ -57,6 +57,10 @@ use SolidWorx\Platform\PlatformBundle\Messenger\TenantMiddleware;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
+use SolidWorx\Platform\PlatformBundle\Money\Currency;
+use SolidWorx\Platform\PlatformBundle\Money\Form\MoneyTransformer;
+use SolidWorx\Platform\PlatformBundle\Money\Money;
+use SolidWorx\Platform\PlatformBundle\Money\MoneyParseException;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
@@ -237,6 +241,11 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         $loader = new PhpFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->import('services.php');
+
+        // Money's value objects, its exception and the form transformer are built by hand, never injected.
+        foreach ([Money::class, Currency::class, MoneyParseException::class, MoneyTransformer::class] as $class) {
+            $container->removeDefinition($class);
+        }
 
         $container->setParameter('solidworx_platform.app.name', $config['name']);
         $container->setParameter('solidworx_platform.doctrine.types.enable_utc_date', $config['doctrine']['types']['enable_utc_date']);
@@ -559,6 +568,13 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                         'dir' => __DIR__ . '/../Model',
                         'prefix' => 'SolidWorx\Platform\PlatformBundle\Model',
                         'alias' => 'Platform',
+                    ],
+                    'SolidWorxPlatformMoney' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => __DIR__ . '/../Money',
+                        'prefix' => 'SolidWorx\Platform\PlatformBundle\Money',
+                        'alias' => 'PlatformMoney',
                     ],
                     'SolidWorxPlatformBundle' => [
                         'is_bundle' => true,

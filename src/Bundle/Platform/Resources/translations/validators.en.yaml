@@ -7,6 +7,10 @@ solidworx_platform:
         invalid: 'The email "{{ value }}" is not a valid email address.'
         required: Please enter your email address.
         taken: An account with this email address already exists.
+    money:
+        currency_required: Please choose a currency.
+        invalid: Please enter a valid amount.
+        too_many_decimals: This amount has too many decimal places for the currency.
     password:
         current_invalid: The current password you entered is not correct.
         mismatch: The two passwords do not match.
