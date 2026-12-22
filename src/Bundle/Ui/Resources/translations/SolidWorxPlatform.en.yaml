@@ -15,6 +15,13 @@ login:
     password_placeholder: Your password
     remember_me: Remember me on this device
 
+notification:
+    empty: No new notifications
+    expired: Expired
+    show: Show notifications
+    # %number% is the unread count, which changes in the page as notifications are dismissed.
+    unread: '%number% unread notifications'
+
 tenant:
     no_access_page:
         title: No workspace assigned

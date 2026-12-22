@@ -1,0 +1,6 @@
+# Merged with the other bundles' `SolidWorxPlatform` files. Shared strings live in PlatformBundle.
+
+notification:
+    history:
+        empty: No notifications
+        support_id: 'Support ID: %id%'

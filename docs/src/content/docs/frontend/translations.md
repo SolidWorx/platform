@@ -27,8 +27,8 @@ List the keys, and see which are missing in a language:
 bin/console debug:translation de --domain=SolidWorxPlatform
 ```
 
-The source files are `Resources/translations/SolidWorxPlatform.en.yaml` in the Platform, Ui and
-Licensing bundles.
+The source files are `Resources/translations/SolidWorxPlatform.en.yaml` in the Platform, Ui,
+Licensing and Notification bundles.
 
 If you set `framework.enabled_locales`, include `en`. Without it Symfony does not load the English
 strings, and untranslated text shows as its key.

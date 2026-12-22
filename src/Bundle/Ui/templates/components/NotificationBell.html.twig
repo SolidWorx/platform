@@ -19,20 +19,20 @@
     {# No aria-label: it would hide the badge's unread count from screen readers. #}
     <button type="button" class="nav-link px-0" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
         {{ ux_icon('tabler:bell', {class: 'icon'}) }}
-        <span class="visually-hidden">{{ 'Show notifications'|trans }}</span>
+        <span class="visually-hidden">{{ 'notification.show'|trans({}, 'SolidWorxPlatform') }}</span>
         {% if count > 0 %}
             {# Tabler's navbar dot: an empty .badge. It must stay empty, so the count is screen-reader text beside it. #}
             <span class="badge bg-red" data-notification-target="badge"></span>
-            <span class="visually-hidden" data-notification-target="unread"><span data-notification-target="unreadCount">{{ count }}</span> {{ 'unread notifications'|trans }}</span>
+            <span class="visually-hidden" data-notification-target="unread">{{ 'notification.unread'|trans({'%number%': '<span data-notification-target="unreadCount">' ~ count|e ~ '</span>'}, 'SolidWorxPlatform')|raw }}</span>
         {% endif %}
     </button>
     <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end dropdown-menu-card">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">{{ 'Notifications'|trans }}</h3>
+                <h3 class="card-title">{{ 'notification.title'|trans({}, 'SolidWorxPlatform') }}</h3>
             </div>
             {# Shown by the controller too, once the last item is dismissed. #}
-            <div class="card-body text-secondary" data-notification-target="empty"{% if items is not empty %} hidden{% endif %}>{{ 'No new notifications'|trans }}</div>
+            <div class="card-body text-secondary" data-notification-target="empty"{% if items is not empty %} hidden{% endif %}>{{ 'notification.empty'|trans({}, 'SolidWorxPlatform') }}</div>
             {% if items is not empty %}
                 <div class="list-group list-group-flush">
                     {% for item in items %}
@@ -49,7 +49,7 @@
                 </div>
             {% endif %}
             <div class="card-footer text-center">
-                <a href="{{ history_url }}">{{ 'View all'|trans }}</a>
+                <a href="{{ history_url }}">{{ 'action.view_all'|trans({}, 'SolidWorxPlatform') }}</a>
             </div>
         </div>
     </div>

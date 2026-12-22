@@ -21,6 +21,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Twig\Extension\MenuExtension;
 use SolidWorx\Platform\PlatformBundle\Twig\Runtime\MenuRuntime;
 use SolidWorx\Platform\Tests\Bundle\Notification\Fixtures\NotificationUserProvider;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use SolidWorx\Platform\UiBundle\Layout\LayoutResolver;
 use SolidWorx\Platform\UiBundle\Twig\Runtime\LayoutRuntime;
 use SolidWorx\Platform\UiBundle\Twig\UiExtension;
@@ -123,6 +124,9 @@ final class NotificationLayoutTestKernel extends Kernel
             'secret' => 'notification-layout-test',
             'test' => true,
             'http_method_override' => false,
+            'translator' => [
+                'paths' => PlatformTranslator::directories(),
+            ],
             'handle_all_throwables' => true,
             'csrf_protection' => true,
             'http_client' => [

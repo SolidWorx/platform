@@ -18,6 +18,7 @@ use Override;
 use SolidWorx\Platform\NotificationBundle\DependencyInjection\SolidWorxPlatformNotificationExtension;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\Tests\Bundle\Notification\Fixtures\NotificationUserProvider;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -129,6 +130,9 @@ final class NotificationControllerTestKernel extends Kernel
             'secret' => 'notification-controller-test',
             'test' => true,
             'http_method_override' => false,
+            'translator' => [
+                'paths' => PlatformTranslator::directories(),
+            ],
             'handle_all_throwables' => true,
             'csrf_protection' => true,
             'router' => [

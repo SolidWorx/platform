@@ -149,8 +149,8 @@ final class TranslationCatalogTest extends TestCase
 
             preg_match_all('/\s(?:' . self::TEXT_ATTRIBUTES . ')="([^"]*)"/', $markup, $attributes);
 
-            // The `->` of a Stimulus action must not end the tag it is in.
-            $text = (string) preg_replace('/<[^<>]*(?:->[^<>]*)*>/', "\n", $markup);
+            // A `>` in a quoted attribute (a Stimulus action, a Twig arrow function) must not end the tag.
+            $text = (string) preg_replace('/<(?:[^<>"\']|"[^"]*"|\'[^\']*\')*+>/', "\n", $markup);
 
             foreach ([...$attributes[1], ...explode("\n", $text)] as $candidate) {
                 $candidate = trim((string) preg_replace('/&\w+;/', '', $candidate));
