@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Tenant;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
@@ -39,40 +40,36 @@ final class TenantAccessValidationListenerTest extends TestCase
         $listener(new TenantSwitchedEvent(null, new Ulid()));
     }
 
+    #[DoesNotPerformAssertions]
     public function testAllowsMember(): void
     {
         $listener = $this->createListener($this->userWithId(), true, true);
 
         $listener(new TenantSwitchedEvent(null, new Ulid()));
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testSkipsWhenNoUser(): void
     {
         $listener = $this->createListener(null, false, true);
 
         $listener(new TenantSwitchedEvent(null, new Ulid()));
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testSkipsWhenValidationDisabled(): void
     {
         $listener = $this->createListener($this->userWithId(), false, false);
 
         $listener(new TenantSwitchedEvent(null, new Ulid()));
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testSkipsWhenClearingTenant(): void
     {
         $listener = $this->createListener($this->userWithId(), false, true);
 
         $listener(new TenantSwitchedEvent(new Ulid(), null));
-
-        $this->expectNotToPerformAssertions();
     }
 
     private function userWithId(): User

@@ -41,7 +41,7 @@ final class TenantMetadataListenerTest extends TestCase
         $this->assertArrayHasKey('idx_item_name_tenant', $indexes);
         $composite = $indexes['idx_item_name_tenant'];
         $this->assertIsArray($composite);
-        $this->assertSame(['tenant_id', 'name'], $composite['columns']);
+        $this->assertSame(['tenant_id', 'name'], $composite['columns'] ?? null);
 
         $this->assertSame(1, $this->standaloneIndexes($indexes, 'tenant_id'));
     }
@@ -63,7 +63,7 @@ final class TenantMetadataListenerTest extends TestCase
         $this->assertIsArray($indexes);
         $composite = $indexes['idx_item_name_tenant'] ?? null;
         $this->assertIsArray($composite);
-        $this->assertSame(['company_id', 'name'], $composite['columns']);
+        $this->assertSame(['company_id', 'name'], $composite['columns'] ?? null);
         $this->assertSame(1, $this->standaloneIndexes($indexes, 'company_id'));
     }
 

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security\EventListener;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
@@ -50,24 +51,23 @@ final class TenantDomainLoginListenerTest extends TestCase
         $listener($this->createEvent());
     }
 
+    #[DoesNotPerformAssertions]
     public function testAllowsLoginOnACustomDomainWithMembership(): void
     {
         $listener = $this->createListener(new Tenant('Acme'), hasAccess: true);
 
         $listener($this->createEvent());
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testIgnoresARequestThatIsNotOnACustomDomain(): void
     {
         $listener = $this->createListener(null, hasAccess: false);
 
         $listener($this->createEvent());
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function testIgnoresAnEmptyRequestStack(): void
     {
         $listener = new TenantDomainLoginListener(
@@ -77,8 +77,6 @@ final class TenantDomainLoginListenerTest extends TestCase
         );
 
         $listener($this->createEvent());
-
-        $this->expectNotToPerformAssertions();
     }
 
     private function createListener(?TenantInterface $tenant, bool $hasAccess): TenantDomainLoginListener
