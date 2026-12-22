@@ -10,12 +10,15 @@ action:
     configure: Configure
     copy: Copy
     disable: Disable
+    dismiss: Dismiss
     download: Download
     enable: Enable
     next: Next
+    previous: Previous
     save_changes: Save changes
     set_up: Set up
     sign_in: Sign in
+    view_all: View all
 
 status:
     disabled: Disabled
@@ -39,6 +42,9 @@ select:
 
 flash:
     session_expired: Your session has expired. Please try again.
+
+notification:
+    title: Notifications
 
 loading:
     text: Loading...

@@ -22,7 +22,7 @@
                 <strong>{{ title }}</strong>
                 <span class="d-flex align-items-center gap-2">
                     {% if expired %}
-                        <span class="badge bg-secondary-lt">{{ 'Expired'|trans }}</span>
+                        <span class="badge bg-secondary-lt">{{ 'notification.expired'|trans({}, 'SolidWorxPlatform') }}</span>
                     {% endif %}
                     <time class="text-secondary" datetime="{{ published_at|date('c') }}">{{ published_at|date('Y-m-d H:i') }}</time>
                 </span>
