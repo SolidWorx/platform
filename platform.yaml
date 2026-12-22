@@ -26,6 +26,11 @@ platform:
   #     strength: medium
   #     check_compromised: true
 
+  # preferences:
+  #   enabled: false
+  #   default_timezone: UTC
+  #   default_time_format: '24'
+
 # saas:
 #   doctrine:
 #     subscriptions:

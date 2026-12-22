@@ -257,6 +257,9 @@ export default Encore
   Platform pages extend `ui_layout_app` and do not use it. If you removed the `app` entry, remove those
   calls, or the template if nothing else extends it.
 - Keep `assets/controllers.json` and an `assets/controllers/` directory, even if empty.
+- `controllers.json` needs `@symfony/ux-autocomplete` → `autocomplete` with `"enabled": true`, which makes
+  every dropdown searchable. Flex adds it. Set all three `tom-select/dist/css/*` keys under its
+  `autoimport` to `false`: the platform ships Tabler's styles, and the default ones clash.
 
 The package declares `typescript` (5.9; ts-loader cannot run on 6 or 7) and
 `@symfony/stimulus-bridge` as peer dependencies, which bun and npm install by themselves. Yarn 1 and

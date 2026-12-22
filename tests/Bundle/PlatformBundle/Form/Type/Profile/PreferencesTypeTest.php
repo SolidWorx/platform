@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidWorx Platform project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Form\Type\Profile;
+
+use Override;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\PreferencesType;
+use SolidWorx\Platform\PlatformBundle\Preferences\PlatformPreferences;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceDefinition;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferencesRegistry;
+use SolidWorx\Platform\PlatformBundle\Preferences\UserPreferences;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ClockTestUser;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\FormExtensionInterface;
+use Symfony\Component\Form\Forms;
+use Symfony\Component\Form\PreloadedExtension;
+use Symfony\Component\Form\Test\TypeTestCase;
+use function array_column;
+use function array_keys;
+
+#[CoversClass(PreferencesType::class)]
+#[AllowMockObjectsWithoutExpectations]
+final class PreferencesTypeTest extends TypeTestCase
+{
+    public function testAnApplicationRegisteredPreferenceBecomesAFieldOnThePage(): void
+    {
+        $form = $this->factory->create(PreferencesType::class, new ClockTestUser());
+
+        $preferences = $form->get('preferences');
+
+        self::assertTrue($preferences->has('digest'));
+        self::assertInstanceOf(CheckboxType::class, $preferences->get('digest')->getConfig()->getType()->getInnerType());
+        self::assertSame('Send me a weekly digest', $preferences->get('digest')->getConfig()->getOption('label'));
+        self::assertInstanceOf(ChoiceType::class, $preferences->get('week_start')->getConfig()->getType()->getInnerType());
+        // The platform's own preference sits on the same page, before the application's.
+        self::assertSame([PlatformPreferences::TIME_FORMAT, 'digest', 'week_start'], array_keys($preferences->all()));
+    }
+
+    public function testTheFormStartsFromTheUsersStoredValuesAndDefaults(): void
+    {
+        $user = new ClockTestUser()->setTimezone('Europe/Amsterdam')->setPreferences([
+            'week_start' => 'sun',
+        ]);
+
+        $form = $this->factory->create(PreferencesType::class, $user);
+
+        self::assertSame('Europe/Amsterdam', $form->get('timezone')->getData());
+        self::assertSame('sun', $form->get('preferences')->get('week_start')->getData());
+        self::assertTrue($form->get('preferences')->get('digest')->getData());
+        self::assertSame('24', $form->get('preferences')->get(PlatformPreferences::TIME_FORMAT)->getData());
+    }
+
+    public function testSubmittingWritesTheTimezoneLocaleAndPreferencesToTheUser(): void
+    {
+        $user = new ClockTestUser();
+
+        $form = $this->factory->create(PreferencesType::class, $user);
+        $form->submit([
+            'timezone' => 'Africa/Johannesburg',
+            'locale' => 'nl',
+            'preferences' => [
+                PlatformPreferences::TIME_FORMAT => '12',
+                'week_start' => 'sun',
+                // The unchecked "digest" box is not submitted, which means false.
+            ],
+        ]);
+
+        self::assertTrue($form->isValid(), (string) $form->getErrors(true));
+        self::assertSame('Africa/Johannesburg', $user->getTimezone());
+        self::assertSame('nl', $user->getLocale());
+        self::assertEquals([
+            PlatformPreferences::TIME_FORMAT => '12',
+            'week_start' => 'sun',
+            'digest' => false,
+        ], $user->getPreferences());
+    }
+
+    public function testClearingTheTimezoneAndLocaleRestoresTheDefaults(): void
+    {
+        $user = new ClockTestUser()->setTimezone('Asia/Tokyo')->setLocale('fr');
+
+        $form = $this->factory->create(PreferencesType::class, $user);
+        $form->submit([
+            'timezone' => '',
+            'locale' => '',
+            'preferences' => [
+                PlatformPreferences::TIME_FORMAT => '24',
+                'week_start' => 'mon',
+                'digest' => '1',
+            ],
+        ]);
+
+        self::assertTrue($form->isValid());
+        self::assertNull($user->getTimezone());
+        self::assertNull($user->getLocale());
+    }
+
+    public function testAnUnknownTimezoneIsRejectedAndNothingIsWritten(): void
+    {
+        $user = new ClockTestUser();
+
+        $form = $this->factory->create(PreferencesType::class, $user);
+        $form->submit([
+            'timezone' => 'Mars/Olympus_Mons',
+            'preferences' => [
+                PlatformPreferences::TIME_FORMAT => '12',
+                'week_start' => 'sun',
+            ],
+        ]);
+
+        self::assertFalse($form->isValid());
+        self::assertSame([], $user->getPreferences());
+    }
+
+    public function testAChoiceOutsideTheRegisteredOnesIsRejected(): void
+    {
+        $user = new ClockTestUser();
+
+        $form = $this->factory->create(PreferencesType::class, $user);
+        $form->submit([
+            'preferences' => [
+                PlatformPreferences::TIME_FORMAT => '12',
+                'week_start' => 'someday',
+            ],
+        ]);
+
+        self::assertFalse($form->isValid());
+        self::assertSame([], $user->getPreferences());
+    }
+
+    public function testOnlyEnabledLocalesAreOffered(): void
+    {
+        $factory = Forms::createFormFactoryBuilder()
+            ->addExtension(new PreloadedExtension([$this->type(['en', 'fr'])], []))
+            ->getFormFactory();
+
+        $view = $factory->create(PreferencesType::class, new ClockTestUser())->createView();
+
+        $choices = $view['locale']->vars['choices'];
+
+        self::assertIsArray($choices);
+        self::assertSame(['en', 'fr'], array_column($choices, 'value'));
+    }
+
+    /**
+     * @return list<FormExtensionInterface>
+     */
+    #[Override]
+    protected function getExtensions(): array
+    {
+        return [new PreloadedExtension([$this->type()], [])];
+    }
+
+    /**
+     * @param list<string> $enabledLocales
+     */
+    private function type(array $enabledLocales = []): PreferencesType
+    {
+        $registry = new PreferencesRegistry([
+            new PlatformPreferences('24'),
+            new readonly class implements PreferenceProviderInterface {
+                public function getPreferences(): iterable
+                {
+                    yield PreferenceDefinition::bool('digest', 'Send me a weekly digest', true);
+                    yield PreferenceDefinition::choice('week_start', 'Week starts on', [
+                        'Monday' => 'mon',
+                        'Sunday' => 'sun',
+                    ], 'mon');
+                }
+            },
+        ]);
+
+        return new PreferencesType($registry, new UserPreferences($registry), ClockTestUser::class, $enabledLocales);
+    }
+}

@@ -331,6 +331,10 @@ example, needs no new code:
 </div>
 ```
 
+Dropdowns need no code either: every `ChoiceType`-based field (`EntityType`, `EnumType`, …) is already a
+searchable tom-select through Symfony UX Autocomplete. Tune it with that package's form options, or pass
+`'autocomplete' => false` for a plain select. Do not write a tom-select controller.
+
 When the app needs its own code, add **one** `app` entry on top of the platform config (skip any step
 already done):
 

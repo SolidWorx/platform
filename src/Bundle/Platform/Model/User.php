@@ -33,7 +33,7 @@ use function strtoupper;
 // #[UniqueEntity(fields: ['email'], message: 'This email is already in use. Do you want to log in instead?')]
 // #[ORM\Index(fields: ['googleId'])]
 #[ORM\MappedSuperclass()]
-abstract class User implements UserInterface
+abstract class User implements UserInterface, UserPreferencesAwareInterface
 {
     use UserTwoFactor;
 
@@ -83,6 +83,21 @@ abstract class User implements UserInterface
 
     #[ORM\Column(name: 'google_id', type: Types::STRING, length: 45, nullable: true)]
     protected ?string $googleId = null;
+
+    /**
+     * An IANA timezone identifier, or null to follow the tenant and application default.
+     */
+    #[ORM\Column(name: 'timezone', type: Types::STRING, length: 64, nullable: true)]
+    protected ?string $timezone = null;
+
+    #[ORM\Column(name: 'locale', type: Types::STRING, length: 16, nullable: true)]
+    protected ?string $locale = null;
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(name: 'preferences', type: Types::JSON, nullable: true)]
+    protected ?array $preferences = null;
 
     public function __construct()
     {
@@ -274,6 +289,54 @@ abstract class User implements UserInterface
     public function setLastName(?string $lastName): static
     {
         $this->lastName = $lastName;
+
+        return $this;
+    }
+
+    #[Override]
+    public function getTimezone(): ?string
+    {
+        return $this->timezone;
+    }
+
+    #[Override]
+    public function setTimezone(?string $timezone): static
+    {
+        $this->timezone = $timezone === '' ? null : $timezone;
+
+        return $this;
+    }
+
+    #[Override]
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    #[Override]
+    public function setLocale(?string $locale): static
+    {
+        $this->locale = $locale === '' ? null : $locale;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    public function getPreferences(): array
+    {
+        return $this->preferences ?? [];
+    }
+
+    /**
+     * @param array<string, mixed> $preferences
+     */
+    #[Override]
+    public function setPreferences(array $preferences): static
+    {
+        $this->preferences = $preferences === [] ? null : $preferences;
 
         return $this;
     }
