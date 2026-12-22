@@ -34,6 +34,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Autocomplete\AutocompleteBundle;
 use Symfony\UX\Icons\UXIconsBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use function sprintf;
@@ -42,6 +43,7 @@ use function sprintf;
 #[RequiredBundle(class: TwigExtraBundle::class)]
 #[RequiredBundle(class: KnpMenuBundle::class)]
 #[RequiredBundle(class: UXIconsBundle::class)]
+#[RequiredBundle(class: AutocompleteBundle::class)]
 final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSectionInterface
 {
     public const string NAMESPACE = __NAMESPACE__;

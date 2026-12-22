@@ -493,6 +493,66 @@
                     },
                     "additionalProperties": false
                 },
+                "preferences": {
+                    "description": "User timezone, locale and formatting preferences.",
+                    "default": {
+                        "enabled": false,
+                        "default_timezone": "UTC",
+                        "default_time_format": "24",
+                        "templates": {
+                            "edit": "@SolidWorxPlatform/Profile/preferences.html.twig"
+                        }
+                    },
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "description": "Add the profile \"Preferences\" page and apply the signed-in user's locale to each request. Needs a user class that implements UserPreferencesAwareInterface (the platform User model does).",
+                            "default": false,
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
+                        },
+                        "default_timezone": {
+                            "description": "The IANA timezone used when neither the user nor the tenant has one, such as \"Europe/Amsterdam\".",
+                            "default": "UTC",
+                            "type": "string"
+                        },
+                        "default_time_format": {
+                            "description": "The clock shown to users who have not chosen one: \"12\" (3:30 PM) or \"24\" (15:30).",
+                            "default": "24",
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "12",
+                                        "24"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
+                            ]
+                        },
+                        "templates": {
+                            "default": {
+                                "edit": "@SolidWorxPlatform/Profile/preferences.html.twig"
+                            },
+                            "type": "object",
+                            "properties": {
+                                "edit": {
+                                    "description": "The template rendering the preferences form.",
+                                    "default": "@SolidWorxPlatform/Profile/preferences.html.twig",
+                                    "type": "string"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "multi_tenancy": {
                     "default": {
                         "enabled": false,

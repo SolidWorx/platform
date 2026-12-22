@@ -112,6 +112,9 @@ export default Encore
     .getWebpackConfig();
 ```
 
+In `assets/controllers.json`, set the `@symfony/ux-autocomplete` stylesheets to `false`; the platform has its
+own. See [Searchable dropdowns](../form-types/index.md#searchable-dropdowns).
+
 [Frontend assets](../frontend/index.md) covers the entries, Stimulus controllers and theming.
 
 ## Next steps

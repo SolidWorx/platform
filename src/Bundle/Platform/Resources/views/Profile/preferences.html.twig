@@ -1,0 +1,61 @@
+{##
+    The preferences form: timezone, language and every preference an application registered with a
+    `PreferenceProviderInterface`. The fields come from the form type, so this template never
+    names one; override `profile_form_fields` only when the layout of the form has to change.
+
+    Point `platform.preferences.templates.edit` at a template that extends this one to redefine a
+    block. It is rendered with `form` and `user`.
+##}
+
+{% extends profile_layout %}
+
+{% types {
+    ## The preferences form, bound to the signed-in user.
+    form: 'object',
+    ## The signed-in user, the same object the form is bound to.
+    user: 'object',
+} %}
+
+{% form_theme form '@SolidWorxPlatform/Form/theme.html.twig' %}
+
+{% block page_title %}{{ 'preferences.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
+
+{## Every field of the form, in the order the form type declares them. ##}
+{% block profile_form_fields %}
+    {{ form_widget(form) }}
+{% endblock %}
+
+{## The buttons under the form. ##}
+{% block profile_form_actions %}
+    <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary">
+            {{ ux_icon('tabler:device-floppy', {class: 'icon'}) }}
+            {{ 'action.save_changes'|trans({}, 'SolidWorxPlatform') }}
+        </button>
+    </div>
+{% endblock %}
+
+{% block profile_content %}
+    {# Rendered out here rather than inside the card: a component slot is compiled as an embed, so
+       `block()` inside one looks the block up in the component, not in this page. #}
+    {% set form_fields = block('profile_form_fields') %}
+    {% set form_actions = block('profile_form_actions') %}
+
+    {{ form_start(form) }}
+        <twig:Ui:Card
+            icon="tabler:adjustments"
+            title="{{ 'preferences.title'|trans({}, 'SolidWorxPlatform') }}"
+            subtitle="{{ 'preferences.subtitle'|trans({}, 'SolidWorxPlatform') }}"
+        >
+            <twig:block name="content">
+                {{ form_errors(form) }}
+
+                {{ form_fields|raw }}
+            </twig:block>
+
+            <twig:block name="footer">
+                {{ form_actions|raw }}
+            </twig:block>
+        </twig:Ui:Card>
+    {{ form_end(form) }}
+{% endblock %}

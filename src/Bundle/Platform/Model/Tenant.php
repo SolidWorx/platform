@@ -31,7 +31,7 @@ use Symfony\Component\Uid\Ulid;
  * `platform.multi_tenancy.models.tenant`.
  */
 #[ORM\MappedSuperclass]
-abstract class Tenant implements TenantInterface
+abstract class Tenant implements TenantInterface, TimezoneAwareInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: UlidType::NAME, unique: true)]
@@ -44,6 +44,12 @@ abstract class Tenant implements TenantInterface
      */
     #[ORM\Column(name: 'domain', type: Types::STRING, length: 255, unique: true, nullable: true)]
     protected ?string $domain = null;
+
+    /**
+     * The IANA timezone members fall back to when they have not chosen their own.
+     */
+    #[ORM\Column(name: 'timezone', type: Types::STRING, length: 64, nullable: true)]
+    protected ?string $timezone = null;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     protected DateTimeImmutable $createdAt;
@@ -116,5 +122,18 @@ abstract class Tenant implements TenantInterface
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    #[Override]
+    public function getTimezone(): ?string
+    {
+        return $this->timezone;
+    }
+
+    public function setTimezone(?string $timezone): static
+    {
+        $this->timezone = $timezone === '' ? null : $timezone;
+
+        return $this;
     }
 }

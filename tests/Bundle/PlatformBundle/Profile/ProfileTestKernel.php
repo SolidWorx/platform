@@ -26,13 +26,18 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\MenuCompilerPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Util;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
+use SolidWorx\Platform\PlatformBundle\Form\Extension\AutocompleteTypeExtension;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
+use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\PreferencesType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordRequestType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
 use SolidWorx\Platform\PlatformBundle\Menu\ProfileMenu;
 use SolidWorx\Platform\PlatformBundle\Menu\ProfileMenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Menu\Provider;
+use SolidWorx\Platform\PlatformBundle\Preferences\PlatformPreferences;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferencesRegistry;
+use SolidWorx\Platform\PlatformBundle\Preferences\UserPreferences;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGate;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicy;
@@ -56,6 +61,7 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\UX\Autocomplete\AutocompleteBundle;
 use Symfony\UX\Icons\UXIconsBundle;
 use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
@@ -63,6 +69,7 @@ use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use function dirname;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 use function sys_get_temp_dir;
 
 /**
@@ -100,6 +107,7 @@ final class ProfileTestKernel extends Kernel
         yield new TwigComponentBundle();
         yield new StimulusBundle();
         yield new UXIconsBundle();
+        yield new AutocompleteBundle();
         yield new WebpackEncoreBundle();
         yield new KnpMenuBundle();
     }
@@ -301,6 +309,23 @@ final class ProfileTestKernel extends Kernel
         $services->set(ChangePasswordType::class)
             ->args([service(PasswordPolicy::class), service('translator')])
             ->tag('form.type');
+
+        // The preferences form, with the platform's own time-format preference registered.
+        $services->set(PlatformPreferences::class)
+            ->args(['24'])
+            ->tag('platform.preference_provider');
+
+        $services->set(PreferencesRegistry::class)
+            ->args([tagged_iterator('platform.preference_provider')]);
+
+        $services->set(UserPreferences::class)
+            ->args([service(PreferencesRegistry::class)]);
+
+        $services->set(PreferencesType::class)
+            ->args([service(PreferencesRegistry::class), service(UserPreferences::class), ProfileUser::class, []])
+            ->tag('form.type');
+
+        $services->set(AutocompleteTypeExtension::class);
 
         $services->set(ResetPasswordRequestType::class)
             ->tag('form.type');

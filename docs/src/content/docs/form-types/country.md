@@ -61,6 +61,9 @@ working. Multiple selection renders as a tom-select tag input with a flag on eve
 |--------|------|---------|-------------|
 | `searchable` | `bool` | `true` | Enhance the field with tom-select and flags. Set to `false` to render a plain `<select>`. |
 
+The field turns `autocomplete` off, because it mounts tom-select itself. Pass `'autocomplete' => true` to use
+[Symfony UX Autocomplete](./index.md#searchable-dropdowns) instead, without the flags.
+
 The enhancement is also skipped automatically when `expanded` is `true`, since radios and checkboxes cannot
 be turned into a dropdown.
 

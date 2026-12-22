@@ -64,6 +64,24 @@ action:
 - Services that show text now need a `TranslatorInterface`. Autowiring handles it; code that builds
   `PasswordPolicy`, `ChangePasswordType` or the profile controllers by hand must pass one.
 
+### New user and tenant columns for timezone, locale and preferences
+
+The mapped `User` gains `timezone`, `locale` and `preferences` columns, and the mapped `Tenant`
+gains `timezone`. All are nullable, so the generated migration only adds columns and existing rows
+keep working. If your `UserInterface` implementation does not extend the platform `User`, nothing
+changes until you implement `UserPreferencesAwareInterface` yourself.
+
+### Every dropdown is searchable
+
+The platform now requires `symfony/ux-autocomplete`, registers its bundle and turns its
+`autocomplete` option on for every field built on `ChoiceType`, except expanded ones and `CountryType`.
+
+- Pass `'autocomplete' => false` to keep the browser's select on a field.
+- Remove your own form extension that sets the same default.
+- In `assets/controllers.json`, enable `@symfony/ux-autocomplete` and set its three `tom-select` stylesheets
+  to `false`; the platform ships Tabler's. Without the entry, dropdowns stay plain selects.
+- Remove your own tom-select controller from fields that now use `autocomplete`. Two on one select fail.
+
 ### Tenant-aware entities hold a relation to the tenant
 
 `TenantAwareTrait` now maps a `ManyToOne` to `TenantInterface` instead of a plain `tenantId` ULID

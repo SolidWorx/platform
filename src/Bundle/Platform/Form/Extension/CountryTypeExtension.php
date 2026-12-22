@@ -57,6 +57,9 @@ final class CountryTypeExtension extends AbstractTypeExtension
     {
         $resolver->setDefault('searchable', value: true);
         $resolver->setAllowedTypes('searchable', 'bool');
+
+        // This controller mounts tom-select itself, to draw the flags; a second mount on the same select throws.
+        $resolver->setDefault('autocomplete', value: false);
     }
 
     /**
@@ -66,7 +69,7 @@ final class CountryTypeExtension extends AbstractTypeExtension
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
         // Expanded choices render radios/checkboxes, which tom-select cannot enhance.
-        if ($options['searchable'] !== true || $options['expanded'] === true) {
+        if ($options['searchable'] !== true || $options['expanded'] === true || $options['autocomplete'] === true) {
             return;
         }
 

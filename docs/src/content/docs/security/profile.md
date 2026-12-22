@@ -11,12 +11,13 @@ with a navigation column listing them, and a **Profile** entry in the user dropd
 | Profile details | `solidworx_platform_profile_show` | `/profile` |
 | Edit profile | `solidworx_platform_profile_edit` | `/profile/edit` |
 | Change password | `solidworx_platform_profile_change_password` | `/profile/password` |
+| [Preferences](#preferences-timezone-locale-and-formatting) | `solidworx_platform_profile_preferences` | `/profile/preferences` |
 | [Two-factor authentication](./two-factor.md) | `solidworx_platform_security_two_factor_configure` | `/profile/two-factor` |
 
-The two-factor page is only there when `platform.security.two_factor.enabled` is on; the other
-three are always.
+The two-factor page is only there when `platform.security.two_factor.enabled` is on, and the
+preferences page when `platform.preferences.enabled` is; the other three are always.
 
-There is nothing to switch on: importing the platform routes is enough.
+Nothing else has to be switched on: importing the platform routes is enough.
 
 ---
 
@@ -160,6 +161,12 @@ platform:
       # Reject passwords that appear in a known breach (haveibeenpwned range API).
       # Skipped when the API cannot be reached, so an outage never blocks a rotation.
       check_compromised: true
+  preferences:
+    enabled: false
+    default_timezone: UTC
+    default_time_format: '24'
+    templates:
+      edit: '@SolidWorxPlatform/Profile/preferences.html.twig'
 ```
 
 For a rule the configuration does not cover, decorate the policy:
@@ -325,6 +332,130 @@ Two menus are involved, and they do different jobs:
   [Adding a page to the profile section](#adding-a-page-to-the-profile-section) above.
 
 Both are ordinary KnpMenus, so both take entries through `#[MenuBuilder]`.
+
+---
+
+## Preferences: timezone, locale and formatting
+
+Store every time in UTC, and show it, and cut days and weeks, in the timezone of whoever is looking.
+The platform keeps that choice on the user and gives you the pieces to use it.
+
+Turn the page on in `platform.yaml`:
+
+```yaml
+platform:
+  preferences:
+    enabled: true
+    default_timezone: Europe/Amsterdam   # default UTC
+    default_time_format: '24'            # '12' or '24', default '24'
+```
+
+`enabled` adds the **Preferences** page (`/profile/preferences`) and its navigation entry, and
+makes each request use the signed-in user's locale. The clock and the Twig filters below work
+whether or not it is on.
+
+Add the columns to the database with a migration (`doctrine:migrations:diff`). They are nullable,
+so existing users and tenants keep working and fall back to the defaults:
+
+| Column | Table | Holds |
+|--------|-------|-------|
+| `timezone` | user and tenant | IANA identifier such as `Africa/Johannesburg`, or empty |
+| `locale` | user | ICU locale such as `pt_BR`, or empty |
+| `preferences` | user | JSON of app-registered preferences |
+
+A user class that extends the platform `User` has them already. A class that only implements
+`UserInterface` opts in by implementing `UserPreferencesAwareInterface` and mapping the same columns.
+
+### Which timezone applies
+
+`UserClock::timezone()` returns the first of these that is set and valid:
+
+1. the user's own timezone,
+2. the timezone of the tenant in scope (`Tenant::setTimezone()`),
+3. `platform.preferences.default_timezone`.
+
+```php
+use SolidWorx\Platform\PlatformBundle\Localization\UserClock;
+
+final readonly class WeekReport
+{
+    public function __construct(private UserClock $clock)
+    {
+    }
+
+    public function start(): DateTimeImmutable
+    {
+        // Monday 00:00 for this user, as an instant you can compare with UTC values.
+        return $this->clock->now()->modify('monday this week')->setTime(0, 0);
+    }
+}
+```
+
+Pass a user to `timezone($user)`, `timezoneName($user)` or `now($user)` when the person is not the
+one signed in, such as in a console command or a message handler.
+
+### Locale
+
+With the page enabled, the signed-in user's locale becomes the request locale (and the translator's)
+right after the firewall. A `_locale` route parameter still wins, so `/fr/pricing` stays French. A
+stored locale that is not valid, or not in `framework.enabled_locales`, is ignored.
+
+### Twig filters
+
+```twig
+{{ entry.startedAt|user_datetime }}              {# Jun 2, 2024, 07:30 #}
+{{ entry.startedAt|user_date('long') }}          {# June 2, 2024 #}
+{{ entry.startedAt|user_time }}                  {# 07:30, or 7:30 AM on the 12-hour clock #}
+{{ entry.startedAt|user_time(seconds: true, zone: true) }}   {# 07:30:15 JST #}
+```
+
+They read the value as UTC (strings without an offset and Unix timestamps included), show it in the
+user's timezone and locale, and use the user's 12 or 24 hour choice. Options:
+
+| Option | Filters | Meaning |
+|--------|---------|---------|
+| `dateStyle` | `user_datetime`, `user_date` | `short`, `medium` (default), `long` or `full` |
+| `seconds` | `user_datetime`, `user_time` | include seconds |
+| `zone` | `user_datetime`, `user_time` | append the zone abbreviation, which tells the two 1:30 AMs of a clocks-back night apart |
+| `timezone`, `locale`, `timeFormat` | all | override the user's values |
+
+`null` shows an empty string.
+
+### Adding your own preferences
+
+Implement `PreferenceProviderInterface` in any service; it is picked up automatically and each
+preference becomes a field on the Preferences page:
+
+```php
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceDefinition;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
+
+final class AppPreferences implements PreferenceProviderInterface
+{
+    public function getPreferences(): iterable
+    {
+        yield PreferenceDefinition::choice('week_start', 'Week starts on', ['Monday' => 'mon', 'Sunday' => 'sun'], default: 'mon');
+        yield PreferenceDefinition::bool('weekly_digest', 'Email me a weekly digest', default: true);
+    }
+}
+```
+
+Types are `string`, `bool`, `int` and `choice`. Keys are lowercase letters, digits and underscores.
+Pass `formType` and `formOptions` to the constructor for a different field, and `priority` to order
+the fields (higher first). Read and write through `UserPreferences`:
+
+```php
+$weekStart = $preferences->get($user, 'week_start');   // 'mon' until the user picks
+$preferences->set($user, 'week_start', 'sun');          // then flush the entity manager
+$preferences->set($user, 'week_start', null);           // back to the default
+```
+
+A stored value that no longer fits its definition (a removed choice, say) reads as the default.
+
+### Pickers in your own forms
+
+Symfony's `TimezoneType` and `LocaleType` are [searchable dropdowns](../form-types/index.md#searchable-dropdowns),
+like every other choice field.
 
 ---
 

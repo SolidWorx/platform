@@ -16,12 +16,17 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\DependencyInjection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfiguration;
+use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditPreferences;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckResetPasswordEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\SolidWorxPlatformExtension;
+use SolidWorx\Platform\PlatformBundle\Localization\UserClock;
+use SolidWorx\Platform\PlatformBundle\Localization\UserLocaleListener;
+use SolidWorx\Platform\PlatformBundle\Menu\PreferencesMenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Reference;
@@ -93,6 +98,48 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         self::assertFalse($container->hasDefinition(ResetPassword::class));
         self::assertFalse($container->hasDefinition(ResetPasswordMailer::class));
         self::assertFalse($container->hasDefinition(ResetPasswordRequestRepository::class));
+    }
+
+    public function testPreferencesAreOffByDefaultButTheDefaultsAreAlwaysAvailable(): void
+    {
+        $container = $this->load([]);
+
+        self::assertFalse($container->getParameter('solidworx_platform.preferences.enabled'));
+        self::assertSame('UTC', $container->getParameter('solidworx_platform.preferences.default_timezone'));
+        self::assertSame('24', $container->getParameter('solidworx_platform.preferences.default_time_format'));
+        self::assertFalse($container->hasDefinition(EditPreferences::class));
+        self::assertFalse($container->hasDefinition(UserLocaleListener::class));
+        self::assertFalse($container->hasDefinition(PreferencesMenuBuilder::class));
+        // The clock and the filters do not depend on the page.
+        self::assertTrue($container->hasDefinition(UserClock::class));
+    }
+
+    public function testEnablingPreferencesRegistersThePageTheMenuEntryAndTheLocaleListener(): void
+    {
+        $container = $this->load([
+            'preferences' => [
+                'enabled' => true,
+                'default_timezone' => 'Europe/Amsterdam',
+                'default_time_format' => '12',
+            ],
+        ]);
+
+        self::assertTrue($container->hasDefinition(EditPreferences::class));
+        self::assertTrue($container->hasDefinition(UserLocaleListener::class));
+        self::assertTrue($container->hasDefinition(PreferencesMenuBuilder::class));
+        self::assertSame('Europe/Amsterdam', $container->getParameter('solidworx_platform.preferences.default_timezone'));
+        self::assertSame('12', $container->getParameter('solidworx_platform.preferences.default_time_format'));
+    }
+
+    public function testAnUnknownDefaultTimezoneIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load([
+            'preferences' => [
+                'default_timezone' => 'Mars/Olympus_Mons',
+            ],
+        ]);
     }
 
     public function testWithResetPasswordEnabledTheRequestFormIsRateLimited(): void

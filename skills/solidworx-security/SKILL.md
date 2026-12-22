@@ -282,6 +282,16 @@ Things that go wrong here:
   `two_factor` block (`TwoFactorExtension::securityConfig()` returns it) and every platform access
   rule listed above.
 
+## 5b. Timezone, locale and preferences
+
+`platform.preferences.enabled: true` adds `/profile/preferences` (timezone, language, 12/24 hour
+clock) and applies the user's locale to each request. `default_timezone` and `default_time_format`
+are the last fallback after the user and the tenant. Store times in UTC and use `UserClock`
+(`timezone()`, `now()`) for day and week boundaries, and `|user_datetime`, `|user_date` and
+`|user_time` to display them. An app adds its own fields to the page with a service implementing
+`PreferenceProviderInterface` that yields `PreferenceDefinition::bool|string|int|choice()`, and reads
+them with `UserPreferences::get($user, $key)`. The new columns need a migration. The User Profile docs page (`security/profile`) has the full options.
+
 ## 6. Password rules
 
 The change-password page and the reset page validate against one policy:

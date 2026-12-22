@@ -32,6 +32,7 @@ use function in_array;
 use function is_string;
 use function is_subclass_of;
 use function sprintf;
+use function timezone_identifiers_list;
 
 final class PlatformConfiguration implements PlatformConfigurationInterface
 {
@@ -257,6 +258,7 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                     ->end()
                 ->end()
                 ->append($this->profileNode())
+                ->append($this->preferencesNode())
                 ->arrayNode('kms')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -455,6 +457,54 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                         ->booleanNode('check_compromised')
                             ->defaultTrue()
                             ->info('Reject passwords that appear in a known data breach (calls the haveibeenpwned range API).')
+                        ->end()
+                    ->end()
+                ->end()
+            ->end();
+        // @formatter:on
+
+        return $node;
+    }
+
+    /**
+     * The `platform.preferences` section: the user's timezone, locale and the preferences page.
+     *
+     * The defaults here are the last step of the fallback (user, then tenant, then these). The
+     * Twig filters and `UserClock` work whether or not the page is enabled; `enabled` adds the
+     * page, its menu entry and the listener that applies the user's locale to each request.
+     */
+    private function preferencesNode(): ArrayNodeDefinition
+    {
+        $node = new ArrayNodeDefinition('preferences');
+
+        // @formatter:off
+        $node
+            ->info('User timezone, locale and formatting preferences.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->booleanNode('enabled')
+                    ->defaultFalse()
+                    ->info('Add the profile "Preferences" page and apply the signed-in user\'s locale to each request. Needs a user class that implements UserPreferencesAwareInterface (the platform User model does).')
+                ->end()
+                ->scalarNode('default_timezone')
+                    ->defaultValue('UTC')
+                    ->info('The IANA timezone used when neither the user nor the tenant has one, such as "Europe/Amsterdam".')
+                    ->validate()
+                        ->ifTrue(static fn ($v): bool => ! is_string($v) || ! in_array($v, timezone_identifiers_list(), strict: true))
+                        ->thenInvalid('The default timezone must be an IANA timezone identifier, such as "Europe/Amsterdam".')
+                    ->end()
+                ->end()
+                ->enumNode('default_time_format')
+                    ->values(['12', '24'])
+                    ->defaultValue('24')
+                    ->info('The clock shown to users who have not chosen one: "12" (3:30 PM) or "24" (15:30).')
+                ->end()
+                ->arrayNode('templates')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('edit')
+                            ->defaultValue('@SolidWorxPlatform/Profile/preferences.html.twig')
+                            ->info('The template rendering the preferences form.')
                         ->end()
                     ->end()
                 ->end()
