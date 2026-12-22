@@ -39,13 +39,18 @@ Starlight's [asides](https://starlight.astro.build/guides/authoring-content/#asi
 
 ## Deployment
 
-`.github/workflows/docs.yml` builds every PR that touches the docs, and deploys to Cloudflare on
-every push to `main`. It needs, in the GitHub repository settings:
+Cloudflare Workers Builds is connected to the GitHub repository. It deploys the site on every push to
+`main` and builds the other branches too, reporting on the PR as **Workers Builds: platform**. The
+settings live in the Cloudflare dashboard, on the `platform` Worker under **Settings → Build**. They
+must point at this folder for `main` and for the other branches, since the repository root has no
+`build` script:
 
-| Name | Kind | Value |
-|------|------|-------|
-| `CLOUDFLARE_API_TOKEN` | secret | API token with the *Edit Cloudflare Workers* template |
-| `CLOUDFLARE_ACCOUNT_ID` | secret | Your Cloudflare account ID |
-| `DOCS_SITE_URL` | variable | Public URL, e.g. `https://docs.example.com` (canonical links and sitemap) |
+| Setting | Value |
+|---------|-------|
+| Root directory | `docs` |
+| Build command | `bun run build` |
+| Deploy command (`main`) | `bunx wrangler deploy` |
+| Deploy command (other branches) | `bunx wrangler versions upload` |
+| Build variable `DOCS_SITE_URL` | Public URL, e.g. `https://docs.example.com` (canonical links and sitemap) |
 
 To deploy by hand: `bunx wrangler login`, then `bun run deploy`.
