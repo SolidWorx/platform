@@ -15,7 +15,6 @@ use SolidWorx\Platform\NotificationBundle\Remote\FeedClient;
 use SolidWorx\Platform\NotificationBundle\SolidWorxPlatformNotificationBundle;
 use SolidWorx\Platform\PlatformBundle\Security\SignedPayloadVerifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $containerConfigurator): void {
@@ -36,11 +35,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         // The extension sets $publicKeys from remote.public_keys, falling back to PublicKeys::LIVE.
         ->arg('$publicKeys', []);
 
-    // The remote params are null while remote is disabled; lazy, so building the container never touches them.
+    // The extension sets $url, $appId and $installId from the remote config.
     $services->set(FeedClient::class)
         ->lazy()
-        ->arg('$verifier', service('solidworx_platform.notification.payload_verifier'))
-        ->arg('$url', param('solidworx_platform.notification.remote.url'))
-        ->arg('$appId', param('solidworx_platform.notification.remote.app_id'))
-        ->arg('$installId', param('solidworx_platform.notification.remote.install_id'));
+        ->arg('$verifier', service('solidworx_platform.notification.payload_verifier'));
 };

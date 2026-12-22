@@ -57,6 +57,11 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
         $this->assertSame([
             'k1' => 'abc',
         ], $container->getDefinition($p . 'payload_verifier')->getArgument('$publicKeys'));
+
+        $client = $container->getDefinition(FeedClient::class);
+        $this->assertSame('https://n.example.com', $client->getArgument('$url'));
+        $this->assertSame('app', $client->getArgument('$appId'));
+        $this->assertSame('inst', $client->getArgument('$installId'));
     }
 
     public function testDefaultsWhenRemoteDisabled(): void
@@ -68,7 +73,13 @@ final class SolidWorxPlatformNotificationExtensionTest extends TestCase
         $this->assertNull($container->getParameter('solidworx_platform.notification.remote.deployment'));
         $this->assertNull($container->getParameter('solidworx_platform.notification.remote.public_keys'));
         $this->assertSame(PublicKeys::LIVE, $container->getDefinition('solidworx_platform.notification.payload_verifier')->getArgument('$publicKeys'));
-        $this->assertTrue($container->getDefinition(FeedClient::class)->isLazy());
+
+        // The client takes strings: a null here fails the app's lint:container.
+        $client = $container->getDefinition(FeedClient::class);
+        $this->assertTrue($client->isLazy());
+        $this->assertSame('', $client->getArgument('$url'));
+        $this->assertSame('', $client->getArgument('$appId'));
+        $this->assertSame('', $client->getArgument('$installId'));
     }
 
     public function testPrependsDoctrineMapping(): void
