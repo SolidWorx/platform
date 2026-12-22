@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security\EventListener;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\DisabledUserLoginListener;
@@ -36,11 +37,10 @@ final class DisabledUserLoginListenerTest extends TestCase
         new DisabledUserLoginListener()($this->createEvent(new User()->setEnabled(false)));
     }
 
+    #[DoesNotPerformAssertions]
     public function testAllowsAnEnabledUser(): void
     {
         new DisabledUserLoginListener()($this->createEvent(new User()->setEnabled(true)));
-
-        $this->expectNotToPerformAssertions();
     }
 
     private function createEvent(UserInterface $user): CheckPassportEvent
