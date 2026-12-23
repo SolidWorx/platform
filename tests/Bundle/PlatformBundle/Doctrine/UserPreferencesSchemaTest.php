@@ -72,7 +72,7 @@ final class UserPreferencesSchemaTest extends TenantOrmTestCase
         self::assertSame([], $reloaded->getPreferences());
         self::assertNull($this->findTenant($entityManager)->getWeekStart());
 
-        // And the new columns work. MySQL returns JSON keys shortest first, so they are written that way.
+        // And the new columns work.
         $reloaded->setTimezone('Europe/Amsterdam')->setLocale('nl')->setPreferences([
             'digest' => false,
             'time_format' => '12',
@@ -86,7 +86,8 @@ final class UserPreferencesSchemaTest extends TenantOrmTestCase
         self::assertInstanceOf(User::class, $again);
         self::assertSame('Europe/Amsterdam', $again->getTimezone());
         self::assertSame('nl', $again->getLocale());
-        self::assertSame([
+        // MySQL does not keep the order of JSON keys.
+        self::assertArraysAreIdenticalIgnoringOrder([
             'digest' => false,
             'time_format' => '12',
             'week_start' => 'sunday',
