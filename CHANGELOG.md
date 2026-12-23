@@ -24,6 +24,9 @@
   role and the roles list must start with it.
   The schema changes (generate a migration, and run `UserTenantRoleBackfill::sql()` so existing
   workspaces get an owner). See the Members, roles and invitations docs.
+- Shared tooling for applications: importable Rector, ECS, PHPStan, ESLint, Stylelint and CaptainHook
+  configs in `src/Tools/config/`, and reusable GitHub workflows (`app-quality`, `app-lint`,
+  `app-frontend`, `app-tests`). See the Shared tooling docs.
 - User timezone, locale and formatting preferences. Users and tenants get a nullable `timezone`,
   users a `locale` and a JSON `preferences` column (generate a migration). `UserClock::timezone()`
   resolves user, then tenant, then `platform.preferences.default_timezone`; the `|user_datetime`,

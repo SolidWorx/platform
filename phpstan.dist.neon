@@ -1,11 +1,11 @@
 parameters:
-    level: max
-    treatPhpDocTypesAsCertain: false
-    reportMaybesInPropertyPhpDocTypes: false
     paths:
         - src/
         - tests/
+    excludePaths:
+        # ECS scopes the fixer classes inside its own package, where PHPStan cannot find them.
+        - src/Tools/config/ecs.php
 
 includes:
-    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - src/Tools/config/phpstan.neon
     - phpstan-baseline.neon

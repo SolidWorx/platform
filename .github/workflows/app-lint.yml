@@ -1,0 +1,64 @@
+# Reusable: Symfony container, Twig, YAML and translation linting for applications built on the platform.
+name: App lint
+
+on:
+  workflow_call:
+    inputs:
+      php-extensions:
+        description: Extensions to install
+        type: string
+        default: intl, ctype, iconv
+      yaml-paths:
+        description: Files and directories passed to lint:yaml
+        type: string
+        default: config platform.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  symfony:
+    name: Symfony
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    env:
+      APP_ENV: test
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          coverage: none
+          php-version-file: .php-version
+          extensions: ${{ inputs.php-extensions }}
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        id: install
+
+      # Each linter runs even when an earlier one fails, so one run reports everything.
+      - name: Lint container
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bin/console lint:container
+
+      - name: Lint Twig
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bin/console lint:twig templates --show-deprecations --format=github
+
+      - name: Lint YAML
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          YAML_PATHS: ${{ inputs.yaml-paths }}
+        run: |
+          # shellcheck disable=SC2086 # Word splitting is wanted: the input is a list of paths.
+          bin/console lint:yaml $YAML_PATHS --parse-tags --format=github
+
+      # lint:translations fails when there is nothing to lint.
+      - name: Lint translations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && hashFiles('translations/**/*.yaml', 'translations/**/*.yml', 'translations/**/*.xlf', 'translations/**/*.php') != '' }}
+        run: |
+          bin/console lint:translations
+          bin/console lint:yaml translations --format=github
