@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+### Every page needs a login
+
+**Breaking** if your app has pages that work signed out and no `^/` rule of its own.
+`LoginExtension::defaultFormLoginConfig()` now ends `access_control` with
+`['path' => '^/', 'roles' => ['IS_AUTHENTICATED_REMEMBERED']]`, after your rules. List the exceptions:
+
+```php
+return App::config(LoginExtension::defaultFormLoginConfig([
+    'access_control' => [
+        ['path' => '^/status$', 'roles' => ['PUBLIC_ACCESS']],
+    ],
+]));
+```
+
+- The rules apply to every firewall. Check API endpoints that work without a token, and webhooks.
+- The login page, the profiler and `/webhook/lemon_squeezy` are public without a rule of yours.
+- Remove your own `^/login` and profiler rules. Remove your `^/` rule too, unless it asks for more
+  than being signed in; it is matched first and keeps working.
+
+### Signing in returns to the requested page
+
+`form_login` and `two_factor` on the `main` firewall now set `always_use_default_target_path` to
+`false`. To keep sending everyone to `default_target_path`, set it to `true` in your overrides. Set
+the `two_factor` one only while two-factor authentication is enabled:
+
+```php
+'firewalls' => [
+    'main' => [
+        'form_login' => ['always_use_default_target_path' => true],
+        'two_factor' => ['always_use_default_target_path' => true],
+    ],
+],
+```
+
 ### Platform strings moved to the `SolidWorxPlatform` translation domain
 
 **Breaking** if you override or translate the platform's text. It used to be English text in the

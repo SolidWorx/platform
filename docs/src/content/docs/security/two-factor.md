@@ -78,7 +78,7 @@ With the flag on, the `main` firewall now contains a `two_factor` block:
 | `auth_form_path` | `2fa_login` |
 | `check_path` | `2fa_login_check` |
 | `enable_csrf` | `true` |
-| `always_use_default_target_path` | `true` |
+| `always_use_default_target_path` | `false` |
 
 …and the 2FA [access-control rules](#access-control) are added ahead of any rules you
 pass in `$overrides`.

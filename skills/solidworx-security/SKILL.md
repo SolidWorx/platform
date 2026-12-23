@@ -247,20 +247,22 @@ return App::config(LoginExtension::defaultFormLoginConfig([
         ],
     ],
     'access_control' => [
-        ['path' => '^/(_(profiler|wdt)|static)/', 'roles' => ['PUBLIC_ACCESS']],
-        ['path' => '^/login', 'roles' => ['PUBLIC_ACCESS']],
+        ['path' => '^/status$', 'roles' => ['PUBLIC_ACCESS']],
         ['path' => '^/admin', 'roles' => ['ROLE_ADMIN']],
-        ['path' => '^/', 'roles' => ['ROLE_USER']],
     ],
 ]));
 ```
 
 Things that go wrong here:
 
-- **Order of access rules.** First match wins. The platform's rules (`/2fa`, `/reset-password`,
-  `/verify`) come first because lists are appended; that is why a catch-all `^/` is safe for them.
-  Rules for paths the platform does not cover (the profiler, built assets, `/login`, public pages of
-  the app) must come before the app's own catch-all.
+- **Every page needs a login.** The helper ends the list with `^/` as `IS_AUTHENTICATED_REMEMBERED`,
+  so list only the exceptions: `PUBLIC_ACCESS` for public pages, a role for restricted ones. The rules
+  apply to every firewall, so API endpoints that work without a token need a `PUBLIC_ACCESS` rule too.
+- **Order of access rules.** First match wins: the platform's own pages (`/login`, the profiler,
+  `/webhook/lemon_squeezy`, `/2fa`, `/reset-password`, `/verify`), then the app's rules, then the
+  catch-all. An app that still has its own `^/` rule must keep its exceptions above it. On an older
+  platform version `debug:config security` shows no final `^/` rule; the app then has to add it, and
+  a public `^/login` rule before it.
 - **Extra firewalls.** Add them under `firewalls`; the helper places them before `main`, whose `^/`
   pattern matches everything. Give each its own `pattern`. A firewall that needs to load platform
   users can use the `platform_user` provider.
@@ -268,7 +270,9 @@ Things that go wrong here:
   `login_throttling`, `form_login.default_target_path`, `logout.target`, `custom_authenticators`);
   siblings are kept. Changing `login_path` or `check_path` moves the generated login routes too.
   Defaults: remember-me 7 days, 5 login attempts per 15 minutes, logout at `/logout` back to `/`,
-  `always_use_default_target_path: true`.
+  and after login (and the 2FA challenge) back to the page the user asked for, or
+  `default_target_path` if they opened `/login` directly. To always land on the default page, set
+  `always_use_default_target_path: true` on both `form_login` and `two_factor`.
 - **The login page.** The platform renders it; never add a login controller or route. Restyle it
   through `ui.templates.login`, a root-level section of `platform.yaml` (see the references file).
 - **Disabled users.** `enabled = false` blocks sign-in on every firewall and logs a signed-in user out
