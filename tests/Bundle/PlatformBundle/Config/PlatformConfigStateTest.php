@@ -52,6 +52,27 @@ final class PlatformConfigStateTest extends TestCase
         self::assertFalse(PlatformConfigState::isTwoFactorEnabled());
     }
 
+    public function testMultiTenancyFollowsThePublishedConfig(): void
+    {
+        self::assertFalse(PlatformConfigState::isMultiTenancyEnabled());
+
+        PlatformConfigState::set([
+            'multi_tenancy' => [
+                'enabled' => true,
+            ],
+        ]);
+
+        self::assertTrue(PlatformConfigState::isMultiTenancyEnabled());
+
+        PlatformConfigState::set([
+            'multi_tenancy' => [
+                'enabled' => false,
+            ],
+        ]);
+
+        self::assertFalse(PlatformConfigState::isMultiTenancyEnabled());
+    }
+
     public function testEmailVerificationIsOnUnlessTurnedOff(): void
     {
         self::assertFalse(PlatformConfigState::isEmailVerificationEnabled());

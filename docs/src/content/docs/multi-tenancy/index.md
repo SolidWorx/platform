@@ -23,6 +23,9 @@ platform:
         validate_user_access: true       # deny entering a tenant the user is not a member of
         require_tenant: true             # always keep a tenant in scope for an authenticated user
         default_route: null              # where to land after selecting a tenant; null => "/"
+        roles: [owner, admin, member]    # roles of a membership, highest first
+        invitations:
+            lifetime: 604800             # seconds an invitation link works (7 days)
         onboarding:
             enabled: true                # let users create workspaces
             form_type: SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\TenantOnboardingType
@@ -45,6 +48,9 @@ platform:
 Enabling multi-tenancy maps two entities by default — `Tenant` (`platform_tenant`) and `UserTenant`
 (`platform_user_tenant`) — and registers the `tenant` Doctrine filter (disabled until a tenant is in
 scope). Generate/refresh your schema afterwards (e.g. a Doctrine migration).
+
+A membership has a **role** and can be **deactivated**, and people join a workspace through email
+**invitations**. See [Members, roles and invitations](./members.md).
 
 ## Customizing the tenant entity
 
@@ -406,7 +412,7 @@ multi-step wizard, a different layout). The class must implement `FormTypeInterf
 validated when the configuration is compiled.
 
 **Change what happens on submit** by decorating or replacing the `TenantOnboarder` service. The
-default persists the tenant, records the creator, creates the `UserTenant` membership, enters the
+default persists the tenant, records the creator, creates the `UserTenant` membership (as owner), enters the
 tenant and dispatches `TenantCreatedEvent`:
 
 ```php

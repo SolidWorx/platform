@@ -4,6 +4,21 @@
 
 ### Added
 
+- Tenant roles, invitations and member management. Every `UserTenant` has a `role` (the ordered
+  list `platform.multi_tenancy.roles`, default `[owner, admin, member]`, highest first) and a
+  `deactivated_at`; a deactivated member fails `TENANT_ACCESS` and is left out of the workspace
+  list. `TENANT_ROLE_<ROLE>` means "at least this role" and the `is_tenant_role()` Twig function
+  asks the same. A workspace keeps at least one active owner: the last one cannot be demoted,
+  deactivated, removed or leave, and an owner can hand ownership on. `Invitation` entities, a
+  signed token stored as a hash, expiring after 7 days, with invite, resend, revoke and an accept
+  page: a signed-in user with the matching email joins, a new user signs up and joins, and the
+  seat limit is asked of `FeatureGate::canUse('members', …)` first. The
+  `<twig:Platform:Tenant:Members />` component and `/tenant/members` page list members, change
+  roles, deactivate, reactivate, remove and invite; `MembersTableEvent` adds columns and row
+  actions. Events: `InvitationSentEvent`, `InvitationAcceptedEvent`, `MemberRoleChangedEvent`,
+  `MemberDeactivatedEvent`, `MemberRemovedEvent`. New workspaces make their creator the owner.
+  The schema changes (generate a migration, and run `UserTenantRoleBackfill::sql()` so existing
+  workspaces get an owner). See the Members, roles and invitations docs.
 - User timezone, locale and formatting preferences. Users and tenants get a nullable `timezone`,
   users a `locale` and a JSON `preferences` column (generate a migration). `UserClock::timezone()`
   resolves user, then tenant, then `platform.preferences.default_timezone`; the `|user_datetime`,
@@ -57,6 +72,12 @@
 
 ### Changed
 
+- `UserTenantInterface` gains `getRole()`, `setRole()`, `getDeactivatedAt()`, `isActive()`,
+  `deactivate()` and `reactivate()`, and `UserTenant::__construct()` an optional `$role`. A custom
+  implementation that extends the `UserTenant` model needs nothing but the migration. See
+  UPGRADE.md.
+- `UserTenantRepository::hasAccess()`, `findTenantsForUser()` and `countTenantsForUser()` ignore
+  deactivated members.
 - **Breaking:** `LoginExtension::defaultFormLoginConfig()` requires a login on every page. It ends
   `access_control` with a `^/` rule after your own rules, and makes the login page, the profiler and
   `/webhook/lemon_squeezy` public. Pages that must work signed out need a `PUBLIC_ACCESS` rule. See
@@ -99,6 +120,10 @@
 - The Preferences page saves for a user whose profile is incomplete. It validated the whole user, so
   one without a first or last name, or with a blocked email address, got errors about fields that are
   not on the page. It now validates its own fields and the `preferences` validation group only.
+- A session restored from the remember-me cookie ran with no tenant in scope: the tenant guard only
+  acted on fully authenticated sessions, and a remember-me session starts with an empty session. It
+  now picks the user's only workspace, or sends them to the workspace picker, like any other
+  session.
 - A tenant remembered in the session that the user can no longer enter (their membership was
   removed, or the app hides that tenant) is forgotten and the user is asked to pick again. Every
   request used to fail with a 403 until they logged out.

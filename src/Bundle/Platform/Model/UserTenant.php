@@ -33,6 +33,11 @@ use Symfony\Component\Uid\Ulid;
 #[ORM\MappedSuperclass]
 abstract class UserTenant implements UserTenantInterface
 {
+    /**
+     * The role a member gets when none is given, and the one the schema defaults to.
+     */
+    final public const string DEFAULT_ROLE = 'member';
+
     #[ORM\Id]
     #[ORM\Column(type: UlidType::NAME, unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
@@ -42,16 +47,26 @@ abstract class UserTenant implements UserTenantInterface
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     protected DateTimeImmutable $createdAt;
 
+    #[ORM\Column(name: 'role', type: Types::STRING, length: 64, options: [
+        'default' => self::DEFAULT_ROLE,
+    ])]
+    protected string $role;
+
+    #[ORM\Column(name: 'deactivated_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    protected ?DateTimeImmutable $deactivatedAt = null;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: UserInterface::class)]
         #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
         protected UserInterface $user,
         #[ORM\ManyToOne(targetEntity: TenantInterface::class)]
         #[ORM\JoinColumn(name: 'tenant_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-        protected TenantInterface $tenant
+        protected TenantInterface $tenant,
+        string $role = self::DEFAULT_ROLE,
     ) {
         $this->id = new NilUlid();
         $this->createdAt = CarbonImmutable::now();
+        $this->role = $role;
     }
 
     #[Override]
@@ -76,5 +91,41 @@ abstract class UserTenant implements UserTenantInterface
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    #[Override]
+    public function getRole(): string
+    {
+        return $this->role;
+    }
+
+    #[Override]
+    public function setRole(string $role): void
+    {
+        $this->role = $role;
+    }
+
+    #[Override]
+    public function getDeactivatedAt(): ?DateTimeImmutable
+    {
+        return $this->deactivatedAt;
+    }
+
+    #[Override]
+    public function isActive(): bool
+    {
+        return ! $this->deactivatedAt instanceof DateTimeImmutable;
+    }
+
+    #[Override]
+    public function deactivate(): void
+    {
+        $this->deactivatedAt ??= CarbonImmutable::now();
+    }
+
+    #[Override]
+    public function reactivate(): void
+    {
+        $this->deactivatedAt = null;
     }
 }

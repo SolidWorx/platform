@@ -28,6 +28,11 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestR
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
+use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Invitation\AcceptInvitation;
+use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Invitation\ManageInvitations;
+use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Members\CurrentTenant;
+use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Members\ManageMember;
+use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Members\ShowMembers;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\OnboardTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\SelectTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\TenantRedirector;
@@ -39,6 +44,7 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantWriteGuardLis
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\URLType;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
+use SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\InvitationRegistrationType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\TenantOnboardingType;
 use SolidWorx\Platform\PlatformBundle\Kms\ColumnEncrypter;
 use SolidWorx\Platform\PlatformBundle\Kms\Command\GenerateKeyCommand;
@@ -62,6 +68,7 @@ use SolidWorx\Platform\PlatformBundle\Money\Form\MoneyTransformer;
 use SolidWorx\Platform\PlatformBundle\Money\Money;
 use SolidWorx\Platform\PlatformBundle\Money\MoneyParseException;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
+use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
@@ -70,7 +77,14 @@ use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\SendVerificatio
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\TenantDomainLoginListener;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
+use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
+use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\DefaultInvitedUserFactory;
+use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationMailer;
+use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
+use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
+use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitedUserFactory;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\DefaultTenantOnboarder;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\TenantOnboarder;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\DomainTenantResolver;
@@ -86,6 +100,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantRequestListener;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
+use SolidWorx\Platform\PlatformBundle\Twig\Components\Tenant\Members;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Tenant\Switcher;
 use SolidWorx\Platform\PlatformBundle\Validator\Constraint\TwoFactorCodeValidator;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
@@ -113,6 +128,8 @@ use function interface_exists;
  *   validate_user_access: bool,
  *   require_tenant: bool,
  *   default_route: string|null,
+ *   roles: list<string>,
+ *   invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}},
  *   onboarding: array{enabled: bool, form_type: class-string},
  *   models: array{tenant: class-string, user_tenant: class-string},
  *   tenant_column: array{name: string, nullable: bool},
@@ -206,6 +223,20 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         TenantOnboardingType::class,
         DefaultTenantOnboarder::class,
         Switcher::class,
+        Members::class,
+        TenantRoleVoter::class,
+        MemberManager::class,
+        InvitationManager::class,
+        InvitationMailer::class,
+        InvitationTokens::class,
+        DefaultInvitedUserFactory::class,
+        InvitationRepository::class,
+        InvitationRegistrationType::class,
+        ShowMembers::class,
+        ManageMember::class,
+        ManageInvitations::class,
+        AcceptInvitation::class,
+        CurrentTenant::class,
     ];
 
     /**
@@ -502,6 +533,11 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.multi_tenancy.write_guard.check_user_access', $config['write_guard']['check_user_access']);
         $container->setParameter('solidworx_platform.multi_tenancy.require_tenant', $config['require_tenant']);
         $container->setParameter('solidworx_platform.multi_tenancy.default_route', $config['default_route']);
+        $container->setParameter('solidworx_platform.multi_tenancy.roles', $config['roles']);
+        $container->setParameter('solidworx_platform.multi_tenancy.invitations.lifetime', $config['invitations']['lifetime']);
+        $container->setParameter('solidworx_platform.multi_tenancy.invitations.firewall', $config['invitations']['firewall']);
+        $container->setParameter('solidworx_platform.multi_tenancy.invitations.email.template', $config['invitations']['email']['template']);
+        $container->setParameter('solidworx_platform.multi_tenancy.invitations.email.subject', $config['invitations']['email']['subject']);
         $container->setParameter('solidworx_platform.multi_tenancy.onboarding.enabled', $config['onboarding']['enabled']);
         $container->setParameter('solidworx_platform.multi_tenancy.onboarding.form_type', $config['onboarding']['form_type']);
 
@@ -514,6 +550,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         }
 
         $container->setAlias(TenantOnboarder::class, DefaultTenantOnboarder::class);
+        $container->setAlias(InvitedUserFactory::class, DefaultInvitedUserFactory::class);
 
         // The onboarding services stay registered even when onboarding is disabled. Its route is
         // discovered from the controller's #[Route] attribute regardless, so removing the service

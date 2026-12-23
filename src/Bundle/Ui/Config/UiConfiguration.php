@@ -38,7 +38,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
  *     footer: bool,
  * }
  * @phpstan-type UiLayoutTemplates array{app: string, condensed: string, clean: string}
- * @phpstan-type UiTenantTemplates array{select: string, onboarding: string, no_access: string}
+ * @phpstan-type UiTenantTemplates array{select: string, onboarding: string, no_access: string, members: string, invitation: string}
  * @phpstan-type UiConfig array{
  *     icon_pack: string,
  *     templates: array{base: string, login: string, layouts: UiLayoutTemplates, tenant: UiTenantTemplates},
@@ -112,6 +112,14 @@ final class UiConfiguration implements PlatformConfigurationInterface
                                 ->scalarNode('no_access')
                                     ->info('Shown when a user has no workspace and onboarding is disabled')
                                     ->defaultValue('@Ui/Tenant/no_access.html.twig')
+                                ->end()
+                                ->scalarNode('members')
+                                    ->info('The page listing the members of the workspace, with their roles and invitations')
+                                    ->defaultValue('@Ui/Tenant/members.html.twig')
+                                ->end()
+                                ->scalarNode('invitation')
+                                    ->info('The page an invitation link opens: join, sign in or sign up')
+                                    ->defaultValue('@Ui/Tenant/invitation.html.twig')
                                 ->end()
                             ->end()
                         ->end()

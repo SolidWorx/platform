@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: 請輸入手機應用程式產生的驗證碼。
         submit: 驗證並啟用
 
+invitation:
+    email:
+        accept: '接受邀請'
+        expires: '此邀請的有效期限至 %date%。'
+        ignore: '如果您並未預期收到此邀請，請忽略這封郵件。'
+        intro: '您已受邀以「%role%」身分加入 %tenant%。'
+        subject: '您受邀加入 %tenant%'
+    error:
+        expired: '此邀請已過期，請向對方索取新的邀請。'
+        invalid: '此邀請連結無效。'
+        revoked: '此邀請已被撤回。'
+        used: '此邀請已被使用。'
+        wrong_email: '此邀請是寄到另一個電子郵件地址。'
+    flash:
+        joined: '您已加入 %tenant%。'
+    page:
+        error_title: '此邀請無法使用'
+        intro: '您已受邀以「%role%」身分加入 %tenant%。'
+        join: '加入工作區'
+        sign_in_intro: '請以 %email% 登入以接受此邀請。'
+        sign_up_intro: '請為 %email% 建立帳號以加入。'
+        sign_up_submit: '建立帳號並加入'
+        title: '加入 %tenant%'
+        wrong_email: '您目前登入的是 %email%，但此邀請是寄給 %invited%。請先登出，再重新開啟連結，以正確的帳號加入。'
+
+members:
+    action:
+        change_role: '變更角色'
+        deactivate: '停用'
+        leave: '離開工作區'
+        reactivate: '重新啟用'
+        remove: '從工作區移除'
+        transfer: '設為擁有者'
+    actions: '成員操作'
+    column:
+        name: '名稱'
+        role: '角色'
+        status: '狀態'
+    confirm:
+        leave: '要離開此工作區嗎？'
+        remove: '要將此成員從工作區移除嗎？'
+        transfer: '要將此成員設為擁有者嗎？您將成為管理員。'
+    error:
+        already_invited: '此地址已有待處理的邀請，請從清單中重新寄送。'
+        already_member: '此人已是該工作區的成員。'
+        email_failed: '邀請已儲存，但郵件無法寄出。請從清單中重新寄送。'
+        invalid_email: '請輸入有效的電子郵件地址。'
+        invitation_closed: '此邀請已無法再變更。'
+        last_owner: '工作區至少需要一位擁有者。請先將其他成員設為擁有者。'
+        not_allowed: '您沒有執行此操作的權限。'
+        seat_limit: '您的方案已無可用席位。請升級方案或移除一位成員，再邀請其他人。'
+        unknown_role: '此角色不存在。'
+    flash:
+        deactivated: '成員已停用。'
+        invitation_resent: '邀請已重新寄出，先前的連結已失效。'
+        invitation_revoked: '邀請已撤回。'
+        invited: '邀請已寄出。'
+        left: '您已離開工作區。'
+        ownership_transferred: '擁有權已轉移。'
+        reactivated: '成員已重新啟用。'
+        removed: '成員已移除。'
+        role_changed: '角色已變更。'
+    invitations:
+        empty: '目前沒有待處理的邀請。'
+        expires: '到期時間'
+        resend: '重新寄送'
+        revoke: '撤回'
+        title: '待處理的邀請'
+    invite:
+        submit: '寄送邀請'
+        subtitle: '對方會收到一封附有加入連結的郵件。'
+        title: '邀請成員'
+    role:
+        admin: '管理員'
+        member: '成員'
+        owner: '擁有者'
+    status:
+        active: '可存取'
+        deactivated: '已停用'
+    subtitle: '可以在此工作區中工作的人員'
+    title: '成員'
+    you: '您'
+
 tenant:
     create_new: 建立新工作區
     no_access: 您沒有任何工作區的存取權限。

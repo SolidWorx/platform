@@ -19,13 +19,14 @@ use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\TenantCreatedEvent;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
- * The stock onboarding behaviour: create the workspace, make its creator a member, and enter it.
+ * The stock onboarding behaviour: create the workspace, make its creator its owner, and enter it.
  *
  * Neither the tenant nor the membership is itself tenant-aware, so both can be written while no
  * tenant is in scope without tripping the write guard.
@@ -40,6 +41,7 @@ final readonly class DefaultTenantOnboarder implements TenantOnboarder
         private TenantManager $tenantManager,
         private TenantSessionStorage $sessionStorage,
         private EventDispatcherInterface $eventDispatcher,
+        private TenantRoles $roles,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.models.user_tenant')]
         private string $userTenantClass,
     ) {
@@ -51,7 +53,7 @@ final readonly class DefaultTenantOnboarder implements TenantOnboarder
         $tenant->setCreatedById($user->getId());
 
         $this->entityManager->persist($tenant);
-        $this->entityManager->persist(new $this->userTenantClass($user, $tenant));
+        $this->entityManager->persist(new $this->userTenantClass($user, $tenant, $this->roles->highest()));
 
         // Flushed before entering the tenant: the membership row is what the access-validation
         // listener checks, so it has to be readable by the time the switch happens.

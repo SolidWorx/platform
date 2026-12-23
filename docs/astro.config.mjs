@@ -40,7 +40,10 @@ export default defineConfig({
                 },
                 {
                     label: 'Multi-tenancy',
-                    items: [{ label: 'Overview', slug: 'multi-tenancy' }],
+                    items: [
+                        { label: 'Overview', slug: 'multi-tenancy' },
+                        { label: 'Members and invitations', slug: 'multi-tenancy/members' },
+                    ],
                 },
                 {
                     label: 'Notifications',

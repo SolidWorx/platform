@@ -87,7 +87,7 @@
       "id": 6,
       "name": "workspace-roles",
       "prompt": "Add roles inside a workspace: owner and member. Whoever created a workspace is its owner and everyone else in it is a member \u2014 that includes the people already in workspaces today (the sqlite DB in var/app.db has real data). Someone who creates a new workspace through the normal 'create workspace' page becomes its owner. Only owners may open /settings/workspace; members get a 403.",
-      "expected_output": "A custom membership entity extending Model\\UserTenant with a role column, set in models.user_tenant; existing memberships migrated with roles from Tenant.createdById; onboarding makes the creator owner (TenantOnboarder decorator or TenantCreatedEvent); a voter or check gives members 403 on /settings/workspace.",
+      "expected_output": "Uses the platform's built-in role on UserTenant (default roles owner, admin, member; no custom column or entity); a migration adds the columns and runs UserTenantRoleBackfill::sql() (or sets existing workspaces' creators from Tenant.createdById) so existing workspaces have an owner; new workspaces already make the creator the owner; /settings/workspace is guarded with #[IsGranted('TENANT_ROLE_OWNER')] so members get a 403.",
       "files": [],
       "assertions": [
         "cache:clear succeeds",

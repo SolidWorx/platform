@@ -208,6 +208,88 @@ two_factor:
         verification_code_label: Inserisci il codice di verifica generato dall'app sul tuo telefono.
         submit: Verifica e attiva
 
+invitation:
+    email:
+        accept: 'Accetta l''invito'
+        expires: 'L''invito è valido fino al %date%.'
+        ignore: 'Se non ti aspettavi questo invito, puoi ignorare questa email.'
+        intro: 'Sei stato invitato a unirti a %tenant% come %role%.'
+        subject: 'Sei stato invitato a unirti a %tenant%'
+    error:
+        expired: 'Questo invito è scaduto. Chiedine uno nuovo.'
+        invalid: 'Questo link di invito non è valido.'
+        revoked: 'Questo invito è stato ritirato.'
+        used: 'Questo invito è già stato utilizzato.'
+        wrong_email: 'Questo invito è stato inviato a un altro indirizzo email.'
+    flash:
+        joined: 'Ti sei unito a %tenant%.'
+    page:
+        error_title: 'Questo invito non funziona'
+        intro: 'Sei stato invitato a unirti a %tenant% come %role%.'
+        join: 'Unisciti all''area di lavoro'
+        sign_in_intro: 'Accedi come %email% per accettare questo invito.'
+        sign_up_intro: 'Crea un account per %email% per unirti.'
+        sign_up_submit: 'Crea l''account e unisciti'
+        title: 'Unisciti a %tenant%'
+        wrong_email: 'Hai effettuato l''accesso come %email%, ma questo invito è stato inviato a %invited%. Esci, poi apri di nuovo il link per unirti con l''account giusto.'
+members:
+    action:
+        change_role: 'Cambia ruolo'
+        deactivate: 'Disattiva'
+        leave: 'Lascia l''area di lavoro'
+        reactivate: 'Riattiva'
+        remove: 'Rimuovi dall''area di lavoro'
+        transfer: 'Rendi proprietario'
+    actions: 'Azioni sul membro'
+    column:
+        name: 'Nome'
+        role: 'Ruolo'
+        status: 'Stato'
+    confirm:
+        leave: 'Vuoi lasciare questa area di lavoro?'
+        remove: 'Vuoi rimuovere questo membro dall''area di lavoro?'
+        transfer: 'Vuoi rendere questo membro un proprietario? Tu diventerai amministratore.'
+    error:
+        already_invited: 'Questo indirizzo ha già un invito in sospeso. Invialo di nuovo dall''elenco.'
+        already_member: 'Questa persona è già membro dell''area di lavoro.'
+        email_failed: 'L''invito è stato salvato, ma non è stato possibile inviare l''email. Invialo di nuovo dall''elenco.'
+        invalid_email: 'Inserisci un indirizzo email valido.'
+        invitation_closed: 'Questo invito non può più essere modificato.'
+        last_owner: 'Un''area di lavoro deve avere almeno un proprietario. Prima rendi proprietario un altro membro.'
+        not_allowed: 'Non sei autorizzato a eseguire questa azione.'
+        seat_limit: 'Il tuo piano non ha più posti disponibili. Passa a un piano superiore o rimuovi un membro prima di invitare qualcun altro.'
+        unknown_role: 'Questo ruolo non esiste.'
+    flash:
+        deactivated: 'Il membro è stato disattivato.'
+        invitation_resent: 'L''invito è stato inviato di nuovo. Il link precedente non funziona più.'
+        invitation_revoked: 'L''invito è stato revocato.'
+        invited: 'L''invito è stato inviato.'
+        left: 'Hai lasciato l''area di lavoro.'
+        ownership_transferred: 'La proprietà è stata trasferita.'
+        reactivated: 'Il membro è stato riattivato.'
+        removed: 'Il membro è stato rimosso.'
+        role_changed: 'Il ruolo è stato modificato.'
+    invitations:
+        empty: 'Non ci sono inviti in sospeso.'
+        expires: 'Scade il'
+        resend: 'Invia di nuovo'
+        revoke: 'Revoca'
+        title: 'Inviti in sospeso'
+    invite:
+        submit: 'Invia invito'
+        subtitle: 'Riceveranno un''email con un link per unirsi.'
+        title: 'Invita qualcuno'
+    role:
+        admin: 'Amministratore'
+        member: 'Membro'
+        owner: 'Proprietario'
+    status:
+        active: 'Ha accesso'
+        deactivated: 'Disattivato'
+    subtitle: 'Le persone che possono lavorare in questa area di lavoro'
+    title: 'Membri'
+    you: 'Tu'
+
 tenant:
     create_new: Crea nuova area di lavoro
     no_access: Non hai accesso a nessuna area di lavoro.

@@ -1,0 +1,14 @@
+{##
+    The members of the workspace: who is in, in which role, and the invitations still open.
+
+    Point `platform.ui.templates.tenant.members` at a template extending this one to redefine a
+    block. The table itself is the `<twig:Platform:Tenant:Members />` component, which can be used
+    on any page; applications add columns and row actions with a `MembersTableEvent` listener.
+##}
+{% extends ui_layout_app %}
+
+{% block page_title %}{{ 'members.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
+
+{% block content %}
+    <twig:Platform:Tenant:Members />
+{% endblock %}

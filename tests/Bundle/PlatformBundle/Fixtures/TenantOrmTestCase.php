@@ -26,6 +26,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\ResolveTargetEntityListener;
 use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
@@ -38,6 +39,7 @@ use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
+use Throwable;
 use function getenv;
 use function is_string;
 use function str_contains;
@@ -101,6 +103,52 @@ abstract class TenantOrmTestCase extends TestCase
         $schemaTool->createSchema($classes);
 
         return $entityManager;
+    }
+
+    /**
+     * Asserts the attempt throws the exception, and returns it for further assertions.
+     *
+     * @template T of Throwable
+     *
+     * @param class-string<T> $exception
+     *
+     * @return T
+     */
+    protected static function assertThrows(string $exception, callable $attempt, string $message = ''): Throwable
+    {
+        try {
+            $attempt();
+        } catch (Throwable $thrown) {
+            self::assertInstanceOf($exception, $thrown, $message);
+
+            return $thrown;
+        }
+
+        self::fail($message !== '' ? $message : 'Expected ' . $exception . ' to be thrown.');
+    }
+
+    /**
+     * A registry that hands every repository the given entity manager.
+     */
+    protected function createRegistry(EntityManagerInterface $entityManager): ManagerRegistry
+    {
+        $registry = self::createStub(ManagerRegistry::class);
+        $registry->method('getManagerForClass')->willReturn($entityManager);
+
+        return $registry;
+    }
+
+    protected function persistMembership(EntityManagerInterface $entityManager, UserInterface $user, TenantInterface $tenant, string $role, bool $deactivated = false): UserTenant
+    {
+        $membership = new UserTenant($user, $tenant, $role);
+
+        if ($deactivated) {
+            $membership->deactivate();
+        }
+
+        $entityManager->persist($membership);
+
+        return $membership;
     }
 
     protected function persistTenant(EntityManagerInterface $entityManager, string $name = 'Tenant'): Tenant

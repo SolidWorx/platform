@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Repository;
 
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
@@ -23,6 +24,7 @@ use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Ulid;
 use function array_map;
+use function is_string;
 
 /**
  * @extends EntityRepository<UserTenantInterface>
@@ -48,12 +50,115 @@ class UserTenantRepository extends EntityRepository
             ->select('COUNT(ut.id)')
             ->where('IDENTITY(ut.user) = :userId')
             ->andWhere('IDENTITY(ut.tenant) = :tenantId')
+            ->andWhere('ut.deactivatedAt IS NULL')
             ->setParameter('userId', $user->getId(), UlidType::NAME)
             ->setParameter('tenantId', $tenantId, UlidType::NAME)
             ->getQuery()
             ->getSingleScalarResult();
 
         return (int) $count > 0;
+    }
+
+    /**
+     * The user's role in the tenant, or null when they are not a member or were deactivated.
+     */
+    public function findRole(UserInterface $user, TenantInterface | Ulid $tenant): ?string
+    {
+        $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;
+
+        $role = $this->createQueryBuilder('ut')
+            ->select('ut.role')
+            ->where('IDENTITY(ut.user) = :userId')
+            ->andWhere('IDENTITY(ut.tenant) = :tenantId')
+            ->andWhere('ut.deactivatedAt IS NULL')
+            ->setParameter('userId', $user->getId(), UlidType::NAME)
+            ->setParameter('tenantId', $tenantId, UlidType::NAME)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_SINGLE_SCALAR);
+
+        return is_string($role) ? $role : null;
+    }
+
+    /**
+     * The membership of a user in a tenant, active or not.
+     */
+    public function findMembership(UserInterface $user, TenantInterface | Ulid $tenant): ?UserTenantInterface
+    {
+        $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;
+
+        $result = $this->createQueryBuilder('ut')
+            ->where('IDENTITY(ut.user) = :userId')
+            ->andWhere('IDENTITY(ut.tenant) = :tenantId')
+            ->setParameter('userId', $user->getId(), UlidType::NAME)
+            ->setParameter('tenantId', $tenantId, UlidType::NAME)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result instanceof UserTenantInterface ? $result : null;
+    }
+
+    /**
+     * A membership by id, only when it belongs to the given tenant. Always look members up with this
+     * rather than by bare id, so one tenant can never act on another's members.
+     */
+    public function findInTenant(Ulid $id, TenantInterface | Ulid $tenant): ?UserTenantInterface
+    {
+        $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;
+
+        $result = $this->createQueryBuilder('ut')
+            ->where('ut.id = :id')
+            ->andWhere('IDENTITY(ut.tenant) = :tenantId')
+            ->setParameter('id', $id, UlidType::NAME)
+            ->setParameter('tenantId', $tenantId, UlidType::NAME)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result instanceof UserTenantInterface ? $result : null;
+    }
+
+    /**
+     * Every membership of the tenant, active or not, oldest first, with the users loaded.
+     *
+     * @return list<UserTenantInterface>
+     */
+    public function findByTenant(TenantInterface | Ulid $tenant): array
+    {
+        $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;
+
+        /** @var list<UserTenantInterface> $memberships */
+        $memberships = $this->createQueryBuilder('ut')
+            ->addSelect('u')
+            ->innerJoin('ut.user', 'u')
+            ->where('IDENTITY(ut.tenant) = :tenantId')
+            ->setParameter('tenantId', $tenantId, UlidType::NAME)
+            ->orderBy('ut.createdAt', 'ASC')
+            ->addOrderBy('ut.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $memberships;
+    }
+
+    /**
+     * How many members of the tenant are active, optionally only those holding one role.
+     */
+    public function countActive(TenantInterface | Ulid $tenant, ?string $role = null): int
+    {
+        $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;
+
+        $query = $this->createQueryBuilder('ut')
+            ->select('COUNT(ut.id)')
+            ->where('IDENTITY(ut.tenant) = :tenantId')
+            ->andWhere('ut.deactivatedAt IS NULL')
+            ->setParameter('tenantId', $tenantId, UlidType::NAME);
+
+        if ($role !== null) {
+            $query->andWhere('ut.role = :role')->setParameter('role', $role);
+        }
+
+        return (int) $query->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -66,6 +171,7 @@ class UserTenantRepository extends EntityRepository
             ->select('t.id', 't.name')
             ->innerJoin('ut.tenant', 't')
             ->where('IDENTITY(ut.user) = :userId')
+            ->andWhere('ut.deactivatedAt IS NULL')
             ->setParameter('userId', $user->getId(), UlidType::NAME)
             ->orderBy('t.name', 'ASC')
             ->getQuery()
@@ -82,6 +188,7 @@ class UserTenantRepository extends EntityRepository
         return (int) $this->createQueryBuilder('ut')
             ->select('COUNT(ut.id)')
             ->where('IDENTITY(ut.user) = :userId')
+            ->andWhere('ut.deactivatedAt IS NULL')
             ->setParameter('userId', $user->getId(), UlidType::NAME)
             ->getQuery()
             ->getSingleScalarResult();

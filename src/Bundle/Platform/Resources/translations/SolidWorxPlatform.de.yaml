@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Geben Sie den Bestätigungscode aus Ihrer mobilen App ein.
         submit: Bestätigen und aktivieren
 
+invitation:
+    email:
+        accept: 'Einladung annehmen'
+        expires: 'Die Einladung ist bis zum %date% gültig.'
+        ignore: 'Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.'
+        intro: 'Sie wurden eingeladen, %tenant% als %role% beizutreten.'
+        subject: 'Einladung zu %tenant%'
+    error:
+        expired: 'Diese Einladung ist abgelaufen. Bitten Sie um eine neue.'
+        invalid: 'Dieser Einladungslink ist ungültig.'
+        revoked: 'Diese Einladung wurde zurückgezogen.'
+        used: 'Diese Einladung wurde bereits verwendet.'
+        wrong_email: 'Diese Einladung wurde an eine andere E-Mail-Adresse gesendet.'
+    flash:
+        joined: 'Sie sind jetzt Mitglied von %tenant%.'
+    page:
+        error_title: 'Diese Einladung funktioniert nicht'
+        intro: 'Sie wurden eingeladen, %tenant% als %role% beizutreten.'
+        join: 'Arbeitsbereich beitreten'
+        sign_in_intro: 'Melden Sie sich als %email% an, um diese Einladung anzunehmen.'
+        sign_up_intro: 'Erstellen Sie ein Konto für %email%, um beizutreten.'
+        sign_up_submit: 'Konto erstellen und beitreten'
+        title: '%tenant% beitreten'
+        wrong_email: 'Sie sind als %email% angemeldet, doch diese Einladung wurde an %invited% gesendet. Melden Sie sich ab und öffnen Sie den Link erneut, um mit dem richtigen Konto beizutreten.'
+
+members:
+    action:
+        change_role: 'Rolle ändern'
+        deactivate: 'Deaktivieren'
+        leave: 'Arbeitsbereich verlassen'
+        reactivate: 'Reaktivieren'
+        remove: 'Aus dem Arbeitsbereich entfernen'
+        transfer: 'Zum Inhaber machen'
+    actions: 'Mitgliederaktionen'
+    column:
+        name: 'Name'
+        role: 'Rolle'
+        status: 'Status'
+    confirm:
+        leave: 'Diesen Arbeitsbereich verlassen?'
+        remove: 'Dieses Mitglied aus dem Arbeitsbereich entfernen?'
+        transfer: 'Dieses Mitglied zum Inhaber machen? Sie werden dann Administrator.'
+    error:
+        already_invited: 'Für diese Adresse gibt es bereits eine offene Einladung. Senden Sie sie stattdessen erneut aus der Liste.'
+        already_member: 'Diese Person ist bereits Mitglied des Arbeitsbereichs.'
+        email_failed: 'Die Einladung wurde gespeichert, aber die E-Mail konnte nicht gesendet werden. Senden Sie sie erneut aus der Liste.'
+        invalid_email: 'Geben Sie eine gültige E-Mail-Adresse ein.'
+        invitation_closed: 'Diese Einladung kann nicht mehr geändert werden.'
+        last_owner: 'Ein Arbeitsbereich braucht mindestens einen Inhaber. Machen Sie zuerst ein anderes Mitglied zum Inhaber.'
+        not_allowed: 'Dazu haben Sie keine Berechtigung.'
+        seat_limit: 'In Ihrem Tarif ist kein Platz mehr frei. Wechseln Sie auf einen größeren Tarif oder entfernen Sie ein Mitglied, bevor Sie jemand anderen einladen.'
+        unknown_role: 'Diese Rolle gibt es nicht.'
+    flash:
+        deactivated: 'Das Mitglied wurde deaktiviert.'
+        invitation_resent: 'Die Einladung wurde erneut gesendet. Der frühere Link funktioniert nicht mehr.'
+        invitation_revoked: 'Die Einladung wurde widerrufen.'
+        invited: 'Die Einladung wurde gesendet.'
+        left: 'Sie haben den Arbeitsbereich verlassen.'
+        ownership_transferred: 'Die Inhaberschaft wurde übertragen.'
+        reactivated: 'Das Mitglied wurde reaktiviert.'
+        removed: 'Das Mitglied wurde entfernt.'
+        role_changed: 'Die Rolle wurde geändert.'
+    invitations:
+        empty: 'Es gibt keine offenen Einladungen.'
+        expires: 'Läuft ab'
+        resend: 'Erneut senden'
+        revoke: 'Widerrufen'
+        title: 'Offene Einladungen'
+    invite:
+        submit: 'Einladung senden'
+        subtitle: 'Die Person erhält eine E-Mail mit einem Link zum Beitreten.'
+        title: 'Jemanden einladen'
+    role:
+        admin: 'Administrator'
+        member: 'Mitglied'
+        owner: 'Inhaber'
+    status:
+        active: 'Hat Zugriff'
+        deactivated: 'Deaktiviert'
+    subtitle: 'Die Personen, die in diesem Arbeitsbereich arbeiten können'
+    title: 'Mitglieder'
+    you: 'Sie'
+
 tenant:
     create_new: Neuen Arbeitsbereich erstellen
     no_access: Sie haben keinen Zugriff auf einen Arbeitsbereich.

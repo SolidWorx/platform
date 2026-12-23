@@ -31,4 +31,23 @@ interface UserTenantInterface
     public function getTenant(): TenantInterface;
 
     public function getCreatedAt(): DateTimeImmutable;
+
+    /**
+     * The member's role in the tenant, one of `platform.multi_tenancy.roles`.
+     */
+    public function getRole(): string;
+
+    public function setRole(string $role): void;
+
+    /**
+     * When the membership was deactivated, or null while it is active. A deactivated member keeps
+     * their row and role but cannot enter the tenant.
+     */
+    public function getDeactivatedAt(): ?DateTimeImmutable;
+
+    public function isActive(): bool;
+
+    public function deactivate(): void;
+
+    public function reactivate(): void;
 }

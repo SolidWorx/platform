@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Introduzca el código de verificación que ha generado su aplicación de autenticación.
         submit: Verificar y activar
 
+invitation:
+    email:
+        accept: 'Aceptar la invitación'
+        expires: 'La invitación es válida hasta el %date%.'
+        ignore: 'Si no esperaba esta invitación, puede ignorar este correo.'
+        intro: 'Le han invitado a unirse a %tenant% como %role%.'
+        subject: 'Le han invitado a unirse a %tenant%'
+    error:
+        expired: 'Esta invitación ha caducado. Solicite una nueva.'
+        invalid: 'Este enlace de invitación no es válido.'
+        revoked: 'Esta invitación se ha retirado.'
+        used: 'Esta invitación ya se ha utilizado.'
+        wrong_email: 'Esta invitación se envió a otra dirección de correo electrónico.'
+    flash:
+        joined: 'Se ha unido a %tenant%.'
+    page:
+        error_title: 'Esta invitación no funciona'
+        intro: 'Le han invitado a unirse a %tenant% como %role%.'
+        join: 'Unirse al espacio de trabajo'
+        sign_in_intro: 'Inicie sesión como %email% para aceptar esta invitación.'
+        sign_up_intro: 'Cree una cuenta para %email% y únase.'
+        sign_up_submit: 'Crear cuenta y unirse'
+        title: 'Unirse a %tenant%'
+        wrong_email: 'Ha iniciado sesión como %email%, pero esta invitación se envió a %invited%. Cierre sesión y vuelva a abrir el enlace para unirse con la cuenta correcta.'
+
+members:
+    action:
+        change_role: 'Cambiar rol'
+        deactivate: 'Desactivar'
+        leave: 'Salir del espacio de trabajo'
+        reactivate: 'Reactivar'
+        remove: 'Quitar del espacio de trabajo'
+        transfer: 'Hacer propietario'
+    actions: 'Acciones del miembro'
+    column:
+        name: 'Nombre'
+        role: 'Rol'
+        status: 'Estado'
+    confirm:
+        leave: '¿Salir de este espacio de trabajo?'
+        remove: '¿Quitar a este miembro del espacio de trabajo?'
+        transfer: '¿Hacer propietario a este miembro? Usted pasará a ser administrador.'
+    error:
+        already_invited: 'Esta dirección ya tiene una invitación abierta. Reenvíela desde la lista.'
+        already_member: 'Esta persona ya es miembro del espacio de trabajo.'
+        email_failed: 'La invitación se guardó, pero no se pudo enviar el correo. Reenvíela desde la lista.'
+        invalid_email: 'Introduzca una dirección de correo electrónico válida.'
+        invitation_closed: 'Esta invitación ya no se puede modificar.'
+        last_owner: 'Un espacio de trabajo necesita al menos un propietario. Primero haga propietario a otro miembro.'
+        not_allowed: 'No tiene permiso para hacer esto.'
+        seat_limit: 'Su plan no tiene plazas libres. Mejore su plan o quite a un miembro antes de invitar a otra persona.'
+        unknown_role: 'Este rol no existe.'
+    flash:
+        deactivated: 'El miembro se ha desactivado.'
+        invitation_resent: 'La invitación se ha reenviado. El enlace anterior ya no funciona.'
+        invitation_revoked: 'La invitación se ha revocado.'
+        invited: 'La invitación se ha enviado.'
+        left: 'Ha salido del espacio de trabajo.'
+        ownership_transferred: 'Se ha transferido la propiedad.'
+        reactivated: 'El miembro se ha reactivado.'
+        removed: 'El miembro se ha quitado.'
+        role_changed: 'El rol se ha cambiado.'
+    invitations:
+        empty: 'No hay invitaciones abiertas.'
+        expires: 'Caduca'
+        resend: 'Reenviar'
+        revoke: 'Revocar'
+        title: 'Invitaciones abiertas'
+    invite:
+        submit: 'Enviar invitación'
+        subtitle: 'Recibirá un correo con un enlace para unirse.'
+        title: 'Invitar a alguien'
+    role:
+        admin: 'Administrador'
+        member: 'Miembro'
+        owner: 'Propietario'
+    status:
+        active: 'Tiene acceso'
+        deactivated: 'Desactivado'
+    subtitle: 'Las personas que pueden trabajar en este espacio de trabajo'
+    title: 'Miembros'
+    you: 'Usted'
+
 tenant:
     create_new: Crear nuevo espacio de trabajo
     no_access: No tiene acceso a ningún espacio de trabajo.

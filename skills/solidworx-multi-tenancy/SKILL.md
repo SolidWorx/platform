@@ -154,22 +154,12 @@ had.
 To change tenant in code, use `TenantManager` (`switchTo($tenantOrId)`, `clear()`), not
 `TenantContext::setTenant()`: the manager runs the membership check and respects a custom-domain lock.
 
-## 5. Members
+## 5. Members, roles and invitations
 
-The platform has no invitation flow. A user is in a tenant when a `UserTenant` row links them, and
-that is all `TENANT_ACCESS` checks. To add someone (an "invite accepted" handler, an admin action, a
-seeding command):
-
-```php
-use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;   // or your class from models.user_tenant
-
-$this->entityManager->persist(new UserTenant($user, $tenant));
-$this->entityManager->flush();
-```
-
-To remove access, remove the row. Do not guard pages with your own "is this user in this company"
-query: the request is already refused before the controller runs. Use the platform's checks where you
-need one explicitly:
+A user is in a tenant when an active `UserTenant` row links them, and that is all `TENANT_ACCESS`
+checks. Each row has a `role` and an optional `deactivated_at`; a deactivated member fails
+`TENANT_ACCESS` and cannot enter. Do not guard pages with your own "is this user in this company"
+query: the request is already refused before the controller runs.
 
 ```php
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
@@ -178,10 +168,48 @@ $this->denyAccessUnlessGranted(TenantVoter::TENANT_ACCESS, $tenant);
 ```
 
 `UserTenantRepository` answers the common questions: `hasAccess($user, $tenantOrId)`,
-`findTenantsForUser($user)` (id + name pairs, for menus), `countTenantsForUser($user)`.
+`findRole($user, $tenantOrId)`, `findTenantsForUser($user)` (id + name pairs, for menus),
+`countTenantsForUser($user)`, `findByTenant($tenant)`.
 
-Roles inside a tenant (owner, member, viewer) are app data: add a column to your own membership
-entity (section 8) and check it in your own voter.
+**Roles** are the ordered list `platform.multi_tenancy.roles`, highest first, default
+`[owner, admin, member]`. Use your own names if you need to (`[admin, editor, viewer]`); the order is
+what counts. Check one with the voter, where `TENANT_ROLE_ADMIN` means admin or above:
+
+```php
+#[IsGranted('TENANT_ROLE_ADMIN')]                      // the tenant in scope
+$this->denyAccessUnlessGranted('TENANT_ROLE_OWNER', $tenant);
+```
+
+```twig
+{% if is_tenant_role('admin') %} … {% endif %}
+```
+
+Do not add a `role` column to your own membership entity for this any more: extend the platform's
+`UserTenant` and it is there.
+
+**Members and invitations come with the platform.** `/tenant/members` is a ready page, and
+`<twig:Platform:Tenant:Members />` puts the same list on a page of yours: change role, deactivate,
+reactivate, remove, make owner, leave, and for admins and above invite, resend and revoke. Do not
+build these. Add a column or a row action with a `MembersTableEvent` listener, react with
+`InvitationSentEvent`, `InvitationAcceptedEvent`, `MemberRoleChangedEvent`, `MemberDeactivatedEvent` and
+`MemberRemovedEvent`. From your own code (an API, a console command) go through `MemberManager`
+(`changeRole`, `deactivate`, `remove`, `leave`, `transferOwnership`) and `InvitationManager`
+(`invite`, `resend`, `revoke`): they keep the rules (the last owner stays, admins cannot touch owners)
+and check the acting user's role in that tenant. Do not write `UserTenant` rows by hand to add a person
+who should be invited.
+
+Seats: an invitation asks `FeatureGate::canUse('members', …)` first. For a paid plan, give the plan a
+`members` quantity feature (see the SaaS skill).
+
+When you add the migration for the new columns, include the data step so existing workspaces have an
+owner:
+
+```php
+$this->addSql(UserTenantRoleBackfill::sql());   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
+```
+
+To add someone from a seed or a test, persist `new UserTenant($user, $tenant, 'member')` (the third
+argument is the role).
 
 ## 6. Pages outside a tenant, and creating workspaces
 
@@ -313,7 +341,7 @@ platform:
         enabled: true
         models:
             tenant: App\Entity\Tenant
-            # user_tenant: App\Entity\Membership   (extends ...\Model\UserTenant, e.g. for a role column)
+            # user_tenant: App\Entity\Membership   (extends ...\Model\UserTenant, e.g. for extra fields; the role is already there)
 ```
 
 The base constructor is `__construct(string $name, ?Ulid $createdById = null)`; the membership base is
@@ -367,7 +395,7 @@ tenant's repository call returns only its own row.
 | `LogicException` "... unique constraint on the ... field but it is a tenant-scoped entity" | Replace `unique: true` with `#[ORM\UniqueConstraint]`, or add `forceUnique` (section 3). |
 | `CrossTenantOperationException` on flush | Code set another tenant's id, or edits an entity loaded under another tenant. Load and save inside the same `runAs()`. |
 | Redirect loop through `/tenant/select` | The page must work without a tenant: add `#[WithoutTenant]`. |
-| 403 "TenantAccessDenied" | The user has no `UserTenant` row for that tenant (section 5). |
+| 403 "TenantAccessDenied" | The user has no active `UserTenant` row for that tenant, or was deactivated (section 5). |
 | `TenantLockedException` | `switchTo()` / `clear()` on a custom-domain request. Use `runAs()` for bounded work. |
 | A command shows every tenant's data | Expected with no tenant in scope; loop tenants with `runAs()`. |
 | Plan limit voter for `TENANT_CREATE` ignored | The voter's `supports()` does not match the constant, or the service is not autoconfigured. |

@@ -101,6 +101,36 @@ final class TenantScopeGuardListenerTest extends TestCase
         $this->assertNull($this->responseOf($event));
     }
 
+    /**
+     * A remember-me session starts with an empty session, so without a tenant being resolved for it
+     * the request would run with no tenant in scope at all.
+     */
+    public function testAutoSelectsTheTenantOfARememberMeSession(): void
+    {
+        $event = $this->createEvent();
+        $tenant = new TenantChoice(new Ulid(), 'Acme');
+
+        $this->createListener([$tenant], fullyAuthenticated: false, rememberMe: true)($event);
+
+        $this->assertNull($this->responseOf($event));
+        $this->assertSame($tenant->id->toBase58(), $this->session->get('_tenant_id'));
+    }
+
+    public function testSendsARememberMeSessionWithSeveralTenantsToSelection(): void
+    {
+        $event = $this->createEvent();
+
+        $this->createListener([
+            new TenantChoice(new Ulid(), 'Acme'),
+            new TenantChoice(new Ulid(), 'Globex'),
+        ], fullyAuthenticated: false, rememberMe: true)($event);
+
+        $response = $this->responseOf($event);
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame('/generated/' . TenantScopeGuardListener::SELECT_ROUTE, $response->getTargetUrl());
+    }
+
     public function testIgnoresAControllerExemptedByItsClass(): void
     {
         $event = $this->createEvent(controller: new ExemptController());
@@ -235,12 +265,15 @@ final class TenantScopeGuardListenerTest extends TestCase
         bool $authenticated = true,
         bool $fullyAuthenticated = true,
         bool $onboardingEnabled = true,
+        bool $rememberMe = false,
     ): TenantScopeGuardListener {
         $user = $authenticated ? $this->user() : null;
 
         $security = self::createStub(Security::class);
         $security->method('getUser')->willReturn($user);
-        $security->method('isGranted')->willReturn($fullyAuthenticated);
+        $security->method('isGranted')->willReturnCallback(
+            static fn (string $attribute): bool => $attribute === 'IS_AUTHENTICATED_FULLY' ? $fullyAuthenticated : $fullyAuthenticated || $rememberMe,
+        );
 
         $repository = self::createStub(UserTenantRepository::class);
         $repository->method('findTenantsForUser')->willReturn($tenants);

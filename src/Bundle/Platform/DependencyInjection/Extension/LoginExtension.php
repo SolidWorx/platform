@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
+use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Invitation\AcceptInvitation;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Util\Time;
 use Symfony\Component\RateLimiter\RateLimit;
@@ -144,6 +145,14 @@ final class LoginExtension
             // asking for another one stays behind sign-in.
             $accessControl[] = [
                 'path' => '^' . VerifyEmail::PATH . '$',
+                'roles' => ['PUBLIC_ACCESS'],
+            ];
+        }
+
+        if (PlatformConfigState::isMultiTenancyEnabled()) {
+            // Someone invited to a workspace opens the link signed out, often without an account yet.
+            $accessControl[] = [
+                'path' => '^' . AcceptInvitation::PATH_PREFIX,
                 'roles' => ['PUBLIC_ACCESS'],
             ];
         }

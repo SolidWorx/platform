@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Saisissez le code de vérification généré par votre application mobile.
         submit: Vérifier et activer
 
+invitation:
+    email:
+        accept: 'Accepter l’invitation'
+        expires: 'L’invitation est valable jusqu’au %date%.'
+        ignore: 'Si vous n’attendiez pas cette invitation, vous pouvez ignorer cet e-mail.'
+        intro: 'Vous êtes invité à rejoindre %tenant% en tant que %role%.'
+        subject: 'Invitation à rejoindre %tenant%'
+    error:
+        expired: 'Cette invitation a expiré. Demandez-en une nouvelle.'
+        invalid: 'Ce lien d’invitation n’est pas valide.'
+        revoked: 'Cette invitation a été retirée.'
+        used: 'Cette invitation a déjà été utilisée.'
+        wrong_email: 'Cette invitation a été envoyée à une autre adresse e-mail.'
+    flash:
+        joined: 'Vous avez rejoint %tenant%.'
+    page:
+        error_title: 'Cette invitation ne fonctionne pas'
+        intro: 'Vous êtes invité à rejoindre %tenant% en tant que %role%.'
+        join: 'Rejoindre l’espace de travail'
+        sign_in_intro: 'Connectez-vous avec %email% pour accepter cette invitation.'
+        sign_up_intro: 'Créez un compte pour %email% afin de rejoindre l’espace de travail.'
+        sign_up_submit: 'Créer un compte et rejoindre'
+        title: 'Rejoindre %tenant%'
+        wrong_email: 'Vous êtes connecté avec %email%, mais cette invitation a été envoyée à %invited%. Déconnectez-vous, puis rouvrez le lien pour rejoindre l’espace de travail avec le bon compte.'
+
+members:
+    action:
+        change_role: 'Modifier le rôle'
+        deactivate: 'Désactiver'
+        leave: 'Quitter l’espace de travail'
+        reactivate: 'Réactiver'
+        remove: 'Retirer de l’espace de travail'
+        transfer: 'Nommer propriétaire'
+    actions: 'Actions sur le membre'
+    column:
+        name: 'Nom'
+        role: 'Rôle'
+        status: 'Statut'
+    confirm:
+        leave: 'Quitter cet espace de travail ?'
+        remove: 'Retirer ce membre de l’espace de travail ?'
+        transfer: 'Nommer ce membre propriétaire ? Vous deviendrez administrateur.'
+    error:
+        already_invited: 'Cette adresse a déjà une invitation en attente. Renvoyez-la plutôt depuis la liste.'
+        already_member: 'Cette personne est déjà membre de l’espace de travail.'
+        email_failed: 'L’invitation a été enregistrée, mais l’e-mail n’a pas pu être envoyé. Renvoyez-la depuis la liste.'
+        invalid_email: 'Saisissez une adresse e-mail valide.'
+        invitation_closed: 'Cette invitation ne peut plus être modifiée.'
+        last_owner: 'Un espace de travail a besoin d’au moins un propriétaire. Nommez d’abord un autre membre propriétaire.'
+        not_allowed: 'Vous n’avez pas l’autorisation d’effectuer cette action.'
+        seat_limit: 'Votre offre n’a plus de place disponible. Passez à une offre supérieure ou retirez un membre avant d’inviter quelqu’un d’autre.'
+        unknown_role: 'Ce rôle n’existe pas.'
+    flash:
+        deactivated: 'Le membre a été désactivé.'
+        invitation_resent: 'L’invitation a été renvoyée. Le lien précédent ne fonctionne plus.'
+        invitation_revoked: 'L’invitation a été révoquée.'
+        invited: 'L’invitation a été envoyée.'
+        left: 'Vous avez quitté l’espace de travail.'
+        ownership_transferred: 'La propriété a été transférée.'
+        reactivated: 'Le membre a été réactivé.'
+        removed: 'Le membre a été retiré.'
+        role_changed: 'Le rôle a été modifié.'
+    invitations:
+        empty: 'Il n’y a aucune invitation en attente.'
+        expires: 'Expire le'
+        resend: 'Renvoyer'
+        revoke: 'Révoquer'
+        title: 'Invitations en attente'
+    invite:
+        submit: 'Envoyer l’invitation'
+        subtitle: 'La personne reçoit un e-mail contenant un lien pour rejoindre l’espace de travail.'
+        title: 'Inviter quelqu’un'
+    role:
+        admin: 'Administrateur'
+        member: 'Membre'
+        owner: 'Propriétaire'
+    status:
+        active: 'A accès'
+        deactivated: 'Désactivé'
+    subtitle: 'Les personnes qui peuvent travailler dans cet espace de travail'
+    title: 'Membres'
+    you: 'Vous'
+
 tenant:
     create_new: Créer un espace de travail
     no_access: Vous n’avez accès à aucun espace de travail.
