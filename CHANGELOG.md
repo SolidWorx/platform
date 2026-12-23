@@ -96,6 +96,9 @@
 
 ### Fixed
 
+- The Preferences page saves for a user whose profile is incomplete. It validated the whole user, so
+  one without a first or last name, or with a blocked email address, got errors about fields that are
+  not on the page. It now validates its own fields and the `preferences` validation group only.
 - A tenant remembered in the session that the user can no longer enter (their membership was
   removed, or the app hides that tenant) is forgotten and the user is asked to pick again. Every
   request used to fail with a 403 until they logged out.

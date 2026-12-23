@@ -35,6 +35,7 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Constraint;
 use function in_array;
 
 /**
@@ -49,6 +50,11 @@ use function in_array;
  */
 final class PreferencesType extends AbstractType
 {
+    /**
+     * The only group of the user's constraints this form validates.
+     */
+    public const string VALIDATION_GROUP = 'preferences';
+
     /**
      * @param class-string $userClass The class configured under `platform.models.user`
      * @param list<string> $enabledLocales `framework.enabled_locales`; empty offers every locale
@@ -88,6 +94,8 @@ final class PreferencesType extends AbstractType
             'mapped' => false,
             'label' => false,
             'inherit_data' => false,
+            // The registered fields' constraints are in the default group.
+            'validation_groups' => [Constraint::DEFAULT_GROUP],
         ]);
 
         foreach ($this->registry->all() as $key => $definition) {
@@ -118,6 +126,9 @@ final class PreferencesType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => $this->userClass,
+            // Not the user's own rules: a missing name or a blocked email address is nothing this
+            // page can fix. `false` would also let an unknown timezone through.
+            'validation_groups' => [self::VALIDATION_GROUP],
         ]);
     }
 
