@@ -152,6 +152,12 @@ preferences:
         label: Format de l’heure
         hours_12: 12 heures (3:30 PM)
         hours_24: 24 heures (15:30)
+    week_start:
+        label: La semaine commence le
+        placeholder: Utiliser la valeur par défaut
+        monday: Lundi
+        sunday: Dimanche
+        saturday: Samedi
     flash:
         saved: Vos préférences ont été enregistrées.
 

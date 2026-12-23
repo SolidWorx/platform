@@ -499,6 +499,7 @@
                         "enabled": false,
                         "default_timezone": "UTC",
                         "default_time_format": "24",
+                        "default_week_start": "monday",
                         "templates": {
                             "edit": "@SolidWorxPlatform/Profile/preferences.html.twig"
                         }
@@ -528,6 +529,24 @@
                                     "enum": [
                                         "12",
                                         "24"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
+                            ]
+                        },
+                        "default_week_start": {
+                            "description": "The day the week starts on for users and tenants who have not chosen one: \"monday\", \"sunday\" or \"saturday\".",
+                            "default": "monday",
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "monday",
+                                        "sunday",
+                                        "saturday"
                                     ]
                                 },
                                 {

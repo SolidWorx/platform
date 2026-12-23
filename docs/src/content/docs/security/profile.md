@@ -165,6 +165,7 @@ platform:
     enabled: false
     default_timezone: UTC
     default_time_format: '24'
+    default_week_start: monday
     templates:
       edit: '@SolidWorxPlatform/Profile/preferences.html.twig'
 ```
@@ -348,6 +349,7 @@ platform:
     enabled: true
     default_timezone: Europe/Amsterdam   # default UTC
     default_time_format: '24'            # '12' or '24', default '24'
+    default_week_start: monday           # monday, sunday or saturday, default monday
 ```
 
 `enabled` adds the **Preferences** page (`/profile/preferences`) and its navigation entry, and
@@ -361,7 +363,8 @@ so existing users and tenants keep working and fall back to the defaults:
 |--------|-------|-------|
 | `timezone` | user and tenant | IANA identifier such as `Africa/Johannesburg`, or empty |
 | `locale` | user | ICU locale such as `pt_BR`, or empty |
-| `preferences` | user | JSON of app-registered preferences |
+| `week_start` | tenant | `monday`, `sunday` or `saturday`, or empty |
+| `preferences` | user | JSON of the user's `week_start` and `time_format`, and app-registered preferences |
 
 A user class that extends the platform `User` has them already. A class that only implements
 `UserInterface` opts in by implementing `UserPreferencesAwareInterface` and mapping the same columns.
@@ -393,6 +396,30 @@ final readonly class WeekReport
 
 Pass a user to `timezone($user)`, `timezoneName($user)` or `now($user)` when the person is not the
 one signed in, such as in a console command or a message handler.
+
+### Which week start applies
+
+The Preferences page also lets the user pick the day their week starts on: Monday, Sunday or
+Saturday. `UserClock::weekStart()` returns a `WeekStart` enum from the first of these that is set:
+
+1. the user's own choice (the `week_start` preference),
+2. the tenant's default (`Tenant::setWeekStart()`),
+3. `platform.preferences.default_week_start`, which is Monday unless you change it.
+
+Never read the raw preference; always go through the clock.
+
+```php
+use SolidWorx\Platform\PlatformBundle\Localization\UserClock;
+
+$weekStart = $clock->weekStart();           // the signed-in user's; pass a user for anyone else
+$weekStart->isoDay();                       // 1 (Monday), 7 (Sunday) or 6 (Saturday)
+$weekStart->carbonDay();                    // CarbonInterface::MONDAY, SUNDAY or SATURDAY
+
+$start = $clock->now()->startOfWeek($weekStart->carbonDay());   // with a Carbon clock
+```
+
+The tenant's `week_start` column is new: generate a migration after upgrading. It is nullable, so
+existing tenants follow the application default.
 
 ### Locale
 
@@ -434,7 +461,7 @@ final class AppPreferences implements PreferenceProviderInterface
 {
     public function getPreferences(): iterable
     {
-        yield PreferenceDefinition::choice('week_start', 'Week starts on', ['Monday' => 'mon', 'Sunday' => 'sun'], default: 'mon');
+        yield PreferenceDefinition::choice('landing_page', 'Open the app on', ['Dashboard' => 'dashboard', 'Reports' => 'reports'], default: 'dashboard');
         yield PreferenceDefinition::bool('weekly_digest', 'Email me a weekly digest', default: true);
     }
 }
@@ -445,9 +472,9 @@ Pass `formType` and `formOptions` to the constructor for a different field, and 
 the fields (higher first). Read and write through `UserPreferences`:
 
 ```php
-$weekStart = $preferences->get($user, 'week_start');   // 'mon' until the user picks
-$preferences->set($user, 'week_start', 'sun');          // then flush the entity manager
-$preferences->set($user, 'week_start', null);           // back to the default
+$landing = $preferences->get($user, 'landing_page');   // 'dashboard' until the user picks
+$preferences->set($user, 'landing_page', 'reports');    // then flush the entity manager
+$preferences->set($user, 'landing_page', null);         // back to the default
 ```
 
 A stored value that no longer fits its definition (a removed choice, say) reads as the default.

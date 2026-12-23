@@ -152,6 +152,12 @@ preferences:
         label: সময়ের ফরম্যাট
         hours_12: ১২ ঘণ্টা (৩:৩০ PM)
         hours_24: ২৪ ঘণ্টা (১৫:৩০)
+    week_start:
+        label: সপ্তাহ শুরু হয়
+        placeholder: ডিফল্ট ব্যবহার করুন
+        monday: সোমবার
+        sunday: রবিবার
+        saturday: শনিবার
     flash:
         saved: আপনার পছন্দগুলো সেভ করা হয়েছে।
 

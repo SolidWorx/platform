@@ -36,6 +36,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
  *     enabled: bool,
  *     default_timezone: string,
  *     default_time_format: string,
+ *     default_week_start: string,
  *     templates: array{edit: string},
  * }
  */
@@ -373,6 +374,7 @@ final class PlatformConfigurationTest extends TestCase
         self::assertFalse($result['preferences']['enabled']);
         self::assertSame('UTC', $result['preferences']['default_timezone']);
         self::assertSame('24', $result['preferences']['default_time_format']);
+        self::assertSame('monday', $result['preferences']['default_week_start']);
         self::assertSame('@SolidWorxPlatform/Profile/preferences.html.twig', $result['preferences']['templates']['edit']);
     }
 

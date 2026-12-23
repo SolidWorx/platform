@@ -152,6 +152,12 @@ preferences:
         label: Format waktu
         hours_12: 12 jam (3.30 PM)
         hours_24: 24 jam (15.30)
+    week_start:
+        label: Minggu dimulai pada
+        placeholder: Gunakan bawaan
+        monday: Senin
+        sunday: Minggu
+        saturday: Sabtu
     flash:
         saved: Preferensi Anda berhasil disimpan.
 

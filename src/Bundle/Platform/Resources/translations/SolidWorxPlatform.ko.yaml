@@ -152,6 +152,12 @@ preferences:
         label: 시간 형식
         hours_12: 12시간제(오후 3:30)
         hours_24: 24시간제(15:30)
+    week_start:
+        label: 한 주의 시작 요일
+        placeholder: 기본값 사용
+        monday: 월요일
+        sunday: 일요일
+        saturday: 토요일
     flash:
         saved: 환경설정이 저장되었습니다.
 

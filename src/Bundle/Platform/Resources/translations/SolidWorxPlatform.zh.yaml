@@ -152,6 +152,12 @@ preferences:
         label: 时间格式
         hours_12: 12 小时制（下午3:30）
         hours_24: 24 小时制（15:30）
+    week_start:
+        label: 每周开始于
+        placeholder: 使用默认设置
+        monday: 星期一
+        sunday: 星期日
+        saturday: 星期六
     flash:
         saved: 偏好设置已保存。
 

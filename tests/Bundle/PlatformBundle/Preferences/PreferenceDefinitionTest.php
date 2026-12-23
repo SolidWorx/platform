@@ -63,7 +63,7 @@ final class PreferenceDefinitionTest extends TestCase
      */
     public static function invalidKeys(): iterable
     {
-        yield 'a dot' => ['app.week_start'];
+        yield 'a dot' => ['app.landing_page'];
         yield 'upper case' => ['WeekStart'];
         yield 'leading digit' => ['1st'];
         yield 'empty' => [''];
@@ -73,15 +73,15 @@ final class PreferenceDefinitionTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        PreferenceDefinition::choice('week_start', 'Week starts on', []);
+        PreferenceDefinition::choice('landing_page', 'Opens on', []);
     }
 
     public function testTheDefaultMustFitTheType(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        PreferenceDefinition::choice('week_start', 'Week starts on', [
-            'Monday' => 'mon',
-        ], default: 'tue');
+        PreferenceDefinition::choice('landing_page', 'Opens on', [
+            'Dashboard' => 'dashboard',
+        ], default: 'missing');
     }
 }

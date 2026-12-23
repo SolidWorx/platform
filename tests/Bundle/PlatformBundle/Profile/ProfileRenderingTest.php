@@ -172,14 +172,21 @@ final class ProfileRenderingTest extends KernelTestCase
         self::assertStringContainsString('name="preferences[timezone]"', $html);
         self::assertStringContainsString('name="preferences[locale]"', $html);
         self::assertStringContainsString('name="preferences[preferences][time_format]"', $html);
-        // Every dropdown on the page is searchable: timezone, locale and time format.
-        self::assertSame(3, substr_count($html, 'data-controller="symfony--ux-autocomplete--autocomplete"'));
+        self::assertStringContainsString('name="preferences[preferences][week_start]"', $html);
+        // Every dropdown on the page is searchable: timezone, locale, time format and week start.
+        self::assertSame(4, substr_count($html, 'data-controller="symfony--ux-autocomplete--autocomplete"'));
         self::assertStringContainsString('name="preferences[_token]"', $html);
         // The platform's labels, placeholders and choices are translated, not shown as keys.
         self::assertStringContainsString('Use the default timezone', $html);
         self::assertStringContainsString('Time format', $html);
         self::assertStringContainsString('24-hour (15:30)', $html);
+        self::assertStringContainsString('Week starts on', $html);
+        self::assertStringContainsString('Use the default', $html);
+        self::assertStringContainsString('>Monday<', $html);
+        self::assertStringContainsString('>Sunday<', $html);
+        self::assertStringContainsString('>Saturday<', $html);
         self::assertStringNotContainsString('preferences.time', $html);
+        self::assertStringNotContainsString('preferences.week_start', $html);
         self::assertStringContainsString('swp-settings-nav', $html);
     }
 

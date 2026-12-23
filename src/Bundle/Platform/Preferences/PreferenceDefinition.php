@@ -28,7 +28,7 @@ use function sprintf;
  * The `key` is what is stored; keep it stable. Use the named constructors:
  *
  *     PreferenceDefinition::bool('digest_emails', 'Send me a weekly digest', default: true);
- *     PreferenceDefinition::choice('week_start', 'Week starts on', ['Monday' => 'mon', 'Sunday' => 'sun'], default: 'mon');
+ *     PreferenceDefinition::choice('landing_page', 'Open the app on', ['Dashboard' => 'dashboard', 'Reports' => 'reports'], default: 'dashboard');
  */
 final readonly class PreferenceDefinition
 {

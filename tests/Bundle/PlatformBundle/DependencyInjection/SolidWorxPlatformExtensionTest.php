@@ -116,6 +116,7 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         self::assertFalse($container->getParameter('solidworx_platform.preferences.enabled'));
         self::assertSame('UTC', $container->getParameter('solidworx_platform.preferences.default_timezone'));
         self::assertSame('24', $container->getParameter('solidworx_platform.preferences.default_time_format'));
+        self::assertSame('monday', $container->getParameter('solidworx_platform.preferences.default_week_start'));
         self::assertFalse($container->hasDefinition(EditPreferences::class));
         self::assertFalse($container->hasDefinition(UserLocaleListener::class));
         self::assertFalse($container->hasDefinition(PreferencesMenuBuilder::class));
@@ -130,6 +131,7 @@ final class SolidWorxPlatformExtensionTest extends TestCase
                 'enabled' => true,
                 'default_timezone' => 'Europe/Amsterdam',
                 'default_time_format' => '12',
+                'default_week_start' => 'sunday',
             ],
         ]);
 
@@ -138,6 +140,7 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         self::assertTrue($container->hasDefinition(PreferencesMenuBuilder::class));
         self::assertSame('Europe/Amsterdam', $container->getParameter('solidworx_platform.preferences.default_timezone'));
         self::assertSame('12', $container->getParameter('solidworx_platform.preferences.default_time_format'));
+        self::assertSame('sunday', $container->getParameter('solidworx_platform.preferences.default_week_start'));
     }
 
     public function testAnUnknownDefaultTimezoneIsRejected(): void

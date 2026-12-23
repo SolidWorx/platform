@@ -28,6 +28,13 @@ final readonly class PlatformPreferences implements PreferenceProviderInterface
      */
     public const string TIME_FORMAT = 'time_format';
 
+    /**
+     * The first day of the week; its value is a {@see WeekStart} value. It has no default of its
+     * own: unset falls through to the tenant, then the application default, in
+     * {@see \SolidWorx\Platform\PlatformBundle\Localization\UserClock::weekStart()}.
+     */
+    public const string WEEK_START = 'week_start';
+
     public function __construct(
         #[Autowire(param: 'solidworx_platform.preferences.default_time_format')]
         private string $defaultTimeFormat,
@@ -51,6 +58,25 @@ final readonly class PlatformPreferences implements PreferenceProviderInterface
                 'translation_domain' => SolidWorxPlatformBundle::TRANSLATION_DOMAIN,
             ],
             priority: 100,
+        );
+
+        yield new PreferenceDefinition(
+            self::WEEK_START,
+            PreferenceType::Choice,
+            'preferences.week_start.label',
+            default: null,
+            choices: [
+                'preferences.week_start.monday' => WeekStart::Monday->value,
+                'preferences.week_start.sunday' => WeekStart::Sunday->value,
+                'preferences.week_start.saturday' => WeekStart::Saturday->value,
+            ],
+            formOptions: [
+                'translation_domain' => SolidWorxPlatformBundle::TRANSLATION_DOMAIN,
+                // Empty means "follow the workspace or application default".
+                'required' => false,
+                'placeholder' => 'preferences.week_start.placeholder',
+            ],
+            priority: 90,
         );
     }
 }

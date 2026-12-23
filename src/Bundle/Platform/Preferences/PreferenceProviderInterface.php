@@ -21,7 +21,7 @@ namespace SolidWorx\Platform\PlatformBundle\Preferences;
  *     {
  *         public function getPreferences(): iterable
  *         {
- *             yield PreferenceDefinition::choice('week_start', 'Week starts on', ['Monday' => 'mon', 'Sunday' => 'sun'], default: 'mon');
+ *             yield PreferenceDefinition::choice('landing_page', 'Open the app on', ['Dashboard' => 'dashboard', 'Reports' => 'reports'], default: 'dashboard');
  *         }
  *     }
  */
