@@ -211,7 +211,7 @@ When you add the migration for the new columns, include the data step so existin
 owner:
 
 ```php
-$this->addSql(UserTenantRoleBackfill::sql());   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
+$this->addSql(UserTenantRoleBackfill::sql($this->connection));   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
 ```
 
 To add someone from a seed or a test, persist `new UserTenant($user, $tenant, 'member')` (the third

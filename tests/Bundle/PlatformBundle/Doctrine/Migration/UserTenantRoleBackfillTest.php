@@ -75,9 +75,11 @@ final class UserTenantRoleBackfillTest extends TenantOrmTestCase
         $this->assertSame(0, UserTenantRoleBackfill::run($em->getConnection()));
     }
 
-    public function testQuotesTheOwnerRole(): void
+    public function testSetsTheBuiltInOwnerRole(): void
     {
-        $this->assertStringContainsString("role = 'it''s'", UserTenantRoleBackfill::sql(owner: "it's"));
+        $em = $this->createTenantEntityManager();
+
+        $this->assertStringContainsString("role = 'owner'", UserTenantRoleBackfill::sql($em->getConnection()));
     }
 
     private function membership(EntityManagerInterface $em, string $email, Tenant $tenant, int $secondsAfterStart, string $role = 'member'): UserTenant
