@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} is geen geldig e-mailadres.'
         required: Vul je e-mailadres in.
         taken: Er bestaat al een account met dit e-mailadres.
+    money:
+        currency_required: Kies een valuta.
+        invalid: Vul een geldig bedrag in.
+        too_many_decimals: Dit bedrag heeft te veel decimalen voor de valuta.
     password:
         current_invalid: Het ingevulde huidige wachtwoord is onjuist.
         mismatch: De twee wachtwoorden komen niet overeen.

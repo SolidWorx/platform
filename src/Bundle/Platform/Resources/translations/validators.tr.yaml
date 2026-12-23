@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} geçerli bir e-posta adresi değil.'
         required: Lütfen e-posta adresinizi girin.
         taken: Bu e-posta adresiyle kayıtlı bir hesap zaten var.
+    money:
+        currency_required: Lütfen bir para birimi seçin.
+        invalid: Lütfen geçerli bir tutar girin.
+        too_many_decimals: Bu tutar, para birimi için çok fazla ondalık basamak içeriyor.
     password:
         current_invalid: Girdiğiniz mevcut şifre doğru değil.
         mismatch: Girdiğiniz iki şifre eşleşmiyor.

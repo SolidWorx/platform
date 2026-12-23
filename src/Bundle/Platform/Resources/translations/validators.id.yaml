@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} bukan alamat email yang valid.'
         required: Masukkan alamat email Anda.
         taken: Sudah ada akun dengan alamat email ini.
+    money:
+        currency_required: Pilih mata uang.
+        invalid: Masukkan jumlah yang valid.
+        too_many_decimals: Jumlah ini memiliki terlalu banyak angka desimal untuk mata uang tersebut.
     password:
         current_invalid: Kata sandi saat ini yang Anda masukkan salah.
         mismatch: Kedua kata sandi tidak cocok.

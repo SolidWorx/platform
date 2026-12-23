@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} ist keine gültige E-Mail-Adresse.'
         required: Bitte geben Sie Ihre E-Mail-Adresse ein.
         taken: Es gibt bereits ein Konto mit dieser E-Mail-Adresse.
+    money:
+        currency_required: Bitte wählen Sie eine Währung.
+        invalid: Bitte geben Sie einen gültigen Betrag ein.
+        too_many_decimals: Dieser Betrag hat zu viele Nachkommastellen für die Währung.
     password:
         current_invalid: Das eingegebene aktuelle Passwort ist nicht korrekt.
         mismatch: Die beiden Passwörter stimmen nicht überein.

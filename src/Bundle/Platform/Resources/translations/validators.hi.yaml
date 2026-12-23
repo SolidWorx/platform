@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} मान्य ईमेल पता नहीं है।'
         required: अपना ईमेल पता डालें।
         taken: इस ईमेल पते से एक खाता पहले से मौजूद है।
+    money:
+        currency_required: कोई मुद्रा चुनें।
+        invalid: सही राशि डालें।
+        too_many_decimals: इस राशि में मुद्रा के हिसाब से ज़्यादा दशमलव अंक हैं।
     password:
         current_invalid: आपका डाला गया मौजूदा पासवर्ड सही नहीं है।
         mismatch: दोनों पासवर्ड एक जैसे नहीं हैं।

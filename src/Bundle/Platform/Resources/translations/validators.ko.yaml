@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '올바른 이메일 주소가 아닙니다: {{ value }}'
         required: 이메일 주소를 입력하세요.
         taken: 이미 이 이메일 주소로 등록된 계정이 있습니다.
+    money:
+        currency_required: 통화를 선택하세요.
+        invalid: 올바른 금액을 입력하세요.
+        too_many_decimals: 이 금액은 해당 통화에서 허용하는 소수점 자릿수를 초과합니다.
     password:
         current_invalid: 현재 비밀번호가 올바르지 않습니다.
         mismatch: 비밀번호가 서로 일치하지 않습니다.
