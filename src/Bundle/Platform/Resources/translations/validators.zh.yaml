@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} 不是有效的邮箱地址。'
         required: 请输入您的邮箱地址。
         taken: 该邮箱地址已注册账号。
+    money:
+        currency_required: 请选择币种。
+        invalid: 请输入有效的金额。
+        too_many_decimals: 此金额的小数位数超出了该币种允许的位数。
     password:
         current_invalid: 当前密码不正确。
         mismatch: 两次输入的密码不一致。

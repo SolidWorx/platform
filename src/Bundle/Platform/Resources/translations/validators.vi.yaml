@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: 'Địa chỉ email {{ value }} không hợp lệ.'
         required: Vui lòng nhập địa chỉ email.
         taken: Đã có tài khoản dùng địa chỉ email này.
+    money:
+        currency_required: Vui lòng chọn một loại tiền tệ.
+        invalid: Vui lòng nhập số tiền hợp lệ.
+        too_many_decimals: Số tiền này có quá nhiều chữ số thập phân so với loại tiền tệ.
     password:
         current_invalid: Mật khẩu hiện tại bạn nhập không đúng.
         mismatch: Hai mật khẩu không khớp.

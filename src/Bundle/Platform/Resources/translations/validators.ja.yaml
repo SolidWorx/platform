@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }}は有効なメールアドレスではありません。'
         required: メールアドレスを入力してください。
         taken: このメールアドレスのアカウントはすでに存在します。
+    money:
+        currency_required: 通貨を選択してください。
+        invalid: 有効な金額を入力してください。
+        too_many_decimals: この金額は通貨で使える小数点以下の桁数を超えています。
     password:
         current_invalid: 現在のパスワードが正しくありません。
         mismatch: パスワードが一致しません。

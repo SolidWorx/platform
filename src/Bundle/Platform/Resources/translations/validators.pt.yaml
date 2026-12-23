@@ -4,6 +4,10 @@ solidworx_platform:
         invalid: '{{ value }} não é um endereço de e-mail válido.'
         required: Insira seu endereço de e-mail.
         taken: Já existe uma conta com este endereço de e-mail.
+    money:
+        currency_required: Escolha uma moeda.
+        invalid: Insira um valor válido.
+        too_many_decimals: Este valor tem casas decimais demais para a moeda.
     password:
         current_invalid: A senha atual está incorreta.
         mismatch: As senhas não coincidem.
