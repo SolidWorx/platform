@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\DependencyInjection\Extension;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
@@ -21,6 +22,10 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\LoginExtensi
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\TwoFactorExtension;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Util\Time;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\Security\Http\AccessMap;
+use function array_column;
 
 #[CoversClass(LoginExtension::class)]
 #[UsesClass(PlatformConfigState::class)]
@@ -51,7 +56,7 @@ final class LoginExtensionTest extends TestCase
                 'firewalls' => [
                     'main' => self::defaultMainFirewall(),
                 ],
-                'access_control' => [],
+                'access_control' => self::accessControl(),
             ],
             LoginExtension::defaultFormLoginConfig()['security'],
         );
@@ -80,7 +85,7 @@ final class LoginExtensionTest extends TestCase
                 'firewalls' => [
                     'main' => self::defaultMainFirewall(),
                 ],
-                'access_control' => [],
+                'access_control' => self::accessControl(),
             ],
             LoginExtension::defaultFormLoginConfig()['security'],
         );
@@ -104,7 +109,7 @@ final class LoginExtensionTest extends TestCase
         ]);
 
         self::assertSame(
-            [
+            self::accessControl([
                 [
                     'path' => '^/reset-password',
                     'roles' => ['PUBLIC_ACCESS'],
@@ -121,11 +126,12 @@ final class LoginExtensionTest extends TestCase
                     'path' => '^/2fa',
                     'roles' => ['IS_AUTHENTICATED_2FA_IN_PROGRESS'],
                 ],
+            ], [
                 [
                     'path' => '^/',
                     'roles' => ['ROLE_USER'],
                 ],
-            ],
+            ]),
             LoginExtension::defaultFormLoginConfig([
                 'access_control' => [
                     [
@@ -155,16 +161,17 @@ final class LoginExtensionTest extends TestCase
         ];
 
         self::assertSame(
-            [
+            self::accessControl([
                 [
                     'path' => '^/verify$',
                     'roles' => ['PUBLIC_ACCESS'],
                 ],
+            ], [
                 [
                     'path' => '^/',
                     'roles' => ['ROLE_USER'],
                 ],
-            ],
+            ]),
             LoginExtension::defaultFormLoginConfig($overrides)['security']['access_control'],
         );
         self::assertDoesNotMatchRegularExpression('#^/verify$#', '/verify/resend');
@@ -178,12 +185,12 @@ final class LoginExtensionTest extends TestCase
         ]);
 
         self::assertSame(
-            [
+            self::accessControl([], [
                 [
                     'path' => '^/',
                     'roles' => ['ROLE_USER'],
                 ],
-            ],
+            ]),
             LoginExtension::defaultFormLoginConfig($overrides)['security']['access_control'],
         );
     }
@@ -206,7 +213,7 @@ final class LoginExtensionTest extends TestCase
             'auth_form_path' => '2fa_login',
             'check_path' => '2fa_login_check',
             'enable_csrf' => true,
-            'always_use_default_target_path' => true,
+            'always_use_default_target_path' => false,
         ];
 
         self::assertSame(
@@ -219,7 +226,7 @@ final class LoginExtensionTest extends TestCase
                 'firewalls' => [
                     'main' => $main,
                 ],
-                'access_control' => [
+                'access_control' => self::accessControl([
                     [
                         'path' => '^/2fa/resend',
                         'roles' => ['IS_AUTHENTICATED_2FA_IN_PROGRESS'],
@@ -228,7 +235,7 @@ final class LoginExtensionTest extends TestCase
                         'path' => '^/2fa',
                         'roles' => ['IS_AUTHENTICATED_2FA_IN_PROGRESS'],
                     ],
-                ],
+                ]),
             ],
             LoginExtension::defaultFormLoginConfig()['security'],
         );
@@ -250,7 +257,7 @@ final class LoginExtensionTest extends TestCase
                 'firewalls' => [
                     'main' => $main,
                 ],
-                'access_control' => [],
+                'access_control' => self::accessControl(),
             ],
             LoginExtension::defaultFormLoginConfig([
                 'firewalls' => [
@@ -284,7 +291,7 @@ final class LoginExtensionTest extends TestCase
                     ],
                     'main' => $main,
                 ],
-                'access_control' => [],
+                'access_control' => self::accessControl(),
                 'providers' => [
                     'app_users' => [
                         'id' => 'App\\Security\\UserProvider',
@@ -328,7 +335,7 @@ final class LoginExtensionTest extends TestCase
             'auth_form_path' => '2fa_login',
             'check_path' => '2fa_login_check',
             'enable_csrf' => true,
-            'always_use_default_target_path' => true,
+            'always_use_default_target_path' => false,
         ];
 
         self::assertSame(
@@ -341,8 +348,7 @@ final class LoginExtensionTest extends TestCase
                 'firewalls' => [
                     'main' => $main,
                 ],
-                'access_control' => [
-                    // platform 2FA rules first, then the app's rules appended
+                'access_control' => self::accessControl([
                     [
                         'path' => '^/2fa/resend',
                         'roles' => ['IS_AUTHENTICATED_2FA_IN_PROGRESS'],
@@ -351,6 +357,7 @@ final class LoginExtensionTest extends TestCase
                         'path' => '^/2fa',
                         'roles' => ['IS_AUTHENTICATED_2FA_IN_PROGRESS'],
                     ],
+                ], [
                     [
                         'path' => '^/admin',
                         'roles' => ['ROLE_ADMIN'],
@@ -359,7 +366,7 @@ final class LoginExtensionTest extends TestCase
                         'path' => '^/',
                         'roles' => ['ROLE_USER'],
                     ],
-                ],
+                ]),
             ],
             LoginExtension::defaultFormLoginConfig([
                 'access_control' => [
@@ -374,6 +381,106 @@ final class LoginExtensionTest extends TestCase
                 ],
             ])['security'],
         );
+    }
+
+    #[DataProvider('provideFirstMatchingRole')]
+    public function testEveryPageNeedsALoginUnlessARuleOpensIt(string $path, string $expectedRole): void
+    {
+        PlatformConfigState::set([]);
+
+        $rules = LoginExtension::defaultFormLoginConfig([
+            'access_control' => [
+                [
+                    'path' => '^/public$',
+                    'roles' => ['PUBLIC_ACCESS'],
+                ],
+                [
+                    'path' => '^/admin',
+                    'roles' => ['ROLE_ADMIN'],
+                ],
+            ],
+        ])['security']['access_control'];
+        self::assertIsArray($rules);
+
+        $accessMap = new AccessMap();
+
+        foreach ($rules as $rule) {
+            self::assertIsArray($rule);
+            self::assertIsString($rule['path']);
+            self::assertIsArray($rule['roles']);
+            $accessMap->add(new PathRequestMatcher($rule['path']), $rule['roles']);
+        }
+
+        self::assertSame([$expectedRole], $accessMap->getPatterns(Request::create($path))[0]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFirstMatchingRole(): iterable
+    {
+        yield 'home' => ['/', 'IS_AUTHENTICATED_REMEMBERED'];
+        yield 'any app page' => ['/dashboard', 'IS_AUTHENTICATED_REMEMBERED'];
+        yield 'resend verification' => ['/verify/resend', 'IS_AUTHENTICATED_REMEMBERED'];
+        yield 'path that starts like the login page' => ['/login-history', 'IS_AUTHENTICATED_REMEMBERED'];
+        yield 'another webhook' => ['/webhook/other', 'IS_AUTHENTICATED_REMEMBERED'];
+        yield 'login page' => ['/login', 'PUBLIC_ACCESS'];
+        yield 'verification link' => ['/verify', 'PUBLIC_ACCESS'];
+        yield 'debug toolbar' => ['/_wdt/abc123', 'PUBLIC_ACCESS'];
+        yield 'profiler' => ['/_profiler/abc123', 'PUBLIC_ACCESS'];
+        yield 'signed payment webhook' => ['/webhook/lemon_squeezy', 'PUBLIC_ACCESS'];
+        yield 'page the app opens' => ['/public', 'PUBLIC_ACCESS'];
+        yield 'page the app restricts' => ['/admin/users', 'ROLE_ADMIN'];
+    }
+
+    public function testAMovedLoginPageIsPublic(): void
+    {
+        $rules = LoginExtension::defaultFormLoginConfig([
+            'firewalls' => [
+                'main' => [
+                    'form_login' => [
+                        'login_path' => '/sign-in',
+                    ],
+                ],
+            ],
+        ])['security']['access_control'];
+        self::assertIsArray($rules);
+
+        $paths = array_column($rules, 'path');
+        self::assertContains('^/sign\\-in$', $paths);
+        self::assertNotContains('^/login$', $paths);
+    }
+
+    /**
+     * The complete rule list: the platform's own pages, the application's rules, the catch-all.
+     *
+     * @param list<array{path: string, roles: list<string>}> $feature
+     * @param list<array{path: string, roles: list<string>}> $application
+     *
+     * @return list<array{path: string, roles: list<string>}>
+     */
+    private static function accessControl(array $feature = [], array $application = []): array
+    {
+        return [
+            [
+                'path' => '^/_(profiler|wdt)/',
+                'roles' => ['PUBLIC_ACCESS'],
+            ],
+            [
+                'path' => '^/webhook/lemon_squeezy$',
+                'roles' => ['PUBLIC_ACCESS'],
+            ],
+            ...$feature,
+            [
+                'path' => '^/login$',
+                'roles' => ['PUBLIC_ACCESS'],
+            ],
+            ...$application,
+            [
+                'path' => '^/',
+                'roles' => ['IS_AUTHENTICATED_REMEMBERED'],
+            ],
+        ];
     }
 
     /**
@@ -407,7 +514,7 @@ final class LoginExtensionTest extends TestCase
                 'login_path' => '/login',
                 'check_path' => '_login_check',
                 'enable_csrf' => true,
-                'always_use_default_target_path' => true,
+                'always_use_default_target_path' => false,
             ],
             'logout' => [
                 'path' => '/logout',

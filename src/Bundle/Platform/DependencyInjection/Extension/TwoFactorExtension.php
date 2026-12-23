@@ -105,7 +105,7 @@ final class TwoFactorExtension
                 'auth_form_path' => '2fa_login',
                 'check_path' => '2fa_login_check',
                 'enable_csrf' => true,
-                'always_use_default_target_path' => true,
+                'always_use_default_target_path' => false,
             ],
             'access_control' => [
                 [

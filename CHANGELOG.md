@@ -35,6 +35,13 @@
 
 ### Changed
 
+- **Breaking:** `LoginExtension::defaultFormLoginConfig()` requires a login on every page. It ends
+  `access_control` with a `^/` rule after your own rules, and makes the login page, the profiler and
+  `/webhook/lemon_squeezy` public. Pages that must work signed out need a `PUBLIC_ACCESS` rule. See
+  UPGRADE.md.
+- After signing in, including the two-factor challenge, users return to the page they asked for.
+  They always landed on `default_target_path`, which is now only used when they opened the login page
+  directly.
 - **Breaking:** the platform's strings are keys in the `SolidWorxPlatform` domain. They were English
   text in `messages`, and `licensing` for the add-ons page. Overrides must move. See UPGRADE.md.
 - `platform.security.email_verification.email.subject` and `reset_password.email.subject` default to
