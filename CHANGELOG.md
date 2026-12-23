@@ -38,8 +38,14 @@
   runs are left to its webhooks. `--dry-run` lists what it would change.
 
 - Every user-facing string of the bundles is in a translation file, under one domain:
-  `SolidWorxPlatform`. English ships with the platform; add another language with
-  `translations/SolidWorxPlatform.<locale>.yaml` in your app. See the Translations docs.
+  `SolidWorxPlatform`. Add or reword a language with `translations/SolidWorxPlatform.<locale>.yaml`
+  in your app. See the Translations docs.
+- The platform is translated into 15 languages: Arabic, Bengali, Chinese (Simplified), English, French,
+  German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and
+  Turkish. It also fills in the messages that Symfony, 2FA, password reset and email verification
+  packages lack in those languages, where the platform's pages show them.
+- Right-to-left layout: the base layout sets `dir` on `<html>`, and the stylesheet carries mirrored
+  rules for `dir="rtl"`. Rebuild your assets to get them.
 - `Options::label()`: a menu item's text and translation domain, separate from its name.
 
 ### Changed
@@ -53,6 +59,11 @@
   directly.
 - **Breaking:** the platform's strings are keys in the `SolidWorxPlatform` domain. They were English
   text in `messages`, and `licensing` for the add-ons page. Overrides must move. See UPGRADE.md.
+- The two-factor pages use the platform's own "Sign in" text on their button.
+- The message for an invalid email address no longer puts the address in double quotes twice.
+- `<html lang>` holds the full language tag (`pt-BR`), not only the language.
+- Prices on the add-ons page follow the format of the user's language when the `intl` extension is
+  installed.
 - `platform.security.email_verification.email.subject` and `reset_password.email.subject` default to
   `null`, which uses the platform's translated subject. The English text of both is unchanged.
 - The two-factor challenge calls the TOTP provider "Authenticator app" instead of "Totp".

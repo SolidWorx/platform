@@ -63,6 +63,11 @@ configured in `webpack.config.js`. Two consequences:
 - A custom property of your own (`--my-thing`) compiled through this pipeline becomes
   `--tblr-my-thing`. Name your own tokens `--tblr-…` if you want them left untouched.
 
+The same build adds the right-to-left rules with
+[postcss-rtlcss](https://www.npmjs.com/package/postcss-rtlcss): `margin-left` in your SCSS gets a
+matching `[dir="rtl"]` rule with `margin-right`. Put `/*rtl:ignore*/` before a declaration that must
+not be mirrored. See [Translations](./translations.md#right-to-left-languages).
+
 There is no platform namespace. Tabler 1.5 removed `$prefix`, and the platform does not
 reintroduce one under another name: the compiled CSS uses Tabler's own `--tblr-` names, so
 snippets copied from the Tabler docs work as-is.

@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: 通知はありません
+        support_id: 'サポート ID: %id%'

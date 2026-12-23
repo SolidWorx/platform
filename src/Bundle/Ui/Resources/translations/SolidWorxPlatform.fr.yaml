@@ -1,0 +1,31 @@
+card:
+    progress: 'Terminé à %progress% %'
+
+layout:
+    page_header: En-tête de page
+    toggle_navigation: Afficher ou masquer la navigation
+    user_menu: Ouvrir le menu utilisateur
+
+login:
+    title: Connectez-vous à votre compte
+    forgot_password: Mot de passe oublié ?
+    logout: Se déconnecter
+    password_placeholder: Votre mot de passe
+    remember_me: Se souvenir de moi sur cet appareil
+
+notification:
+    empty: Aucune nouvelle notification
+    expired: Expirée
+    show: Afficher les notifications
+    unread: 'Notifications non lues : %number%'
+
+tenant:
+    no_access_page:
+        title: Aucun espace de travail attribué
+        ask_administrator: Demandez à un administrateur de vous ajouter à un espace de travail.
+    onboarding:
+        title: Créez un espace de travail
+        description: Dans un espace de travail, vos données restent séparées de celles des autres. Vous pourrez y inviter des personnes plus tard.
+        submit: Créer l’espace de travail
+    selection:
+        empty: Vous n’avez encore accès à aucun espace de travail.

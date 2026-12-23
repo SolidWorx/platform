@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Aucune notification
+        support_id: 'Identifiant d’assistance : %id%'

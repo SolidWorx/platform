@@ -1,0 +1,223 @@
+action:
+    back: Geri
+    cancel: İptal
+    change_password: Şifreyi değiştir
+    close: Kapat
+    configure: Yapılandır
+    continue: Devam et
+    copy: Kopyala
+    disable: Devre dışı bırak
+    dismiss: Kapat
+    download: İndir
+    enable: Etkinleştir
+    next: İleri
+    previous: Önceki
+    save_changes: Değişiklikleri kaydet
+    set_up: Ayarla
+    sign_in: Oturum aç
+    view_all: Tümünü göster
+
+status:
+    disabled: Devre dışı
+    enabled: Etkin
+
+field:
+    current_password: Mevcut şifre
+    email: E-posta
+    email_address: E-posta adresi
+    email_placeholder: adiniz@example.com
+    first_name: Ad
+    last_name: Soyad
+    mobile_number: Cep telefonu numarası
+    new_password: Yeni şifre
+    password: Şifre
+    repeat_new_password: Yeni şifre (tekrar)
+    show_password: Şifreyi göster
+
+select:
+    no_results: Sonuç bulunamadı
+
+flash:
+    session_expired: Oturumunuzun süresi doldu. Lütfen tekrar deneyin.
+
+notification:
+    title: Bildirimler
+
+loading:
+    text: Yükleniyor...
+
+email:
+    link_expires: 'Bu bağlantının geçerlilik süresi: %expires%.'
+
+auth:
+    account_disabled: Hesabınız devre dışı bırakıldı. Bunun bir hata olduğunu düşünüyorsanız lütfen destek ekibiyle iletişime geçin.
+    back_to_sign_in: Oturum açma sayfasına dön
+    email_not_verified: Devam etmeden önce lütfen e-posta adresinizi doğrulayın.
+    no_workspace_access: Bu çalışma alanına erişiminiz yok.
+
+email_verification:
+    title: E-posta doğrulama
+    description: E-posta adresiniz henüz doğrulanmadı. E-posta size ulaşmadı mı? Yeniden gönderin.
+    resend: Doğrulama e-postasını yeniden gönder
+    required_for: 'Bu işlem için önce e-posta adresinizi doğrulamanız gerekiyor: %action%.'
+    banner:
+        title: E-postanızı doğrulayın
+        message: Lütfen e-posta adresinizi doğrulayın. Doğrulama bağlantısı için gelen kutunuza bakın.
+    email:
+        subject: Lütfen e-posta adresinizi onaylayın
+        intro: Lütfen aşağıdaki bağlantıya tıklayarak e-posta adresinizi onaylayın.
+        confirm: E-posta adresimi onayla
+        ignore: Hesap oluşturmadıysanız bu e-postayı dikkate almayın.
+    flash:
+        already_verified: E-posta adresiniz zaten doğrulanmış.
+        already_verified_sign_in: E-posta adresiniz zaten doğrulanmış. Lütfen oturum açın.
+        invalid_link: E-posta doğrulama bağlantısı geçersiz.
+        send_failed: Doğrulama e-postası gönderilemedi. Lütfen daha sonra tekrar deneyin.
+        sent: Yeni bir doğrulama e-postası gönderildi. Lütfen gelen kutunuza bakın.
+        sent_recently: Kısa süre önce bir doğrulama e-postası gönderildi. Yenisini istemeden önce lütfen bir dakika bekleyin.
+        verified: E-posta adresiniz doğrulandı.
+
+password:
+    choose_new: Yeni bir şifre belirleyin
+    unchanged: Yeni şifreniz mevcut şifrenizden farklı olmalıdır.
+    policy:
+        title: Şifre gereksinimleri
+        min_length: En az %limit% karakter uzunluğunda olmalı
+        not_compromised: Bilinen bir veri ihlalinde yer almamalı
+        strength:
+            weak: En sık kullanılan şifrelerden biri olmamalı
+            medium: Yaygın bir kelime veya kolayca tahmin edilebilen bir kalıp olmamalı
+            strong: Kelime, rakam veya sembollerden oluşan, uzun ve tahmin edilmesi zor bir karışım olmalı
+            very_strong: Birkaç kelimelik uzun bir ifade ya da harf, rakam ve sembollerden oluşan, tahmin edilmesi zor bir karışım olmalı
+
+reset_password:
+    request:
+        title: Şifrenizi mi unuttunuz?
+        description: Hesabınızın e-posta adresini girin, size yeni bir şifre belirlemeniz için bir bağlantı gönderelim.
+        remembered: Şifrenizi hatırladınız mı?
+        submit: Sıfırlama bağlantısı gönder
+        too_many: Çok fazla şifre sıfırlama isteğinde bulunuldu. Lütfen daha sonra tekrar deneyin.
+    check_email:
+        title: E-postanızı kontrol edin
+        message: Girdiğiniz e-posta adresine ait bir hesap varsa bu adrese yeni bir şifre belirlemeniz için bir bağlantı gönderdik.
+        expires: 'Bağlantının geçerlilik süresi: %expires%.'
+        not_received: E-posta size ulaşmadı mı? Spam klasörünüze bakın veya yeni bir bağlantı isteyin.
+        ask_again: Yeni bağlantı iste
+    reset:
+        submit: Şifreyi sıfırla
+    email:
+        subject: Şifrenizi sıfırlayın
+        intro: Hesabınızın şifresini sıfırlamak için bir istek aldık.
+        ignore: Şifre sıfırlama isteğinde bulunmadıysanız bu e-postayı dikkate almayın. Şifreniz değişmeyecek.
+    flash:
+        invalid_link: Şifre sıfırlama bağlantısı geçersiz. Lütfen yeni bir bağlantı isteyin.
+        success: Şifreniz sıfırlandı. Artık yeni şifrenizle oturum açabilirsiniz.
+
+profile:
+    title: Profil
+    section: Hesap
+    update: Profili güncelle
+    email_help: Oturum açarken de bu adresi kullanırsınız.
+    details:
+        title: Kişisel bilgiler
+        subtitle: Adınız ve iletişim bilgileriniz
+    information:
+        title: Kişisel bilgiler
+        subtitle: İletişim ve hesap bilgileriniz
+    security:
+        title: Güvenlik
+        subtitle: Hesabınızda nasıl oturum açtığınızı yönetin
+        password: Oturum açarken kullandığınız şifreyi değiştirin
+        two_factor: Oturum açma işlemine ikinci bir adım ekleyin
+    change_password:
+        title: Şifrenizi güncelleyin
+        subtitle: Mevcut şifrenizi girin ve yeni bir şifre belirleyin
+    flash:
+        password_changed: Şifreniz değiştirildi.
+        updated: Profiliniz güncellendi.
+        updated_verification_failed: Profiliniz güncellendi, ancak doğrulama e-postası gönderilemedi. Lütfen yeni bir doğrulama e-postası isteyin.
+        updated_verification_sent: Profiliniz güncellendi. Yeni e-posta adresinize bir doğrulama bağlantısı gönderdik.
+
+two_factor:
+    title: İki faktörlü kimlik doğrulama
+    subtitle: Oturum açma işlemine ikinci bir adım ekleyin; böylece şifre tek başına yeterli olmaz
+    challenge:
+        title: 2 adımlı doğrulama
+        app_instructions: Lütfen kimlik doğrulama uygulamanızdaki kodu girin.
+        app_lost: Kimlik doğrulama uygulamanıza erişemiyor musunuz? Yedek kodlarınızdan birini kullanabilirsiniz.
+        email_instructions: E-posta adresinize bir doğrulama kodu gönderdik.
+        email_enter_code: Lütfen kodu aşağıdaki alana girin.
+        trust_device: Bu cihaza güven
+        other_method: 'Veya başka bir yöntem kullanın:'
+        not_received: Kod size ulaşmadı mı?
+        resend: Kodu yeniden gönder
+        resent: İki faktörlü kimlik doğrulama kodu yeniden gönderildi.
+    email:
+        description: Oturum açarken e-postayla bir doğrulama kodu alın
+        note: 'Kodların gönderildiği adres: %email%'
+    app:
+        title: Kimlik doğrulama uygulaması
+        description: Kod oluşturmak için Google Authenticator veya 1Password gibi bir uygulama kullanın
+        note_enabled: Kodları bu hesapla eşlediğiniz uygulama oluşturur
+        note_disabled: E-posta beklemeden kod oluşturmak için bir uygulama eşleyin
+    backup_codes:
+        title: Yedek kodlar
+        subtitle: İkinci doğrulama adımınıza erişemediğinizde hesabınıza bu kodlarla girersiniz
+        recovery_title: Yedek kodlar
+        recovery_description: İkinci doğrulama adımının yerine geçen tek kullanımlık kodlar
+        remaining: '%count% kod kaldı'
+        note: Kodları güvenli bir yerde saklayın. Her kod yalnızca bir kez kullanılabilir ve kodların tamamı yalnızca burada gösterilir
+        view: Kodları göster
+        save_title: Bu kodları şimdi kaydedin
+        save_description: Her kod yalnızca bir kez kullanılabilir. Kodları, bu hesap olmadan da ulaşabileceğiniz bir yerde saklayın. Yeni kodlar oluşturduğunuzda bu kodlar bir daha gösterilmez.
+        download: Metin dosyası olarak indir
+        regenerate: Yeni kodlar oluştur
+    trusted_devices:
+        title: Güvenilir cihazlar
+        subtitle: Güven süresi dolana kadar ikinci adımın istenmediği cihazlar
+        this_browser: Bu tarayıcı
+        description: Buradan oturum açarken kod istenmez
+        trusted: Güvenilir
+        note: Cihazı başkaları da kullanıyorsa veya cihaz artık sizde değilse güveni kaldırın
+        revoke: Güveni kaldır
+    setup:
+        title: Kimlik doğrulama uygulamanızı ayarlayın
+        step_scan: Kodu tarayın
+        step_confirm: Çalıştığını doğrulayın
+        qr_alt: Kimlik doğrulama uygulamasını eşlemek için QR kodu
+        scan_instructions: Kimlik doğrulama uygulamanızı açın ve bu kodu tarayın.
+        manual_entry: Kodu tarayamıyor musunuz? Anahtarı elle girin
+        code_label: Uygulamanızdaki 6 haneli kodu girin
+        verification_code_label: Mobil uygulamanızın oluşturduğu doğrulama kodunu girin.
+        submit: Doğrula ve etkinleştir
+
+tenant:
+    create_new: Yeni çalışma alanı oluştur
+    no_access: Hiçbir çalışma alanına erişiminiz yok.
+    none_selected: Seçili bir çalışma alanı yok.
+    select: Çalışma alanı seçin
+    onboarding:
+        name: Çalışma alanı adı
+        name_placeholder: Acme A.Ş.
+    switcher:
+        open: Çalışma alanı menüsünü aç
+        title: Çalışma alanları
+
+text_editor:
+    blockquote: Alıntı
+    bold: Kalın
+    bullet_list: Madde işaretli liste
+    code: Satır içi kod
+    code_block: Kod bloğu
+    formatting: Biçimlendirme
+    heading1: Başlık 1
+    heading2: Başlık 2
+    heading3: Başlık 3
+    horizontal_rule: Yatay çizgi
+    italic: İtalik
+    link: Bağlantı
+    link_prompt: Bir URL girin (bağlantıyı kaldırmak için boş bırakın)
+    ordered_list: Numaralı liste
+    redo: Yinele
+    strike: Üstü çizili
+    undo: Geri al

@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: कोई सूचना नहीं है
+        support_id: 'सहायता आईडी: %id%'

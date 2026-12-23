@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% पूरा'
+
+layout:
+    page_header: पेज का हेडर
+    toggle_navigation: नेविगेशन दिखाएं या छिपाएं
+    user_menu: उपयोगकर्ता मेन्यू खोलें
+
+login:
+    title: अपने खाते में साइन इन करें
+    forgot_password: पासवर्ड याद नहीं है?
+    logout: साइन आउट करें
+    password_placeholder: आपका पासवर्ड
+    remember_me: इस डिवाइस पर मुझे याद रखें
+
+notification:
+    empty: कोई नई सूचना नहीं है
+    expired: समयसीमा खत्म
+    show: सूचनाएं दिखाएं
+    unread: 'बिना पढ़ी सूचनाएं: %number%'
+
+tenant:
+    no_access_page:
+        title: कोई वर्कस्पेस असाइन नहीं किया गया है
+        ask_administrator: किसी एडमिन से कहें कि वे आपको वर्कस्पेस में जोड़ें।
+    onboarding:
+        title: वर्कस्पेस बनाएं
+        description: वर्कस्पेस में आपका डेटा बाकी सभी के डेटा से अलग रहता है। लोगों को इसमें बाद में भी न्योता भेजा जा सकता है।
+        submit: वर्कस्पेस बनाएं
+    selection:
+        empty: आपके पास अभी किसी वर्कस्पेस का ऐक्सेस नहीं है।

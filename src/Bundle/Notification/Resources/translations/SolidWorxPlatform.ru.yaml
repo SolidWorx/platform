@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Уведомлений нет
+        support_id: 'Идентификатор для поддержки: %id%'

@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% concluído'
+
+layout:
+    page_header: Cabeçalho da página
+    toggle_navigation: Mostrar ou ocultar navegação
+    user_menu: Abrir menu do usuário
+
+login:
+    title: Entre na sua conta
+    forgot_password: Esqueceu a senha?
+    logout: Sair
+    password_placeholder: Sua senha
+    remember_me: Lembrar de mim neste dispositivo
+
+notification:
+    empty: Nenhuma notificação nova
+    expired: Expirada
+    show: Mostrar notificações
+    unread: 'Notificações não lidas: %number%'
+
+tenant:
+    no_access_page:
+        title: Nenhum espaço de trabalho atribuído
+        ask_administrator: Peça a um administrador para adicionar você a um espaço de trabalho.
+    onboarding:
+        title: Crie um espaço de trabalho
+        description: Um espaço de trabalho mantém seus dados separados dos de outras pessoas. Você pode convidar pessoas para ele mais tarde.
+        submit: Criar espaço de trabalho
+    selection:
+        empty: Você ainda não tem acesso a nenhum espaço de trabalho.

@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+auth_code: 인증 코드
+choose_provider: 다른 인증 방법 사용
+login: 로그인
+code_invalid: 인증 코드가 올바르지 않습니다.
+trusted: 신뢰할 수 있는 기기입니다
+cancel: 취소
+code_reused: 이미 사용한 인증 코드입니다.

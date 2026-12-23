@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\LicensingBundle\Controller;
 
+use NumberFormatter;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -51,10 +52,13 @@ use function array_filter;
 use function array_find;
 use function array_map;
 use function array_values;
+use function extension_loaded;
 use function hash_equals;
 use function in_array;
 use function max;
 use function number_format;
+use function numfmt_create;
+use function numfmt_format_currency;
 use function preg_match;
 use function str_contains;
 use function str_starts_with;
@@ -387,13 +391,26 @@ final class AddonsController extends BaseController
     {
         try {
             $digits = Currencies::getFractionDigits($currency);
+
+            // Where the symbol goes and how digits are grouped differ per language: $1,234.50 is
+            // 1.234,50 $ in German.
+            if (extension_loaded('intl')) {
+                // The digits 0-9 in every language, as in the counts the translated texts hold.
+                $formatter = numfmt_create($this->translator->getLocale() . '@numbers=latn', NumberFormatter::CURRENCY);
+                $formatted = $formatter instanceof NumberFormatter ? numfmt_format_currency($formatter, $minor / 10 ** $digits, $currency) : false;
+
+                if ($formatted !== false) {
+                    return $formatted;
+                }
+            }
+
             $symbol = Currencies::getSymbol($currency, $this->translator->getLocale());
         } catch (MissingResourceException) {
             $digits = 2;
             $symbol = $currency . ' ';
         }
 
-        // ponytail: symbol-first, English grouping; use NumberFormatter if locale-correct placement matters.
+        // ponytail: symbol-first, English grouping; install ext-intl for the format of each language.
         return $symbol . number_format($minor / 10 ** $digits, $digits);
     }
 

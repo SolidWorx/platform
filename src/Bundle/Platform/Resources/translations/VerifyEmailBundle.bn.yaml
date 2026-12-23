@@ -1,0 +1,9 @@
+# Texts the package itself does not have in this language.
+'%count% year|%count% years': '%count% বছর'
+'%count% month|%count% months': '%count% মাস'
+'%count% day|%count% days': '%count% দিন'
+'%count% hour|%count% hours': '%count% ঘণ্টা'
+'%count% minute|%count% minutes': '%count% মিনিট'
+'The link to verify your email has expired. Please request a new link.': 'ইমেল যাচাইকরণের লিঙ্কটির মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে নতুন লিঙ্ক চেয়ে নিন।'
+'The link to verify your email is invalid. Please request a new link.': 'ইমেল যাচাইকরণের লিঙ্কটি সঠিক নয়। অনুগ্রহ করে নতুন লিঙ্ক চেয়ে নিন।'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': 'ইমেল যাচাইকরণের লিঙ্কটি অন্য কোনো অ্যাকাউন্ট বা ইমেলের জন্য বলে মনে হচ্ছে। অনুগ্রহ করে নতুন লিঙ্ক চেয়ে নিন।'

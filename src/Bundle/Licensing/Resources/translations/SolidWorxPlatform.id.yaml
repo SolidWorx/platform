@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Add-on
+        subtitle: Fitur tambahan yang dapat Anda beli untuk instalasi ini.
+        buy: Beli
+        not_on_sale: Add-on ini sedang tidak dijual.
+        price:
+            from: Mulai dari %price%
+            every:
+                day: '%price% / hari'
+                week: '%price% / minggu'
+                month: '%price% / bulan'
+                year: '%price% / tahun'
+            every_n:
+                day: '%price% setiap %count% hari'
+                week: '%price% setiap %count% minggu'
+                month: '%price% setiap %count% bulan'
+                year: '%price% setiap %count% tahun'
+        manage: Kelola langganan
+        remove: Hapus
+        remove_label: Hapus kunci lisensi %prefix%…
+        key: Kunci lisensi %prefix%…
+        status:
+            active: Aktif
+            inactive: Tidak aktif
+            activation_limit: Batas aktivasi tercapai
+            activating: Mengaktifkan…
+            invalid: Tidak valid
+            wrong_app: Bukan untuk aplikasi ini
+            revoked: Dicabut
+            unknown: Tidak diketahui
+        other:
+            title: Lisensi lainnya
+        hint:
+            inactive: Lisensi ini sudah tidak aktif. Perpanjang melalui "Kelola langganan" atau beli lagi.
+            activation_limit: Lisensi ini sudah mencapai batas jumlah instalasi. Hapus dari instalasi lain, lalu pulihkan di sini.
+            activating: Pembayaran Anda sedang dikonfirmasi. Halaman ini akan diperbarui setelah lisensi aktif.
+        restore:
+            title: Pulihkan pembelian
+            description: Sudah membeli add-on? Masukkan kunci lisensi dari email pembelian Anda.
+            label: Kunci lisensi
+            submit: Pulihkan
+        activating:
+            title: Mengaktifkan lisensi Anda
+            body: Pembayaran telah diterima. Kami sedang mengaktifkan lisensi Anda, biasanya hanya perlu beberapa detik.
+            gave_up: Prosesnya lebih lama dari biasanya. Lisensi Anda akan aktif secara otomatis dalam beberapa jam. Anda tidak perlu membayar lagi.
+            back: Kembali ke add-on
+
+    flash:
+        activated: Add-on Anda sudah aktif.
+        purchase_not_found: Pembelian tidak ditemukan. Jika Anda sudah ditagih, pulihkan dengan kunci lisensi dari email pembelian Anda.
+        no_active_key: Tidak ada langganan lisensi yang dapat dikelola.
+        key_not_found: Kunci lisensi tersebut tidak tersimpan di instalasi ini.
+        removed: Kunci lisensi telah dihapus dari instalasi ini.
+        key_invalid: Kunci lisensi tidak dapat ditambahkan. Periksa kuncinya, atau hapus dulu kunci yang tidak terpakai (maksimal 100 kunci dapat disimpan).
+        unavailable: Layanan lisensi sedang tidak tersedia. Coba lagi dalam beberapa menit.
+        try_again: Terjadi kesalahan. Silakan coba lagi.
+        too_many_keys: Jumlah kunci lisensi di instalasi ini sudah mencapai batas maksimal. Hapus dulu kunci yang tidak terpakai.
+        subject_changed: Anda beralih ke perusahaan lain setelah membuka halaman ini. Periksa perusahaannya, lalu coba lagi.
+        restore:
+            active: Kunci lisensi berhasil dipulihkan dan sudah aktif.
+            inactive: Kunci lisensi berhasil ditambahkan, tetapi langganannya tidak aktif.
+            activation_limit: Kunci lisensi berhasil ditambahkan, tetapi sudah mencapai batas jumlah instalasi.
+            unconfirmed: Kunci lisensi berhasil ditambahkan. Statusnya akan muncul di sini setelah dikonfirmasi oleh layanan lisensi.

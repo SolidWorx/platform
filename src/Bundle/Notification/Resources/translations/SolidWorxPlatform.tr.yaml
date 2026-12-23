@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Bildirim yok
+        support_id: 'Destek kimliği: %id%'

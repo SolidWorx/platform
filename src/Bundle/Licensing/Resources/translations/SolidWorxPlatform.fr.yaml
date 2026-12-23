@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Modules complémentaires
+        subtitle: Des fonctionnalités supplémentaires à acheter pour cette installation.
+        buy: Acheter
+        not_on_sale: Ce module complémentaire n’est pas en vente actuellement.
+        price:
+            from: À partir de %price%
+            every:
+                day: '%price% / jour'
+                week: '%price% / semaine'
+                month: '%price% / mois'
+                year: '%price% / an'
+            every_n:
+                day: '%price% tous les %count% jours'
+                week: '%price% toutes les %count% semaines'
+                month: '%price% tous les %count% mois'
+                year: '%price% tous les %count% ans'
+        manage: Gérer l’abonnement
+        remove: Retirer
+        remove_label: Retirer la clé de licence %prefix%…
+        key: Clé de licence %prefix%…
+        status:
+            active: Active
+            inactive: Inactive
+            activation_limit: Limite d’activations atteinte
+            activating: Activation en cours…
+            invalid: Non valide
+            wrong_app: Destinée à une autre application
+            revoked: Révoquée
+            unknown: Inconnue
+        other:
+            title: Autres licences
+        hint:
+            inactive: Cette licence n’est plus active. Renouvelez-la depuis « Gérer l’abonnement » ou achetez-la de nouveau.
+            activation_limit: Cette licence est déjà utilisée sur le nombre maximal d’installations autorisé. Retirez-la d’une autre installation, puis restaurez-la ici.
+            activating: Votre paiement est en cours de confirmation. Cette page s’actualisera dès que la licence sera active.
+        restore:
+            title: Restaurer un achat
+            description: Vous avez déjà acheté un module complémentaire ? Saisissez la clé de licence indiquée dans votre e-mail d’achat.
+            label: Clé de licence
+            submit: Restaurer
+        activating:
+            title: Activation de votre licence
+            body: Nous avons bien reçu votre paiement. Votre licence est en cours d’activation, ce qui ne prend généralement que quelques secondes.
+            gave_up: L’activation prend plus de temps que d’habitude. Votre licence sera activée automatiquement dans les prochaines heures. Vous n’avez pas besoin de payer à nouveau.
+            back: Retour aux modules complémentaires
+
+    flash:
+        activated: Votre module complémentaire est maintenant actif.
+        purchase_not_found: Cet achat est introuvable. Si le paiement a été prélevé, restaurez l’achat avec la clé de licence indiquée dans votre e-mail d’achat.
+        no_active_key: Aucun abonnement de licence à gérer.
+        key_not_found: Cette clé de licence n’est pas enregistrée sur cette installation.
+        removed: La clé de licence a été retirée de cette installation.
+        key_invalid: Impossible d’ajouter cette clé de licence. Vérifiez-la ou retirez d’abord une clé inutilisée (100 clés au maximum peuvent être enregistrées).
+        unavailable: Le service de licences est momentanément indisponible. Veuillez réessayer dans quelques minutes.
+        try_again: Une erreur s’est produite. Veuillez réessayer.
+        too_many_keys: Le nombre maximal de clés de licence est déjà enregistré sur cette installation. Retirez d’abord une clé inutilisée.
+        subject_changed: Vous avez changé d’entreprise depuis l’ouverture de cette page. Vérifiez l’entreprise sélectionnée, puis réessayez.
+        restore:
+            active: La clé de licence a été restaurée et est active.
+            inactive: La clé de licence a été ajoutée, mais son abonnement n’est pas actif.
+            activation_limit: La clé de licence a été ajoutée, mais elle est déjà utilisée sur le nombre maximal d’installations autorisé.
+            unconfirmed: La clé de licence a été ajoutée. Son statut s’affichera ici dès que le service de licences l’aura confirmée.

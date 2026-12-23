@@ -1,0 +1,28 @@
+solidworx_platform:
+    email:
+        disposable: অস্থায়ী বা একবার ব্যবহারের ইমেল ঠিকানা গ্রহণ করা হয় না। অনুগ্রহ করে স্থায়ী ইমেল ঠিকানা ব্যবহার করুন।
+        invalid: '{{ value }} সঠিক ইমেল ঠিকানা নয়।'
+        required: অনুগ্রহ করে আপনার ইমেল ঠিকানা লিখুন।
+        taken: এই ইমেল ঠিকানা দিয়ে আগেই একটি অ্যাকাউন্ট খোলা হয়েছে।
+    password:
+        current_invalid: আপনার লেখা বর্তমান পাসওয়ার্ডটি সঠিক নয়।
+        mismatch: পাসওয়ার্ড দুটি মিলছে না।
+        too_long: আপনার পাসওয়ার্ডে {{ limit }}টির বেশি অক্ষর থাকতে পারবে না।
+        too_short: আপনার পাসওয়ার্ডে কমপক্ষে {{ limit }}টি অক্ষর থাকতে হবে।
+    two_factor:
+        code_invalid: কোডটি সঠিক নয়
+
+# Symfony's own messages, which it does not have in this language.
+'The CSRF token is invalid. Please try to resubmit the form.': 'CSRF টোকেনটি সঠিক নয়। অনুগ্রহ করে ফর্মটি আবার জমা দিন।'
+'The password is invalid.': 'পাসওয়ার্ডটি সঠিক নয়।'
+'The password strength is too low. Please use a stronger password.': 'পাসওয়ার্ডটি যথেষ্ট শক্তিশালী নয়। অনুগ্রহ করে আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।'
+'The selected choice is invalid.': 'বেছে নেওয়া বিকল্পটি সঠিক নয়।'
+'The values do not match.': 'দুটি ঘরের লেখা মিলছে না।'
+'This form should not contain extra fields.': 'এই ফর্মে অতিরিক্ত কোনো ঘর থাকতে পারবে না।'
+'This password has been leaked in a data breach, it must not be used. Please use another password.': 'এই পাসওয়ার্ডটি ডেটা ফাঁসের ঘটনায় প্রকাশ হয়ে গেছে, তাই এটি ব্যবহার করা যাবে না। অনুগ্রহ করে অন্য পাসওয়ার্ড ব্যবহার করুন।'
+'This value is not a valid email address.': 'এটি সঠিক ইমেল ঠিকানা নয়।'
+'This value is not valid.': 'এই তথ্যটি সঠিক নয়।'
+'This value is too long. It should have {{ limit }} character or less.|This value is too long. It should have {{ limit }} characters or less.': 'লেখাটি খুব বড়। এখানে সর্বোচ্চ {{ limit }}টি অক্ষর লেখা যাবে।'
+'This value should not be blank.': 'এই ঘরটি খালি রাখা যাবে না।'
+'Please enter a valid email address.': 'অনুগ্রহ করে সঠিক ইমেল ঠিকানা লিখুন।'
+'Please select a valid country.': 'অনুগ্রহ করে সঠিক দেশ বেছে নিন।'

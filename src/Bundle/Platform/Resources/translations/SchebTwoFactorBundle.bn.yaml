@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+auth_code: অথেন্টিকেশন কোড
+choose_provider: যাচাই করার অন্য উপায় বেছে নিন
+login: সাইন ইন করুন
+code_invalid: যাচাইকরণ কোডটি সঠিক নয়।
+trusted: আমি একটি বিশ্বস্ত ডিভাইস ব্যবহার করছি
+cancel: বাতিল করুন
+code_reused: এই যাচাইকরণ কোডটি আগেই ব্যবহার করা হয়েছে।

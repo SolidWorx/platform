@@ -1,0 +1,223 @@
+action:
+    back: Retour
+    cancel: Annuler
+    change_password: Modifier le mot de passe
+    close: Fermer
+    configure: Configurer
+    continue: Continuer
+    copy: Copier
+    disable: Désactiver
+    dismiss: Masquer
+    download: Télécharger
+    enable: Activer
+    next: Suivant
+    previous: Précédent
+    save_changes: Enregistrer les modifications
+    set_up: Configurer
+    sign_in: Se connecter
+    view_all: Tout afficher
+
+status:
+    disabled: Désactivée
+    enabled: Activée
+
+field:
+    current_password: Mot de passe actuel
+    email: E-mail
+    email_address: Adresse e-mail
+    email_placeholder: vous@example.com
+    first_name: Prénom
+    last_name: Nom
+    mobile_number: Numéro de mobile
+    new_password: Nouveau mot de passe
+    password: Mot de passe
+    repeat_new_password: Confirmer le nouveau mot de passe
+    show_password: Afficher le mot de passe
+
+select:
+    no_results: Aucun résultat
+
+flash:
+    session_expired: Votre session a expiré. Veuillez réessayer.
+
+notification:
+    title: Notifications
+
+loading:
+    text: Chargement…
+
+email:
+    link_expires: Ce lien expirera dans %expires%.
+
+auth:
+    account_disabled: Votre compte a été désactivé. Si vous pensez qu’il s’agit d’une erreur, veuillez contacter l’assistance.
+    back_to_sign_in: Retour à la connexion
+    email_not_verified: Veuillez vérifier votre adresse e-mail avant de continuer.
+    no_workspace_access: Vous n’avez pas accès à cet espace de travail.
+
+email_verification:
+    title: Vérification de l’adresse e-mail
+    description: Votre adresse e-mail n’a pas encore été vérifiée. Vous n’avez pas reçu l’e-mail ? Demandez-en un nouveau.
+    resend: Renvoyer l’e-mail de vérification
+    required_for: Vous devez vérifier votre adresse e-mail pour %action%.
+    banner:
+        title: Vérifiez votre adresse e-mail
+        message: Votre adresse e-mail n’a pas encore été vérifiée. Le lien de vérification se trouve dans votre boîte de réception.
+    email:
+        subject: Confirmez votre adresse e-mail
+        intro: Pour confirmer votre adresse e-mail, cliquez sur le lien ci-dessous.
+        confirm: Confirmer mon adresse e-mail
+        ignore: Si vous n’avez pas créé de compte, vous pouvez ignorer cet e-mail.
+    flash:
+        already_verified: Votre adresse e-mail est déjà vérifiée.
+        already_verified_sign_in: Votre adresse e-mail est déjà vérifiée. Vous pouvez vous connecter.
+        invalid_link: Le lien de vérification n’est pas valide.
+        send_failed: Impossible d’envoyer l’e-mail de vérification. Veuillez réessayer plus tard.
+        sent: Un nouvel e-mail de vérification vous a été envoyé. Consultez votre boîte de réception.
+        sent_recently: Un e-mail de vérification vient de vous être envoyé. Patientez une minute avant d’en demander un autre.
+        verified: Votre adresse e-mail a été vérifiée.
+
+password:
+    choose_new: Choisir un nouveau mot de passe
+    unchanged: Votre nouveau mot de passe doit être différent de l’actuel.
+    policy:
+        title: Exigences relatives au mot de passe
+        min_length: Au moins %limit% caractères
+        not_compromised: Absent de toute fuite de données connue
+        strength:
+            weak: Ne figure pas parmi les mots de passe les plus courants
+            medium: Ni mot courant, ni suite évidente
+            strong: Une combinaison longue et imprévisible de mots, de chiffres ou de symboles
+            very_strong: Une longue phrase secrète, ou une combinaison imprévisible de lettres, de chiffres et de symboles
+
+reset_password:
+    request:
+        title: Mot de passe oublié ?
+        description: Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.
+        remembered: Vous l’avez retrouvé ?
+        submit: Recevoir un lien de réinitialisation
+        too_many: Trop de demandes de réinitialisation du mot de passe. Veuillez réessayer plus tard.
+    check_email:
+        title: Consultez vos e-mails
+        message: Si un compte est associé à l’adresse e-mail saisie, nous y avons envoyé un lien pour choisir un nouveau mot de passe.
+        expires: Le lien expirera dans %expires%.
+        not_received: Vous n’avez rien reçu ? Vérifiez vos courriers indésirables ou demandez un nouveau lien.
+        ask_again: Demander un nouveau lien
+    reset:
+        submit: Réinitialiser le mot de passe
+    email:
+        subject: Réinitialisez votre mot de passe
+        intro: Nous avons reçu une demande de réinitialisation du mot de passe de votre compte.
+        ignore: Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail. Votre mot de passe restera inchangé.
+    flash:
+        invalid_link: Le lien de réinitialisation du mot de passe n’est pas valide. Veuillez en demander un nouveau.
+        success: Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.
+
+profile:
+    title: Profil
+    section: Compte
+    update: Modifier le profil
+    email_help: Cette adresse vous sert aussi à vous connecter.
+    details:
+        title: Informations personnelles
+        subtitle: Votre nom et vos coordonnées
+    information:
+        title: Informations personnelles
+        subtitle: Vos coordonnées et les informations de votre compte
+    security:
+        title: Sécurité
+        subtitle: Gérez la façon dont vous vous connectez à votre compte
+        password: Modifiez le mot de passe que vous utilisez pour vous connecter
+        two_factor: Ajoutez une deuxième étape à votre connexion
+    change_password:
+        title: Modifiez votre mot de passe
+        subtitle: Saisissez votre mot de passe actuel, puis choisissez-en un nouveau
+    flash:
+        password_changed: Votre mot de passe a été modifié.
+        updated: Votre profil a été mis à jour.
+        updated_verification_failed: Votre profil a été mis à jour, mais l’e-mail de vérification n’a pas pu être envoyé. Veuillez en demander un nouveau.
+        updated_verification_sent: Votre profil a été mis à jour. Nous avons envoyé un lien de vérification à votre nouvelle adresse e-mail.
+
+two_factor:
+    title: Authentification à deux facteurs
+    subtitle: Ajoutez une deuxième étape à votre connexion, pour que le mot de passe seul ne suffise pas
+    challenge:
+        title: Vérification en deux étapes
+        app_instructions: Saisissez le code affiché dans votre application d’authentification.
+        app_lost: Vous n’avez plus accès à votre application d’authentification ? Utilisez l’un de vos codes de secours.
+        email_instructions: Nous vous avons envoyé un code de vérification par e-mail.
+        email_enter_code: Saisissez ce code dans le champ ci-dessous.
+        trust_device: Faire confiance à cet appareil
+        other_method: 'Ou utilisez une autre méthode :'
+        not_received: Vous ne l’avez pas reçu ?
+        resend: Renvoyer le code
+        resent: Un nouveau code de vérification vous a été envoyé.
+    email:
+        description: Recevez un code de vérification par e-mail lorsque vous vous connectez
+        note: Les codes sont envoyés à %email%
+    app:
+        title: Application d’authentification
+        description: Générez des codes avec une application comme Google Authenticator ou 1Password
+        note_enabled: Les codes proviennent de l’application associée à ce compte
+        note_disabled: Associez une application pour générer des codes sans attendre d’e-mail
+    backup_codes:
+        title: Codes de secours
+        subtitle: Pour vous connecter si vous n’avez plus accès à votre deuxième facteur
+        recovery_title: Vos codes de secours
+        recovery_description: Codes à usage unique qui remplacent votre deuxième facteur
+        remaining: '%count% code restant|%count% codes restants'
+        note: Conservez-les en lieu sûr. Chaque code ne fonctionne qu’une fois, et la liste complète n’est affichée qu’ici.
+        view: Afficher les codes
+        save_title: Enregistrez ces codes maintenant
+        save_description: Chaque code ne fonctionne qu’une fois. Conservez-les dans un endroit accessible sans ce compte. Une fois de nouveaux codes générés, les anciens ne seront plus affichés.
+        download: Télécharger au format texte
+        regenerate: Générer de nouveaux codes
+    trusted_devices:
+        title: Appareils de confiance
+        subtitle: Appareils dispensés de la deuxième étape pendant une durée limitée
+        this_browser: Ce navigateur
+        description: Aucun code ne vous sera demandé pour vous connecter d’ici
+        trusted: De confiance
+        note: Ne faites plus confiance à cet appareil s’il est partagé ou si vous ne l’avez plus
+        revoke: Ne plus faire confiance
+    setup:
+        title: Configurez votre application d’authentification
+        step_scan: Scanner le code
+        step_confirm: Vérifier le fonctionnement
+        qr_alt: Code QR permettant d’associer une application d’authentification
+        scan_instructions: Ouvrez votre application d’authentification et scannez ce code.
+        manual_entry: Impossible de le scanner ? Saisissez la clé manuellement
+        code_label: Saisissez le code à 6 chiffres affiché dans votre application
+        verification_code_label: Saisissez le code de vérification généré par votre application mobile.
+        submit: Vérifier et activer
+
+tenant:
+    create_new: Créer un espace de travail
+    no_access: Vous n’avez accès à aucun espace de travail.
+    none_selected: Aucun espace de travail n’est sélectionné.
+    select: Sélectionner un espace de travail
+    onboarding:
+        name: Nom de l’espace de travail
+        name_placeholder: Mon entreprise
+    switcher:
+        open: Ouvrir le menu des espaces de travail
+        title: Espaces de travail
+
+text_editor:
+    blockquote: Citation
+    bold: Gras
+    bullet_list: Liste à puces
+    code: Code dans le texte
+    code_block: Bloc de code
+    formatting: Mise en forme
+    heading1: Titre 1
+    heading2: Titre 2
+    heading3: Titre 3
+    horizontal_rule: Ligne horizontale
+    italic: Italique
+    link: Lien
+    link_prompt: Saisissez une URL (laissez vide pour supprimer le lien)
+    ordered_list: Liste numérotée
+    redo: Rétablir
+    strike: Barré
+    undo: Annuler

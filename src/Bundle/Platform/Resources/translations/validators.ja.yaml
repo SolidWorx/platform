@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: 使い捨てや一時的なメールアドレスは使用できません。普段お使いのメールアドレスを入力してください。
+        invalid: '{{ value }}は有効なメールアドレスではありません。'
+        required: メールアドレスを入力してください。
+        taken: このメールアドレスのアカウントはすでに存在します。
+    password:
+        current_invalid: 現在のパスワードが正しくありません。
+        mismatch: パスワードが一致しません。
+        too_long: パスワードは {{ limit }} 文字以内で入力してください。
+        too_short: パスワードは {{ limit }} 文字以上で入力してください。
+    two_factor:
+        code_invalid: コードが正しくありません。

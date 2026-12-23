@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Complementos
+        subtitle: Funciones adicionales que puede comprar para esta instalación.
+        buy: Comprar
+        not_on_sale: Este complemento no está a la venta en este momento.
+        price:
+            from: Desde %price%
+            every:
+                day: '%price% / día'
+                week: '%price% / semana'
+                month: '%price% / mes'
+                year: '%price% / año'
+            every_n:
+                day: '%price% cada %count% días'
+                week: '%price% cada %count% semanas'
+                month: '%price% cada %count% meses'
+                year: '%price% cada %count% años'
+        manage: Administrar suscripción
+        remove: Quitar
+        remove_label: Quitar la clave de licencia %prefix%…
+        key: Clave de licencia %prefix%…
+        status:
+            active: Activa
+            inactive: Inactiva
+            activation_limit: Límite de activaciones alcanzado
+            activating: Activando…
+            invalid: No válida
+            wrong_app: No es para esta aplicación
+            revoked: Revocada
+            unknown: Estado desconocido
+        other:
+            title: Otras licencias
+        hint:
+            inactive: Esta licencia ya no está activa. Renuévela desde «Administrar suscripción» o cómprela de nuevo.
+            activation_limit: Esta licencia ya se usa en el número máximo de instalaciones permitido. Quítela de otra instalación y, después, restáurela aquí.
+            activating: Estamos confirmando su pago. Esta página se actualizará cuando la licencia esté activa.
+        restore:
+            title: Restaurar una compra
+            description: ¿Ya ha comprado un complemento? Introduzca la clave de licencia que aparece en el correo de confirmación de la compra.
+            label: Clave de licencia
+            submit: Restaurar
+        activating:
+            title: Activación de la licencia
+            body: Hemos recibido el pago y estamos activando su licencia. Normalmente tarda unos segundos.
+            gave_up: La activación está tardando más de lo habitual. Su licencia se activará automáticamente en unas horas; no es necesario que vuelva a pagar.
+            back: Volver a los complementos
+
+    flash:
+        activated: Su complemento ya está activo.
+        purchase_not_found: No se encontró la compra. Si se le ha cobrado, restáurela con la clave de licencia que aparece en el correo de confirmación de la compra.
+        no_active_key: No hay ninguna suscripción de licencia que administrar.
+        key_not_found: Esa clave de licencia no está guardada en esta instalación.
+        removed: La clave de licencia se ha quitado de esta instalación.
+        key_invalid: No se pudo añadir la clave de licencia. Compruebe que sea correcta o quite antes una clave que no utilice (se pueden guardar 100 como máximo).
+        unavailable: El servicio de licencias no está disponible en este momento. Inténtelo de nuevo en unos minutos.
+        try_again: Se ha producido un error. Inténtelo de nuevo.
+        too_many_keys: Esta instalación ya tiene guardado el número máximo de claves de licencia. Quite antes una que no utilice.
+        subject_changed: Ha cambiado de empresa después de abrir esta página. Compruebe la empresa e inténtelo de nuevo.
+        restore:
+            active: La clave de licencia se ha restaurado y está activa.
+            inactive: La clave de licencia se ha añadido, pero su suscripción no está activa.
+            activation_limit: La clave de licencia se ha añadido, pero ya se usa en el número máximo de instalaciones permitido.
+            unconfirmed: La clave de licencia se ha añadido. Su estado aparecerá aquí cuando el servicio de licencias la confirme.

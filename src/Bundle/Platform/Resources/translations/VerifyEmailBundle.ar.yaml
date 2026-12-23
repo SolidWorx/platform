@@ -1,0 +1,10 @@
+# Texts the package itself does not have in this language.
+'The link to verify your email has expired. Please request a new link.': 'انتهت صلاحية رابط تأكيد بريدك الإلكتروني. يُرجى طلب رابط جديد.'
+'The link to verify your email is invalid. Please request a new link.': 'رابط تأكيد بريدك الإلكتروني غير صالح. يُرجى طلب رابط جديد.'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': 'يبدو أن رابط التأكيد يخص حسابًا آخر أو عنوان بريد إلكتروني آخر. يُرجى طلب رابط جديد.'
+# The package's own have two of the six plural forms, and an exception is thrown for the others.
+'%count% year|%count% years': '%count% سنة|سنة واحدة|سنتان|%count% سنوات|%count% سنة|%count% سنة'
+'%count% month|%count% months': '%count% شهر|شهر واحد|شهران|%count% أشهر|%count% شهرًا|%count% شهر'
+'%count% day|%count% days': '%count% يوم|يوم واحد|يومان|%count% أيام|%count% يومًا|%count% يوم'
+'%count% hour|%count% hours': '%count% ساعة|ساعة واحدة|ساعتان|%count% ساعات|%count% ساعة|%count% ساعة'
+'%count% minute|%count% minutes': '%count% دقيقة|دقيقة واحدة|دقيقتان|%count% دقائق|%count% دقيقة|%count% دقيقة'

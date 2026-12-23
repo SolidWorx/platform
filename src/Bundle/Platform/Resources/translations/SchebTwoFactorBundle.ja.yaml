@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+auth_code: 確認コード
+choose_provider: 認証方法を切り替える
+login: ログイン
+code_invalid: 確認コードが正しくありません。
+trusted: 信頼できるデバイスを使用しています
+cancel: キャンセル
+code_reused: この確認コードはすでに使用されています。

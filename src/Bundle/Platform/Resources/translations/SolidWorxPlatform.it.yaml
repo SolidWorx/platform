@@ -1,0 +1,223 @@
+action:
+    back: Indietro
+    cancel: Annulla
+    change_password: Cambia password
+    close: Chiudi
+    configure: Configura
+    continue: Continua
+    copy: Copia
+    disable: Disattiva
+    dismiss: Ignora
+    download: Scarica
+    enable: Attiva
+    next: Avanti
+    previous: Indietro
+    save_changes: Salva modifiche
+    set_up: Configura
+    sign_in: Accedi
+    view_all: Mostra tutto
+
+status:
+    disabled: Disattivata
+    enabled: Attivata
+
+field:
+    current_password: Password attuale
+    email: Email
+    email_address: Indirizzo email
+    email_placeholder: nome@esempio.it
+    first_name: Nome
+    last_name: Cognome
+    mobile_number: Numero di cellulare
+    new_password: Nuova password
+    password: Password
+    repeat_new_password: Ripeti la nuova password
+    show_password: Mostra password
+
+select:
+    no_results: Nessun risultato trovato
+
+flash:
+    session_expired: La sessione è scaduta. Riprova.
+
+notification:
+    title: Notifiche
+
+loading:
+    text: Caricamento…
+
+email:
+    link_expires: Questo link scade tra %expires%.
+
+auth:
+    account_disabled: Il tuo account è stato disattivato. Se pensi che si tratti di un errore, contatta l'assistenza.
+    back_to_sign_in: Torna all'accesso
+    email_not_verified: Verifica il tuo indirizzo email prima di continuare.
+    no_workspace_access: Non hai accesso a quest'area di lavoro.
+
+email_verification:
+    title: Verifica dell'indirizzo email
+    description: Il tuo indirizzo email non è ancora verificato. Non hai ricevuto l'email? Richiedine un'altra.
+    resend: Invia di nuovo l'email di verifica
+    required_for: Verifica il tuo indirizzo email prima di %action%.
+    banner:
+        title: Verifica il tuo indirizzo email
+        message: Per completare la verifica, apri il link che trovi nella tua posta in arrivo.
+    email:
+        subject: Conferma il tuo indirizzo email
+        intro: Per confermare il tuo indirizzo email, fai clic sul link qui sotto.
+        confirm: Conferma il mio indirizzo email
+        ignore: Se non hai creato un account, puoi ignorare questa email.
+    flash:
+        already_verified: Il tuo indirizzo email è già verificato.
+        already_verified_sign_in: Il tuo indirizzo email è già verificato. Accedi per continuare.
+        invalid_link: Il link di verifica non è valido.
+        send_failed: Non è stato possibile inviare l'email di verifica. Riprova più tardi.
+        sent: Ti abbiamo inviato una nuova email di verifica. Controlla la posta in arrivo.
+        sent_recently: Ti abbiamo appena inviato un'email di verifica. Attendi un minuto prima di richiederne un'altra.
+        verified: Il tuo indirizzo email è stato verificato.
+
+password:
+    choose_new: Scegli una nuova password
+    unchanged: La nuova password deve essere diversa da quella attuale.
+    policy:
+        title: Requisiti della password
+        min_length: Almeno %limit% caratteri
+        not_compromised: Non compare in nessuna violazione di dati nota
+        strength:
+            weak: Non è tra le password più usate
+            medium: Non è una parola comune né una sequenza prevedibile
+            strong: Una combinazione lunga e imprevedibile di parole, numeri o simboli
+            very_strong: Una passphrase lunga oppure una combinazione imprevedibile di lettere, numeri e simboli
+
+reset_password:
+    request:
+        title: Hai dimenticato la password?
+        description: Inserisci l'indirizzo email del tuo account e ti invieremo un link per scegliere una nuova password.
+        remembered: Ti è tornata in mente?
+        submit: Inviami il link
+        too_many: Hai richiesto troppe volte la reimpostazione della password. Riprova più tardi.
+    check_email:
+        title: Controlla la tua email
+        message: Se esiste un account associato all'indirizzo email che hai inserito, riceverai un link per scegliere una nuova password.
+        expires: Il link scade tra %expires%.
+        not_received: Non hai ricevuto nulla? Controlla la cartella dello spam o richiedi un nuovo link.
+        ask_again: Richiedi un nuovo link
+    reset:
+        submit: Reimposta password
+    email:
+        subject: Reimposta la tua password
+        intro: Abbiamo ricevuto una richiesta di reimpostazione della password del tuo account.
+        ignore: Se non hai chiesto di reimpostare la password, puoi ignorare questa email. La tua password non cambierà.
+    flash:
+        invalid_link: Il link per reimpostare la password non è valido. Richiedine uno nuovo.
+        success: La password è stata reimpostata. Ora puoi accedere con quella nuova.
+
+profile:
+    title: Profilo
+    section: Account
+    update: Modifica profilo
+    email_help: È anche l'indirizzo che usi per accedere.
+    details:
+        title: Dati personali
+        subtitle: Il tuo nome e i tuoi recapiti
+    information:
+        title: Informazioni personali
+        subtitle: I tuoi recapiti e le informazioni sull'account
+    security:
+        title: Sicurezza
+        subtitle: Gestisci la modalità di accesso al tuo account
+        password: Cambia la password che usi per accedere
+        two_factor: Aggiungi un secondo passaggio all'accesso
+    change_password:
+        title: Aggiorna la tua password
+        subtitle: Inserisci la password attuale e scegline una nuova
+    flash:
+        password_changed: La tua password è stata cambiata.
+        updated: Il tuo profilo è stato aggiornato.
+        updated_verification_failed: Il tuo profilo è stato aggiornato, ma non è stato possibile inviare l'email di verifica. Richiedine una nuova.
+        updated_verification_sent: Il tuo profilo è stato aggiornato. Abbiamo inviato un link di verifica al tuo nuovo indirizzo email.
+
+two_factor:
+    title: Autenticazione a due fattori
+    subtitle: Aggiungi un secondo passaggio all'accesso, così la sola password non basta per entrare
+    challenge:
+        title: Verifica in due passaggi
+        app_instructions: Inserisci il codice generato dalla tua app di autenticazione.
+        app_lost: Non hai più accesso all'app di autenticazione? Puoi usare uno dei tuoi codici di backup.
+        email_instructions: Ti abbiamo inviato un codice di verifica via email.
+        email_enter_code: Inserisci il codice nel campo qui sotto.
+        trust_device: Considera attendibile questo dispositivo
+        other_method: 'Oppure usa un altro metodo:'
+        not_received: Non l'hai ricevuto?
+        resend: Invia di nuovo il codice
+        resent: Ti abbiamo inviato di nuovo il codice di autenticazione a due fattori.
+    email:
+        description: Ricevi un codice di verifica via email quando accedi
+        note: I codici vengono inviati a %email%
+    app:
+        title: App di autenticazione
+        description: Usa un'app come Google Authenticator o 1Password per generare i codici
+        note_enabled: I codici vengono generati dall'app che hai associato a questo account
+        note_disabled: Associa un'app per generare i codici senza dover aspettare un'email
+    backup_codes:
+        title: Codici di backup
+        subtitle: Per rientrare nel tuo account se perdi l'accesso al secondo fattore
+        recovery_title: I tuoi codici di backup
+        recovery_description: Codici monouso che sostituiscono il secondo fattore
+        remaining: '%count% codice rimasto|%count% codici rimasti'
+        note: 'Conservali in un luogo sicuro: ognuno funziona una sola volta e puoi vederli per intero solo qui'
+        view: Mostra codici
+        save_title: Salvali subito
+        save_description: 'Ogni codice funziona una sola volta. Conservali in un posto che puoi raggiungere anche senza questo account: se ne generi di nuovi, questi non saranno più visibili.'
+        download: Scarica come file di testo
+        regenerate: Genera nuovi codici
+    trusted_devices:
+        title: Dispositivi attendibili
+        subtitle: Dispositivi che saltano il secondo passaggio fino alla scadenza dell'autorizzazione
+        this_browser: Questo browser
+        description: Quando accedi da qui non ti verrà chiesto alcun codice
+        trusted: Attendibile
+        note: Revoca l'autorizzazione se il dispositivo è condiviso o non è più in tuo possesso
+        revoke: Revoca autorizzazione
+    setup:
+        title: Configura la tua app di autenticazione
+        step_scan: Scansiona il codice
+        step_confirm: Verifica che funzioni
+        qr_alt: Codice QR per associare un'app di autenticazione
+        scan_instructions: Apri l'app di autenticazione e scansiona questo codice.
+        manual_entry: Non riesci a scansionarlo? Inserisci la chiave manualmente
+        code_label: Inserisci il codice a 6 cifre mostrato dall'app
+        verification_code_label: Inserisci il codice di verifica generato dall'app sul tuo telefono.
+        submit: Verifica e attiva
+
+tenant:
+    create_new: Crea nuova area di lavoro
+    no_access: Non hai accesso a nessuna area di lavoro.
+    none_selected: Nessuna area di lavoro selezionata.
+    select: Seleziona un'area di lavoro
+    onboarding:
+        name: Nome dell'area di lavoro
+        name_placeholder: Acme S.r.l.
+    switcher:
+        open: Apri il menu delle aree di lavoro
+        title: Aree di lavoro
+
+text_editor:
+    blockquote: Citazione
+    bold: Grassetto
+    bullet_list: Elenco puntato
+    code: Codice in linea
+    code_block: Blocco di codice
+    formatting: Formattazione
+    heading1: Titolo 1
+    heading2: Titolo 2
+    heading3: Titolo 3
+    horizontal_rule: Linea orizzontale
+    italic: Corsivo
+    link: Link
+    link_prompt: Inserisci un URL (lascia vuoto per rimuovere il link)
+    ordered_list: Elenco numerato
+    redo: Ripristina
+    strike: Barrato
+    undo: Annulla

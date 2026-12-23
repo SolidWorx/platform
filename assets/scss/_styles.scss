@@ -2,3 +2,9 @@ html {
     margin: 0 !important;
     padding: 0;
 }
+
+// An icon that points along the text ("back", "next") turns around with it. Icons whose meaning does
+// not depend on the reading direction must not carry this class.
+[dir='rtl'] .swp-icon-directional {
+    transform: scaleX(-1);
+}

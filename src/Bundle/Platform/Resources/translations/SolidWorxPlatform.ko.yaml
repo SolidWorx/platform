@@ -1,0 +1,223 @@
+action:
+    back: 뒤로
+    cancel: 취소
+    change_password: 비밀번호 변경
+    close: 닫기
+    configure: 설정
+    continue: 계속
+    copy: 복사
+    disable: 사용 중지
+    dismiss: 닫기
+    download: 다운로드
+    enable: 사용 설정
+    next: 다음
+    previous: 이전
+    save_changes: 변경사항 저장
+    set_up: 설정
+    sign_in: 로그인
+    view_all: 모두 보기
+
+status:
+    disabled: 사용 안 함
+    enabled: 사용 중
+
+field:
+    current_password: 현재 비밀번호
+    email: 이메일
+    email_address: 이메일 주소
+    email_placeholder: your@email.com
+    first_name: 이름
+    last_name: 성
+    mobile_number: 휴대전화 번호
+    new_password: 새 비밀번호
+    password: 비밀번호
+    repeat_new_password: 새 비밀번호 확인
+    show_password: 비밀번호 표시
+
+select:
+    no_results: 검색 결과 없음
+
+flash:
+    session_expired: 세션이 만료되었습니다. 다시 시도하세요.
+
+notification:
+    title: 알림
+
+loading:
+    text: 로드 중...
+
+email:
+    link_expires: 이 링크는 %expires% 후에 만료됩니다.
+
+auth:
+    account_disabled: 사용 중지된 계정입니다. 착오가 있다고 생각되면 고객지원팀에 문의하세요.
+    back_to_sign_in: 로그인으로 돌아가기
+    email_not_verified: 계속하려면 먼저 이메일 주소를 인증하세요.
+    no_workspace_access: 이 워크스페이스에 액세스할 권한이 없습니다.
+
+email_verification:
+    title: 이메일 인증
+    description: 아직 이메일 주소가 인증되지 않았습니다. 이메일을 받지 못했다면 다시 보낼 수 있습니다.
+    resend: 인증 이메일 다시 보내기
+    required_for: '다음 작업을 하려면 먼저 이메일 주소를 인증하세요: %action%'
+    banner:
+        title: 이메일 인증 필요
+        message: 받은편지함에서 인증 링크를 열어 이메일 주소를 인증하세요.
+    email:
+        subject: 이메일 주소를 인증하세요
+        intro: 아래 링크를 클릭하여 이메일 주소를 인증하세요.
+        confirm: 이메일 주소 인증
+        ignore: 계정을 만든 적이 없다면 이 이메일을 무시해도 됩니다.
+    flash:
+        already_verified: 이미 인증된 이메일 주소입니다.
+        already_verified_sign_in: 이미 인증된 이메일 주소입니다. 로그인하세요.
+        invalid_link: 이메일 인증 링크가 올바르지 않습니다.
+        send_failed: 인증 이메일을 보내지 못했습니다. 나중에 다시 시도하세요.
+        sent: 인증 이메일을 새로 보냈습니다. 받은편지함을 확인하세요.
+        sent_recently: 조금 전에 인증 이메일을 보냈습니다. 1분 정도 기다린 후 다시 요청하세요.
+        verified: 이메일 주소가 인증되었습니다.
+
+password:
+    choose_new: 새 비밀번호 설정
+    unchanged: 새 비밀번호는 현재 비밀번호와 달라야 합니다.
+    policy:
+        title: 비밀번호 요구사항
+        min_length: '%limit%자 이상'
+        not_compromised: 알려진 데이터 유출 사례에 포함되지 않은 것
+        strength:
+            weak: 가장 흔히 쓰이는 비밀번호가 아닌 것
+            medium: 흔한 단어나 뻔한 패턴이 아닌 것
+            strong: 단어, 숫자 또는 기호를 예측하기 어렵게 조합한 긴 비밀번호
+            very_strong: 긴 암호 문구, 또는 문자·숫자·기호를 예측하기 어렵게 조합한 비밀번호
+
+reset_password:
+    request:
+        title: 비밀번호를 잊으셨나요?
+        description: 계정의 이메일 주소를 입력하면 새 비밀번호를 설정할 수 있는 링크를 보내드립니다.
+        remembered: 비밀번호가 기억나셨나요?
+        submit: 재설정 링크 받기
+        too_many: 비밀번호 재설정 요청이 너무 많습니다. 나중에 다시 시도하세요.
+    check_email:
+        title: 이메일을 확인하세요
+        message: 입력한 이메일 주소로 등록된 계정이 있으면 새 비밀번호를 설정할 수 있는 링크가 전송됩니다.
+        expires: 링크는 %expires% 후에 만료됩니다.
+        not_received: 이메일을 받지 못하셨나요? 스팸함을 확인하거나 새 링크를 요청하세요.
+        ask_again: 새 링크 요청
+    reset:
+        submit: 비밀번호 재설정
+    email:
+        subject: 비밀번호를 재설정하세요
+        intro: 계정의 비밀번호를 재설정해 달라는 요청을 받았습니다.
+        ignore: 비밀번호 재설정을 요청하지 않았다면 이 이메일을 무시해도 됩니다. 비밀번호는 변경되지 않습니다.
+    flash:
+        invalid_link: 비밀번호 재설정 링크가 올바르지 않습니다. 새 링크를 요청하세요.
+        success: 비밀번호가 재설정되었습니다. 이제 새 비밀번호로 로그인할 수 있습니다.
+
+profile:
+    title: 프로필
+    section: 계정
+    update: 프로필 수정
+    email_help: 로그인할 때도 이 주소를 사용합니다.
+    details:
+        title: 기본 정보
+        subtitle: 이름 및 연락처 정보
+    information:
+        title: 개인 정보
+        subtitle: 연락처 및 계정 정보
+    security:
+        title: 보안
+        subtitle: 계정 로그인 방법 관리
+        password: 로그인에 사용하는 비밀번호를 변경합니다.
+        two_factor: 로그인할 때 인증 단계를 추가합니다.
+    change_password:
+        title: 비밀번호 변경
+        subtitle: 현재 비밀번호를 입력하고 새 비밀번호를 설정하세요.
+    flash:
+        password_changed: 비밀번호가 변경되었습니다.
+        updated: 프로필이 수정되었습니다.
+        updated_verification_failed: 프로필은 수정되었지만 인증 이메일을 보내지 못했습니다. 인증 이메일을 다시 요청하세요.
+        updated_verification_sent: 프로필이 수정되었습니다. 새 이메일 주소로 인증 링크를 보냈습니다.
+
+two_factor:
+    title: 2단계 인증
+    subtitle: 로그인할 때 인증 단계를 추가하여 비밀번호만으로는 로그인할 수 없게 합니다.
+    challenge:
+        title: 2단계 인증
+        app_instructions: 인증 앱에 표시된 코드를 입력하세요.
+        app_lost: 인증 앱을 사용할 수 없나요? 백업 코드로도 로그인할 수 있습니다.
+        email_instructions: 이메일로 인증 코드를 보냈습니다.
+        email_enter_code: 아래 입력란에 코드를 입력하세요.
+        trust_device: 이 기기 신뢰
+        other_method: '또는 다른 방법 사용:'
+        not_received: 코드를 받지 못하셨나요?
+        resend: 코드 다시 보내기
+        resent: 인증 코드를 다시 보냈습니다.
+    email:
+        description: 로그인할 때 이메일로 인증 코드를 받습니다.
+        note: '코드를 받을 주소: %email%'
+    app:
+        title: 인증 앱
+        description: Google Authenticator, 1Password 등의 앱에서 코드를 생성합니다.
+        note_enabled: 이 계정에 연결된 앱에서 코드가 생성됩니다.
+        note_disabled: 앱을 연결하면 이메일을 기다리지 않고 코드를 생성할 수 있습니다.
+    backup_codes:
+        title: 백업 코드
+        subtitle: 2단계 인증 수단을 사용할 수 없을 때 로그인하는 방법
+        recovery_title: 백업 코드
+        recovery_description: 2단계 인증 수단 대신 사용할 수 있는 일회용 코드
+        remaining: '%count%개 남음'
+        note: 안전한 곳에 보관하세요. 각 코드는 한 번만 사용할 수 있으며, 전체 코드는 여기에서만 볼 수 있습니다.
+        view: 코드 보기
+        save_title: 지금 코드를 저장하세요
+        save_description: 각 코드는 한 번만 사용할 수 있습니다. 이 계정에 로그인하지 않고도 확인할 수 있는 곳에 보관하세요. 코드를 다시 생성하면 지금 표시된 코드는 더 이상 볼 수 없습니다.
+        download: 텍스트 파일로 다운로드
+        regenerate: 코드 다시 생성
+    trusted_devices:
+        title: 신뢰할 수 있는 기기
+        subtitle: 신뢰 기간이 끝날 때까지 2단계 인증을 건너뛰는 기기
+        this_browser: 이 브라우저
+        description: 이 브라우저에서 로그인할 때는 코드를 요청하지 않습니다.
+        trusted: 신뢰함
+        note: 여러 사람이 함께 쓰는 기기이거나 더 이상 가지고 있지 않은 기기라면 신뢰를 해제하세요.
+        revoke: 신뢰 해제
+    setup:
+        title: 인증 앱 설정
+        step_scan: 코드 스캔
+        step_confirm: 작동 확인
+        qr_alt: 인증 앱 연결용 QR 코드
+        scan_instructions: 인증 앱을 열고 이 코드를 스캔하세요.
+        manual_entry: 스캔할 수 없나요? 키를 직접 입력하세요
+        code_label: 앱에 표시된 6자리 코드 입력
+        verification_code_label: 모바일 앱에서 생성된 인증 코드를 입력하세요.
+        submit: 확인 및 사용 설정
+
+tenant:
+    create_new: 새 워크스페이스 만들기
+    no_access: 액세스할 수 있는 워크스페이스가 없습니다.
+    none_selected: 선택된 워크스페이스가 없습니다.
+    select: 워크스페이스 선택
+    onboarding:
+        name: 워크스페이스 이름
+        name_placeholder: '예: 우리회사'
+    switcher:
+        open: 워크스페이스 메뉴 열기
+        title: 워크스페이스
+
+text_editor:
+    blockquote: 인용문
+    bold: 굵게
+    bullet_list: 글머리기호 목록
+    code: 인라인 코드
+    code_block: 코드 블록
+    formatting: 서식
+    heading1: 제목 1
+    heading2: 제목 2
+    heading3: 제목 3
+    horizontal_rule: 구분선
+    italic: 기울임꼴
+    link: 링크
+    link_prompt: URL을 입력하세요(링크를 제거하려면 비워 두세요).
+    ordered_list: 번호 매기기 목록
+    redo: 다시 실행
+    strike: 취소선
+    undo: 실행 취소

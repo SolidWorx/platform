@@ -8,6 +8,7 @@ action:
     change_password: Change password
     close: Close
     configure: Configure
+    continue: Continue
     copy: Copy
     disable: Disable
     dismiss: Dismiss

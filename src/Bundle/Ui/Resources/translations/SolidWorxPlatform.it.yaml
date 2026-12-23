@@ -1,0 +1,31 @@
+card:
+    progress: 'Completato al %progress%%'
+
+layout:
+    page_header: Intestazione della pagina
+    toggle_navigation: Mostra o nascondi il menu di navigazione
+    user_menu: Apri il menu utente
+
+login:
+    title: Accedi al tuo account
+    forgot_password: Password dimenticata?
+    logout: Esci
+    password_placeholder: La tua password
+    remember_me: Ricordami su questo dispositivo
+
+notification:
+    empty: Nessuna nuova notifica
+    expired: Scaduta
+    show: Mostra notifiche
+    unread: 'Notifiche non lette: %number%'
+
+tenant:
+    no_access_page:
+        title: Nessuna area di lavoro assegnata
+        ask_administrator: Chiedi a un amministratore di aggiungerti a un'area di lavoro.
+    onboarding:
+        title: Crea un'area di lavoro
+        description: Un'area di lavoro tiene i tuoi dati separati da quelli di tutti gli altri. Potrai invitare altre persone in un secondo momento.
+        submit: Crea area di lavoro
+    selection:
+        empty: Non hai ancora accesso a nessuna area di lavoro.

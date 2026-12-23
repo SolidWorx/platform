@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: 附加功能
+        subtitle: 可为此安装实例购买的额外功能。
+        buy: 购买
+        not_on_sale: 此附加功能目前暂不销售。
+        price:
+            from: '%price% 起'
+            every:
+                day: '%price%/天'
+                week: '%price%/周'
+                month: '%price%/月'
+                year: '%price%/年'
+            every_n:
+                day: 每 %count% 天 %price%
+                week: 每 %count% 周 %price%
+                month: 每 %count% 个月 %price%
+                year: 每 %count% 年 %price%
+        manage: 管理订阅
+        remove: 移除
+        remove_label: 移除许可证密钥 %prefix%…
+        key: 许可证密钥 %prefix%…
+        status:
+            active: 已激活
+            inactive: 已失效
+            activation_limit: 激活数量已达上限
+            activating: 正在激活…
+            invalid: 无效
+            wrong_app: 不适用于此应用
+            revoked: 已吊销
+            unknown: 未知
+        other:
+            title: 其他许可证
+        hint:
+            inactive: 此许可证已失效。请通过“管理订阅”续订，或重新购买。
+            activation_limit: 使用此许可证的安装实例数量已达上限。请先从其他安装实例中移除该许可证，然后在此处恢复。
+            activating: 正在确认您的付款。许可证激活后，此页面会随之更新。
+        restore:
+            title: 恢复购买
+            description: 已经购买过附加功能？请输入购买确认邮件中的许可证密钥。
+            label: 许可证密钥
+            submit: 恢复
+        activating:
+            title: 正在激活许可证
+            body: 已收到付款。正在激活您的许可证，通常只需几秒钟。
+            gave_up: 激活所需的时间比平时长。您的许可证将在几小时内自动激活，无需再次付款。
+            back: 返回附加功能
+
+    flash:
+        activated: 附加功能已激活。
+        purchase_not_found: 找不到该笔购买记录。如果您已付款，请使用购买确认邮件中的许可证密钥恢复购买。
+        no_active_key: 没有可管理的许可证订阅。
+        key_not_found: 此安装实例中没有该许可证密钥。
+        removed: 已从此安装实例中移除许可证密钥。
+        key_invalid: 无法添加该许可证密钥。请检查密钥是否正确，或先移除不用的密钥（最多可保存 100 个）。
+        unavailable: 许可证服务暂时不可用。请过几分钟再试。
+        try_again: 出了点问题，请重试。
+        too_many_keys: 此安装实例保存的许可证密钥数量已达上限。请先移除不用的密钥。
+        subject_changed: 打开此页面后，您切换了公司。请确认当前公司是否正确，然后重试。
+        restore:
+            active: 许可证密钥已恢复并激活。
+            inactive: 许可证密钥已添加，但对应的订阅已失效。
+            activation_limit: 许可证密钥已添加，但使用该密钥的安装实例数量已达上限。
+            unconfirmed: 许可证密钥已添加。许可证服务确认后，此处会显示其状态。

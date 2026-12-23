@@ -1,0 +1,28 @@
+solidworx_platform:
+    email:
+        disposable: कुछ समय के लिए बनाए गए (डिस्पोज़ेबल) ईमेल पते इस्तेमाल नहीं किए जा सकते। अपना स्थायी ईमेल पता डालें।
+        invalid: '{{ value }} मान्य ईमेल पता नहीं है।'
+        required: अपना ईमेल पता डालें।
+        taken: इस ईमेल पते से एक खाता पहले से मौजूद है।
+    password:
+        current_invalid: आपका डाला गया मौजूदा पासवर्ड सही नहीं है।
+        mismatch: दोनों पासवर्ड एक जैसे नहीं हैं।
+        too_long: पासवर्ड {{ limit }} कैरेक्टर से ज़्यादा लंबा नहीं हो सकता।
+        too_short: पासवर्ड में कम से कम {{ limit }} कैरेक्टर होने चाहिए।
+    two_factor:
+        code_invalid: कोड अमान्य है
+
+# Symfony's own messages, which it does not have in this language.
+'The CSRF token is invalid. Please try to resubmit the form.': 'सुरक्षा जांच पूरी नहीं हो सकी। फ़ॉर्म दोबारा सबमिट करें।'
+'The password is invalid.': 'पासवर्ड गलत है।'
+'The password strength is too low. Please use a stronger password.': 'यह पासवर्ड बहुत कमज़ोर है। ज़्यादा मज़बूत पासवर्ड इस्तेमाल करें।'
+'The selected choice is invalid.': 'चुना गया विकल्प अमान्य है।'
+'The values do not match.': 'दोनों वैल्यू एक जैसी नहीं हैं।'
+'This form should not contain extra fields.': 'इस फ़ॉर्म में अतिरिक्त फ़ील्ड नहीं होने चाहिए।'
+'This password has been leaked in a data breach, it must not be used. Please use another password.': 'यह पासवर्ड किसी डेटा लीक में सामने आ चुका है, इसलिए इसका इस्तेमाल नहीं किया जा सकता। कोई दूसरा पासवर्ड चुनें।'
+'This value is not a valid email address.': 'यह मान्य ईमेल पता नहीं है।'
+'This value is not valid.': 'यह वैल्यू मान्य नहीं है।'
+'This value is too long. It should have {{ limit }} character or less.|This value is too long. It should have {{ limit }} characters or less.': 'यह वैल्यू बहुत लंबी है। इसमें ज़्यादा से ज़्यादा {{ limit }} कैरेक्टर हो सकते हैं।'
+'This value should not be blank.': 'यह फ़ील्ड खाली नहीं छोड़ा जा सकता।'
+'Please enter a valid email address.': 'मान्य ईमेल पता डालें।'
+'Please select a valid country.': 'मान्य देश चुनें।'

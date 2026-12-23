@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% 完了'
+
+layout:
+    page_header: ページ ヘッダー
+    toggle_navigation: ナビゲーションの表示を切り替え
+    user_menu: ユーザー メニューを開く
+
+login:
+    title: アカウントにログイン
+    forgot_password: パスワードをお忘れの場合
+    logout: ログアウト
+    password_placeholder: パスワードを入力
+    remember_me: このデバイスでログイン状態を保持する
+
+notification:
+    empty: 新しい通知はありません
+    expired: 期限切れ
+    show: 通知を表示
+    unread: 未読の通知 %number% 件
+
+tenant:
+    no_access_page:
+        title: ワークスペースが割り当てられていません
+        ask_administrator: 管理者に、ワークスペースへの追加を依頼してください。
+    onboarding:
+        title: ワークスペースの作成
+        description: ワークスペースを使うと、データを他の利用者から分けて管理できます。メンバーは後から招待できます。
+        submit: ワークスペースを作成
+    selection:
+        empty: アクセスできるワークスペースはまだありません。

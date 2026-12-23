@@ -20,6 +20,8 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\Translati
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Translation\Translator;
 use function array_values;
+use function dirname;
+use function str_replace;
 
 #[CoversClass(TranslationFallbackPass::class)]
 final class TranslationFallbackPassTest extends TestCase
@@ -41,6 +43,33 @@ final class TranslationFallbackPassTest extends TestCase
         new TranslationFallbackPass()->process($container);
 
         self::assertSame([['setFallbackLocales', [$expected]]], array_values($container->getDefinition('translator.default')->getMethodCalls()));
+    }
+
+    /**
+     * @param list<string> $files
+     */
+    #[TestWith([['{platform}', '/vendor/ResetPasswordBundle.ar.xlf', '/app/ResetPasswordBundle.ar.yaml']])]
+    #[TestWith([['/vendor/ResetPasswordBundle.ar.xlf', '{platform}', '/app/ResetPasswordBundle.ar.yaml']])]
+    public function testCorrectedPackageTextsWinWhateverTheOrderOfTheBundles(array $files): void
+    {
+        $platform = dirname(__DIR__, 5) . '/src/Bundle/Platform/Resources/translations/ResetPasswordBundle.ar.yaml';
+        self::assertFileExists($platform);
+
+        $container = new ContainerBuilder();
+        $container->register('translator.default', Translator::class)
+            ->setArguments([null, null, 'en', [], [
+                'resource_files' => [
+                    'ar' => str_replace('{platform}', $platform, $files),
+                ],
+            ]]);
+
+        new TranslationFallbackPass()->process($container);
+
+        self::assertSame([
+            'resource_files' => [
+                'ar' => ['/vendor/ResetPasswordBundle.ar.xlf', $platform, '/app/ResetPasswordBundle.ar.yaml'],
+            ],
+        ], $container->getDefinition('translator.default')->getArgument(4));
     }
 
     public function testDoesNothingWithoutATranslator(): void

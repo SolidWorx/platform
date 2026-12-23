@@ -369,6 +369,19 @@ registerControllers(require.context(
 - Build with the project's package manager: `bun run build` (or `npm run build`), `bun run watch`
   while developing. Output goes to `public/static/`.
 
+### Languages and right-to-left
+
+Skip this when `vendor/solidworx/platform` has no `SolidWorxPlatform.de.yaml`; that version ships
+English only.
+
+- The platform's own text comes in 15 languages. Turn them on with `framework.enabled_locales` and
+  `set_locale_from_accept_language: true`. Enable `zh_CN` and `pt_BR`, not `zh` and `pt`: Symfony's own
+  messages use those names.
+- Only enable languages the app itself is translated into. Its text goes in `translations/messages.<locale>.yaml`.
+- Reword the platform in `translations/SolidWorxPlatform.<locale>.yaml`, with only the keys that change.
+- Arabic is shown right to left. Use `ms-*`, `me-*`, `text-start` and `text-end`, never left and right, and
+  add the class `swp-icon-directional` to icons that point along the text, such as a "next" arrow.
+
 ## 8. Verify
 
 Run, in this order, and fix anything that fails before reporting:

@@ -51,7 +51,8 @@
     'layout-fluid': layout.fluid,
     'layout-boxed': layout.boxed,
 }) ~ ' ' ~ body_class|default(''))|trim -%}
-{%- set locale = app.request.locale|split('_')[0] -%}
+{%- set locale = app.request.locale -%}
+{%- set text_direction = locale|split('_')[0] in ['ar', 'ckb', 'dv', 'fa', 'he', 'ps', 'sd', 'ug', 'ur', 'yi'] ? 'rtl' : 'ltr' -%}
 
 <!doctype html>
 
@@ -59,7 +60,7 @@
     Tabler hides `.navbar-vertical` whenever the page also holds a horizontal navbar, unless the
     document opts into the vertical position, so the sidebar layout has to say so on `<html>`.
 ##}
-<html lang="{{ locale }}"{% if layout.theme is not null %} data-bs-theme="{{ layout.theme }}"{% endif %}{% if layout.sidebar %} data-bs-navbar-position="vertical"{% endif %}{% block html_attributes %}{% endblock %}>
+<html lang="{{ locale|replace({'_': '-'}) }}" dir="{{ text_direction }}"{% if layout.theme is not null %} data-bs-theme="{{ layout.theme }}"{% endif %}{% if layout.sidebar %} data-bs-navbar-position="vertical"{% endif %}{% block html_attributes %}{% endblock %}>
 
 <head>
     {% block head %}

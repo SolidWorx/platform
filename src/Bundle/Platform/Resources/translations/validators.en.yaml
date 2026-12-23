@@ -4,7 +4,7 @@
 solidworx_platform:
     email:
         disposable: Disposable or temporary email addresses are not allowed. Please use a permanent email address.
-        invalid: 'The email "{{ value }}" is not a valid email address.'
+        invalid: 'The email {{ value }} is not a valid email address.'
         required: Please enter your email address.
         taken: An account with this email address already exists.
     password:

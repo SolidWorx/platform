@@ -1,0 +1,31 @@
+card:
+    progress: '%progress% % abgeschlossen'
+
+layout:
+    page_header: Seitenkopf
+    toggle_navigation: Navigation ein- oder ausblenden
+    user_menu: Benutzermenü öffnen
+
+login:
+    title: Bei Ihrem Konto anmelden
+    forgot_password: Passwort vergessen?
+    logout: Abmelden
+    password_placeholder: Ihr Passwort
+    remember_me: Auf diesem Gerät angemeldet bleiben
+
+notification:
+    empty: Keine neuen Benachrichtigungen
+    expired: Abgelaufen
+    show: Benachrichtigungen anzeigen
+    unread: 'Ungelesene Benachrichtigungen: %number%'
+
+tenant:
+    no_access_page:
+        title: Kein Arbeitsbereich zugewiesen
+        ask_administrator: Wenden Sie sich an die Administration, um zu einem Arbeitsbereich hinzugefügt zu werden.
+    onboarding:
+        title: Arbeitsbereich erstellen
+        description: In einem Arbeitsbereich sind Ihre Daten von denen aller anderen getrennt. Sie können später weitere Personen dazu einladen.
+        submit: Arbeitsbereich erstellen
+    selection:
+        empty: Sie haben noch keinen Zugriff auf einen Arbeitsbereich.

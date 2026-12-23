@@ -1,0 +1,9 @@
+# Texts the package itself does not have in this language.
+'%count% year|%count% years': '%count%년'
+'%count% month|%count% months': '%count%개월'
+'%count% day|%count% days': '%count%일'
+'%count% hour|%count% hours': '%count%시간'
+'%count% minute|%count% minutes': '%count%분'
+'The link to verify your email has expired. Please request a new link.': '이메일 인증 링크가 만료되었습니다. 새 링크를 요청하세요.'
+'The link to verify your email is invalid. Please request a new link.': '이메일 인증 링크가 올바르지 않습니다. 새 링크를 요청하세요.'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': '다른 계정 또는 이메일 주소의 인증 링크인 것 같습니다. 새 링크를 요청하세요.'

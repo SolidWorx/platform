@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Eklentiler
+        subtitle: Bu kurulum için satın alabileceğiniz ek özellikler.
+        buy: Satın al
+        not_on_sale: Bu eklenti şu anda satışta değil.
+        price:
+            from: 'Başlangıç fiyatı: %price%'
+            every:
+                day: '%price% / gün'
+                week: '%price% / hafta'
+                month: '%price% / ay'
+                year: '%price% / yıl'
+            every_n:
+                day: '%price% / %count% gün'
+                week: '%price% / %count% hafta'
+                month: '%price% / %count% ay'
+                year: '%price% / %count% yıl'
+        manage: Aboneliği yönet
+        remove: Kaldır
+        remove_label: '%prefix%… lisans anahtarını kaldır'
+        key: Lisans anahtarı %prefix%…
+        status:
+            active: Etkin
+            inactive: Etkin değil
+            activation_limit: Etkinleştirme sınırına ulaşıldı
+            activating: Etkinleştiriliyor…
+            invalid: Geçersiz
+            wrong_app: Bu uygulamaya ait değil
+            revoked: İptal edildi
+            unknown: Bilinmiyor
+        other:
+            title: Diğer lisanslar
+        hint:
+            inactive: Bu lisans artık etkin değil. “Aboneliği yönet” düğmesini kullanarak yenileyin veya yeniden satın alın.
+            activation_limit: Bu lisans, izin verilen en fazla sayıda kurulumda zaten kullanılıyor. Lisansı başka bir kurulumdan kaldırın, ardından burada geri yükleyin.
+            activating: Ödemeniz onaylanıyor. Lisans etkinleştiğinde bu sayfa güncellenecek.
+        restore:
+            title: Satın alımı geri yükleyin
+            description: Daha önce bir eklenti satın aldınız mı? Satın alma e-postanızdaki lisans anahtarını girin.
+            label: Lisans anahtarı
+            submit: Geri yükle
+        activating:
+            title: Lisansınız etkinleştiriliyor
+            body: Ödemeniz alındı. Lisansınızı etkinleştiriyoruz; bu işlem genellikle birkaç saniye sürer.
+            gave_up: Bu işlem normalden uzun sürüyor. Lisansınız birkaç saat içinde otomatik olarak etkinleştirilecek; yeniden ödeme yapmanız gerekmez.
+            back: Eklentilere dön
+
+    flash:
+        activated: Eklentiniz artık etkin.
+        purchase_not_found: Bu satın alım bulunamadı. Sizden ücret alındıysa satın alma e-postanızdaki lisans anahtarıyla geri yükleyin.
+        no_active_key: Yönetilecek bir lisans aboneliği yok.
+        key_not_found: Bu lisans anahtarı bu kurulumda kayıtlı değil.
+        removed: Lisans anahtarı bu kurulumdan kaldırıldı.
+        key_invalid: Bu lisans anahtarı eklenemedi. Anahtarı kontrol edin veya önce kullanılmayan bir anahtarı kaldırın (en fazla 100 anahtar saklanabilir).
+        unavailable: Lisans hizmetine şu anda ulaşılamıyor. Lütfen birkaç dakika sonra tekrar deneyin.
+        try_again: Bir sorun oluştu. Lütfen tekrar deneyin.
+        too_many_keys: Bu kurulumda saklanabilecek en fazla lisans anahtarı sayısına ulaşıldı. Önce kullanılmayan bir anahtarı kaldırın.
+        subject_changed: Bu sayfayı açtıktan sonra başka bir şirkete geçtiniz. Seçili şirketi kontrol edip tekrar deneyin.
+        restore:
+            active: Lisans anahtarı geri yüklendi ve etkin.
+            inactive: Lisans anahtarı eklendi, ancak aboneliği etkin değil.
+            activation_limit: Lisans anahtarı eklendi, ancak izin verilen en fazla sayıda kurulumda zaten kullanılıyor.
+            unconfirmed: Lisans anahtarı eklendi. Lisans hizmeti anahtarı onayladığında durumu burada görünecek.

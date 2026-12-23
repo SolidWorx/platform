@@ -1,0 +1,9 @@
+# Texts the package itself does not have in this language.
+'%count% year|%count% years': '%count% साल'
+'%count% month|%count% months': '%count% महीना|%count% महीने'
+'%count% day|%count% days': '%count% दिन'
+'%count% hour|%count% hours': '%count% घंटा|%count% घंटे'
+'%count% minute|%count% minutes': '%count% मिनट'
+'The link to verify your email has expired. Please request a new link.': 'ईमेल की पुष्टि के लिंक की समयसीमा खत्म हो गई है। नया लिंक पाने का अनुरोध करें।'
+'The link to verify your email is invalid. Please request a new link.': 'ईमेल की पुष्टि का लिंक अमान्य है। नया लिंक पाने का अनुरोध करें।'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': 'लगता है कि ईमेल की पुष्टि का यह लिंक किसी दूसरे खाते या ईमेल पते के लिए है। नया लिंक पाने का अनुरोध करें।'

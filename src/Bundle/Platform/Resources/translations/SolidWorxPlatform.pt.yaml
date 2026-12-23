@@ -1,0 +1,223 @@
+action:
+    back: Voltar
+    cancel: Cancelar
+    change_password: Alterar senha
+    close: Fechar
+    configure: Configurar
+    continue: Continuar
+    copy: Copiar
+    disable: Desativar
+    dismiss: Dispensar
+    download: Baixar
+    enable: Ativar
+    next: Próximo
+    previous: Anterior
+    save_changes: Salvar alterações
+    set_up: Configurar
+    sign_in: Entrar
+    view_all: Ver todas
+
+status:
+    disabled: Desativado
+    enabled: Ativado
+
+field:
+    current_password: Senha atual
+    email: E-mail
+    email_address: Endereço de e-mail
+    email_placeholder: seu@email.com
+    first_name: Nome
+    last_name: Sobrenome
+    mobile_number: Número de celular
+    new_password: Nova senha
+    password: Senha
+    repeat_new_password: Repita a nova senha
+    show_password: Mostrar senha
+
+select:
+    no_results: Nenhum resultado encontrado
+
+flash:
+    session_expired: Sua sessão expirou. Tente novamente.
+
+notification:
+    title: Notificações
+
+loading:
+    text: Carregando...
+
+email:
+    link_expires: Este link é válido por %expires%.
+
+auth:
+    account_disabled: Sua conta foi desativada. Se você acha que isso é um engano, entre em contato com o suporte.
+    back_to_sign_in: Voltar para o login
+    email_not_verified: Confirme seu endereço de e-mail antes de continuar.
+    no_workspace_access: Você não tem acesso a este espaço de trabalho.
+
+email_verification:
+    title: Confirmação de e-mail
+    description: Seu endereço de e-mail ainda não foi confirmado. Não recebeu a mensagem? Envie outra.
+    resend: Reenviar e-mail de confirmação
+    required_for: Confirme seu endereço de e-mail antes de %action%.
+    banner:
+        title: Confirme seu e-mail
+        message: Seu endereço de e-mail ainda não foi confirmado. Procure o link de confirmação na sua caixa de entrada.
+    email:
+        subject: Confirme seu endereço de e-mail
+        intro: Clique no link abaixo para confirmar seu endereço de e-mail.
+        confirm: Confirmar meu endereço de e-mail
+        ignore: Se você não criou uma conta, ignore este e-mail.
+    flash:
+        already_verified: Seu endereço de e-mail já foi confirmado.
+        already_verified_sign_in: Seu endereço de e-mail já foi confirmado. Entre na sua conta.
+        invalid_link: O link de confirmação de e-mail é inválido.
+        send_failed: Não foi possível enviar o e-mail de confirmação. Tente novamente mais tarde.
+        sent: Enviamos um novo e-mail de confirmação. Confira sua caixa de entrada.
+        sent_recently: Um e-mail de confirmação foi enviado há pouco. Aguarde um minuto antes de pedir outro.
+        verified: Seu endereço de e-mail foi confirmado.
+
+password:
+    choose_new: Escolha uma nova senha
+    unchanged: A nova senha deve ser diferente da atual.
+    policy:
+        title: Requisitos da senha
+        min_length: Ter pelo menos %limit% caracteres
+        not_compromised: Não aparecer em nenhum vazamento de dados conhecido
+        strength:
+            weak: Não ser uma das senhas mais usadas
+            medium: Não ser uma palavra comum nem um padrão óbvio
+            strong: Ser uma combinação longa e imprevisível de palavras, números ou símbolos
+            very_strong: Ser uma frase longa ou uma combinação imprevisível de letras, números e símbolos
+
+reset_password:
+    request:
+        title: Esqueceu sua senha?
+        description: Insira o endereço de e-mail da sua conta e enviaremos um link para você escolher uma nova senha.
+        remembered: Lembrou a senha?
+        submit: Enviar link de redefinição
+        too_many: Muitos pedidos de redefinição de senha. Tente novamente mais tarde.
+    check_email:
+        title: Confira seu e-mail
+        message: Se existir uma conta com o endereço de e-mail informado, você receberá um link para escolher uma nova senha.
+        expires: O link é válido por %expires%.
+        not_received: Não recebeu? Confira a pasta de spam ou peça um novo link.
+        ask_again: Pedir um novo link
+    reset:
+        submit: Redefinir senha
+    email:
+        subject: Redefina sua senha
+        intro: Recebemos um pedido para redefinir a senha da sua conta.
+        ignore: Se você não pediu para redefinir a senha, ignore este e-mail. Sua senha não será alterada.
+    flash:
+        invalid_link: O link de redefinição de senha é inválido. Peça um novo.
+        success: Sua senha foi redefinida. Você já pode entrar com a nova senha.
+
+profile:
+    title: Perfil
+    section: Conta
+    update: Atualizar perfil
+    email_help: Este também é o endereço que você usa para entrar.
+    details:
+        title: Dados pessoais
+        subtitle: Seu nome e suas informações de contato
+    information:
+        title: Informações pessoais
+        subtitle: Seus dados de contato e informações da conta
+    security:
+        title: Segurança
+        subtitle: Gerencie como você entra na sua conta
+        password: Altere a senha que você usa para entrar
+        two_factor: Adicione uma segunda etapa ao login
+    change_password:
+        title: Atualize sua senha
+        subtitle: Insira sua senha atual e escolha uma nova
+    flash:
+        password_changed: Sua senha foi alterada.
+        updated: Seu perfil foi atualizado.
+        updated_verification_failed: Seu perfil foi atualizado, mas não foi possível enviar o e-mail de confirmação. Peça um novo.
+        updated_verification_sent: Seu perfil foi atualizado. Enviamos um link de confirmação para seu novo endereço de e-mail.
+
+two_factor:
+    title: Autenticação de dois fatores
+    subtitle: Adicione uma segunda etapa ao login para que só a senha não seja suficiente
+    challenge:
+        title: Autenticação de dois fatores
+        app_instructions: Insira o código do seu aplicativo autenticador.
+        app_lost: Perdeu o acesso ao aplicativo autenticador? Você pode usar um dos seus códigos de recuperação.
+        email_instructions: Enviamos um código de verificação para seu e-mail.
+        email_enter_code: Insira o código no campo abaixo.
+        trust_device: Confiar neste dispositivo
+        other_method: 'Ou use outro método:'
+        not_received: Não recebeu o código?
+        resend: Reenviar código
+        resent: Enviamos um novo código de verificação.
+    email:
+        description: Receba um código de verificação por e-mail ao entrar
+        note: Os códigos são enviados para %email%
+    app:
+        title: Aplicativo autenticador
+        description: Use um aplicativo como o Google Authenticator ou o 1Password para gerar códigos
+        note_enabled: Os códigos são gerados pelo aplicativo vinculado a esta conta
+        note_disabled: Vincule um aplicativo para gerar códigos sem precisar esperar por um e-mail
+    backup_codes:
+        title: Códigos de recuperação
+        subtitle: Para entrar na conta quando você não tiver acesso ao segundo fator
+        recovery_title: Seus códigos
+        recovery_description: Códigos de uso único que substituem o segundo fator
+        remaining: '%count% código restante|%count% códigos restantes'
+        note: Guarde os códigos em um lugar seguro. Cada um funciona uma única vez, e só aqui eles aparecem completos.
+        view: Ver códigos
+        save_title: Salve estes códigos agora
+        save_description: Cada código funciona uma única vez. Guarde-os em um lugar que você consiga acessar sem esta conta. Depois que você gerar novos códigos, estes não serão mais exibidos.
+        download: Baixar como arquivo de texto
+        regenerate: Gerar novos códigos
+    trusted_devices:
+        title: Dispositivos confiáveis
+        subtitle: Dispositivos que dispensam a segunda etapa até o prazo de confiança expirar
+        this_browser: Este navegador
+        description: Ao entrar por aqui, você não precisará informar um código
+        trusted: Confiável
+        note: Deixe de confiar neste dispositivo se ele for compartilhado ou não estiver mais com você
+        revoke: Deixar de confiar
+    setup:
+        title: Configure seu aplicativo autenticador
+        step_scan: Escaneie o código
+        step_confirm: Confirme que funciona
+        qr_alt: Código QR para vincular um aplicativo autenticador
+        scan_instructions: Abra seu aplicativo autenticador e escaneie este código.
+        manual_entry: Não consegue escanear? Insira a chave manualmente
+        code_label: Insira o código de 6 dígitos do aplicativo
+        verification_code_label: Insira o código de verificação gerado pelo aplicativo no seu celular.
+        submit: Verificar e ativar
+
+tenant:
+    create_new: Criar novo espaço de trabalho
+    no_access: Você não tem acesso a nenhum espaço de trabalho.
+    none_selected: Nenhum espaço de trabalho selecionado.
+    select: Selecione um espaço de trabalho
+    onboarding:
+        name: Nome do espaço de trabalho
+        name_placeholder: Acme Ltda.
+    switcher:
+        open: Abrir menu de espaços de trabalho
+        title: Espaços de trabalho
+
+text_editor:
+    blockquote: Citação
+    bold: Negrito
+    bullet_list: Lista com marcadores
+    code: Código em linha
+    code_block: Bloco de código
+    formatting: Formatação
+    heading1: Título 1
+    heading2: Título 2
+    heading3: Título 3
+    horizontal_rule: Linha horizontal
+    italic: Itálico
+    link: Link
+    link_prompt: Insira um URL (deixe em branco para remover o link)
+    ordered_list: Lista numerada
+    redo: Refazer
+    strike: Tachado
+    undo: Desfazer

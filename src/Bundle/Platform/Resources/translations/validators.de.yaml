@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Wegwerfadressen und temporäre E-Mail-Adressen sind nicht zulässig. Bitte verwenden Sie eine dauerhafte E-Mail-Adresse.
+        invalid: '{{ value }} ist keine gültige E-Mail-Adresse.'
+        required: Bitte geben Sie Ihre E-Mail-Adresse ein.
+        taken: Es gibt bereits ein Konto mit dieser E-Mail-Adresse.
+    password:
+        current_invalid: Das eingegebene aktuelle Passwort ist nicht korrekt.
+        mismatch: Die beiden Passwörter stimmen nicht überein.
+        too_long: Ihr Passwort darf höchstens {{ limit }} Zeichen lang sein.
+        too_short: Ihr Passwort muss mindestens {{ limit }} Zeichen lang sein.
+    two_factor:
+        code_invalid: Der Code ist ungültig
