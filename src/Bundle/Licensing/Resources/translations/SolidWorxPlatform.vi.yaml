@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Tiện ích bổ sung
+        subtitle: Các tính năng bổ sung bạn có thể mua cho bản cài đặt này.
+        buy: Mua
+        not_on_sale: Tiện ích bổ sung này hiện không được bán.
+        price:
+            from: Từ %price%
+            every:
+                day: '%price%/ngày'
+                week: '%price%/tuần'
+                month: '%price%/tháng'
+                year: '%price%/năm'
+            every_n:
+                day: '%price% mỗi %count% ngày'
+                week: '%price% mỗi %count% tuần'
+                month: '%price% mỗi %count% tháng'
+                year: '%price% mỗi %count% năm'
+        manage: Quản lý gói đăng ký
+        remove: Xóa
+        remove_label: Xóa khóa cấp phép %prefix%…
+        key: Khóa cấp phép %prefix%…
+        status:
+            active: Đang hoạt động
+            inactive: Không hoạt động
+            activation_limit: Đã hết lượt kích hoạt
+            activating: Đang kích hoạt…
+            invalid: Không hợp lệ
+            wrong_app: Không dành cho ứng dụng này
+            revoked: Đã bị thu hồi
+            unknown: Không xác định
+        other:
+            title: Giấy phép khác
+        hint:
+            inactive: Giấy phép này không còn hoạt động. Hãy gia hạn trong mục “Quản lý gói đăng ký” hoặc mua lại.
+            activation_limit: Giấy phép này đã được dùng trên số bản cài đặt tối đa cho phép. Hãy xóa giấy phép khỏi một bản cài đặt khác rồi khôi phục tại đây.
+            activating: Khoản thanh toán của bạn đang được xác nhận. Trang này sẽ cập nhật khi giấy phép được kích hoạt.
+        restore:
+            title: Khôi phục giao dịch mua
+            description: Bạn đã mua tiện ích bổ sung? Hãy nhập khóa cấp phép trong email xác nhận mua hàng.
+            label: Khóa cấp phép
+            submit: Khôi phục
+        activating:
+            title: Đang kích hoạt giấy phép của bạn
+            body: Chúng tôi đã nhận được thanh toán và đang kích hoạt giấy phép của bạn. Quá trình này thường chỉ mất vài giây.
+            gave_up: Quá trình này đang mất nhiều thời gian hơn bình thường. Giấy phép của bạn sẽ được tự động kích hoạt trong vòng vài giờ tới. Bạn không cần thanh toán lại.
+            back: Quay lại trang tiện ích bổ sung
+
+    flash:
+        activated: Tiện ích bổ sung của bạn đã được kích hoạt.
+        purchase_not_found: Không tìm thấy giao dịch mua này. Nếu bạn đã bị trừ tiền, hãy khôi phục giao dịch bằng khóa cấp phép trong email xác nhận mua hàng.
+        no_active_key: Không có gói đăng ký giấy phép nào để quản lý.
+        key_not_found: Khóa cấp phép này không được lưu trên bản cài đặt này.
+        removed: Đã xóa khóa cấp phép khỏi bản cài đặt này.
+        key_invalid: Không thêm được khóa cấp phép này. Hãy kiểm tra lại khóa hoặc xóa bớt một khóa không dùng đến (lưu được tối đa 100 khóa).
+        unavailable: Dịch vụ cấp phép hiện không hoạt động. Vui lòng thử lại sau vài phút.
+        try_again: Đã xảy ra lỗi. Vui lòng thử lại.
+        too_many_keys: Bản cài đặt này đã lưu số khóa cấp phép tối đa. Trước tiên, hãy xóa bớt một khóa không dùng đến.
+        subject_changed: Bạn đã chuyển sang công ty khác sau khi mở trang này. Hãy kiểm tra lại công ty rồi thử lại.
+        restore:
+            active: Khóa cấp phép đã được khôi phục và đang hoạt động.
+            inactive: Đã thêm khóa cấp phép, nhưng gói đăng ký của khóa này không hoạt động.
+            activation_limit: Đã thêm khóa cấp phép, nhưng khóa này đã được dùng trên số bản cài đặt tối đa cho phép.
+            unconfirmed: Đã thêm khóa cấp phép. Trạng thái của khóa sẽ hiển thị tại đây sau khi được dịch vụ cấp phép xác nhận.

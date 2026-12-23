@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+'auth_code': 'Mã xác minh'
+'choose_provider': 'Đổi phương thức xác minh'
+'login': 'Đăng nhập'
+'code_invalid': 'Mã xác minh không hợp lệ.'
+'trusted': 'Đây là thiết bị đáng tin cậy'
+'cancel': 'Hủy'
+'code_reused': 'Mã xác minh này đã được sử dụng.'

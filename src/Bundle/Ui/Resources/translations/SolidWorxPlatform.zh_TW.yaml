@@ -1,0 +1,31 @@
+card:
+    progress: 已完成 %progress%%
+
+layout:
+    page_header: 頁首
+    toggle_navigation: 切換導覽選單
+    user_menu: 開啟使用者選單
+
+login:
+    title: 登入您的帳號
+    forgot_password: 忘記密碼？
+    logout: 登出
+    password_placeholder: 您的密碼
+    remember_me: 在此裝置上保持登入
+
+notification:
+    empty: 沒有新通知
+    expired: 已過期
+    show: 顯示通知
+    unread: '%number% 則未讀通知'
+
+tenant:
+    no_access_page:
+        title: 尚未加入任何工作區
+        ask_administrator: 請聯絡管理員將您加入工作區。
+    onboarding:
+        title: 建立工作區
+        description: 工作區會將您的資料與其他人的資料分開存放。您之後可以邀請其他人加入。
+        submit: 建立工作區
+    selection:
+        empty: 您目前沒有任何工作區的存取權限。

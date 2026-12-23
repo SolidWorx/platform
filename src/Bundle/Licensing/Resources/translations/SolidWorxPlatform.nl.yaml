@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Add-ons
+        subtitle: Extra functies die je voor deze installatie kunt kopen.
+        buy: Kopen
+        not_on_sale: Deze add-on is op dit moment niet te koop.
+        price:
+            from: Vanaf %price%
+            every:
+                day: '%price% / dag'
+                week: '%price% / week'
+                month: '%price% / maand'
+                year: '%price% / jaar'
+            every_n:
+                day: '%price% per %count% dagen'
+                week: '%price% per %count% weken'
+                month: '%price% per %count% maanden'
+                year: '%price% per %count% jaar'
+        manage: Abonnement beheren
+        remove: Verwijderen
+        remove_label: Licentiesleutel %prefix%… verwijderen
+        key: Licentiesleutel %prefix%…
+        status:
+            active: Actief
+            inactive: Inactief
+            activation_limit: Activeringslimiet bereikt
+            activating: Activeren…
+            invalid: Ongeldig
+            wrong_app: Niet voor deze applicatie
+            revoked: Ingetrokken
+            unknown: Onbekend
+        other:
+            title: Andere licenties
+        hint:
+            inactive: Deze licentie is niet meer actief. Verleng de licentie via ‘Abonnement beheren’ of koop de add-on opnieuw.
+            activation_limit: Deze licentie wordt al op het maximale aantal installaties gebruikt. Verwijder de licentie eerst van een andere installatie en herstel deze daarna hier.
+            activating: Je betaling wordt bevestigd. Deze pagina wordt bijgewerkt zodra de licentie actief is.
+        restore:
+            title: Aankoop herstellen
+            description: Heb je al een add-on gekocht? Vul dan de licentiesleutel uit je aankoopmail in.
+            label: Licentiesleutel
+            submit: Herstellen
+        activating:
+            title: Je licentie wordt geactiveerd
+            body: We hebben je betaling ontvangen en activeren nu je licentie. Dit duurt meestal een paar seconden.
+            gave_up: Dit duurt langer dan normaal. Je licentie wordt binnen een paar uur automatisch geactiveerd. Je hoeft niet opnieuw te betalen.
+            back: Terug naar add-ons
+
+    flash:
+        activated: Je add-on is nu actief.
+        purchase_not_found: We kunnen deze aankoop niet vinden. Is het bedrag wel afgeschreven? Herstel de aankoop dan met de licentiesleutel uit je aankoopmail.
+        no_active_key: Er is geen licentieabonnement om te beheren.
+        key_not_found: Deze licentiesleutel is niet opgeslagen op deze installatie.
+        removed: De licentiesleutel is van deze installatie verwijderd.
+        key_invalid: Deze licentiesleutel kon niet worden toegevoegd. Controleer de sleutel of verwijder eerst een ongebruikte sleutel (je kunt er maximaal 100 opslaan).
+        unavailable: De licentieservice is op dit moment niet beschikbaar. Probeer het over een paar minuten opnieuw.
+        try_again: Er is iets misgegaan. Probeer het opnieuw.
+        too_many_keys: Op deze installatie is het maximale aantal licentiesleutels al opgeslagen. Verwijder eerst een ongebruikte sleutel.
+        subject_changed: Je bent van bedrijf gewisseld nadat je deze pagina had geopend. Controleer of het juiste bedrijf is geselecteerd en probeer het opnieuw.
+        restore:
+            active: De licentiesleutel is hersteld en actief.
+            inactive: De licentiesleutel is toegevoegd, maar het bijbehorende abonnement is niet actief.
+            activation_limit: De licentiesleutel is toegevoegd, maar wordt al op het maximale aantal installaties gebruikt.
+            unconfirmed: De licentiesleutel is toegevoegd. De status verschijnt hier zodra de licentieservice de sleutel heeft bevestigd.

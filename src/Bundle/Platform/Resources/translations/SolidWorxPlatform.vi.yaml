@@ -1,0 +1,223 @@
+action:
+    back: Quay lại
+    cancel: Hủy
+    change_password: Đổi mật khẩu
+    close: Đóng
+    configure: Cấu hình
+    continue: Tiếp tục
+    copy: Sao chép
+    disable: Tắt
+    dismiss: Bỏ qua
+    download: Tải xuống
+    enable: Bật
+    next: Tiếp
+    previous: Trước
+    save_changes: Lưu thay đổi
+    set_up: Thiết lập
+    sign_in: Đăng nhập
+    view_all: Xem tất cả
+
+status:
+    disabled: Đã tắt
+    enabled: Đã bật
+
+field:
+    current_password: Mật khẩu hiện tại
+    email: Email
+    email_address: Địa chỉ email
+    email_placeholder: ban@email.com
+    first_name: Tên
+    last_name: Họ
+    mobile_number: Số điện thoại di động
+    new_password: Mật khẩu mới
+    password: Mật khẩu
+    repeat_new_password: Nhập lại mật khẩu mới
+    show_password: Hiện mật khẩu
+
+select:
+    no_results: Không tìm thấy kết quả nào
+
+flash:
+    session_expired: Phiên làm việc của bạn đã hết hạn. Vui lòng thử lại.
+
+notification:
+    title: Thông báo
+
+loading:
+    text: Đang tải...
+
+email:
+    link_expires: Liên kết này sẽ hết hạn sau %expires%.
+
+auth:
+    account_disabled: Tài khoản của bạn đã bị vô hiệu hóa. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ với bộ phận hỗ trợ.
+    back_to_sign_in: Quay lại trang đăng nhập
+    email_not_verified: Vui lòng xác minh địa chỉ email trước khi tiếp tục.
+    no_workspace_access: Bạn không có quyền truy cập vào không gian làm việc này.
+
+email_verification:
+    title: Xác minh email
+    description: Địa chỉ email của bạn chưa được xác minh. Bạn chưa nhận được email? Hãy yêu cầu gửi lại.
+    resend: Gửi lại email xác minh
+    required_for: Vui lòng xác minh địa chỉ email trước khi %action%.
+    banner:
+        title: Xác minh email của bạn
+        message: Vui lòng xác minh địa chỉ email của bạn. Hãy tìm liên kết xác minh trong hộp thư đến.
+    email:
+        subject: Xác nhận địa chỉ email của bạn
+        intro: Vui lòng nhấp vào liên kết bên dưới để xác nhận địa chỉ email của bạn.
+        confirm: Xác nhận địa chỉ email
+        ignore: Nếu không tạo tài khoản, bạn có thể bỏ qua email này.
+    flash:
+        already_verified: Địa chỉ email của bạn đã được xác minh trước đó.
+        already_verified_sign_in: Địa chỉ email của bạn đã được xác minh trước đó. Hãy đăng nhập.
+        invalid_link: Liên kết xác minh email không hợp lệ.
+        send_failed: Không gửi được email xác minh. Vui lòng thử lại sau.
+        sent: Đã gửi email xác minh mới. Hãy kiểm tra hộp thư đến của bạn.
+        sent_recently: Email xác minh vừa được gửi cách đây ít lâu. Vui lòng đợi một phút rồi yêu cầu lại.
+        verified: Địa chỉ email của bạn đã được xác minh.
+
+password:
+    choose_new: Chọn mật khẩu mới
+    unchanged: Mật khẩu mới phải khác mật khẩu hiện tại.
+    policy:
+        title: Yêu cầu đối với mật khẩu
+        min_length: Có ít nhất %limit% ký tự
+        not_compromised: Chưa từng xuất hiện trong vụ rò rỉ dữ liệu nào đã biết
+        strength:
+            weak: Không nằm trong số những mật khẩu phổ biến nhất
+            medium: Không phải là từ thông dụng hay chuỗi ký tự dễ đoán
+            strong: Kết hợp từ, số hoặc ký hiệu thành một chuỗi dài và khó đoán
+            very_strong: Là một cụm mật khẩu dài, hoặc kết hợp chữ cái, số và ký hiệu theo cách khó đoán
+
+reset_password:
+    request:
+        title: Bạn quên mật khẩu?
+        description: Nhập địa chỉ email của tài khoản, chúng tôi sẽ gửi cho bạn liên kết để chọn mật khẩu mới.
+        remembered: Bạn đã nhớ ra mật khẩu?
+        submit: Gửi liên kết đặt lại mật khẩu
+        too_many: Có quá nhiều yêu cầu đặt lại mật khẩu. Vui lòng thử lại sau.
+    check_email:
+        title: Kiểm tra email của bạn
+        message: Nếu địa chỉ email bạn nhập đã có tài khoản, chúng tôi đã gửi đến đó một liên kết để chọn mật khẩu mới.
+        expires: Liên kết sẽ hết hạn sau %expires%.
+        not_received: Bạn chưa nhận được email? Hãy kiểm tra thư mục thư rác hoặc yêu cầu liên kết mới.
+        ask_again: Yêu cầu liên kết mới
+    reset:
+        submit: Đặt lại mật khẩu
+    email:
+        subject: Đặt lại mật khẩu của bạn
+        intro: Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.
+        ignore: Nếu không yêu cầu đặt lại mật khẩu, bạn có thể bỏ qua email này. Mật khẩu của bạn sẽ không thay đổi.
+    flash:
+        invalid_link: Liên kết đặt lại mật khẩu không hợp lệ. Vui lòng yêu cầu liên kết mới.
+        success: Đã đặt lại mật khẩu. Giờ đây, bạn có thể đăng nhập bằng mật khẩu mới.
+
+profile:
+    title: Hồ sơ
+    section: Tài khoản
+    update: Cập nhật hồ sơ
+    email_help: Đây cũng là địa chỉ bạn dùng để đăng nhập.
+    details:
+        title: Thông tin cá nhân
+        subtitle: Tên và thông tin liên hệ của bạn
+    information:
+        title: Thông tin cá nhân
+        subtitle: Thông tin liên hệ và thông tin tài khoản của bạn
+    security:
+        title: Bảo mật
+        subtitle: Quản lý cách bạn đăng nhập vào tài khoản
+        password: Đổi mật khẩu bạn dùng để đăng nhập
+        two_factor: Thêm bước thứ hai khi đăng nhập
+    change_password:
+        title: Cập nhật mật khẩu
+        subtitle: Nhập mật khẩu hiện tại rồi chọn mật khẩu mới
+    flash:
+        password_changed: Đã đổi mật khẩu của bạn.
+        updated: Đã cập nhật hồ sơ của bạn.
+        updated_verification_failed: Đã cập nhật hồ sơ của bạn nhưng không gửi được email xác minh. Vui lòng yêu cầu gửi lại.
+        updated_verification_sent: Đã cập nhật hồ sơ của bạn. Chúng tôi đã gửi liên kết xác minh đến địa chỉ email mới.
+
+two_factor:
+    title: Xác thực hai yếu tố
+    subtitle: Thêm bước thứ hai khi đăng nhập để không ai có thể vào tài khoản chỉ bằng mật khẩu
+    challenge:
+        title: Xác minh 2 bước
+        app_instructions: Nhập mã trong ứng dụng xác thực của bạn.
+        app_lost: Bạn không dùng được ứng dụng xác thực? Hãy dùng một trong các mã dự phòng.
+        email_instructions: Chúng tôi đã gửi mã xác minh đến email của bạn.
+        email_enter_code: Nhập mã vào ô bên dưới.
+        trust_device: Tin cậy thiết bị này
+        other_method: 'Hoặc dùng phương thức khác:'
+        not_received: Bạn chưa nhận được mã?
+        resend: Gửi lại mã
+        resent: Đã gửi lại mã xác minh.
+    email:
+        description: Nhận mã xác minh qua email khi đăng nhập
+        note: Mã được gửi đến %email%
+    app:
+        title: Ứng dụng xác thực
+        description: Dùng một ứng dụng như Google Authenticator hoặc 1Password để tạo mã
+        note_enabled: Mã được lấy từ ứng dụng bạn đã ghép nối với tài khoản này
+        note_disabled: Ghép nối một ứng dụng để tạo mã mà không phải chờ email
+    backup_codes:
+        title: Mã dự phòng
+        subtitle: Giúp bạn đăng nhập khi không thực hiện được bước xác minh thứ hai
+        recovery_title: Mã dự phòng của bạn
+        recovery_description: Mã dùng một lần, thay cho bước xác minh thứ hai
+        remaining: Còn %count% mã
+        note: Hãy cất giữ ở nơi an toàn. Mỗi mã chỉ dùng được một lần và chỉ hiển thị đầy đủ tại đây.
+        view: Xem mã
+        save_title: Lưu các mã này ngay
+        save_description: Mỗi mã chỉ dùng được một lần. Hãy lưu ở nơi bạn có thể mở mà không cần đăng nhập vào tài khoản này. Sau khi bạn tạo lại mã, các mã này sẽ không hiển thị nữa.
+        download: Tải xuống dưới dạng tệp văn bản
+        regenerate: Tạo lại mã
+    trusted_devices:
+        title: Thiết bị đáng tin cậy
+        subtitle: Các thiết bị được bỏ qua bước thứ hai cho đến khi hết thời hạn tin cậy
+        this_browser: Trình duyệt này
+        description: Không cần nhập mã khi đăng nhập từ đây
+        trusted: Đáng tin cậy
+        note: Hãy ngừng tin cậy nếu đây là thiết bị dùng chung hoặc bạn không còn giữ thiết bị này
+        revoke: Ngừng tin cậy
+    setup:
+        title: Thiết lập ứng dụng xác thực
+        step_scan: Quét mã
+        step_confirm: Kiểm tra mã
+        qr_alt: Mã QR để ghép nối ứng dụng xác thực
+        scan_instructions: Mở ứng dụng xác thực rồi quét mã này.
+        manual_entry: Không quét được? Nhập khóa theo cách thủ công
+        code_label: Nhập mã gồm 6 chữ số trong ứng dụng
+        verification_code_label: Nhập mã xác minh do ứng dụng trên điện thoại tạo ra.
+        submit: Xác minh và bật
+
+tenant:
+    create_new: Tạo không gian làm việc mới
+    no_access: Bạn không có quyền truy cập vào không gian làm việc nào.
+    none_selected: Chưa chọn không gian làm việc nào.
+    select: Chọn không gian làm việc
+    onboarding:
+        name: Tên không gian làm việc
+        name_placeholder: Công ty ABC
+    switcher:
+        open: Mở menu không gian làm việc
+        title: Không gian làm việc
+
+text_editor:
+    blockquote: Trích dẫn
+    bold: Đậm
+    bullet_list: Danh sách dấu đầu dòng
+    code: Mã trong dòng
+    code_block: Khối mã
+    formatting: Định dạng
+    heading1: Tiêu đề 1
+    heading2: Tiêu đề 2
+    heading3: Tiêu đề 3
+    horizontal_rule: Đường kẻ ngang
+    italic: Nghiêng
+    link: Liên kết
+    link_prompt: Nhập URL (để trống nếu muốn xóa liên kết)
+    ordered_list: Danh sách đánh số
+    redo: Làm lại
+    strike: Gạch ngang chữ
+    undo: Hoàn tác

@@ -1,0 +1,223 @@
+action:
+    back: Terug
+    cancel: Annuleren
+    change_password: Wachtwoord wijzigen
+    close: Sluiten
+    configure: Configureren
+    continue: Doorgaan
+    copy: Kopiëren
+    disable: Uitschakelen
+    dismiss: Verbergen
+    download: Downloaden
+    enable: Inschakelen
+    next: Volgende
+    previous: Vorige
+    save_changes: Wijzigingen opslaan
+    set_up: Instellen
+    sign_in: Inloggen
+    view_all: Alles bekijken
+
+status:
+    disabled: Uitgeschakeld
+    enabled: Ingeschakeld
+
+field:
+    current_password: Huidig wachtwoord
+    email: E-mail
+    email_address: E-mailadres
+    email_placeholder: naam@example.com
+    first_name: Voornaam
+    last_name: Achternaam
+    mobile_number: Mobiel nummer
+    new_password: Nieuw wachtwoord
+    password: Wachtwoord
+    repeat_new_password: Nieuw wachtwoord herhalen
+    show_password: Wachtwoord tonen
+
+select:
+    no_results: Geen resultaten gevonden
+
+flash:
+    session_expired: Je sessie is verlopen. Probeer het opnieuw.
+
+notification:
+    title: Meldingen
+
+loading:
+    text: Laden...
+
+email:
+    link_expires: Deze link verloopt over %expires%.
+
+auth:
+    account_disabled: Je account is uitgeschakeld. Neem contact op met support als je denkt dat dit een vergissing is.
+    back_to_sign_in: Terug naar inloggen
+    email_not_verified: Bevestig eerst je e-mailadres om door te gaan.
+    no_workspace_access: Je hebt geen toegang tot deze werkruimte.
+
+email_verification:
+    title: E-mailadres bevestigen
+    description: Je e-mailadres is nog niet bevestigd. Geen e-mail ontvangen? Vraag dan een nieuwe aan.
+    resend: Bevestigingsmail opnieuw versturen
+    required_for: 'Bevestig eerst je e-mailadres. Daarna kun je verder met: %action%.'
+    banner:
+        title: Bevestig je e-mailadres
+        message: Je e-mailadres is nog niet bevestigd. Je vindt de bevestigingslink in je inbox.
+    email:
+        subject: Bevestig je e-mailadres
+        intro: Klik op de onderstaande link om je e-mailadres te bevestigen.
+        confirm: E-mailadres bevestigen
+        ignore: Heb je geen account aangemaakt? Dan kun je deze e-mail negeren.
+    flash:
+        already_verified: Je e-mailadres is al bevestigd.
+        already_verified_sign_in: Je e-mailadres is al bevestigd. Je kunt nu inloggen.
+        invalid_link: De link om je e-mailadres te bevestigen is ongeldig.
+        send_failed: De bevestigingsmail kon niet worden verstuurd. Probeer het later opnieuw.
+        sent: We hebben je een nieuwe bevestigingsmail gestuurd. Kijk in je inbox.
+        sent_recently: We hebben je net al een bevestigingsmail gestuurd. Wacht een minuut voordat je een nieuwe aanvraagt.
+        verified: Je e-mailadres is bevestigd.
+
+password:
+    choose_new: Nieuw wachtwoord kiezen
+    unchanged: Je nieuwe wachtwoord moet anders zijn dan je huidige wachtwoord.
+    policy:
+        title: Wachtwoordvereisten
+        min_length: Minimaal %limit% tekens lang
+        not_compromised: Niet aangetroffen in een bekend datalek
+        strength:
+            weak: Niet een van de meest gebruikte wachtwoorden
+            medium: Geen veelvoorkomend woord of voor de hand liggend patroon
+            strong: Een lange, onvoorspelbare combinatie van woorden, cijfers of symbolen
+            very_strong: Een lange wachtwoordzin of een onvoorspelbare combinatie van letters, cijfers en symbolen
+
+reset_password:
+    request:
+        title: Wachtwoord vergeten?
+        description: Vul het e-mailadres van je account in. We sturen je dan een link waarmee je een nieuw wachtwoord kunt kiezen.
+        remembered: Weet je het weer?
+        submit: Resetlink versturen
+        too_many: Je hebt te vaak gevraagd om je wachtwoord te resetten. Probeer het later opnieuw.
+    check_email:
+        title: Kijk in je inbox
+        message: Als er een account bestaat met het ingevulde e-mailadres, hebben we daar een link naartoe gestuurd waarmee je een nieuw wachtwoord kunt kiezen.
+        expires: De link verloopt over %expires%.
+        not_received: Geen e-mail ontvangen? Kijk in je spammap of vraag een nieuwe link aan.
+        ask_again: Nieuwe link aanvragen
+    reset:
+        submit: Wachtwoord resetten
+    email:
+        subject: Reset je wachtwoord
+        intro: We hebben een verzoek ontvangen om het wachtwoord van je account te resetten.
+        ignore: Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord verandert niet.
+    flash:
+        invalid_link: De link om je wachtwoord te resetten is ongeldig. Vraag een nieuwe aan.
+        success: Je wachtwoord is gereset. Je kunt nu inloggen met je nieuwe wachtwoord.
+
+profile:
+    title: Profiel
+    section: Account
+    update: Profiel bewerken
+    email_help: Met dit adres log je ook in.
+    details:
+        title: Persoonlijke gegevens
+        subtitle: Je naam en contactgegevens
+    information:
+        title: Persoonlijke informatie
+        subtitle: Je contact- en accountgegevens
+    security:
+        title: Beveiliging
+        subtitle: Beheer hoe je inlogt op je account
+        password: Wijzig het wachtwoord waarmee je inlogt
+        two_factor: Voeg een tweede stap toe bij het inloggen
+    change_password:
+        title: Je wachtwoord wijzigen
+        subtitle: Vul je huidige wachtwoord in en kies een nieuw wachtwoord
+    flash:
+        password_changed: Je wachtwoord is gewijzigd.
+        updated: Je profiel is bijgewerkt.
+        updated_verification_failed: Je profiel is bijgewerkt, maar de bevestigingsmail kon niet worden verstuurd. Vraag een nieuwe aan.
+        updated_verification_sent: Je profiel is bijgewerkt. We hebben een bevestigingslink naar je nieuwe e-mailadres gestuurd.
+
+two_factor:
+    title: Tweefactorauthenticatie
+    subtitle: Voeg een tweede stap toe bij het inloggen, zodat alleen een wachtwoord niet genoeg is
+    challenge:
+        title: Verificatie in twee stappen
+        app_instructions: Vul de code uit je authenticator-app in.
+        app_lost: Kun je niet meer bij je authenticator-app? Gebruik dan een van je back-upcodes.
+        email_instructions: We hebben een verificatiecode naar je e-mailadres gestuurd.
+        email_enter_code: Vul de code hieronder in.
+        trust_device: Dit apparaat vertrouwen
+        other_method: 'Of gebruik een andere methode:'
+        not_received: Geen code ontvangen?
+        resend: Code opnieuw versturen
+        resent: We hebben je een nieuwe verificatiecode gestuurd.
+    email:
+        description: Ontvang een verificatiecode per e-mail wanneer je inlogt
+        note: Codes worden verstuurd naar %email%
+    app:
+        title: Authenticator-app
+        description: Genereer codes met een app zoals Google Authenticator of 1Password
+        note_enabled: De codes komen uit de app die je aan dit account hebt gekoppeld
+        note_disabled: Koppel een app om codes te genereren zonder op een e-mail te wachten
+    backup_codes:
+        title: Back-upcodes
+        subtitle: Hiermee krijg je weer toegang als je je tweede stap niet meer kunt gebruiken
+        recovery_title: Je back-upcodes
+        recovery_description: Codes voor eenmalig gebruik die je tweede stap vervangen
+        remaining: '%count% code over|%count% codes over'
+        note: Bewaar ze op een veilige plek. Elke code werkt één keer en alleen hier zie je ze volledig.
+        view: Codes bekijken
+        save_title: Bewaar deze codes nu
+        save_description: Elke code werkt één keer. Bewaar ze op een plek waar je ook zonder dit account bij kunt. Zodra je nieuwe codes genereert, kun je deze niet meer bekijken.
+        download: Als tekstbestand downloaden
+        regenerate: Nieuwe codes genereren
+    trusted_devices:
+        title: Vertrouwde apparaten
+        subtitle: Op deze apparaten sla je de tweede stap over totdat het vertrouwen verloopt
+        this_browser: Deze browser
+        description: Als je hier inlogt, vragen we niet om een code
+        trusted: Vertrouwd
+        note: Trek het vertrouwen in als anderen dit apparaat ook gebruiken of als je het niet meer hebt
+        revoke: Vertrouwen intrekken
+    setup:
+        title: Authenticator-app instellen
+        step_scan: Code scannen
+        step_confirm: Controleren of het werkt
+        qr_alt: QR-code om een authenticator-app te koppelen
+        scan_instructions: Open je authenticator-app en scan deze code.
+        manual_entry: Lukt scannen niet? Vul de sleutel handmatig in
+        code_label: Vul de zescijferige code uit je app in
+        verification_code_label: Vul de verificatiecode uit je mobiele app in.
+        submit: Verifiëren en inschakelen
+
+tenant:
+    create_new: Nieuwe werkruimte maken
+    no_access: Je hebt geen toegang tot een werkruimte.
+    none_selected: Er is geen werkruimte geselecteerd.
+    select: Kies een werkruimte
+    onboarding:
+        name: Naam van de werkruimte
+        name_placeholder: Voorbeeld B.V.
+    switcher:
+        open: Werkruimtemenu openen
+        title: Werkruimtes
+
+text_editor:
+    blockquote: Citaat
+    bold: Vet
+    bullet_list: Lijst met opsommingstekens
+    code: Inlinecode
+    code_block: Codeblok
+    formatting: Opmaak
+    heading1: Kop 1
+    heading2: Kop 2
+    heading3: Kop 3
+    horizontal_rule: Scheidingslijn
+    italic: Cursief
+    link: Link
+    link_prompt: Voer een URL in (laat leeg om de link te verwijderen)
+    ordered_list: Genummerde lijst
+    redo: Opnieuw
+    strike: Doorhalen
+    undo: Ongedaan maken

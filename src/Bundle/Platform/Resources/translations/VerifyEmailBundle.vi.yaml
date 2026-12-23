@@ -1,0 +1,9 @@
+# Texts the package itself does not have in this language.
+'%count% year|%count% years': '%count% năm'
+'%count% month|%count% months': '%count% tháng'
+'%count% day|%count% days': '%count% ngày'
+'%count% hour|%count% hours': '%count% giờ'
+'%count% minute|%count% minutes': '%count% phút'
+'The link to verify your email has expired. Please request a new link.': 'Liên kết xác minh email đã hết hạn. Vui lòng yêu cầu liên kết mới.'
+'The link to verify your email is invalid. Please request a new link.': 'Liên kết xác minh email không hợp lệ. Vui lòng yêu cầu liên kết mới.'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': 'Có vẻ như liên kết xác minh này thuộc về một tài khoản hoặc địa chỉ email khác. Vui lòng yêu cầu liên kết mới.'

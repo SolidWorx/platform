@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: 附加元件
+        subtitle: 可為這套系統加購的額外功能。
+        buy: 購買
+        not_on_sale: 此附加元件目前未開放購買。
+        price:
+            from: '%price% 起'
+            every:
+                day: 每天 %price%
+                week: 每週 %price%
+                month: 每月 %price%
+                year: 每年 %price%
+            every_n:
+                day: 每 %count% 天 %price%
+                week: 每 %count% 週 %price%
+                month: 每 %count% 個月 %price%
+                year: 每 %count% 年 %price%
+        manage: 管理訂閱
+        remove: 移除
+        remove_label: 移除授權金鑰 %prefix%…
+        key: 授權金鑰 %prefix%…
+        status:
+            active: 已啟用
+            inactive: 已失效
+            activation_limit: 已達啟用上限
+            activating: 啟用中…
+            invalid: 無效
+            wrong_app: 不適用於此應用程式
+            revoked: 已撤銷
+            unknown: 狀態不明
+        other:
+            title: 其他授權
+        hint:
+            inactive: 此授權已失效。請透過「管理訂閱」續訂，或重新購買。
+            activation_limit: 使用此授權的系統數量已達上限。請先從其他系統移除授權，再回到這裡還原。
+            activating: 正在確認您的付款。授權啟用後，此頁面會隨即更新。
+        restore:
+            title: 還原購買項目
+            description: 已經買過附加元件了嗎？請輸入購買確認郵件中的授權金鑰。
+            label: 授權金鑰
+            submit: 還原
+        activating:
+            title: 正在啟用您的授權
+            body: 我們已收到您的付款，正在啟用授權，通常只需要幾秒鐘。
+            gave_up: 啟用時間比平常久。您的授權會在幾小時內自動啟用，不需要重新付款。
+            back: 返回附加元件
+
+    flash:
+        activated: 您的附加元件已啟用。
+        purchase_not_found: 找不到這筆購買紀錄。如果您已被扣款，請使用購買確認郵件中的授權金鑰還原。
+        no_active_key: 沒有可管理的授權訂閱。
+        key_not_found: 這套系統未儲存該授權金鑰。
+        removed: 已從這套系統移除授權金鑰。
+        key_invalid: 無法新增該授權金鑰。請檢查金鑰是否正確，或先移除未使用的金鑰（最多可儲存 100 組）。
+        unavailable: 授權服務目前無法使用，請過幾分鐘再試。
+        try_again: 發生錯誤，請再試一次。
+        too_many_keys: 這套系統儲存的授權金鑰數量已達上限，請先移除未使用的金鑰。
+        subject_changed: 您在開啟此頁面後切換了公司。請確認目前的公司，然後再試一次。
+        restore:
+            active: 授權金鑰已還原並啟用。
+            inactive: 已新增授權金鑰，但其訂閱目前未生效。
+            activation_limit: 已新增授權金鑰，但使用此金鑰的系統數量已達上限。
+            unconfirmed: 已新增授權金鑰。授權服務確認後，這裡會顯示金鑰狀態。

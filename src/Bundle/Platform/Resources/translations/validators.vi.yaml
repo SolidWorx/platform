@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Không chấp nhận địa chỉ email tạm thời hoặc dùng một lần. Vui lòng dùng địa chỉ email cố định.
+        invalid: 'Địa chỉ email {{ value }} không hợp lệ.'
+        required: Vui lòng nhập địa chỉ email.
+        taken: Đã có tài khoản dùng địa chỉ email này.
+    password:
+        current_invalid: Mật khẩu hiện tại bạn nhập không đúng.
+        mismatch: Hai mật khẩu không khớp.
+        too_long: Mật khẩu không được dài quá {{ limit }} ký tự.
+        too_short: Mật khẩu phải có ít nhất {{ limit }} ký tự.
+    two_factor:
+        code_invalid: Mã không hợp lệ

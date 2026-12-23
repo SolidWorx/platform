@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: 不接受拋棄式或臨時電子郵件地址，請使用長期有效的電子郵件地址。
+        invalid: '{{ value }} 不是有效的電子郵件地址。'
+        required: 請輸入您的電子郵件地址。
+        taken: 已有帳號使用此電子郵件地址。
+    password:
+        current_invalid: 您輸入的目前密碼不正確。
+        mismatch: 兩次輸入的密碼不一致。
+        too_long: 密碼不能超過 {{ limit }} 個字元。
+        too_short: 密碼至少需要 {{ limit }} 個字元。
+    two_factor:
+        code_invalid: 驗證碼無效

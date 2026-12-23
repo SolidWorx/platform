@@ -40,10 +40,11 @@
 - Every user-facing string of the bundles is in a translation file, under one domain:
   `SolidWorxPlatform`. Add or reword a language with `translations/SolidWorxPlatform.<locale>.yaml`
   in your app. See the Translations docs.
-- The platform is translated into 15 languages: Arabic, Bengali, Chinese (Simplified), English, French,
-  German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish and
-  Turkish. It also fills in the messages that Symfony, 2FA, password reset and email verification
-  packages lack in those languages, where the platform's pages show them.
+- The platform is translated into 20 languages: Arabic, Bengali, Chinese (Simplified and Traditional),
+  Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese
+  (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. It also fills in the messages that
+  Symfony, 2FA, password reset and email verification packages lack in those languages, where the
+  platform's pages show them.
 - Right-to-left layout: the base layout sets `dir` on `<html>`, and the stylesheet carries mirrored
   rules for `dir="rtl"`. Rebuild your assets to get them.
 - `Options::label()`: a menu item's text and translation domain, separate from its name.
