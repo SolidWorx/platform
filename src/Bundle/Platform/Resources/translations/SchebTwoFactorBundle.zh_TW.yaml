@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+'auth_code': '驗證碼'
+'choose_provider': '切換驗證方式'
+'login': '登入'
+'code_invalid': '驗證碼無效。'
+'trusted': '這是受信任的裝置'
+'cancel': '取消'
+'code_reused': '此驗證碼已使用過。'

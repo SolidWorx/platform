@@ -370,7 +370,7 @@ registerControllers(require.context(
 Skip this when `vendor/solidworx/platform` has no `SolidWorxPlatform.de.yaml`; that version ships
 English only.
 
-- The platform's own text comes in 15 languages. Turn them on with `framework.enabled_locales` and
+- The platform's own text comes in 20 languages. Turn them on with `framework.enabled_locales` and
   `set_locale_from_accept_language: true`. Enable `zh_CN` and `pt_BR`, not `zh` and `pt`: Symfony's own
   messages use those names.
 - Only enable languages the app itself is translated into. Its text goes in `translations/messages.<locale>.yaml`.

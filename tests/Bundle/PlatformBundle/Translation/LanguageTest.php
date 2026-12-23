@@ -58,10 +58,15 @@ final class LanguageTest extends TestCase
         'it' => 'it',
         'ja' => 'ja',
         'ko' => 'ko',
+        'nl' => 'nl',
+        'pl' => 'pl',
         'pt' => 'pt_BR',
         'ru' => 'ru',
         'tr' => 'tr',
+        'uk' => 'uk',
+        'vi' => 'vi',
         'zh' => 'zh_CN',
+        'zh_TW' => 'zh_TW',
     ];
 
     /**
@@ -199,7 +204,7 @@ final class LanguageTest extends TestCase
             self::assertNotSame([], $messages);
 
             foreach (array_diff($messages, self::DEVELOPER_MESSAGES) as $message) {
-                if (! $this->isTranslated($translator->getCatalogue($locale), (string) $message, $domain)) {
+                if (! $this->isTranslated($translator->getCatalogue($locale), [$language, $locale], (string) $message, $domain)) {
                     $missing[] = $domain . ': ' . $message;
                 }
             }
@@ -283,12 +288,15 @@ final class LanguageTest extends TestCase
     }
 
     /**
-     * Whether the locale or its parent has the text, rather than the English everything falls back to.
+     * Whether the language itself has the text, rather than one it falls back to: English for all of
+     * them, and Simplified Chinese for `zh_TW`.
+     *
+     * @param list<string> $locales
      */
-    private function isTranslated(MessageCatalogueInterface $catalogue, string $message, string $domain): bool
+    private function isTranslated(MessageCatalogueInterface $catalogue, array $locales, string $message, string $domain): bool
     {
-        for ($current = $catalogue; $current instanceof MessageCatalogueInterface && $current->getLocale() !== 'en'; $current = $current->getFallbackCatalogue()) {
-            if ($current->defines($message, $domain)) {
+        for ($current = $catalogue; $current instanceof MessageCatalogueInterface; $current = $current->getFallbackCatalogue()) {
+            if (in_array($current->getLocale(), $locales, strict: true) && $current->defines($message, $domain)) {
                 return true;
             }
         }

@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Brak powiadomień
+        support_id: 'Identyfikator dla pomocy technicznej: %id%'

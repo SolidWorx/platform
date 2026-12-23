@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Jednorazowe i tymczasowe adresy e-mail są niedozwolone. Podaj stały adres.
+        invalid: 'Adres e-mail {{ value }} jest nieprawidłowy.'
+        required: Wpisz adres e-mail.
+        taken: Konto z tym adresem e-mail już istnieje.
+    password:
+        current_invalid: Obecne hasło jest nieprawidłowe.
+        mismatch: Hasła nie są takie same.
+        too_long: 'Hasło nie może mieć więcej niż {{ limit }} znak.|Hasło nie może mieć więcej niż {{ limit }} znaki.|Hasło nie może mieć więcej niż {{ limit }} znaków.'
+        too_short: 'Hasło musi mieć co najmniej {{ limit }} znak.|Hasło musi mieć co najmniej {{ limit }} znaki.|Hasło musi mieć co najmniej {{ limit }} znaków.'
+    two_factor:
+        code_invalid: Kod jest nieprawidłowy

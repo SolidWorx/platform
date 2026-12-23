@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Không có thông báo nào
+        support_id: 'Mã hỗ trợ: %id%'

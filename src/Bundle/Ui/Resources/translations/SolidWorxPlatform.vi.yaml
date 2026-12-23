@@ -1,0 +1,31 @@
+card:
+    progress: 'Hoàn thành %progress%%'
+
+layout:
+    page_header: Phần đầu trang
+    toggle_navigation: Ẩn hoặc hiện menu điều hướng
+    user_menu: Mở menu người dùng
+
+login:
+    title: Đăng nhập vào tài khoản
+    forgot_password: Quên mật khẩu?
+    logout: Đăng xuất
+    password_placeholder: Mật khẩu của bạn
+    remember_me: Duy trì đăng nhập trên thiết bị này
+
+notification:
+    empty: Không có thông báo mới
+    expired: Đã hết hạn
+    show: Hiện thông báo
+    unread: '%number% thông báo chưa đọc'
+
+tenant:
+    no_access_page:
+        title: Chưa có không gian làm việc
+        ask_administrator: Hãy nhờ quản trị viên thêm bạn vào một không gian làm việc.
+    onboarding:
+        title: Tạo không gian làm việc
+        description: Dữ liệu trong không gian làm việc của bạn được tách riêng với dữ liệu của người khác. Bạn có thể mời thêm người tham gia sau.
+        submit: Tạo không gian làm việc
+    selection:
+        empty: Bạn chưa có quyền truy cập vào không gian làm việc nào.

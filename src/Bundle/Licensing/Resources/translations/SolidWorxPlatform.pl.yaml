@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Dodatki
+        subtitle: Dodatkowe funkcje, które możesz kupić dla tej instalacji.
+        buy: Kup
+        not_on_sale: Ten dodatek nie jest obecnie dostępny w sprzedaży.
+        price:
+            from: Od %price%
+            every:
+                day: '%price% / dzień'
+                week: '%price% / tydzień'
+                month: '%price% / miesiąc'
+                year: '%price% / rok'
+            every_n:
+                day: '%price% co %count% dzień|%price% co %count% dni|%price% co %count% dni'
+                week: '%price% co %count% tydzień|%price% co %count% tygodnie|%price% co %count% tygodni'
+                month: '%price% co %count% miesiąc|%price% co %count% miesiące|%price% co %count% miesięcy'
+                year: '%price% co %count% rok|%price% co %count% lata|%price% co %count% lat'
+        manage: Zarządzaj subskrypcją
+        remove: Usuń
+        remove_label: Usuń klucz licencyjny %prefix%…
+        key: Klucz licencyjny %prefix%…
+        status:
+            active: Aktywna
+            inactive: Nieaktywna
+            activation_limit: Osiągnięto limit aktywacji
+            activating: Aktywowanie…
+            invalid: Nieprawidłowa
+            wrong_app: Nie dla tej aplikacji
+            revoked: Unieważniona
+            unknown: Stan nieznany
+        other:
+            title: Inne licencje
+        hint:
+            inactive: Ta licencja nie jest już aktywna. Odnów ją, wybierając „Zarządzaj subskrypcją”, lub kup ponownie.
+            activation_limit: Ta licencja jest już używana w maksymalnej liczbie instalacji. Usuń ją z innej instalacji, a potem przywróć tutaj.
+            activating: Trwa potwierdzanie płatności. Strona zaktualizuje się, gdy licencja będzie aktywna.
+        restore:
+            title: Przywróć zakup
+            description: Masz już kupiony dodatek? Wpisz klucz licencyjny z e-maila potwierdzającego zakup.
+            label: Klucz licencyjny
+            submit: Przywróć
+        activating:
+            title: Aktywowanie licencji
+            body: Otrzymaliśmy płatność. Aktywujemy Twoją licencję. Zwykle zajmuje to kilka sekund.
+            gave_up: Trwa to dłużej niż zwykle. Licencja zostanie aktywowana automatycznie w ciągu kilku godzin. Nie musisz płacić ponownie.
+            back: Wróć do dodatków
+
+    flash:
+        activated: Dodatek jest już aktywny.
+        purchase_not_found: Nie znaleziono tego zakupu. Jeśli płatność została pobrana, przywróć zakup za pomocą klucza licencyjnego z e-maila potwierdzającego.
+        no_active_key: Nie masz subskrypcji licencji, którą można zarządzać.
+        key_not_found: Tego klucza licencyjnego nie ma w tej instalacji.
+        removed: Klucz licencyjny został usunięty z tej instalacji.
+        key_invalid: Nie udało się dodać tego klucza licencyjnego. Sprawdź klucz lub najpierw usuń nieużywany (można przechowywać maksymalnie 100 kluczy).
+        unavailable: Usługa licencyjna jest obecnie niedostępna. Spróbuj ponownie za kilka minut.
+        try_again: Coś poszło nie tak. Spróbuj ponownie.
+        too_many_keys: Ta instalacja przechowuje już maksymalną liczbę kluczy licencyjnych. Najpierw usuń nieużywany klucz.
+        subject_changed: Od otwarcia tej strony zmieniła się wybrana firma. Sprawdź, czy jest właściwa, i spróbuj ponownie.
+        restore:
+            active: Klucz licencyjny został przywrócony i jest aktywny.
+            inactive: Klucz licencyjny został dodany, ale jego subskrypcja jest nieaktywna.
+            activation_limit: Klucz licencyjny został dodany, ale jest już używany w maksymalnej liczbie instalacji.
+            unconfirmed: Klucz licencyjny został dodany. Jego stan pojawi się tutaj, gdy potwierdzi go usługa licencyjna.

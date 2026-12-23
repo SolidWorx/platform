@@ -109,7 +109,7 @@ a template, form, menu, flash message, email, validation message or Stimulus con
 6.  **JavaScript gets its text from the server,** as a Stimulus value filled with a translated string.
 7.  **Text for developers stays in English:** exceptions about misconfiguration, console commands,
     config `info()`, logs and the profiler panel.
-8.  **Every language, in the same commit.** The platform ships 15 languages (listed in
+8.  **Every language, in the same commit.** The platform ships 20 languages (listed in
     `docs/src/content/docs/frontend/translations.md`). A key you add, change or remove in an `.en.yaml`
     file changes in every other language's file too. Write what a native speaker would, not a
     word-for-word translation: read the neighbouring strings first, and keep their terms and form of

@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Geen meldingen
+        support_id: 'Support-ID: %id%'

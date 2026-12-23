@@ -1,0 +1,223 @@
+action:
+    back: 返回
+    cancel: 取消
+    change_password: 變更密碼
+    close: 關閉
+    configure: 設定
+    continue: 繼續
+    copy: 複製
+    disable: 停用
+    dismiss: 關閉
+    download: 下載
+    enable: 啟用
+    next: 下一頁
+    previous: 上一頁
+    save_changes: 儲存變更
+    set_up: 設定
+    sign_in: 登入
+    view_all: 查看全部
+
+status:
+    disabled: 已停用
+    enabled: 已啟用
+
+field:
+    current_password: 目前的密碼
+    email: 電子郵件
+    email_address: 電子郵件地址
+    email_placeholder: your@email.com
+    first_name: 名字
+    last_name: 姓氏
+    mobile_number: 手機號碼
+    new_password: 新密碼
+    password: 密碼
+    repeat_new_password: 再次輸入新密碼
+    show_password: 顯示密碼
+
+select:
+    no_results: 找不到符合的結果
+
+flash:
+    session_expired: 您的工作階段已過期，請再試一次。
+
+notification:
+    title: 通知
+
+loading:
+    text: 載入中…
+
+email:
+    link_expires: 此連結的有效時間為 %expires%。
+
+auth:
+    account_disabled: 您的帳號已停用。如果您認為有誤，請聯絡客服人員。
+    back_to_sign_in: 返回登入頁面
+    email_not_verified: 請先驗證您的電子郵件地址，再繼續操作。
+    no_workspace_access: 您沒有此工作區的存取權限。
+
+email_verification:
+    title: 電子郵件驗證
+    description: 您的電子郵件地址尚未驗證。沒收到驗證郵件嗎？您可以重新寄送。
+    resend: 重新寄送驗證郵件
+    required_for: 請先驗證您的電子郵件地址，才能%action%。
+    banner:
+        title: 驗證您的電子郵件
+        message: 請驗證您的電子郵件地址。驗證連結已寄到您的收件匣，請前往查看。
+    email:
+        subject: 請確認您的電子郵件地址
+        intro: 請點選下方連結，確認您的電子郵件地址。
+        confirm: 確認我的電子郵件地址
+        ignore: 如果您沒有建立帳號，請忽略這封郵件。
+    flash:
+        already_verified: 您的電子郵件地址已通過驗證。
+        already_verified_sign_in: 您的電子郵件地址已通過驗證，請登入。
+        invalid_link: 電子郵件驗證連結無效。
+        send_failed: 無法寄出驗證郵件，請稍後再試。
+        sent: 新的驗證郵件已寄出，請查看收件匣。
+        sent_recently: 驗證郵件剛剛才寄出，請稍候一分鐘再重新寄送。
+        verified: 您的電子郵件地址驗證成功。
+
+password:
+    choose_new: 設定新密碼
+    unchanged: 新密碼不能與目前的密碼相同。
+    policy:
+        title: 密碼要求
+        min_length: 至少 %limit% 個字元
+        not_compromised: 未曾出現在已知的資料外洩事件中
+        strength:
+            weak: 不是最常見的密碼
+            medium: 不是常見單字或容易猜到的規律
+            strong: 以單字、數字或符號組成，夠長且難以預測
+            very_strong: 較長的密碼片語，或英文字母、數字和符號的隨機組合
+
+reset_password:
+    request:
+        title: 忘記密碼了嗎？
+        description: 請輸入您帳號的電子郵件地址，我們會寄送連結給您，讓您設定新密碼。
+        remembered: 想起密碼了嗎？
+        submit: 寄送重設連結
+        too_many: 重設密碼的要求次數過多，請稍後再試。
+    check_email:
+        title: 請查看您的電子郵件
+        message: 如果您輸入的電子郵件地址已有帳號，我們已將設定新密碼的連結寄到該信箱。
+        expires: 連結的有效時間為 %expires%。
+        not_received: 沒收到郵件嗎？請查看垃圾郵件資料夾，或重新取得連結。
+        ask_again: 重新取得連結
+    reset:
+        submit: 重設密碼
+    email:
+        subject: 重設您的密碼
+        intro: 我們收到了重設您帳號密碼的要求。
+        ignore: 如果您沒有要求重設密碼，請忽略這封郵件，您的密碼不會變更。
+    flash:
+        invalid_link: 重設密碼的連結無效，請重新取得連結。
+        success: 密碼已重設，現在可以使用新密碼登入。
+
+profile:
+    title: 個人資料
+    section: 帳號
+    update: 更新個人資料
+    email_help: 這也是您登入時使用的電子郵件地址。
+    details:
+        title: 基本資料
+        subtitle: 您的姓名和聯絡資訊
+    information:
+        title: 個人資訊
+        subtitle: 您的聯絡方式和帳號資訊
+    security:
+        title: 安全性
+        subtitle: 管理您登入帳號的方式
+        password: 變更您的登入密碼
+        two_factor: 為登入程序多加一道驗證
+    change_password:
+        title: 更新您的密碼
+        subtitle: 輸入目前的密碼，然後設定新密碼
+    flash:
+        password_changed: 密碼已變更。
+        updated: 個人資料已更新。
+        updated_verification_failed: 個人資料已更新，但無法寄出驗證郵件。請重新寄送驗證郵件。
+        updated_verification_sent: 個人資料已更新。我們已將驗證連結寄到您的新電子郵件地址。
+
+two_factor:
+    title: 兩步驟驗證
+    subtitle: 為登入程序多加一道驗證，光有密碼也無法登入
+    challenge:
+        title: 兩步驟驗證
+        app_instructions: 請輸入驗證器應用程式顯示的驗證碼。
+        app_lost: 無法使用驗證器應用程式嗎？您可以改用備用碼。
+        email_instructions: 我們已將驗證碼寄到您的電子郵件信箱。
+        email_enter_code: 請在下方欄位輸入驗證碼。
+        trust_device: 信任此裝置
+        other_method: 或使用其他驗證方式：
+        not_received: 沒收到驗證碼嗎？
+        resend: 重新寄送驗證碼
+        resent: 驗證碼已重新寄出。
+    email:
+        description: 登入時透過電子郵件接收驗證碼
+        note: 驗證碼會寄到 %email%
+    app:
+        title: 驗證器應用程式
+        description: 使用 Google Authenticator 或 1Password 等應用程式產生驗證碼
+        note_enabled: 驗證碼由您與此帳號配對的應用程式產生
+        note_disabled: 配對應用程式後即可直接產生驗證碼，不必等候郵件
+    backup_codes:
+        title: 備用碼
+        subtitle: 無法完成第二個步驟時，可用備用碼登入帳號
+        recovery_title: 備用碼
+        recovery_description: 可代替第二個步驟的單次使用代碼
+        remaining: 剩餘 %count% 組
+        note: 請妥善保管。每組備用碼只能使用一次，而且只有這裡會顯示完整內容
+        view: 查看備用碼
+        save_title: 請立即儲存備用碼
+        save_description: 每組備用碼只能使用一次。請存放在不必登入此帳號也能取得的地方。重新產生後，就無法再查看這些備用碼。
+        download: 下載為文字檔
+        regenerate: 重新產生備用碼
+    trusted_devices:
+        title: 受信任的裝置
+        subtitle: 在信任到期之前，這些裝置登入時會略過第二個步驟
+        this_browser: 此瀏覽器
+        description: 從此瀏覽器登入時不需要輸入驗證碼
+        trusted: 受信任
+        note: 如果此裝置是與他人共用，或已不在您手邊，請取消信任
+        revoke: 取消信任
+    setup:
+        title: 設定驗證器應用程式
+        step_scan: 掃描 QR Code
+        step_confirm: 確認可正常使用
+        qr_alt: 用來配對驗證器應用程式的 QR Code
+        scan_instructions: 開啟驗證器應用程式，然後掃描此 QR Code。
+        manual_entry: 無法掃描嗎？請手動輸入金鑰
+        code_label: 輸入應用程式顯示的 6 位數驗證碼
+        verification_code_label: 請輸入手機應用程式產生的驗證碼。
+        submit: 驗證並啟用
+
+tenant:
+    create_new: 建立新工作區
+    no_access: 您沒有任何工作區的存取權限。
+    none_selected: 尚未選取工作區。
+    select: 選取工作區
+    onboarding:
+        name: 工作區名稱
+        name_placeholder: 範例股份有限公司
+    switcher:
+        open: 開啟工作區選單
+        title: 工作區
+
+text_editor:
+    blockquote: 引文
+    bold: 粗體
+    bullet_list: 項目符號清單
+    code: 行內程式碼
+    code_block: 程式碼區塊
+    formatting: 格式設定
+    heading1: 標題 1
+    heading2: 標題 2
+    heading3: 標題 3
+    horizontal_rule: 分隔線
+    italic: 斜體
+    link: 連結
+    link_prompt: 輸入網址（留空即可移除連結）
+    ordered_list: 編號清單
+    redo: 重做
+    strike: 刪除線
+    undo: 復原

@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Tijdelijke e-mailadressen en wegwerpadressen zijn niet toegestaan. Gebruik een permanent e-mailadres.
+        invalid: '{{ value }} is geen geldig e-mailadres.'
+        required: Vul je e-mailadres in.
+        taken: Er bestaat al een account met dit e-mailadres.
+    password:
+        current_invalid: Het ingevulde huidige wachtwoord is onjuist.
+        mismatch: De twee wachtwoorden komen niet overeen.
+        too_long: Je wachtwoord mag maximaal {{ limit }} teken lang zijn.|Je wachtwoord mag maximaal {{ limit }} tekens lang zijn.
+        too_short: Je wachtwoord moet minimaal {{ limit }} teken lang zijn.|Je wachtwoord moet minimaal {{ limit }} tekens lang zijn.
+    two_factor:
+        code_invalid: De code is ongeldig

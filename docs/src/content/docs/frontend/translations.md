@@ -16,6 +16,8 @@ software markets:
 | Arabic (right to left) | `ar` | `ar` |
 | Bengali | `bn` | `bn` |
 | Chinese (Simplified) | `zh` | `zh_CN` |
+| Chinese (Traditional) | `zh_TW` | `zh_TW` |
+| Dutch | `nl` | `nl` |
 | English | `en` | `en` |
 | French | `fr` | `fr` |
 | German | `de` | `de` |
@@ -24,14 +26,17 @@ software markets:
 | Italian | `it` | `it` |
 | Japanese | `ja` | `ja` |
 | Korean | `ko` | `ko` |
+| Polish | `pl` | `pl` |
 | Portuguese (Brazil) | `pt` | `pt_BR` |
 | Russian | `ru` | `ru` |
 | Spanish | `es` | `es` |
 | Turkish | `tr` | `tr` |
+| Ukrainian | `uk` | `uk` |
+| Vietnamese | `vi` | `vi` |
 
 A regional locale uses its language's file: `es_MX` reads `es`, and `pt_PT` reads `pt`. Any other
-language shows English. `zh_TW` reads the Simplified Chinese text; add your own
-`SolidWorxPlatform.zh_TW.yaml` for Traditional Chinese.
+language shows English. Hong Kong is an exception to watch for: `zh_HK` reads the Simplified Chinese
+text, and Symfony picks `zh_CN` for a browser set to it. Set the locale to `zh_TW` for those users.
 
 Enable `zh_CN` and `pt_BR` rather than `zh` and `pt`. Symfony ships its own validation and login
 messages under those two names.
@@ -45,7 +50,7 @@ List the locales your application offers, and let Symfony pick one from the brow
 # config/packages/framework.yaml
 framework:
     default_locale: en
-    enabled_locales: [en, ar, bn, de, es, fr, hi, id, it, ja, ko, pt_BR, ru, tr, zh_CN]
+    enabled_locales: [en, ar, bn, de, es, fr, hi, id, it, ja, ko, nl, pl, pt_BR, ru, tr, uk, vi, zh_CN, zh_TW]
     set_locale_from_accept_language: true
     set_content_language_from_locale: true
 ```
@@ -88,7 +93,7 @@ Create the same file for a language the platform does not ship. Anything you lea
 English. List the keys, and see which are missing:
 
 ```bash
-bin/console debug:translation nl --domain=SolidWorxPlatform
+bin/console debug:translation sv --domain=SolidWorxPlatform
 ```
 
 The source files are `Resources/translations/SolidWorxPlatform.en.yaml` in the Platform, Ui,
@@ -130,9 +135,9 @@ $menu->addChild('Billing', Options::create()
 
 The text you pass to `EmailVerificationGateInterface::reason()` is placed inside a sentence of the
 platform ("Please verify your email address before sending an invoice."), so translate it as well. Not
-every language can use the same grammatical form there. French, Italian, Spanish, Portuguese and
-Indonesian need the plain verb (French `envoyer une facture`), the others a noun phrase (German `Versand
-einer Rechnung`).
+every language can use the same grammatical form there. French, Italian, Spanish, Portuguese, Dutch,
+Indonesian, Vietnamese and Chinese need the plain verb (French `envoyer une facture`), the others a noun
+phrase (German `Versand einer Rechnung`).
 
 An email subject set in `platform.yaml` is translated in `messages` too. Leave it out to use the
 platform's own subject.

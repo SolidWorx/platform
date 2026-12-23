@@ -1,0 +1,31 @@
+card:
+    progress: 'Ukończono %progress%%'
+
+layout:
+    page_header: Nagłówek strony
+    toggle_navigation: Pokaż lub ukryj nawigację
+    user_menu: Otwórz menu użytkownika
+
+login:
+    title: Zaloguj się na swoje konto
+    forgot_password: Nie pamiętasz hasła?
+    logout: Wyloguj się
+    password_placeholder: Twoje hasło
+    remember_me: Zapamiętaj mnie na tym urządzeniu
+
+notification:
+    empty: Brak nowych powiadomień
+    expired: Wygasło
+    show: Pokaż powiadomienia
+    unread: 'Nieprzeczytane powiadomienia: %number%'
+
+tenant:
+    no_access_page:
+        title: Brak przypisanego obszaru roboczego
+        ask_administrator: Poproś administratora o dodanie Cię do obszaru roboczego.
+    onboarding:
+        title: Utwórz obszar roboczy
+        description: W obszarze roboczym Twoje dane są oddzielone od danych innych użytkowników. Później możesz zaprosić do niego inne osoby.
+        submit: Utwórz obszar roboczy
+    selection:
+        empty: Nie masz jeszcze dostępu do żadnego obszaru roboczego.

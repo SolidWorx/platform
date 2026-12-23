@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% voltooid'
+
+layout:
+    page_header: Paginakop
+    toggle_navigation: Navigatie in- of uitklappen
+    user_menu: Gebruikersmenu openen
+
+login:
+    title: Inloggen op je account
+    forgot_password: Wachtwoord vergeten?
+    logout: Uitloggen
+    password_placeholder: Je wachtwoord
+    remember_me: Ingelogd blijven op dit apparaat
+
+notification:
+    empty: Geen nieuwe meldingen
+    expired: Verlopen
+    show: Meldingen tonen
+    unread: 'Ongelezen meldingen: %number%'
+
+tenant:
+    no_access_page:
+        title: Geen werkruimte toegewezen
+        ask_administrator: Vraag een beheerder om je aan een werkruimte toe te voegen.
+    onboarding:
+        title: Werkruimte maken
+        description: In een werkruimte blijven je gegevens gescheiden van die van anderen. Je kunt er later mensen voor uitnodigen.
+        submit: Werkruimte maken
+    selection:
+        empty: Je hebt nog geen toegang tot een werkruimte.

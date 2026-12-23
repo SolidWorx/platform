@@ -1,0 +1,2 @@
+# The package has "2 uren"; Dutch keeps the singular after a number.
+'%count% hour|%count% hours': '%count% uur'

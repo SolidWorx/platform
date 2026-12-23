@@ -1,0 +1,9 @@
+# Texts the package itself does not have in this language.
+'%count% year|%count% years': '%count% 年'
+'%count% month|%count% months': '%count% 個月'
+'%count% day|%count% days': '%count% 天'
+'%count% hour|%count% hours': '%count% 小時'
+'%count% minute|%count% minutes': '%count% 分鐘'
+'The link to verify your email has expired. Please request a new link.': '電子郵件驗證連結已過期，請重新取得連結。'
+'The link to verify your email is invalid. Please request a new link.': '電子郵件驗證連結無效，請重新取得連結。'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': '此驗證連結似乎屬於其他帳號或電子郵件地址，請重新取得連結。'

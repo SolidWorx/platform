@@ -1,0 +1,223 @@
+action:
+    back: Wstecz
+    cancel: Anuluj
+    change_password: Zmień hasło
+    close: Zamknij
+    configure: Skonfiguruj
+    continue: Kontynuuj
+    copy: Kopiuj
+    disable: Wyłącz
+    dismiss: Odrzuć
+    download: Pobierz
+    enable: Włącz
+    next: Następna
+    previous: Poprzednia
+    save_changes: Zapisz zmiany
+    set_up: Skonfiguruj
+    sign_in: Zaloguj się
+    view_all: Pokaż wszystkie
+
+status:
+    disabled: Wyłączono
+    enabled: Włączono
+
+field:
+    current_password: Obecne hasło
+    email: E-mail
+    email_address: Adres e-mail
+    email_placeholder: your@email.com
+    first_name: Imię
+    last_name: Nazwisko
+    mobile_number: Numer telefonu komórkowego
+    new_password: Nowe hasło
+    password: Hasło
+    repeat_new_password: Powtórz nowe hasło
+    show_password: Pokaż hasło
+
+select:
+    no_results: Brak wyników
+
+flash:
+    session_expired: Sesja wygasła. Spróbuj ponownie.
+
+notification:
+    title: Powiadomienia
+
+loading:
+    text: Ładowanie...
+
+email:
+    link_expires: Link jest ważny przez %expires%.
+
+auth:
+    account_disabled: Twoje konto zostało wyłączone. Jeśli uważasz, że to pomyłka, skontaktuj się z pomocą techniczną.
+    back_to_sign_in: Wróć do logowania
+    email_not_verified: Aby kontynuować, potwierdź swój adres e-mail.
+    no_workspace_access: Nie masz dostępu do tego obszaru roboczego.
+
+email_verification:
+    title: Potwierdzenie adresu e-mail
+    description: Twój adres e-mail nie został jeszcze potwierdzony. Wiadomość nie dotarła? Wyślij ją ponownie.
+    resend: Wyślij ponownie wiadomość weryfikacyjną
+    required_for: 'Potwierdź swój adres e-mail, aby odblokować tę czynność: %action%.'
+    banner:
+        title: Potwierdź swój adres e-mail
+        message: Kliknij link weryfikacyjny w wiadomości, którą znajdziesz w skrzynce odbiorczej.
+    email:
+        subject: Potwierdź swój adres e-mail
+        intro: Aby potwierdzić swój adres e-mail, kliknij poniższy link.
+        confirm: Potwierdź mój adres e-mail
+        ignore: Jeśli to nie Ty zakładasz to konto, zignoruj tę wiadomość.
+    flash:
+        already_verified: Twój adres e-mail jest już potwierdzony.
+        already_verified_sign_in: Twój adres e-mail jest już potwierdzony. Zaloguj się.
+        invalid_link: Link weryfikacyjny jest nieprawidłowy.
+        send_failed: Nie udało się wysłać wiadomości weryfikacyjnej. Spróbuj ponownie później.
+        sent: Wysłaliśmy nową wiadomość weryfikacyjną. Sprawdź skrzynkę odbiorczą.
+        sent_recently: Wiadomość weryfikacyjna została wysłana przed chwilą. Odczekaj minutę, zanim poprosisz o kolejną.
+        verified: Twój adres e-mail został potwierdzony.
+
+password:
+    choose_new: Ustaw nowe hasło
+    unchanged: Nowe hasło musi się różnić od obecnego.
+    policy:
+        title: Wymagania dotyczące hasła
+        min_length: 'Minimalna liczba znaków: %limit%'
+        not_compromised: Nie występuje w znanych wyciekach danych
+        strength:
+            weak: Nie należy do najczęściej używanych haseł
+            medium: Nie jest popularnym słowem ani oczywistym wzorem
+            strong: Długie, nieprzewidywalne połączenie słów, cyfr lub symboli
+            very_strong: Długie hasło złożone z wielu słów albo nieprzewidywalne połączenie liter, cyfr i symboli
+
+reset_password:
+    request:
+        title: Nie pamiętasz hasła?
+        description: Wpisz adres e-mail swojego konta, a wyślemy Ci link do ustawienia nowego hasła.
+        remembered: Pamiętasz jednak hasło?
+        submit: Wyślij link
+        too_many: Zbyt wiele próśb o zresetowanie hasła. Spróbuj ponownie później.
+    check_email:
+        title: Sprawdź pocztę
+        message: Jeśli z podanym adresem e-mail jest powiązane konto, wysłaliśmy na niego link do ustawienia nowego hasła.
+        expires: Link jest ważny przez %expires%.
+        not_received: Wiadomość nie dotarła? Sprawdź folder ze spamem lub poproś o nowy link.
+        ask_again: Poproś o nowy link
+    reset:
+        submit: Zresetuj hasło
+    email:
+        subject: Zresetuj hasło
+        intro: Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta.
+        ignore: Jeśli to nie Twoja prośba, zignoruj tę wiadomość. Hasło się nie zmieni.
+    flash:
+        invalid_link: Link do resetowania hasła jest nieprawidłowy. Poproś o nowy.
+        success: Hasło zostało zresetowane. Możesz się teraz zalogować, używając nowego hasła.
+
+profile:
+    title: Profil
+    section: Konto
+    update: Edytuj profil
+    email_help: Tego adresu używasz też do logowania.
+    details:
+        title: Dane osobowe
+        subtitle: Imię i nazwisko oraz dane kontaktowe
+    information:
+        title: Informacje osobiste
+        subtitle: Dane kontaktowe i informacje o koncie
+    security:
+        title: Bezpieczeństwo
+        subtitle: Zarządzaj sposobem logowania się na konto
+        password: Zmień hasło, którego używasz do logowania
+        two_factor: Dodaj drugi krok logowania
+    change_password:
+        title: Zmiana hasła
+        subtitle: Wpisz obecne hasło i ustaw nowe
+    flash:
+        password_changed: Hasło zostało zmienione.
+        updated: Profil został zaktualizowany.
+        updated_verification_failed: Profil został zaktualizowany, ale nie udało się wysłać wiadomości weryfikacyjnej. Poproś o nową.
+        updated_verification_sent: Profil został zaktualizowany. Na nowy adres e-mail wysłaliśmy link weryfikacyjny.
+
+two_factor:
+    title: Uwierzytelnianie dwuskładnikowe
+    subtitle: Dodaj drugi krok logowania, aby samo hasło nie wystarczyło
+    challenge:
+        title: Uwierzytelnianie dwuskładnikowe
+        app_instructions: Wpisz kod z aplikacji uwierzytelniającej.
+        app_lost: Nie masz dostępu do aplikacji uwierzytelniającej? Użyj jednego z kodów zapasowych.
+        email_instructions: Wysłaliśmy kod weryfikacyjny na Twój adres e-mail.
+        email_enter_code: Wpisz kod w polu poniżej.
+        trust_device: Ufaj temu urządzeniu
+        other_method: 'Lub użyj innej metody:'
+        not_received: Kod nie dotarł?
+        resend: Wyślij kod ponownie
+        resent: Kod weryfikacyjny został wysłany ponownie.
+    email:
+        description: Otrzymuj kod weryfikacyjny e-mailem podczas logowania
+        note: Kody są wysyłane na adres %email%
+    app:
+        title: Aplikacja uwierzytelniająca
+        description: Generuj kody w aplikacji takiej jak Google Authenticator lub 1Password
+        note_enabled: Kody pochodzą z aplikacji połączonej z tym kontem
+        note_disabled: Połącz aplikację, aby generować kody bez czekania na e-mail
+    backup_codes:
+        title: Kody zapasowe
+        subtitle: Pozwolą Ci się zalogować, gdy stracisz dostęp do drugiego składnika
+        recovery_title: Twoje kody zapasowe
+        recovery_description: Jednorazowe kody, które zastępują drugi składnik
+        remaining: 'Pozostał %count% kod|Pozostały %count% kody|Pozostało %count% kodów'
+        note: 'Przechowuj je w bezpiecznym miejscu: każdy działa tylko raz, a w całości są widoczne wyłącznie tutaj'
+        view: Pokaż kody
+        save_title: Zapisz te kody teraz
+        save_description: Każdy kod działa tylko raz. Przechowuj je w miejscu, do którego dotrzesz bez dostępu do tego konta. Gdy wygenerujesz nowe kody, tych już nie zobaczysz.
+        download: Pobierz jako plik tekstowy
+        regenerate: Wygeneruj nowe kody
+    trusted_devices:
+        title: Zaufane urządzenia
+        subtitle: Urządzenia, na których drugi krok jest pomijany do czasu wygaśnięcia zaufania
+        this_browser: Ta przeglądarka
+        description: Przy logowaniu w tej przeglądarce nie trzeba podawać kodu
+        trusted: Zaufana
+        note: Cofnij zaufanie, jeśli z urządzenia korzysta ktoś jeszcze lub już go nie masz
+        revoke: Cofnij zaufanie
+    setup:
+        title: Skonfiguruj aplikację uwierzytelniającą
+        step_scan: Zeskanuj kod
+        step_confirm: Sprawdź, czy działa
+        qr_alt: Kod QR do połączenia aplikacji uwierzytelniającej
+        scan_instructions: Otwórz aplikację uwierzytelniającą i zeskanuj ten kod.
+        manual_entry: Nie możesz zeskanować kodu? Wpisz klucz ręcznie
+        code_label: Wpisz 6-cyfrowy kod z aplikacji
+        verification_code_label: Wpisz kod weryfikacyjny wygenerowany w aplikacji mobilnej.
+        submit: Zweryfikuj i włącz
+
+tenant:
+    create_new: Utwórz nowy obszar roboczy
+    no_access: Nie masz dostępu do żadnego obszaru roboczego.
+    none_selected: Nie wybrano obszaru roboczego.
+    select: Wybierz obszar roboczy
+    onboarding:
+        name: Nazwa obszaru roboczego
+        name_placeholder: Kowalski sp. z o.o.
+    switcher:
+        open: Otwórz menu obszarów roboczych
+        title: Obszary robocze
+
+text_editor:
+    blockquote: Cytat
+    bold: Pogrubienie
+    bullet_list: Lista punktowana
+    code: Kod w tekście
+    code_block: Blok kodu
+    formatting: Formatowanie
+    heading1: Nagłówek 1
+    heading2: Nagłówek 2
+    heading3: Nagłówek 3
+    horizontal_rule: Linia pozioma
+    italic: Kursywa
+    link: Link
+    link_prompt: Wpisz adres URL (pozostaw puste pole, aby usunąć link)
+    ordered_list: Lista numerowana
+    redo: Ponów
+    strike: Przekreślenie
+    undo: Cofnij
