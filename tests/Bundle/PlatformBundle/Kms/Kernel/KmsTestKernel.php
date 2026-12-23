@@ -186,7 +186,7 @@ final class KmsTestKernel extends Kernel
 
         // Set by the UiBundle, which this kernel leaves out.
         $parameters = $container->parameters();
-        foreach (['login', 'tenant_no_access', 'tenant_onboarding', 'tenant_select'] as $template) {
+        foreach (['login', 'tenant_invitation', 'tenant_no_access', 'tenant_onboarding', 'tenant_select'] as $template) {
             $parameters->set('solidworx_platform_ui.template.' . $template, $template . '.html.twig');
         }
 
