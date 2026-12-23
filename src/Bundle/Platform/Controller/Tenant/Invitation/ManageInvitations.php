@@ -24,10 +24,10 @@ use SolidWorx\Platform\PlatformBundle\Exception\MemberException;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
-use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -39,7 +39,7 @@ use function is_string;
 /**
  * Invites people to the tenant in scope, and sends again or revokes the invitations that are open.
  *
- * Needs the manager role (`admin` by default) or above. An owner invitation needs an owner; that,
+ * Needs the `TENANT_INVITE` permission (the `admin` role or above by default). An owner invitation needs an owner; that,
  * the seat limit and the other rules are {@see InvitationManager}'s.
  */
 #[AsTaggedItem(index: 'controller.service_arguments')]
@@ -50,7 +50,7 @@ final class ManageInvitations extends BaseController
         private readonly InvitationManager $invitations,
         private readonly InvitationRepository $invitationRepository,
         private readonly CurrentTenant $currentTenant,
-        private readonly TenantRoles $roles,
+        private readonly TenantRoleProviderInterface $roles,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -64,7 +64,7 @@ final class ManageInvitations extends BaseController
         $role = $request->request->get('role');
 
         try {
-            $this->invitations->invite($tenant, is_string($email) ? $email : '', is_string($role) ? $role : $this->roles->lowest(), $this->currentUser());
+            $this->invitations->invite($tenant, is_string($email) ? $email : '', is_string($role) ? $role : $this->roles->lowest($tenant), $this->currentUser());
         } catch (MemberException $memberException) {
             return $this->back()->withFlash(Flash::Error, $this->message($memberException));
         }
@@ -131,7 +131,7 @@ final class ManageInvitations extends BaseController
 
         $tenant = $this->currentTenant->get();
 
-        $this->denyAccessUnlessGranted(TenantRoleVoter::attributeFor($this->roles->manager()), $tenant);
+        $this->denyAccessUnlessGranted(TenantPermission::INVITE, $tenant);
 
         return $tenant;
     }

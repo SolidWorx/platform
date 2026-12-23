@@ -37,6 +37,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -62,6 +63,10 @@ use function str_replace;
 #[CoversClass(InvitationAcceptedEvent::class)]
 #[UsesClass(InvitationTokens::class)]
 #[UsesClass(TenantRoles::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole::class)]
 #[UsesClass(UserTenantRepository::class)]
 #[UsesClass(EntityRepository::class)]
 #[UsesClass(EmailLinkContext::class)]
@@ -497,6 +502,7 @@ final class InvitationManagerTest extends TenantOrmTestCase
             new InvitationRepository($this->createRegistry($this->em)),
             $this->memberships,
             new TenantRoles(),
+            TenantPermissions::checker($this->memberships, new TenantRoles()),
             new InvitationTokens('secret'),
             new InvitationMailer($mailer, PlatformTranslator::create(), $linkContext, $urls, '@SolidWorxPlatform/Invitation/email.html.twig', null),
             $gate,

@@ -27,14 +27,18 @@ use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MembersTableEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberRow;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Tenant\Members;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
@@ -49,6 +53,9 @@ use Twig\TwigFunction;
 #[CoversClass(MemberRow::class)]
 #[CoversClass(MembersTableEvent::class)]
 #[UsesClass(TenantRoles::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
+#[UsesClass(ActorToken::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole::class)]
 #[UsesClass(TenantContext::class)]
 #[UsesClass(UserTenantRepository::class)]
 #[UsesClass(InvitationRepository::class)]
@@ -255,15 +262,26 @@ final class MembersTest extends TenantOrmTestCase
         $context = new TenantContext(new EventDispatcher());
         $context->setTenant($this->tenant);
 
+        $memberships = new UserTenantRepository($registry);
+        $roles = new TenantRoles();
+        $tokens = new TokenStorage();
+
+        if ($user instanceof User) {
+            $tokens->setToken(new ActorToken($user));
+        }
+
+        $authorization = new AuthorizationChecker($tokens, TenantPermissions::decisionManager($memberships, $roles, $context));
+
         $security = self::createStub(Security::class);
         $security->method('getUser')->willReturn($user);
+        $security->method('isGranted')->willReturnCallback(static fn (mixed $attribute, mixed $subject = null): bool => $authorization->isGranted($attribute, $subject));
 
         return new Members(
             $security,
             $context,
-            new UserTenantRepository($registry),
+            $memberships,
             new InvitationRepository($registry),
-            new TenantRoles(),
+            $roles,
             $gate ?? new NoopFeatureGate(),
             $dispatcher ?? new EventDispatcher(),
         );
@@ -289,6 +307,7 @@ final class MembersTest extends TenantOrmTestCase
         return $twig->render('@Ui/components/Tenant/Members.html.twig', [
             'isAvailable' => $component->isAvailable(),
             'isManager' => $component->isManager(),
+            'canInvite' => $component->canInvite(),
             'rows' => $component->getRows(),
             'invitations' => $component->getInvitations(),
             'invitableRoles' => $component->getInvitableRoles(),

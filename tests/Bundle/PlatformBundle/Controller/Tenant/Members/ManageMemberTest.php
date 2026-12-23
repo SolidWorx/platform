@@ -37,7 +37,6 @@ use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
-use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationMailer;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
@@ -46,6 +45,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -59,7 +59,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
 use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Csrf\CsrfToken;
@@ -85,8 +84,11 @@ use Twig\Loader\ArrayLoader;
 #[UsesClass(InvitationTokens::class)]
 #[UsesClass(Invitation::class)]
 #[UsesClass(InvitationRepository::class)]
-#[UsesClass(TenantRoleVoter::class)]
 #[UsesClass(TenantRoles::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole::class)]
 #[UsesClass(TenantContext::class)]
 #[UsesClass(TenantRepository::class)]
 #[UsesClass(UserTenantRepository::class)]
@@ -160,7 +162,7 @@ final class ManageMemberTest extends TenantOrmTestCase
         $router->method('generate')->willReturnCallback(static fn (string $name): string => '/generated/' . $name);
 
         $container = new Container();
-        $container->set('security.authorization_checker', new AuthorizationChecker($this->tokens, new AccessDecisionManager([new TenantRoleVoter($memberships, $roles, $context)])));
+        $container->set('security.authorization_checker', new AuthorizationChecker($this->tokens, TenantPermissions::decisionManager($memberships, $roles, $context)));
         $container->set('security.token_storage', $this->tokens);
         $container->set('security.csrf.token_manager', $csrf);
         $container->set('router', $router);
@@ -176,7 +178,7 @@ final class ManageMemberTest extends TenantOrmTestCase
         $stack = new RequestStack();
         $stack->push($request);
 
-        $this->members = new ManageMember(new MemberManager($this->em, $memberships, $roles, new EventDispatcher()), $memberships, $currentTenant, $roles, new TenantSessionStorage($stack, '_tenant_id'), $translator);
+        $this->members = new ManageMember(new MemberManager($this->em, $memberships, $roles, TenantPermissions::checker($memberships, $roles), new EventDispatcher()), $memberships, $currentTenant, new TenantSessionStorage($stack, '_tenant_id'), $translator);
         $this->members->setContainer($container);
 
         $urls = self::createStub(UrlGeneratorInterface::class);
@@ -187,6 +189,7 @@ final class ManageMemberTest extends TenantOrmTestCase
             new InvitationRepository($registry),
             $memberships,
             $roles,
+            TenantPermissions::checker($memberships, $roles),
             new InvitationTokens('secret'),
             new InvitationMailer(self::createStub(MailerInterface::class), $translator, new EmailLinkContext($router, new RequestStack(), '', true), $urls, 'email.html.twig', null),
             new NoopFeatureGate(),
@@ -198,7 +201,7 @@ final class ManageMemberTest extends TenantOrmTestCase
         $this->invitations = new ManageInvitations($invitationManager, new InvitationRepository($registry), $currentTenant, $roles, $translator);
         $this->invitations->setContainer($container);
 
-        $this->page = new ShowMembers($roles, 'members.html.twig');
+        $this->page = new ShowMembers('members.html.twig');
         $this->page->setContainer($container);
     }
 

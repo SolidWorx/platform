@@ -22,15 +22,19 @@ use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberDeactivatedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberRemovedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberRoleChangedEvent;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use function in_array;
 
 /**
  * Changes who is in a tenant and what they can do, and enforces the rules for it:
  *
- * - Acting on members takes the manager role (`admin` by default) or above. A manager cannot touch
- *   an owner, and cannot hand out the owner role; only an owner can.
+ * - Acting on members takes the {@see TenantPermission::MEMBERS_MANAGE} permission, which the
+ *   default voter gives to the manager role (`admin` by default) or above. Whoever holds it cannot
+ *   touch an owner or hand out the owner role unless they are an owner themselves.
  * - A tenant always keeps at least one active owner: the last owner cannot be demoted, deactivated,
  *   removed or leave. They hand ownership on first with {@see self::transferOwnership()}.
  *
@@ -43,7 +47,8 @@ final readonly class MemberManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserTenantRepository $userTenantRepository,
-        private TenantRoles $roles,
+        private TenantRoleProviderInterface $roles,
+        private TenantPermissionChecker $permissions,
         private EventDispatcherInterface $eventDispatcher,
     ) {
     }
@@ -53,7 +58,7 @@ final readonly class MemberManager
      */
     public function changeRole(UserTenantInterface $membership, string $role, UserInterface $actor): void
     {
-        if (! $this->roles->has($role)) {
+        if (! $this->roles->has($membership->getTenant(), $role)) {
             throw MemberException::unknownRole($role);
         }
 
@@ -67,11 +72,11 @@ final readonly class MemberManager
 
         $this->assertMayManage($actorRole, $previous);
 
-        if (! in_array($role, $this->roles->assignableBy($actorRole), strict: true)) {
+        if (! in_array($role, $this->roles->assignableBy($membership->getTenant(), $actorRole), strict: true)) {
             throw MemberException::notAllowed('The actor cannot hand out the role "' . $role . '".');
         }
 
-        if ($previous === $this->roles->highest()) {
+        if ($previous === TenantRole::OWNER) {
             $this->assertNotLastOwner($membership);
         }
 
@@ -143,12 +148,12 @@ final readonly class MemberManager
      */
     public function transferOwnership(UserTenantInterface $target, UserInterface $actor): void
     {
-        $owner = $this->roles->highest();
-        $stepDown = $this->roles->stepDown();
+        $owner = TenantRole::OWNER;
+        $stepDown = $this->roles->stepDown($target->getTenant());
 
         $current = $this->userTenantRepository->findMembership($actor, $target->getTenant());
 
-        if (! $current instanceof UserTenantInterface || ! $current->isActive() || $current->getRole() !== $owner) {
+        if (! $current instanceof UserTenantInterface || ! $current->isActive() || ! $this->permissions->isGranted($actor, TenantPermission::OWNERSHIP_TRANSFER, $target->getTenant())) {
             throw MemberException::notAllowed('Only an owner can hand ownership on.');
         }
 
@@ -198,19 +203,19 @@ final readonly class MemberManager
     {
         $role = $this->userTenantRepository->findRole($actor, $membership->getTenant());
 
-        if ($role === null || ! $this->roles->isAtLeast($role, $this->roles->manager())) {
-            throw MemberException::notAllowed('Only a member with the manager role or above can change members.');
+        if ($role === null || ! $this->permissions->isGranted($actor, TenantPermission::MEMBERS_MANAGE, $membership->getTenant())) {
+            throw MemberException::notAllowed('The actor is not allowed to change members.');
         }
 
         return $role;
     }
 
     /**
-     * A manager acts on members ranking below the highest role. The highest role is managed by itself.
+     * Only an owner acts on an owner.
      */
     private function assertMayManage(string $actorRole, string $targetRole): void
     {
-        if ($targetRole === $this->roles->highest() && $actorRole !== $this->roles->highest()) {
+        if ($targetRole === TenantRole::OWNER && $actorRole !== TenantRole::OWNER) {
             throw MemberException::notAllowed('Only an owner can change an owner.');
         }
     }
@@ -219,8 +224,8 @@ final readonly class MemberManager
     {
         if (
             $membership->isActive()
-            && $membership->getRole() === $this->roles->highest()
-            && $this->userTenantRepository->countActive($membership->getTenant(), $this->roles->highest()) <= 1
+            && $membership->getRole() === TenantRole::OWNER
+            && $this->userTenantRepository->countActive($membership->getTenant(), TenantRole::OWNER) <= 1
         ) {
             throw new LastOwnerException();
         }

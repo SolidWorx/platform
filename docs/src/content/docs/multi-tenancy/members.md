@@ -22,8 +22,9 @@ The list is **ordered, highest first**. The order is the whole model:
 
 - `TENANT_ROLE_<ROLE>` means "this role **or any role above it**": `TENANT_ROLE_ADMIN` is granted to
   admins and owners.
-- The **first** role owns the tenant. Only the first role can hand out the first role, and a
-  tenant always keeps at least one active owner.
+- The **first** role is the built-in `owner` (`TenantRole::OWNER`) and must be called `owner`: the list
+  has to start with it. Only an owner can hand out the owner role, and a tenant always keeps at
+  least one active owner.
 - The **second** role (`admin`) and above manage members and invitations. With a single role, that
   role does both.
 - A role is lower case letters, digits and underscores: `billing_admin`. An app can use its own list
@@ -61,8 +62,55 @@ In Twig:
 off, so a shared template needs no guard. A user who is not a member, and a deactivated member, hold
 no role.
 
-`TenantRoles` (a service) holds the order for your own code: `isAtLeast($role, $minimum)`, `highest()`,
-`manager()`, `lowest()`.
+`TenantRoleProviderInterface` (a service) holds the order for your own code, per tenant:
+`isAtLeast($tenant, $role, $minimum)`, `manager($tenant)`, `lowest($tenant)`.
+
+## Permissions and custom roles
+
+Roles answer "what is this person?". The platform asks something else before it lets anyone act: "may
+this person invite?". Those questions are **permissions**, constants on `TenantPermission`:
+
+| Permission | Lets someone | Default |
+|---|---|---|
+| `TENANT_MEMBERS_VIEW` | see the member list | any active member |
+| `TENANT_MEMBERS_MANAGE` | change a role, deactivate, reactivate, remove | `admin` and above |
+| `TENANT_INVITE` | invite, resend, revoke | `admin` and above |
+| `TENANT_OWNERSHIP_TRANSFER` | hand ownership on | `owner` |
+
+Check them like any attribute. The subject is the tenant; leave it out for the tenant in scope:
+
+```php
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
+
+$this->denyAccessUnlessGranted(TenantPermission::INVITE);
+$this->isGranted(TenantPermission::MEMBERS_MANAGE, $tenant);
+```
+
+```twig
+{% if is_granted('TENANT_INVITE') %} … {% endif %}
+```
+
+`TenantPermissionVoter` answers them from the role ranking above. The controllers, the members
+component, `MemberManager` and `InvitationManager` all ask through the security voters, so changing
+the answer changes it everywhere. The rules that are not permissions stay in `MemberManager` and
+`InvitationManager`: a tenant keeps one active owner, the last owner cannot leave or be demoted, and
+only an owner can hand out the owner role or act on an owner.
+
+To keep roles per tenant, in the database for example, replace the role provider. It takes the
+tenant in every method, and its list must start with `owner`:
+
+```yaml
+# config/services.yaml
+services:
+    SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface:
+        alias: App\Tenant\DatabaseRoleProvider
+```
+
+To decide permissions another way (custom roles with their own permissions, groups), add a voter that
+supports the `TenantPermission` attributes. Symfony asks every voter; with the default affirmative
+strategy one that grants is enough, and with the unanimous strategy every voter must agree, so decide
+the strategy to match. Database tables for roles, permissions and groups, several roles per member
+and a screen to edit them are not part of the platform yet.
 
 ## The schema
 

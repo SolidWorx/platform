@@ -28,7 +28,9 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberRemovedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberRoleChangedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\EveryMemberManagesProvider;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[CoversClass(MemberManager::class)]
@@ -38,6 +40,11 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(MemberDeactivatedEvent::class)]
 #[CoversClass(MemberRemovedEvent::class)]
 #[UsesClass(TenantRoles::class)]
+#[UsesClass(EveryMemberManagesProvider::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken::class)]
+#[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole::class)]
 #[UsesClass(UserTenantRepository::class)]
 #[UsesClass(EntityRepository::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\Tenant::class)]
@@ -87,7 +94,7 @@ final class MemberManagerTest extends TenantOrmTestCase
             });
         }
 
-        $this->manager = new MemberManager($this->em, $this->repository, new TenantRoles(), $this->dispatcher);
+        $this->manager = new MemberManager($this->em, $this->repository, new TenantRoles(), TenantPermissions::checker($this->repository, new TenantRoles()), $this->dispatcher);
 
         $this->tenant = $this->persistTenant($this->em);
         $this->owner = $this->persistUser($this->em, 'owner@example.com');
@@ -254,6 +261,21 @@ final class MemberManagerTest extends TenantOrmTestCase
      * Whoever acts has to be a manager *of the tenant the membership belongs to*, so a manager of
      * another tenant can change nothing here.
      */
+    public function testAnotherRoleProviderChangesWhoMayManageMembers(): void
+    {
+        $roles = new EveryMemberManagesProvider();
+        $manager = new MemberManager($this->em, $this->repository, $roles, TenantPermissions::checker($this->repository, $roles), $this->dispatcher);
+
+        // The default setup refuses a plain member; this provider makes every member a manager.
+        $manager->deactivate($this->adminMembership, $this->member);
+
+        $this->assertFalse($this->adminMembership->isActive());
+
+        // Whoever may manage still cannot touch an owner: that rule is not a permission.
+        $this->expectException(MemberException::class);
+        $manager->deactivate($this->ownerMembership, $this->member);
+    }
+
     public function testAManagerOfAnotherTenantCannotChangeThisOne(): void
     {
         $otherTenant = $this->persistTenant($this->em, 'Other');

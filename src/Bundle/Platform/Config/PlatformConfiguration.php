@@ -25,6 +25,7 @@ use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Form\FormTypeInterface;
@@ -331,7 +332,7 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                             ->end()
                         ->end()
                         ->arrayNode('roles')
-                            ->info('The roles a member can hold in a tenant, highest first: with the default, an owner outranks an admin, who outranks a member. TENANT_ROLE_<ROLE> means "this role or above". Members and invitations are managed by the second role and above, and only the first role can hand out the first.')
+                            ->info('The roles a member can hold in a tenant, highest first, starting with the built-in "owner": with the default, an owner outranks an admin, who outranks a member. TENANT_ROLE_<ROLE> means "this role or above". Members and invitations are managed by the second role and above (see the TENANT_MEMBERS_MANAGE and TENANT_INVITE permissions), and only an owner can hand out the owner role.')
                             ->defaultValue(['owner', 'admin', 'member'])
                             ->requiresAtLeastOneElement()
                             ->scalarPrototype()
@@ -344,6 +345,10 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                             ->validate()
                                 ->ifTrue(static fn (array $roles): bool => count($roles) !== count(array_unique($roles, SORT_REGULAR)))
                                 ->thenInvalid('The roles must be unique.')
+                            ->end()
+                            ->validate()
+                                ->ifTrue(static fn (array $roles): bool => $roles[0] !== TenantRole::OWNER)
+                                ->thenInvalid('The first role must be "owner": it is the built-in role that owns a tenant.')
                             ->end()
                             ->validate()
                                 ->ifTrue(static fn (array $roles): bool => array_any($roles, static fn (mixed $role): bool => ! is_string($role) || preg_match('/^[a-z][a-z0-9_]*$/', $role) !== 1))

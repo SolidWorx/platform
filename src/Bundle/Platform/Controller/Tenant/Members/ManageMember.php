@@ -20,10 +20,9 @@ use SolidWorx\Platform\PlatformBundle\Exception\MemberException;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
-use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
 use SolidWorx\Platform\PlatformBundle\Tenant\Scope\TenantScopeGuardListener;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
@@ -38,7 +37,7 @@ use function is_string;
  * The actions on the members of the tenant in scope: change a role, deactivate, reactivate, remove,
  * hand ownership on, and leave.
  *
- * Every action but leaving needs the manager role (`admin` by default) or above. The rules about who
+ * Every action but leaving needs the `TENANT_MEMBERS_MANAGE` permission (the `admin` role or above by default). The rules about who
  * may change whom, and the last owner, are {@see MemberManager}'s.
  */
 #[AsTaggedItem(index: 'controller.service_arguments')]
@@ -53,7 +52,6 @@ final class ManageMember extends BaseController
         private readonly MemberManager $members,
         private readonly UserTenantRepository $userTenantRepository,
         private readonly CurrentTenant $currentTenant,
-        private readonly TenantRoles $roles,
         private readonly TenantSessionStorage $sessionStorage,
         private readonly TranslatorInterface $translator,
     ) {
@@ -147,7 +145,7 @@ final class ManageMember extends BaseController
 
         $tenant = $this->currentTenant->get();
 
-        $this->denyAccessUnlessGranted(TenantRoleVoter::attributeFor($this->roles->manager()), $tenant);
+        $this->denyAccessUnlessGranted(TenantPermission::MEMBERS_MANAGE, $tenant);
 
         try {
             $membershipId = Ulid::fromString($id);
