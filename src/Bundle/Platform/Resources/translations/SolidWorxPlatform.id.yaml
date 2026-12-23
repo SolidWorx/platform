@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Profil Anda berhasil diperbarui, tetapi email verifikasi tidak dapat dikirim. Minta email verifikasi baru.
         updated_verification_sent: Profil Anda berhasil diperbarui. Kami telah mengirim link verifikasi ke alamat email baru Anda.
 
+preferences:
+    title: Preferensi
+    subtitle: Zona waktu, bahasa, dan pengaturan tampilan Anda
+    timezone:
+        label: Zona waktu
+        placeholder: Gunakan zona waktu default
+        help: Waktu ditampilkan dalam zona waktu ini. Awal hari dan minggu juga mengikuti zona waktu ini.
+    locale:
+        label: Bahasa dan wilayah
+        placeholder: Gunakan bahasa default
+    time_format:
+        label: Format waktu
+        hours_12: 12 jam (3.30 PM)
+        hours_24: 24 jam (15.30)
+    flash:
+        saved: Preferensi Anda berhasil disimpan.
+
 two_factor:
     title: Verifikasi 2 langkah
     subtitle: Tambahkan langkah kedua saat masuk agar akun tidak hanya dilindungi kata sandi

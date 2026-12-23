@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Đã cập nhật hồ sơ của bạn nhưng không gửi được email xác minh. Vui lòng yêu cầu gửi lại.
         updated_verification_sent: Đã cập nhật hồ sơ của bạn. Chúng tôi đã gửi liên kết xác minh đến địa chỉ email mới.
 
+preferences:
+    title: Tùy chọn
+    subtitle: Múi giờ, ngôn ngữ và cài đặt hiển thị của bạn
+    timezone:
+        label: Múi giờ
+        placeholder: Dùng múi giờ mặc định
+        help: Thời gian hiển thị theo múi giờ này; thời điểm bắt đầu ngày và tuần cũng tính theo múi giờ này.
+    locale:
+        label: Ngôn ngữ và khu vực
+        placeholder: Dùng ngôn ngữ mặc định
+    time_format:
+        label: Định dạng giờ
+        hours_12: 12 giờ (3:30 CH)
+        hours_24: 24 giờ (15:30)
+    flash:
+        saved: Đã lưu tùy chọn của bạn.
+
 two_factor:
     title: Xác thực hai yếu tố
     subtitle: Thêm bước thứ hai khi đăng nhập để không ai có thể vào tài khoản chỉ bằng mật khẩu

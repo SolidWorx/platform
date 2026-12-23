@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Profil został zaktualizowany, ale nie udało się wysłać wiadomości weryfikacyjnej. Poproś o nową.
         updated_verification_sent: Profil został zaktualizowany. Na nowy adres e-mail wysłaliśmy link weryfikacyjny.
 
+preferences:
+    title: Preferencje
+    subtitle: Strefa czasowa, język i ustawienia wyświetlania
+    timezone:
+        label: Strefa czasowa
+        placeholder: Użyj domyślnej strefy czasowej
+        help: Godziny są wyświetlane w tej strefie czasowej. Według niej liczony jest też początek dnia i tygodnia.
+    locale:
+        label: Język i region
+        placeholder: Użyj domyślnego języka
+    time_format:
+        label: Format czasu
+        hours_12: 12-godzinny (3:30 PM)
+        hours_24: 24-godzinny (15:30)
+    flash:
+        saved: Preferencje zostały zapisane.
+
 two_factor:
     title: Uwierzytelnianie dwuskładnikowe
     subtitle: Dodaj drugi krok logowania, aby samo hasło nie wystarczyło

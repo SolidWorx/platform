@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: 个人资料已更新，但验证邮件发送失败。请重新获取验证邮件。
         updated_verification_sent: 个人资料已更新。我们已向您的新邮箱地址发送验证链接。
 
+preferences:
+    title: 偏好设置
+    subtitle: 您的时区、语言和显示设置
+    timezone:
+        label: 时区
+        placeholder: 使用默认时区
+        help: 时间按此时区显示，每天和每周的开始时间也以此时区为准。
+    locale:
+        label: 语言和地区
+        placeholder: 使用默认语言
+    time_format:
+        label: 时间格式
+        hours_12: 12 小时制（下午3:30）
+        hours_24: 24 小时制（15:30）
+    flash:
+        saved: 偏好设置已保存。
+
 two_factor:
     title: 双重验证
     subtitle: 登录时增加第二步验证，仅凭密码无法登录

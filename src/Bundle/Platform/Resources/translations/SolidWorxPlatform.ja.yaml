@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: プロフィールを更新しましたが、確認メールを送信できませんでした。確認メールの再送信をお試しください。
         updated_verification_sent: プロフィールを更新しました。新しいメールアドレスに確認用リンクをお送りしました。
 
+preferences:
+    title: 個人設定
+    subtitle: タイムゾーン、言語、表示に関する設定
+    timezone:
+        label: タイムゾーン
+        placeholder: デフォルトのタイムゾーンを使用
+        help: 時刻の表示と、日や週の始まりはこのタイムゾーンに基づきます。
+    locale:
+        label: 言語と地域
+        placeholder: デフォルトの言語を使用
+    time_format:
+        label: 時刻の表示形式
+        hours_12: 12時間制（午後3:30）
+        hours_24: 24時間制（15:30）
+    flash:
+        saved: 個人設定を保存しました。
+
 two_factor:
     title: 2 要素認証
     subtitle: ログイン時の本人確認を 1 段階増やし、パスワードだけではログインできないようにします。

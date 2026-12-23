@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Il tuo profilo è stato aggiornato, ma non è stato possibile inviare l'email di verifica. Richiedine una nuova.
         updated_verification_sent: Il tuo profilo è stato aggiornato. Abbiamo inviato un link di verifica al tuo nuovo indirizzo email.
 
+preferences:
+    title: Preferenze
+    subtitle: Fuso orario, lingua e impostazioni di visualizzazione
+    timezone:
+        label: Fuso orario
+        placeholder: Usa il fuso orario predefinito
+        help: Gli orari sono mostrati in questo fuso orario, che determina anche l'inizio dei giorni e delle settimane.
+    locale:
+        label: Lingua e area geografica
+        placeholder: Usa la lingua predefinita
+    time_format:
+        label: Formato dell'ora
+        hours_12: 12 ore (3:30 PM)
+        hours_24: 24 ore (15:30)
+    flash:
+        saved: Le tue preferenze sono state salvate.
+
 two_factor:
     title: Autenticazione a due fattori
     subtitle: Aggiungi un secondo passaggio all'accesso, così la sola password non basta per entrare
