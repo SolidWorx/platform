@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle\Doctrine\Migration;
 
 use Doctrine\DBAL\Connection;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
 use function sprintf;
 
 /**
@@ -27,9 +28,9 @@ use function sprintf;
  *
  *     public function up(Schema $schema): void
  *     {
- *         $this->addSql("ALTER TABLE platform_user_tenant ADD role VARCHAR(64) DEFAULT 'member' NOT NULL");
- *         $this->addSql("ALTER TABLE platform_user_tenant ADD deactivated_at DATETIME DEFAULT NULL");
- *         $this->addSql(UserTenantRoleBackfill::sql());
+ *         // The ALTER TABLE statements for `role` and `deactivated_at` that doctrine:migrations:diff
+ *         // writes for your database go here.
+ *         $this->addSql(UserTenantRoleBackfill::sql($this->connection));
  *     }
  *
  * The statement is plain SQL that PostgreSQL, MySQL, MariaDB and SQLite all run. The inner derived
@@ -38,22 +39,17 @@ use function sprintf;
  */
 final class UserTenantRoleBackfill
 {
-    /**
-     * @param string $owner the highest of `platform.multi_tenancy.roles`
-     */
-    public static function sql(string $table = UserTenant::TABLE_NAME, string $owner = 'owner'): string
+    public static function sql(Connection $connection, string $table = UserTenant::TABLE_NAME): string
     {
-        $quotedOwner = "'" . str_replace("'", "''", $owner) . "'";
-
         return sprintf(
             'UPDATE %1$s SET role = %2$s WHERE id IN (SELECT id FROM (SELECT candidate.id AS id FROM %1$s candidate WHERE NOT EXISTS (SELECT 1 FROM %1$s earlier WHERE earlier.tenant_id = candidate.tenant_id AND (earlier.created_at < candidate.created_at OR (earlier.created_at = candidate.created_at AND earlier.id < candidate.id))) AND NOT EXISTS (SELECT 1 FROM %1$s held WHERE held.tenant_id = candidate.tenant_id AND held.role = %2$s)) AS first_members)',
             $table,
-            $quotedOwner,
+            $connection->quote(TenantRole::OWNER),
         );
     }
 
-    public static function run(Connection $connection, string $table = UserTenant::TABLE_NAME, string $owner = 'owner'): int
+    public static function run(Connection $connection, string $table = UserTenant::TABLE_NAME): int
     {
-        return (int) $connection->executeStatement(self::sql($table, $owner));
+        return (int) $connection->executeStatement(self::sql($connection, $table));
     }
 }

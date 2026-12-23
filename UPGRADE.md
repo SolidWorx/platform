@@ -74,7 +74,7 @@ Generate a migration, then give every existing workspace an owner in the same on
 manage its members:
 
 ```php
-$this->addSql(UserTenantRoleBackfill::sql());   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
+$this->addSql(UserTenantRoleBackfill::sql($this->connection));   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
 ```
 
 It makes the earliest member of each workspace that has no owner its owner. Everyone else stays a

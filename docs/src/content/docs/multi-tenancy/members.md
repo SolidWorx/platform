@@ -122,16 +122,15 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\Migration\UserTenantRoleBackfill;
 
 public function up(Schema $schema): void
 {
-    $this->addSql("ALTER TABLE platform_user_tenant ADD role VARCHAR(64) DEFAULT 'member' NOT NULL");
-    $this->addSql('ALTER TABLE platform_user_tenant ADD deactivated_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
+    // The ALTER TABLE statements that doctrine:migrations:diff writes for `role` and `deactivated_at`.
 
     // The first member of each workspace, the one who made it, becomes its owner.
-    $this->addSql(UserTenantRoleBackfill::sql());
+    $this->addSql(UserTenantRoleBackfill::sql($this->connection));
 }
 ```
 
-`doctrine:migrations:diff` writes the two `ALTER TABLE` lines for your platform; add the last one by
-hand. Use the highest role as the second argument if you renamed it (`UserTenantRoleBackfill::sql(owner: 'admin')`).
+`doctrine:migrations:diff` writes the two `ALTER TABLE` lines with the right column types for your
+database; add the last one by hand. It sets the built-in `owner` role, quoted by the connection.
 The statement is plain SQL that runs on PostgreSQL, MySQL, MariaDB and SQLite, and workspaces that
 have an owner already are left alone, so running it twice does nothing. Everyone else starts as `member`.
 
