@@ -243,7 +243,7 @@ $gate->canUse('members', $activeMembers + $openInvitations);
 `canUse()` takes the usage so far and says whether one more fits, so the count passed is members who
 are active plus invitations still open. When it is refused, a `SeatLimitReachedException` carries a
 clear message, and the members page shows it in place of the invite form, ahead of time. The
-default gate never refuses. With [Subscriptions](../saas/index.md), give plans a `members` quantity
+default gate never refuses. With [Subscriptions](../saas/plan-features.md), give plans a `members` quantity
 feature. A revoked, expired or accepted invitation frees its seat.
 
 ## The members page
