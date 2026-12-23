@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\Tests\Bundle\Ui\Layout;
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -60,6 +61,17 @@ final class LayoutRenderingTest extends KernelTestCase
         // Booting the kernel in debug mode registers a Symfony exception handler that it does not
         // remove; restore it so PHPUnit does not flag the test as risky.
         restore_exception_handler();
+    }
+
+    #[TestWith(['en', '<html lang="en" dir="ltr"'])]
+    #[TestWith(['pt_BR', '<html lang="pt-BR" dir="ltr"'])]
+    #[TestWith(['ar', '<html lang="ar" dir="rtl"'])]
+    #[TestWith(['ar_EG', '<html lang="ar-EG" dir="rtl"'])]
+    public function testTheDocumentFollowsTheLanguageAndItsDirection(string $locale, string $expected): void
+    {
+        $this->requestStack()->getCurrentRequest()?->setLocale($locale);
+
+        self::assertStringContainsString($expected, $this->render('@LayoutTest/app_page.html.twig'));
     }
 
     public function testAppLayoutRendersASidebarAndATopNavbar(): void

@@ -48,7 +48,8 @@
         <div class="datagrid-title">{{ label }}</div>
         <div class="datagrid-content">
             {%- if value is not empty -%}
-                {{ value }}
+                {# Keeps a phone number readable (`+27 …`) on a right-to-left page. #}
+                <bdi>{{ value }}</bdi>
             {%- else -%}
                 <span class="text-secondary">&mdash;</span>
             {%- endif -%}

@@ -3,10 +3,13 @@
 
     Context: `user`, `signedUrl`, `expiresAtMessageKey` and `expiresAtMessageData`.
 ##}
-<p>{{ 'email_verification.email.intro'|trans({}, 'SolidWorxPlatform') }}</p>
+{# `auto`: right-to-left when the text is, e.g. in Arabic. #}
+<div dir="auto">
+    <p>{{ 'email_verification.email.intro'|trans({}, 'SolidWorxPlatform') }}</p>
 
-<p><a href="{{ signedUrl }}">{{ 'email_verification.email.confirm'|trans({}, 'SolidWorxPlatform') }}</a></p>
+    <p><a href="{{ signedUrl }}">{{ 'email_verification.email.confirm'|trans({}, 'SolidWorxPlatform') }}</a></p>
 
-<p>{{ 'email.link_expires'|trans({'%expires%': expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle')}, 'SolidWorxPlatform') }}</p>
+    <p>{{ 'email.link_expires'|trans({'%expires%': expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle')}, 'SolidWorxPlatform') }}</p>
 
-<p>{{ 'email_verification.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>
+    <p>{{ 'email_verification.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>
+</div>

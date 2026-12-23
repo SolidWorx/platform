@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% selesai'
+
+layout:
+    page_header: Header halaman
+    toggle_navigation: Buka atau tutup navigasi
+    user_menu: Buka menu pengguna
+
+login:
+    title: Masuk ke akun Anda
+    forgot_password: Lupa kata sandi?
+    logout: Keluar
+    password_placeholder: Kata sandi Anda
+    remember_me: Ingat saya di perangkat ini
+
+notification:
+    empty: Tidak ada notifikasi baru
+    expired: Kedaluwarsa
+    show: Tampilkan notifikasi
+    unread: '%number% notifikasi belum dibaca'
+
+tenant:
+    no_access_page:
+        title: Belum ada ruang kerja untuk Anda
+        ask_administrator: Minta administrator menambahkan Anda ke ruang kerja.
+    onboarding:
+        title: Buat ruang kerja
+        description: Ruang kerja memisahkan data Anda dari data pengguna lain. Anda bisa mengundang orang lain nanti.
+        submit: Buat ruang kerja
+    selection:
+        empty: Anda belum memiliki akses ke ruang kerja mana pun.

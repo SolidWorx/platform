@@ -102,6 +102,7 @@
     "postcss": "^8.4.0",
     "postcss-loader": "^8.1.0",
     "postcss-prefix-custom-properties": "^0.1.0",
+    "postcss-rtlcss": "^6.1.0",
     "tom-select": "^2.6.2"
   },
   "devDependencies": {

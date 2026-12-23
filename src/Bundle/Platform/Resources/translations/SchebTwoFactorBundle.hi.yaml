@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+auth_code: पुष्टि कोड
+choose_provider: पुष्टि का तरीका बदलें
+login: साइन इन करें
+code_invalid: पुष्टि कोड सही नहीं है।
+trusted: यह भरोसेमंद डिवाइस है
+cancel: रद्द करें
+code_reused: इस पुष्टि कोड का इस्तेमाल पहले ही हो चुका है।

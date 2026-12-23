@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Componenti aggiuntivi
+        subtitle: Funzionalità extra che puoi acquistare per questa installazione.
+        buy: Acquista
+        not_on_sale: Questo componente aggiuntivo non è in vendita al momento.
+        price:
+            from: Da %price%
+            every:
+                day: '%price% al giorno'
+                week: '%price% a settimana'
+                month: '%price% al mese'
+                year: "%price% all'anno"
+            every_n:
+                day: '%price% ogni %count% giorni'
+                week: '%price% ogni %count% settimane'
+                month: '%price% ogni %count% mesi'
+                year: '%price% ogni %count% anni'
+        manage: Gestisci abbonamento
+        remove: Rimuovi
+        remove_label: Rimuovi la chiave di licenza %prefix%…
+        key: Chiave di licenza %prefix%…
+        status:
+            active: Attiva
+            inactive: Non attiva
+            activation_limit: Limite di attivazioni raggiunto
+            activating: Attivazione in corso…
+            invalid: Non valida
+            wrong_app: Non valida per questa applicazione
+            revoked: Revocata
+            unknown: Stato sconosciuto
+        other:
+            title: Altre licenze
+        hint:
+            inactive: Questa licenza non è più attiva. Rinnovala da "Gestisci abbonamento" o acquistala di nuovo.
+            activation_limit: Questa licenza è già in uso sul numero massimo di installazioni consentito. Rimuovila da un'altra installazione, poi ripristinala qui.
+            activating: Stiamo aspettando la conferma del pagamento. Questa pagina si aggiornerà appena la licenza sarà attiva.
+        restore:
+            title: Ripristina un acquisto
+            description: Hai già acquistato un componente aggiuntivo? Inserisci la chiave di licenza che trovi nell'email di acquisto.
+            label: Chiave di licenza
+            submit: Ripristina
+        activating:
+            title: Attivazione della licenza
+            body: Pagamento ricevuto. Stiamo attivando la licenza, di solito bastano pochi secondi.
+            gave_up: L'attivazione sta richiedendo più tempo del solito. La licenza verrà attivata automaticamente entro qualche ora e non dovrai pagare di nuovo.
+            back: Torna ai componenti aggiuntivi
+
+    flash:
+        activated: Il componente aggiuntivo è ora attivo.
+        purchase_not_found: Non abbiamo trovato questo acquisto. Se ti è stato addebitato, ripristinalo con la chiave di licenza che trovi nell'email di acquisto.
+        no_active_key: Non c'è nessun abbonamento da gestire.
+        key_not_found: Questa chiave di licenza non è presente in questa installazione.
+        removed: La chiave di licenza è stata rimossa da questa installazione.
+        key_invalid: Non è stato possibile aggiungere la chiave di licenza. Controlla che sia corretta oppure rimuovi prima una chiave inutilizzata (puoi salvarne al massimo 100).
+        unavailable: Il servizio licenze non è disponibile al momento. Riprova tra qualche minuto.
+        try_again: Si è verificato un problema. Riprova.
+        too_many_keys: Questa installazione contiene già il numero massimo di chiavi di licenza. Rimuovi prima una chiave inutilizzata.
+        subject_changed: Hai cambiato azienda dopo aver aperto questa pagina. Controlla l'azienda selezionata e riprova.
+        restore:
+            active: La chiave di licenza è stata ripristinata ed è attiva.
+            inactive: La chiave di licenza è stata aggiunta, ma il relativo abbonamento non è attivo.
+            activation_limit: La chiave di licenza è stata aggiunta, ma è già in uso sul numero massimo di installazioni consentito.
+            unconfirmed: La chiave di licenza è stata aggiunta. Lo stato comparirà qui dopo la conferma del servizio licenze.

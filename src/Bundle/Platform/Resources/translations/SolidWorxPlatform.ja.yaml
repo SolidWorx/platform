@@ -1,0 +1,223 @@
+action:
+    back: 戻る
+    cancel: キャンセル
+    change_password: パスワードを変更
+    close: 閉じる
+    configure: 設定
+    continue: 続行
+    copy: コピー
+    disable: 無効にする
+    dismiss: 非表示にする
+    download: ダウンロード
+    enable: 有効にする
+    next: 次へ
+    previous: 前へ
+    save_changes: 変更を保存
+    set_up: セットアップ
+    sign_in: ログイン
+    view_all: すべて表示
+
+status:
+    disabled: 無効
+    enabled: 有効
+
+field:
+    current_password: 現在のパスワード
+    email: メール
+    email_address: メールアドレス
+    email_placeholder: your@email.com
+    first_name: 名
+    last_name: 姓
+    mobile_number: 携帯電話番号
+    new_password: 新しいパスワード
+    password: パスワード
+    repeat_new_password: 新しいパスワード（確認用）
+    show_password: パスワードを表示
+
+select:
+    no_results: 該当する項目がありません
+
+flash:
+    session_expired: セッションの有効期限が切れました。もう一度お試しください。
+
+notification:
+    title: 通知
+
+loading:
+    text: 読み込み中...
+
+email:
+    link_expires: このリンクの有効期間は %expires%です。
+
+auth:
+    account_disabled: このアカウントは無効になっています。お心当たりがない場合は、サポートまでお問い合わせください。
+    back_to_sign_in: ログイン画面に戻る
+    email_not_verified: 続行するには、メールアドレスの確認を完了してください。
+    no_workspace_access: このワークスペースへのアクセス権がありません。
+
+email_verification:
+    title: メールアドレスの確認
+    description: メールアドレスの確認が完了していません。確認メールが届いていない場合は、再送信してください。
+    resend: 確認メールを再送信
+    required_for: この操作（%action%）を行うには、メールアドレスの確認を完了してください。
+    banner:
+        title: メールアドレスが未確認です
+        message: 受信トレイに届いた確認メールのリンクを開いて、確認を完了してください。
+    email:
+        subject: メールアドレスの確認をお願いします
+        intro: 下のリンクをクリックして、メールアドレスの確認を完了してください。
+        confirm: メールアドレスを確認する
+        ignore: アカウントを作成した覚えがない場合は、このメールを無視してください。
+    flash:
+        already_verified: メールアドレスはすでに確認済みです。
+        already_verified_sign_in: メールアドレスはすでに確認済みです。ログインしてください。
+        invalid_link: メールアドレスの確認用リンクが無効です。
+        send_failed: 確認メールを送信できませんでした。しばらくしてからもう一度お試しください。
+        sent: 新しい確認メールを送信しました。受信トレイをご確認ください。
+        sent_recently: 確認メールは先ほど送信済みです。再送信する場合は、1 分ほど待ってからお試しください。
+        verified: メールアドレスの確認が完了しました。
+
+password:
+    choose_new: 新しいパスワードを設定
+    unchanged: 現在のパスワードとは異なる新しいパスワードを入力してください。
+    policy:
+        title: パスワードの要件
+        min_length: '%limit% 文字以上であること'
+        not_compromised: 過去のデータ漏洩で流出が確認されていないこと
+        strength:
+            weak: よく使われるパスワードではないこと
+            medium: 一般的な単語や単純なパターンではないこと
+            strong: 単語、数字、記号などを組み合わせた、長く推測されにくいものであること
+            very_strong: 長いパスフレーズ、または英字、数字、記号を組み合わせた推測されにくいものであること
+
+reset_password:
+    request:
+        title: パスワードをお忘れですか？
+        description: アカウントのメールアドレスを入力してください。新しいパスワードを設定するためのリンクをお送りします。
+        remembered: パスワードを思い出しましたか？
+        submit: 再設定用リンクを送信
+        too_many: パスワードの再設定のリクエストが多すぎます。しばらくしてからもう一度お試しください。
+    check_email:
+        title: メールをご確認ください
+        message: 入力されたメールアドレスのアカウントが存在する場合は、新しいパスワードを設定するためのリンクをお送りしています。
+        expires: リンクの有効期間は %expires%です。
+        not_received: メールが届かない場合は、迷惑メール フォルダを確認するか、新しいリンクをリクエストしてください。
+        ask_again: 新しいリンクをリクエスト
+    reset:
+        submit: パスワードを再設定
+    email:
+        subject: パスワードの再設定
+        intro: アカウントのパスワードを再設定するリクエストを受け付けました。
+        ignore: パスワードの再設定をリクエストした覚えがない場合は、このメールを無視してください。パスワードは変更されません。
+    flash:
+        invalid_link: パスワードの再設定用リンクが無効です。新しいリンクをリクエストしてください。
+        success: パスワードを再設定しました。新しいパスワードでログインできます。
+
+profile:
+    title: プロフィール
+    section: アカウント
+    update: プロフィールを更新
+    email_help: このメールアドレスはログインにも使用します。
+    details:
+        title: 個人情報
+        subtitle: 名前と連絡先
+    information:
+        title: 基本情報
+        subtitle: 連絡先とアカウント情報
+    security:
+        title: セキュリティ
+        subtitle: アカウントへのログイン方法を管理
+        password: ログインに使用するパスワードを変更
+        two_factor: ログイン時の本人確認をもう 1 段階追加
+    change_password:
+        title: パスワードの変更
+        subtitle: 現在のパスワードと新しいパスワードを入力してください。
+    flash:
+        password_changed: パスワードを変更しました。
+        updated: プロフィールを更新しました。
+        updated_verification_failed: プロフィールを更新しましたが、確認メールを送信できませんでした。確認メールの再送信をお試しください。
+        updated_verification_sent: プロフィールを更新しました。新しいメールアドレスに確認用リンクをお送りしました。
+
+two_factor:
+    title: 2 要素認証
+    subtitle: ログイン時の本人確認を 1 段階増やし、パスワードだけではログインできないようにします。
+    challenge:
+        title: 2 要素認証
+        app_instructions: 認証アプリに表示されたコードを入力してください。
+        app_lost: 認証アプリを使用できない場合は、バックアップ コードでもログインできます。
+        email_instructions: 確認コードをメールでお送りしました。
+        email_enter_code: 下の欄にコードを入力してください。
+        trust_device: このデバイスを信頼する
+        other_method: '別の方法を使用する場合:'
+        not_received: コードが届きませんか？
+        resend: コードを再送信
+        resent: 確認コードを再送信しました。
+    email:
+        description: ログイン時に確認コードをメールで受け取ります。
+        note: 'コードの送信先: %email%'
+    app:
+        title: 認証アプリ
+        description: Google Authenticator や 1Password などのアプリでコードを生成します。
+        note_enabled: このアカウントに登録した認証アプリでコードが生成されます。
+        note_disabled: アプリを登録すると、メールを待たずにコードを確認できます。
+    backup_codes:
+        title: バックアップ コード
+        subtitle: 認証アプリやメールを使えなくなったときにログインするためのコードです。
+        recovery_title: バックアップ コード
+        recovery_description: 確認コードの代わりに使える、1 回限りのコードです。
+        remaining: 残り %count% 個
+        note: 安全な場所に保管してください。各コードは 1 回しか使えず、全体が表示されるのはこの画面だけです。
+        view: コードを表示
+        save_title: 今すぐ保存してください
+        save_description: 各コードは 1 回だけ使えます。このアカウントにログインできないときでも確認できる場所に保管してください。コードを再生成すると、現在のコードは二度と表示されません。
+        download: テキスト ファイルでダウンロード
+        regenerate: コードを再生成
+    trusted_devices:
+        title: 信頼できるデバイス
+        subtitle: 信頼の有効期限が切れるまで、確認コードの入力を省略できるデバイスです。
+        this_browser: このブラウザ
+        description: このブラウザからのログインでは、コードの入力を求められません。
+        trusted: 信頼済み
+        note: 共有のデバイスや、すでに手元にないデバイスの場合は、信頼を取り消してください。
+        revoke: 信頼を取り消す
+    setup:
+        title: 認証アプリのセットアップ
+        step_scan: コードをスキャン
+        step_confirm: 動作を確認
+        qr_alt: 認証アプリを登録するための QR コード
+        scan_instructions: 認証アプリを開いて、このコードをスキャンしてください。
+        manual_entry: スキャンできない場合はキーを手動で入力
+        code_label: アプリに表示された 6 桁のコードを入力
+        verification_code_label: モバイル アプリに表示された確認コードを入力してください。
+        submit: 確認して有効にする
+
+tenant:
+    create_new: 新しいワークスペースを作成
+    no_access: アクセスできるワークスペースがありません。
+    none_selected: ワークスペースが選択されていません。
+    select: ワークスペースを選択
+    onboarding:
+        name: ワークスペース名
+        name_placeholder: 株式会社サンプル
+    switcher:
+        open: ワークスペース メニューを開く
+        title: ワークスペース
+
+text_editor:
+    blockquote: 引用
+    bold: 太字
+    bullet_list: 箇条書き
+    code: インライン コード
+    code_block: コード ブロック
+    formatting: 書式設定
+    heading1: 見出し 1
+    heading2: 見出し 2
+    heading3: 見出し 3
+    horizontal_rule: 水平線
+    italic: 斜体
+    link: リンク
+    link_prompt: URL を入力してください（リンクを削除するには空欄にします）
+    ordered_list: 番号付きリスト
+    redo: やり直す
+    strike: 取り消し線
+    undo: 元に戻す

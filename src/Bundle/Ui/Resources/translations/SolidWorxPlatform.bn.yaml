@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% সম্পন্ন'
+
+layout:
+    page_header: পৃষ্ঠার হেডার
+    toggle_navigation: নেভিগেশন দেখান বা লুকান
+    user_menu: ব্যবহারকারীর মেনু খুলুন
+
+login:
+    title: আপনার অ্যাকাউন্টে সাইন ইন করুন
+    forgot_password: পাসওয়ার্ড ভুলে গেছেন?
+    logout: সাইন আউট করুন
+    password_placeholder: আপনার পাসওয়ার্ড
+    remember_me: এই ডিভাইসে আমাকে মনে রাখুন
+
+notification:
+    empty: নতুন কোনো বিজ্ঞপ্তি নেই
+    expired: মেয়াদ শেষ
+    show: বিজ্ঞপ্তি দেখুন
+    unread: '%number%টি অপঠিত বিজ্ঞপ্তি'
+
+tenant:
+    no_access_page:
+        title: আপনাকে কোনো ওয়ার্কস্পেসে যোগ করা হয়নি
+        ask_administrator: আপনাকে কোনো ওয়ার্কস্পেসে যোগ করতে অ্যাডমিনিস্ট্রেটরকে বলুন।
+    onboarding:
+        title: একটি ওয়ার্কস্পেস তৈরি করুন
+        description: ওয়ার্কস্পেস আপনার ডেটা অন্য সবার ডেটা থেকে আলাদা রাখে। পরে এখানে অন্যদের আমন্ত্রণ জানাতে পারবেন।
+        submit: ওয়ার্কস্পেস তৈরি করুন
+    selection:
+        empty: এখনো কোনো ওয়ার্কস্পেসে আপনার অ্যাক্সেস নেই।

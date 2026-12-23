@@ -1,0 +1,223 @@
+action:
+    back: Atrás
+    cancel: Cancelar
+    change_password: Cambiar contraseña
+    close: Cerrar
+    configure: Configurar
+    continue: Continuar
+    copy: Copiar
+    disable: Desactivar
+    dismiss: Descartar
+    download: Descargar
+    enable: Activar
+    next: Siguiente
+    previous: Anterior
+    save_changes: Guardar cambios
+    set_up: Configurar
+    sign_in: Iniciar sesión
+    view_all: Ver todas
+
+status:
+    disabled: Desactivado
+    enabled: Activado
+
+field:
+    current_password: Contraseña actual
+    email: Correo electrónico
+    email_address: Dirección de correo electrónico
+    email_placeholder: nombre@ejemplo.com
+    first_name: Nombre
+    last_name: Apellidos
+    mobile_number: Número de teléfono
+    new_password: Nueva contraseña
+    password: Contraseña
+    repeat_new_password: Repita la nueva contraseña
+    show_password: Mostrar contraseña
+
+select:
+    no_results: No se encontraron resultados
+
+flash:
+    session_expired: Su sesión ha expirado. Inténtelo de nuevo.
+
+notification:
+    title: Notificaciones
+
+loading:
+    text: Cargando…
+
+email:
+    link_expires: Este enlace es válido durante %expires%.
+
+auth:
+    account_disabled: Su cuenta está desactivada. Si cree que se trata de un error, póngase en contacto con el equipo de soporte.
+    back_to_sign_in: Volver al inicio de sesión
+    email_not_verified: Verifique su dirección de correo electrónico para continuar.
+    no_workspace_access: No tiene acceso a este espacio de trabajo.
+
+email_verification:
+    title: Verificación del correo electrónico
+    description: Su dirección de correo electrónico aún no está verificada. ¿No ha recibido el correo? Solicite otro.
+    resend: Reenviar correo de verificación
+    required_for: Debe verificar su dirección de correo electrónico antes de %action%.
+    banner:
+        title: Verifique su correo electrónico
+        message: Busque en su bandeja de entrada el mensaje con el enlace de verificación.
+    email:
+        subject: Confirme su dirección de correo electrónico
+        intro: Para confirmar su dirección de correo electrónico, haga clic en el siguiente enlace.
+        confirm: Confirmar mi dirección de correo electrónico
+        ignore: Si no ha creado ninguna cuenta, puede ignorar este correo.
+    flash:
+        already_verified: Su dirección de correo electrónico ya está verificada.
+        already_verified_sign_in: Su dirección de correo electrónico ya está verificada. Inicie sesión.
+        invalid_link: El enlace de verificación no es válido.
+        send_failed: No se pudo enviar el correo de verificación. Inténtelo de nuevo más tarde.
+        sent: Le hemos enviado un nuevo correo de verificación. Revise su bandeja de entrada.
+        sent_recently: Ya le hemos enviado un correo de verificación hace poco. Espere un minuto antes de solicitar otro.
+        verified: Su dirección de correo electrónico se ha verificado.
+
+password:
+    choose_new: Elija una nueva contraseña
+    unchanged: La nueva contraseña debe ser distinta de la actual.
+    policy:
+        title: Requisitos de la contraseña
+        min_length: Al menos %limit% caracteres
+        not_compromised: Que no aparezca en ninguna filtración de datos conocida
+        strength:
+            weak: Que no sea una de las contraseñas más utilizadas
+            medium: Que no sea una palabra común ni un patrón evidente
+            strong: Una combinación larga e impredecible de palabras, números o símbolos
+            very_strong: Una frase larga o una combinación impredecible de letras, números y símbolos
+
+reset_password:
+    request:
+        title: ¿Ha olvidado su contraseña?
+        description: Introduzca la dirección de correo electrónico de su cuenta y le enviaremos un enlace para elegir una nueva contraseña.
+        remembered: ¿Ya la recuerda?
+        submit: Enviar enlace
+        too_many: Ha solicitado restablecer la contraseña demasiadas veces. Inténtelo de nuevo más tarde.
+    check_email:
+        title: Revise su correo electrónico
+        message: Si existe una cuenta con la dirección que ha introducido, recibirá un correo con un enlace para elegir una nueva contraseña.
+        expires: El enlace es válido durante %expires%.
+        not_received: ¿No lo ha recibido? Revise la carpeta de spam o solicite un nuevo enlace.
+        ask_again: Solicitar un nuevo enlace
+    reset:
+        submit: Restablecer contraseña
+    email:
+        subject: Restablezca su contraseña
+        intro: Hemos recibido una solicitud para restablecer la contraseña de su cuenta.
+        ignore: Si no ha solicitado restablecer su contraseña, puede ignorar este correo. Su contraseña no cambiará.
+    flash:
+        invalid_link: El enlace para restablecer la contraseña no es válido. Solicite uno nuevo.
+        success: Su contraseña se ha restablecido. Ya puede iniciar sesión con la nueva contraseña.
+
+profile:
+    title: Perfil
+    section: Cuenta
+    update: Actualizar perfil
+    email_help: También es la dirección con la que inicia sesión.
+    details:
+        title: Datos personales
+        subtitle: Su nombre y sus datos de contacto
+    information:
+        title: Información personal
+        subtitle: Sus datos de contacto y la información de su cuenta
+    security:
+        title: Seguridad
+        subtitle: Controle cómo inicia sesión en su cuenta
+        password: Cambie la contraseña con la que inicia sesión
+        two_factor: Añada un segundo paso al inicio de sesión
+    change_password:
+        title: Actualice su contraseña
+        subtitle: Introduzca su contraseña actual y elija una nueva
+    flash:
+        password_changed: Su contraseña se ha cambiado.
+        updated: Su perfil se ha actualizado.
+        updated_verification_failed: Su perfil se ha actualizado, pero no se pudo enviar el correo de verificación. Solicite uno nuevo.
+        updated_verification_sent: Su perfil se ha actualizado. Hemos enviado un enlace de verificación a su nueva dirección de correo electrónico.
+
+two_factor:
+    title: Autenticación de dos factores
+    subtitle: Añada un segundo paso al inicio de sesión para que no baste con la contraseña
+    challenge:
+        title: Verificación en dos pasos
+        app_instructions: Introduzca el código de su aplicación de autenticación.
+        app_lost: ¿No tiene acceso a su aplicación de autenticación? Puede usar uno de sus códigos de recuperación.
+        email_instructions: Le hemos enviado un código de verificación por correo electrónico.
+        email_enter_code: Introduzca el código en el siguiente campo.
+        trust_device: Confiar en este dispositivo
+        other_method: 'O utilice otro método:'
+        not_received: ¿No lo ha recibido?
+        resend: Reenviar código
+        resent: Le hemos enviado un nuevo código de verificación.
+    email:
+        description: Reciba un código de verificación por correo electrónico al iniciar sesión
+        note: Los códigos se envían a %email%
+    app:
+        title: Aplicación de autenticación
+        description: Use una aplicación como Google Authenticator o 1Password para generar códigos
+        note_enabled: Los códigos se generan en la aplicación que vinculó a esta cuenta
+        note_disabled: Vincule una aplicación para generar códigos sin tener que esperar un correo
+    backup_codes:
+        title: Códigos de recuperación
+        subtitle: Le permiten entrar en su cuenta si pierde el acceso a su segundo factor
+        recovery_title: Códigos de un solo uso
+        recovery_description: Cada código sustituye una vez a su segundo factor
+        remaining: 'Queda %count% código|Quedan %count% códigos'
+        note: Guárdelos en un lugar seguro. Cada código funciona una sola vez y solo aquí se muestran completos.
+        view: Ver códigos
+        save_title: Guarde estos códigos ahora
+        save_description: Cada código funciona una sola vez. Guárdelos en un lugar al que pueda acceder sin esta cuenta. Cuando genere códigos nuevos, los actuales dejarán de mostrarse.
+        download: Descargar como archivo de texto
+        regenerate: Generar códigos nuevos
+    trusted_devices:
+        title: Dispositivos de confianza
+        subtitle: Dispositivos en los que no se pide el segundo paso hasta que expira el período de confianza
+        this_browser: Este navegador
+        description: Al iniciar sesión desde aquí no se le pedirá ningún código
+        trusted: De confianza
+        note: Retire la confianza si comparte el dispositivo o ya no lo tiene
+        revoke: Retirar confianza
+    setup:
+        title: Configure su aplicación de autenticación
+        step_scan: Escanee el código
+        step_confirm: Compruebe que funciona
+        qr_alt: Código QR para vincular una aplicación de autenticación
+        scan_instructions: Abra su aplicación de autenticación y escanee este código.
+        manual_entry: ¿No puede escanearlo? Introduzca la clave manualmente
+        code_label: Introduzca el código de 6 dígitos de su aplicación
+        verification_code_label: Introduzca el código de verificación que ha generado su aplicación de autenticación.
+        submit: Verificar y activar
+
+tenant:
+    create_new: Crear nuevo espacio de trabajo
+    no_access: No tiene acceso a ningún espacio de trabajo.
+    none_selected: No ha seleccionado ningún espacio de trabajo.
+    select: Seleccione un espacio de trabajo
+    onboarding:
+        name: Nombre del espacio de trabajo
+        name_placeholder: Acme S. A.
+    switcher:
+        open: Abrir el menú de espacios de trabajo
+        title: Espacios de trabajo
+
+text_editor:
+    blockquote: Cita
+    bold: Negrita
+    bullet_list: Lista con viñetas
+    code: Código
+    code_block: Bloque de código
+    formatting: Formato
+    heading1: Título 1
+    heading2: Título 2
+    heading3: Título 3
+    horizontal_rule: Línea horizontal
+    italic: Cursiva
+    link: Enlace
+    link_prompt: Introduzca una URL (déjela en blanco para quitar el enlace)
+    ordered_list: Lista numerada
+    redo: Rehacer
+    strike: Tachado
+    undo: Deshacer

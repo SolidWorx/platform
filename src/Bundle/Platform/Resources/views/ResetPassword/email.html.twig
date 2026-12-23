@@ -3,10 +3,13 @@
 
     Context: `user`, `resetUrl`, `expiresAtMessageKey` and `expiresAtMessageData`.
 ##}
-<p>{{ 'reset_password.email.intro'|trans({}, 'SolidWorxPlatform') }}</p>
+{# `auto`: right-to-left when the text is, e.g. in Arabic. #}
+<div dir="auto">
+    <p>{{ 'reset_password.email.intro'|trans({}, 'SolidWorxPlatform') }}</p>
 
-<p><a href="{{ resetUrl }}">{{ 'password.choose_new'|trans({}, 'SolidWorxPlatform') }}</a></p>
+    <p><a href="{{ resetUrl }}">{{ 'password.choose_new'|trans({}, 'SolidWorxPlatform') }}</a></p>
 
-<p>{{ 'email.link_expires'|trans({'%expires%': expiresAtMessageKey|trans(expiresAtMessageData, 'ResetPasswordBundle')}, 'SolidWorxPlatform') }}</p>
+    <p>{{ 'email.link_expires'|trans({'%expires%': expiresAtMessageKey|trans(expiresAtMessageData, 'ResetPasswordBundle')}, 'SolidWorxPlatform') }}</p>
 
-<p>{{ 'reset_password.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>
+    <p>{{ 'reset_password.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>
+</div>

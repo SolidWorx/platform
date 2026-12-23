@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: 부가기능
+        subtitle: 이 설치 환경에 추가로 구매할 수 있는 기능입니다.
+        buy: 구매
+        not_on_sale: 현재 판매하지 않는 부가기능입니다.
+        price:
+            from: 최저 %price%
+            every:
+                day: '%price%/일'
+                week: '%price%/주'
+                month: '%price%/월'
+                year: '%price%/년'
+            every_n:
+                day: '%price%/%count%일'
+                week: '%price%/%count%주'
+                month: '%price%/%count%개월'
+                year: '%price%/%count%년'
+        manage: 구독 관리
+        remove: 제거
+        remove_label: 라이선스 키 %prefix%… 제거
+        key: 라이선스 키 %prefix%…
+        status:
+            active: 활성
+            inactive: 비활성
+            activation_limit: 활성화 한도 도달
+            activating: 활성화 중…
+            invalid: 유효하지 않음
+            wrong_app: 다른 애플리케이션용
+            revoked: 취소됨
+            unknown: 알 수 없음
+        other:
+            title: 기타 라이선스
+        hint:
+            inactive: 이 라이선스는 더 이상 활성 상태가 아닙니다. '구독 관리'에서 갱신하거나 다시 구매하세요.
+            activation_limit: 이 라이선스는 이미 허용된 설치 환경 수만큼 사용 중입니다. 다른 설치 환경에서 라이선스를 제거한 후 여기에서 복원하세요.
+            activating: 결제를 확인하고 있습니다. 라이선스가 활성화되면 이 페이지가 업데이트됩니다.
+        restore:
+            title: 구매 항목 복원
+            description: 이미 부가기능을 구매하셨나요? 구매 확인 이메일에 있는 라이선스 키를 입력하세요.
+            label: 라이선스 키
+            submit: 복원
+        activating:
+            title: 라이선스 활성화 중
+            body: 결제가 완료되었습니다. 라이선스를 활성화하고 있으며, 보통 몇 초 정도 걸립니다.
+            gave_up: 평소보다 오래 걸리고 있습니다. 라이선스는 몇 시간 내에 자동으로 활성화되며, 다시 결제할 필요가 없습니다.
+            back: 부가기능으로 돌아가기
+
+    flash:
+        activated: 부가기능이 활성화되었습니다.
+        purchase_not_found: 구매 내역을 찾을 수 없습니다. 요금이 청구되었다면 구매 확인 이메일에 있는 라이선스 키로 복원하세요.
+        no_active_key: 관리할 라이선스 구독이 없습니다.
+        key_not_found: 이 설치 환경에 저장되어 있지 않은 라이선스 키입니다.
+        removed: 이 설치 환경에서 라이선스 키가 제거되었습니다.
+        key_invalid: 라이선스 키를 추가할 수 없습니다. 키가 올바른지 확인하거나 사용하지 않는 키를 먼저 제거하세요(최대 100개까지 저장 가능).
+        unavailable: 현재 라이선스 서비스를 사용할 수 없습니다. 몇 분 후 다시 시도하세요.
+        try_again: 문제가 발생했습니다. 다시 시도하세요.
+        too_many_keys: 이 설치 환경에 저장할 수 있는 라이선스 키 수가 한도에 도달했습니다. 사용하지 않는 키를 먼저 제거하세요.
+        subject_changed: 이 페이지를 연 후 다른 회사로 전환했습니다. 현재 회사를 확인하고 다시 시도하세요.
+        restore:
+            active: 라이선스 키가 복원되어 활성 상태입니다.
+            inactive: 라이선스 키가 추가되었지만 구독이 활성 상태가 아닙니다.
+            activation_limit: 라이선스 키가 추가되었지만 이미 허용된 설치 환경 수만큼 사용 중입니다.
+            unconfirmed: 라이선스 키가 추가되었습니다. 라이선스 서비스에서 확인되면 여기에 상태가 표시됩니다.

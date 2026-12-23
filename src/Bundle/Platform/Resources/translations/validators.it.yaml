@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Gli indirizzi email temporanei o usa e getta non sono ammessi. Inserisci un indirizzo email permanente.
+        invalid: "L'indirizzo email {{ value }} non è valido."
+        required: Inserisci il tuo indirizzo email.
+        taken: Esiste già un account con questo indirizzo email.
+    password:
+        current_invalid: La password attuale che hai inserito non è corretta.
+        mismatch: Le due password non corrispondono.
+        too_long: La password non può superare {{ limit }} carattere.|La password non può superare i {{ limit }} caratteri.
+        too_short: La password deve contenere almeno {{ limit }} carattere.|La password deve contenere almeno {{ limit }} caratteri.
+    two_factor:
+        code_invalid: Il codice non è valido

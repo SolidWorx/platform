@@ -1,37 +1,98 @@
 ---
 title: "Translations"
-description: "Translate or reword the text the platform shows to users."
+description: "The languages the platform ships, how to turn them on, and how to reword or add one."
 ---
 
 Every string the platform shows to a user goes through Symfony's Translator, in the
-`SolidWorxPlatform` domain. English ships with the platform.
+`SolidWorxPlatform` domain.
 
-## Add a language or change a text
+## Languages
 
-Create `translations/SolidWorxPlatform.<locale>.yaml` in your application. Your file wins over the
-platform's, and anything you leave out falls back to English:
+The platform ships these languages, chosen from the most widely spoken in the world and the largest
+software markets:
+
+| Language | Files | Locale to enable |
+| --- | --- | --- |
+| Arabic (right to left) | `ar` | `ar` |
+| Bengali | `bn` | `bn` |
+| Chinese (Simplified) | `zh` | `zh_CN` |
+| English | `en` | `en` |
+| French | `fr` | `fr` |
+| German | `de` | `de` |
+| Hindi | `hi` | `hi` |
+| Indonesian | `id` | `id` |
+| Italian | `it` | `it` |
+| Japanese | `ja` | `ja` |
+| Korean | `ko` | `ko` |
+| Portuguese (Brazil) | `pt` | `pt_BR` |
+| Russian | `ru` | `ru` |
+| Spanish | `es` | `es` |
+| Turkish | `tr` | `tr` |
+
+A regional locale uses its language's file: `es_MX` reads `es`, and `pt_PT` reads `pt`. Any other
+language shows English. `zh_TW` reads the Simplified Chinese text; add your own
+`SolidWorxPlatform.zh_TW.yaml` for Traditional Chinese.
+
+Enable `zh_CN` and `pt_BR` rather than `zh` and `pt`. Symfony ships its own validation and login
+messages under those two names.
+
+## Turn languages on
+
+List the locales your application offers, and let Symfony pick one from the browser's
+`Accept-Language` header:
+
+```yaml
+# config/packages/framework.yaml
+framework:
+    default_locale: en
+    enabled_locales: [en, ar, bn, de, es, fr, hi, id, it, ja, ko, pt_BR, ru, tr, zh_CN]
+    set_locale_from_accept_language: true
+    set_content_language_from_locale: true
+```
+
+A visitor whose language is not in the list gets `default_locale`. To put the language in the URL
+instead, use the `_locale` route parameter, which wins over the header. Only enable languages your
+application is translated into as well, or users see two languages on one page.
+
+Install the `intl` PHP extension: prices on the add-ons page are then written the way each language
+writes them.
+
+## Right-to-left languages
+
+For Arabic, and for right-to-left languages you add yourself (such as Hebrew, Persian or Urdu), the
+base layout sets `dir="rtl"` on `<html>`. The stylesheet built by the platform's
+`webpack.config.js` holds the mirrored rules, so rebuild your assets after upgrading. In your own
+code:
+
+- Use the start and end utilities (`ms-2`, `text-end`), not left and right. Sides named in SCSS that
+  goes through the platform's build are mirrored for you.
+- Give an icon that points along the text, such as a "next" arrow, the class `swp-icon-directional`.
+- If you replaced the base layout, set `lang` and `dir` on `<html>` yourself.
+
+## Change a text
+
+Create `translations/SolidWorxPlatform.<locale>.yaml` in your application with the keys you want to
+change. Your file wins over the platform's, and the rest stays as it is:
 
 ```yaml
 # translations/SolidWorxPlatform.de.yaml
-action:
-    cancel: Abbrechen
-    save_changes: Änderungen speichern
-
 login:
-    title: Bei Ihrem Konto anmelden
+    title: Willkommen zurück
 ```
 
-List the keys, and see which are missing in a language:
+Use the locale from the "Files" column (`zh`, `pt`), or a regional one to change that region only.
+
+## Add a language
+
+Create the same file for a language the platform does not ship. Anything you leave out falls back to
+English. List the keys, and see which are missing:
 
 ```bash
-bin/console debug:translation de --domain=SolidWorxPlatform
+bin/console debug:translation nl --domain=SolidWorxPlatform
 ```
 
 The source files are `Resources/translations/SolidWorxPlatform.en.yaml` in the Platform, Ui,
 Licensing and Notification bundles.
-
-If you set `framework.enabled_locales`, include `en`. Without it Symfony does not load the English
-strings, and untranslated text shows as its key.
 
 ## Validation messages
 
@@ -43,6 +104,15 @@ under `solidworx_platform`:
 solidworx_platform:
     password:
         mismatch: Die beiden Passwörter stimmen nicht überein.
+```
+
+Symfony itself has no messages in Bengali, Hindi or Korean. The platform supplies the ones its own
+forms and login page show. For other constraints you use in those languages, add Symfony's message to
+your own `validators` file, with the English text as the key:
+
+```yaml
+# translations/validators.ko.yaml
+'This value should be positive.': '양수를 입력하세요.'
 ```
 
 ## Text you supply
@@ -57,6 +127,12 @@ $menu->addChild('Billing', Options::create()
     ->route('app_billing')
     ->build());
 ```
+
+The text you pass to `EmailVerificationGateInterface::reason()` is placed inside a sentence of the
+platform ("Please verify your email address before sending an invoice."), so translate it as well. Not
+every language can use the same grammatical form there. French, Italian, Spanish, Portuguese and
+Indonesian need the plain verb (French `envoyer une facture`), the others a noun phrase (German `Versand
+einer Rechnung`).
 
 An email subject set in `platform.yaml` is translated in `messages` too. Leave it out to use the
 platform's own subject.

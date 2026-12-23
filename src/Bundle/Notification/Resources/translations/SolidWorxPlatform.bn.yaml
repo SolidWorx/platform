@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: কোনো বিজ্ঞপ্তি নেই
+        support_id: 'সহায়তা আইডি: %id%'

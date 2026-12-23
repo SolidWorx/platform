@@ -1,6 +1,7 @@
 import Encore from '@symfony/webpack-encore';
 import ESLintPlugin from 'eslint-webpack-plugin';
 import prefixCustomProperties from 'postcss-prefix-custom-properties';
+import rtlcss from 'postcss-rtlcss';
 
 // Manually configure the runtime environment if not already configured yet by the "encore" command.
 // It's useful when you use tools that rely on webpack.config.js file.
@@ -73,6 +74,9 @@ Encore
                         '--section-bg',
                     ],
                 }),
+                // Adds `[dir="rtl"]` rules for right-to-left languages after each rule that names
+                // a side. `override` leaves the original rules, and their specificity, as they are.
+                rtlcss({ mode: 'override' }),
             ],
         };
     })

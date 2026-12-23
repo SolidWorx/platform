@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: 不支持一次性或临时邮箱地址。请使用长期有效的邮箱地址。
+        invalid: '{{ value }} 不是有效的邮箱地址。'
+        required: 请输入您的邮箱地址。
+        taken: 该邮箱地址已注册账号。
+    password:
+        current_invalid: 当前密码不正确。
+        mismatch: 两次输入的密码不一致。
+        too_long: 密码不能超过 {{ limit }} 个字符。
+        too_short: 密码至少需要 {{ limit }} 个字符。
+    two_factor:
+        code_invalid: 验证码无效

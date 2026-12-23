@@ -20,7 +20,7 @@
                             <button type="submit" class="list-group-item list-group-item-action d-flex align-items-center">
                                 <span class="avatar avatar-sm me-3">{{ tenant.name|split(' ', 2)|map(word => word|slice(0, 1)|upper)|join('') }}</span>
                                 <span class="flex-fill">{{ tenant.name }}</span>
-                                {{ ux_icon('tabler:chevron-right', {class: 'text-secondary'}) }}
+                                {{ ux_icon('tabler:chevron-right', {class: 'text-secondary swp-icon-directional'}) }}
                             </button>
                         </form>
                     {% endfor %}

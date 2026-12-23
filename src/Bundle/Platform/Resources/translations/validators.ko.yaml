@@ -1,0 +1,28 @@
+solidworx_platform:
+    email:
+        disposable: 일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 평소에 사용하는 이메일 주소를 입력하세요.
+        invalid: '올바른 이메일 주소가 아닙니다: {{ value }}'
+        required: 이메일 주소를 입력하세요.
+        taken: 이미 이 이메일 주소로 등록된 계정이 있습니다.
+    password:
+        current_invalid: 현재 비밀번호가 올바르지 않습니다.
+        mismatch: 비밀번호가 서로 일치하지 않습니다.
+        too_long: 비밀번호는 {{ limit }}자 이하여야 합니다.
+        too_short: 비밀번호는 {{ limit }}자 이상이어야 합니다.
+    two_factor:
+        code_invalid: 코드가 올바르지 않습니다.
+
+# Symfony's own messages, which it does not have in this language.
+'The CSRF token is invalid. Please try to resubmit the form.': 'CSRF 토큰이 올바르지 않습니다. 양식을 다시 제출하세요.'
+'The password is invalid.': '비밀번호가 올바르지 않습니다.'
+'The password strength is too low. Please use a stronger password.': '비밀번호가 너무 약합니다. 더 강력한 비밀번호를 사용하세요.'
+'The selected choice is invalid.': '선택한 항목이 올바르지 않습니다.'
+'The values do not match.': '값이 서로 일치하지 않습니다.'
+'This form should not contain extra fields.': '양식에 허용되지 않은 필드가 있습니다.'
+'This password has been leaked in a data breach, it must not be used. Please use another password.': '데이터 유출로 노출된 적이 있는 비밀번호이므로 사용할 수 없습니다. 다른 비밀번호를 사용하세요.'
+'This value is not a valid email address.': '올바른 이메일 주소가 아닙니다.'
+'This value is not valid.': '값이 올바르지 않습니다.'
+'This value is too long. It should have {{ limit }} character or less.|This value is too long. It should have {{ limit }} characters or less.': '너무 깁니다. {{ limit }}자 이하로 입력하세요.'
+'This value should not be blank.': '필수 입력 항목입니다.'
+'Please enter a valid email address.': '올바른 이메일 주소를 입력하세요.'
+'Please select a valid country.': '올바른 국가를 선택하세요.'

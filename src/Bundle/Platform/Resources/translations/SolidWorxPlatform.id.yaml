@@ -1,0 +1,223 @@
+action:
+    back: Kembali
+    cancel: Batal
+    change_password: Ubah kata sandi
+    close: Tutup
+    configure: Konfigurasikan
+    continue: Lanjutkan
+    copy: Salin
+    disable: Nonaktifkan
+    dismiss: Tutup
+    download: Download
+    enable: Aktifkan
+    next: Berikutnya
+    previous: Sebelumnya
+    save_changes: Simpan perubahan
+    set_up: Siapkan
+    sign_in: Masuk
+    view_all: Lihat semua
+
+status:
+    disabled: Nonaktif
+    enabled: Aktif
+
+field:
+    current_password: Kata sandi saat ini
+    email: Email
+    email_address: Alamat email
+    email_placeholder: nama@email.com
+    first_name: Nama depan
+    last_name: Nama belakang
+    mobile_number: Nomor ponsel
+    new_password: Kata sandi baru
+    password: Kata sandi
+    repeat_new_password: Ulangi kata sandi baru
+    show_password: Tampilkan kata sandi
+
+select:
+    no_results: Tidak ada hasil
+
+flash:
+    session_expired: Sesi Anda telah berakhir. Silakan coba lagi.
+
+notification:
+    title: Notifikasi
+
+loading:
+    text: Memuat...
+
+email:
+    link_expires: Link ini berlaku selama %expires%.
+
+auth:
+    account_disabled: Akun Anda telah dinonaktifkan. Hubungi tim dukungan jika menurut Anda ini adalah kesalahan.
+    back_to_sign_in: Kembali ke halaman masuk
+    email_not_verified: Verifikasi alamat email Anda sebelum melanjutkan.
+    no_workspace_access: Anda tidak memiliki akses ke ruang kerja ini.
+
+email_verification:
+    title: Verifikasi email
+    description: Alamat email Anda belum diverifikasi. Belum menerima emailnya? Kirim ulang.
+    resend: Kirim ulang email verifikasi
+    required_for: Verifikasi alamat email Anda sebelum %action%.
+    banner:
+        title: Verifikasi email Anda
+        message: Buka link verifikasi di kotak masuk Anda untuk memverifikasi alamat email.
+    email:
+        subject: Konfirmasi alamat email Anda
+        intro: Klik link di bawah ini untuk mengonfirmasi alamat email Anda.
+        confirm: Konfirmasi alamat email saya
+        ignore: Jika Anda tidak membuat akun, abaikan saja email ini.
+    flash:
+        already_verified: Alamat email Anda sudah diverifikasi.
+        already_verified_sign_in: Alamat email Anda sudah diverifikasi. Silakan masuk.
+        invalid_link: Link verifikasi email tidak valid.
+        send_failed: Email verifikasi tidak dapat dikirim. Coba lagi nanti.
+        sent: Email verifikasi baru telah dikirim. Periksa kotak masuk Anda.
+        sent_recently: Email verifikasi baru saja dikirim. Tunggu satu menit sebelum memintanya lagi.
+        verified: Alamat email Anda berhasil diverifikasi.
+
+password:
+    choose_new: Buat kata sandi baru
+    unchanged: Kata sandi baru harus berbeda dari kata sandi Anda saat ini.
+    policy:
+        title: Persyaratan kata sandi
+        min_length: Minimal %limit% karakter
+        not_compromised: Tidak pernah muncul dalam kebocoran data yang diketahui
+        strength:
+            weak: Bukan salah satu kata sandi yang paling umum dipakai
+            medium: Bukan kata umum atau pola yang mudah ditebak
+            strong: Gabungan kata, angka, atau simbol yang panjang dan sulit ditebak
+            very_strong: Frasa sandi yang panjang, atau gabungan huruf, angka, dan simbol yang sulit ditebak
+
+reset_password:
+    request:
+        title: Lupa kata sandi?
+        description: Masukkan alamat email akun Anda. Kami akan mengirimkan link untuk membuat kata sandi baru.
+        remembered: Sudah ingat?
+        submit: Kirim link
+        too_many: Terlalu banyak permintaan untuk mengatur ulang kata sandi. Coba lagi nanti.
+    check_email:
+        title: Periksa email Anda
+        message: Jika ada akun dengan alamat email yang Anda masukkan, kami telah mengirimkan link untuk membuat kata sandi baru ke alamat tersebut.
+        expires: Link berlaku selama %expires%.
+        not_received: Belum menerimanya? Periksa folder spam atau minta link baru.
+        ask_again: Minta link baru
+    reset:
+        submit: Atur ulang kata sandi
+    email:
+        subject: Atur ulang kata sandi Anda
+        intro: Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.
+        ignore: Jika Anda tidak meminta pengaturan ulang kata sandi, abaikan saja email ini. Kata sandi Anda tidak akan berubah.
+    flash:
+        invalid_link: Link untuk mengatur ulang kata sandi tidak valid. Minta link baru.
+        success: Kata sandi Anda berhasil diatur ulang. Sekarang Anda dapat masuk dengan kata sandi baru.
+
+profile:
+    title: Profil
+    section: Akun
+    update: Perbarui profil
+    email_help: Alamat ini juga Anda gunakan untuk masuk.
+    details:
+        title: Data pribadi
+        subtitle: Nama dan informasi kontak Anda
+    information:
+        title: Informasi pribadi
+        subtitle: Detail kontak dan informasi akun Anda
+    security:
+        title: Keamanan
+        subtitle: Kelola cara Anda masuk ke akun
+        password: Ubah kata sandi yang Anda gunakan untuk masuk
+        two_factor: Tambahkan langkah kedua saat masuk
+    change_password:
+        title: Perbarui kata sandi Anda
+        subtitle: Masukkan kata sandi saat ini, lalu buat yang baru
+    flash:
+        password_changed: Kata sandi Anda berhasil diubah.
+        updated: Profil Anda berhasil diperbarui.
+        updated_verification_failed: Profil Anda berhasil diperbarui, tetapi email verifikasi tidak dapat dikirim. Minta email verifikasi baru.
+        updated_verification_sent: Profil Anda berhasil diperbarui. Kami telah mengirim link verifikasi ke alamat email baru Anda.
+
+two_factor:
+    title: Verifikasi 2 langkah
+    subtitle: Tambahkan langkah kedua saat masuk agar akun tidak hanya dilindungi kata sandi
+    challenge:
+        title: Verifikasi 2 langkah
+        app_instructions: Masukkan kode dari aplikasi autentikator Anda.
+        app_lost: Kehilangan akses ke aplikasi autentikator? Gunakan salah satu kode cadangan Anda.
+        email_instructions: Kami telah mengirim kode verifikasi ke email Anda.
+        email_enter_code: Masukkan kode tersebut di kolom di bawah ini.
+        trust_device: Percayai perangkat ini
+        other_method: 'Atau gunakan metode lain:'
+        not_received: Belum menerima kode?
+        resend: Kirim ulang kode
+        resent: Kode verifikasi 2 langkah telah dikirim ulang.
+    email:
+        description: Terima kode verifikasi lewat email saat Anda masuk
+        note: Kode dikirim ke %email%
+    app:
+        title: Aplikasi autentikator
+        description: Gunakan aplikasi seperti Google Authenticator atau 1Password untuk membuat kode
+        note_enabled: Kode dibuat oleh aplikasi yang terhubung ke akun ini
+        note_disabled: Hubungkan aplikasi untuk mendapatkan kode tanpa menunggu email
+    backup_codes:
+        title: Kode cadangan
+        subtitle: Cara masuk kembali jika Anda tidak bisa menyelesaikan langkah kedua
+        recovery_title: Kode cadangan Anda
+        recovery_description: Kode sekali pakai sebagai pengganti langkah kedua
+        remaining: '%count% kode tersisa'
+        note: Simpan di tempat yang aman, karena setiap kode hanya bisa dipakai sekali dan hanya ditampilkan lengkap di sini
+        view: Lihat kode
+        save_title: Simpan kode ini sekarang
+        save_description: Setiap kode hanya bisa dipakai sekali. Simpan di tempat yang bisa Anda buka tanpa akun ini, karena kode ini tidak akan ditampilkan lagi setelah Anda membuat kode baru.
+        download: Download sebagai file teks
+        regenerate: Buat kode baru
+    trusted_devices:
+        title: Perangkat tepercaya
+        subtitle: Perangkat yang tidak memerlukan langkah kedua sampai status tepercayanya berakhir
+        this_browser: Browser ini
+        description: Anda tidak akan diminta memasukkan kode saat masuk dari sini
+        trusted: Tepercaya
+        note: Jangan percayai lagi jika perangkat ini dipakai bersama atau sudah tidak ada pada Anda
+        revoke: Jangan percayai lagi
+    setup:
+        title: Siapkan aplikasi autentikator Anda
+        step_scan: Pindai kode
+        step_confirm: Pastikan berfungsi
+        qr_alt: Kode QR untuk menghubungkan aplikasi autentikator
+        scan_instructions: Buka aplikasi autentikator Anda, lalu pindai kode ini.
+        manual_entry: Tidak bisa memindai? Masukkan kunci secara manual
+        code_label: Masukkan kode 6 digit dari aplikasi Anda
+        verification_code_label: Masukkan kode verifikasi yang dibuat oleh aplikasi seluler Anda.
+        submit: Verifikasi dan aktifkan
+
+tenant:
+    create_new: Buat ruang kerja baru
+    no_access: Anda tidak memiliki akses ke ruang kerja mana pun.
+    none_selected: Belum ada ruang kerja yang dipilih.
+    select: Pilih ruang kerja
+    onboarding:
+        name: Nama ruang kerja
+        name_placeholder: PT Contoh
+    switcher:
+        open: Buka menu ruang kerja
+        title: Ruang kerja
+
+text_editor:
+    blockquote: Kutipan
+    bold: Tebal
+    bullet_list: Daftar berbutir
+    code: Kode sebaris
+    code_block: Blok kode
+    formatting: Pemformatan
+    heading1: Judul 1
+    heading2: Judul 2
+    heading3: Judul 3
+    horizontal_rule: Garis pemisah
+    italic: Miring
+    link: Link
+    link_prompt: Masukkan URL (kosongkan untuk menghapus link)
+    ordered_list: Daftar bernomor
+    redo: Ulangi
+    strike: Coret
+    undo: Urungkan

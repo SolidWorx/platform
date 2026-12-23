@@ -1,0 +1,31 @@
+card:
+    progress: '%%progress% tamamlandı'
+
+layout:
+    page_header: Sayfa üst bilgisi
+    toggle_navigation: Gezinme menüsünü aç/kapat
+    user_menu: Kullanıcı menüsünü aç
+
+login:
+    title: Hesabınızda oturum açın
+    forgot_password: Şifrenizi mi unuttunuz?
+    logout: Oturumu kapat
+    password_placeholder: Şifreniz
+    remember_me: Bu cihazda oturumum açık kalsın
+
+notification:
+    empty: Yeni bildirim yok
+    expired: Süresi doldu
+    show: Bildirimleri göster
+    unread: '%number% okunmamış bildirim'
+
+tenant:
+    no_access_page:
+        title: Size atanmış bir çalışma alanı yok
+        ask_administrator: Bir yöneticiden sizi bir çalışma alanına eklemesini isteyin.
+    onboarding:
+        title: Çalışma alanı oluşturun
+        description: Çalışma alanı, verilerinizi diğer herkesin verilerinden ayrı tutar. Daha sonra başkalarını da davet edebilirsiniz.
+        submit: Çalışma alanı oluştur
+    selection:
+        empty: Henüz hiçbir çalışma alanına erişiminiz yok.

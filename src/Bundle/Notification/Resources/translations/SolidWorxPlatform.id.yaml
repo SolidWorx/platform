@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Tidak ada notifikasi
+        support_id: 'ID dukungan: %id%'

@@ -1,0 +1,223 @@
+action:
+    back: Zurück
+    cancel: Abbrechen
+    change_password: Passwort ändern
+    close: Schließen
+    configure: Konfigurieren
+    continue: Weiter
+    copy: Kopieren
+    disable: Deaktivieren
+    dismiss: Ausblenden
+    download: Herunterladen
+    enable: Aktivieren
+    next: Weiter
+    previous: Zurück
+    save_changes: Änderungen speichern
+    set_up: Einrichten
+    sign_in: Anmelden
+    view_all: Alle anzeigen
+
+status:
+    disabled: Deaktiviert
+    enabled: Aktiviert
+
+field:
+    current_password: Aktuelles Passwort
+    email: E-Mail
+    email_address: E-Mail-Adresse
+    email_placeholder: name@example.com
+    first_name: Vorname
+    last_name: Nachname
+    mobile_number: Mobilnummer
+    new_password: Neues Passwort
+    password: Passwort
+    repeat_new_password: Neues Passwort wiederholen
+    show_password: Passwort anzeigen
+
+select:
+    no_results: Keine Ergebnisse gefunden
+
+flash:
+    session_expired: Ihre Sitzung ist abgelaufen. Bitte versuchen Sie es erneut.
+
+notification:
+    title: Benachrichtigungen
+
+loading:
+    text: Wird geladen …
+
+email:
+    link_expires: Dieser Link läuft in %expires% ab.
+
+auth:
+    account_disabled: Ihr Konto wurde deaktiviert. Bitte wenden Sie sich an den Support, wenn Sie glauben, dass es sich um einen Irrtum handelt.
+    back_to_sign_in: Zurück zur Anmeldung
+    email_not_verified: Bitte bestätigen Sie Ihre E-Mail-Adresse, um fortzufahren.
+    no_workspace_access: Sie haben keinen Zugriff auf diesen Arbeitsbereich.
+
+email_verification:
+    title: E-Mail-Bestätigung
+    description: Ihre E-Mail-Adresse ist noch nicht bestätigt. Sie haben keine E-Mail erhalten? Fordern Sie eine neue an.
+    resend: Bestätigungs-E-Mail erneut senden
+    required_for: 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Erst danach ist Folgendes möglich: %action%.'
+    banner:
+        title: E-Mail-Adresse bestätigen
+        message: Bitte bestätigen Sie Ihre E-Mail-Adresse. Den Bestätigungslink finden Sie in Ihrem Posteingang.
+    email:
+        subject: Bitte bestätigen Sie Ihre E-Mail-Adresse
+        intro: Bitte bestätigen Sie Ihre E-Mail-Adresse, indem Sie auf den folgenden Link klicken.
+        confirm: E-Mail-Adresse bestätigen
+        ignore: Wenn Sie kein Konto erstellt haben, können Sie diese E-Mail ignorieren.
+    flash:
+        already_verified: Ihre E-Mail-Adresse ist bereits bestätigt.
+        already_verified_sign_in: Ihre E-Mail-Adresse ist bereits bestätigt. Bitte melden Sie sich an.
+        invalid_link: Der Link zur Bestätigung Ihrer E-Mail-Adresse ist ungültig.
+        send_failed: Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.
+        sent: Wir haben Ihnen eine neue Bestätigungs-E-Mail gesendet. Bitte sehen Sie in Ihrem Posteingang nach.
+        sent_recently: Wir haben Ihnen erst vor Kurzem eine Bestätigungs-E-Mail gesendet. Bitte warten Sie eine Minute, bevor Sie eine weitere anfordern.
+        verified: Ihre E-Mail-Adresse wurde bestätigt.
+
+password:
+    choose_new: Neues Passwort festlegen
+    unchanged: Ihr neues Passwort muss sich von Ihrem aktuellen unterscheiden.
+    policy:
+        title: Passwortanforderungen
+        min_length: Mindestens %limit% Zeichen lang
+        not_compromised: Nicht aus einem bekannten Datenleck
+        strength:
+            weak: Keines der am häufigsten verwendeten Passwörter
+            medium: Kein gängiges Wort und kein offensichtliches Muster
+            strong: Eine lange, nicht vorhersehbare Kombination aus Wörtern, Zahlen oder Sonderzeichen
+            very_strong: Eine lange Passphrase oder eine nicht vorhersehbare Kombination aus Buchstaben, Zahlen und Sonderzeichen
+
+reset_password:
+    request:
+        title: Passwort vergessen?
+        description: Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen dann einen Link, über den Sie ein neues Passwort festlegen können.
+        remembered: Passwort wieder eingefallen?
+        submit: Link zum Zurücksetzen senden
+        too_many: Zu viele Anfragen zum Zurücksetzen des Passworts. Bitte versuchen Sie es später erneut.
+    check_email:
+        title: Prüfen Sie Ihren Posteingang
+        message: Falls zu der eingegebenen E-Mail-Adresse ein Konto existiert, haben wir einen Link dorthin gesendet, über den Sie ein neues Passwort festlegen können.
+        expires: Der Link läuft in %expires% ab.
+        not_received: Sie haben keine E-Mail erhalten? Sehen Sie in Ihrem Spamordner nach oder fordern Sie einen neuen Link an.
+        ask_again: Neuen Link anfordern
+    reset:
+        submit: Passwort zurücksetzen
+    email:
+        subject: Setzen Sie Ihr Passwort zurück
+        intro: Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr Konto erhalten.
+        ignore: Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren. Ihr Passwort bleibt unverändert.
+    flash:
+        invalid_link: Der Link zum Zurücksetzen des Passworts ist ungültig. Bitte fordern Sie einen neuen an.
+        success: Ihr Passwort wurde zurückgesetzt. Sie können sich jetzt mit Ihrem neuen Passwort anmelden.
+
+profile:
+    title: Profil
+    section: Konto
+    update: Profil bearbeiten
+    email_help: Mit dieser Adresse melden Sie sich auch an.
+    details:
+        title: Persönliche Daten
+        subtitle: Ihr Name und Ihre Kontaktdaten
+    information:
+        title: Persönliche Informationen
+        subtitle: Ihre Kontaktdaten und Kontoinformationen
+    security:
+        title: Sicherheit
+        subtitle: Verwalten Sie, wie Sie sich bei Ihrem Konto anmelden
+        password: Ändern Sie das Passwort, mit dem Sie sich anmelden
+        two_factor: Sichern Sie Ihre Anmeldung mit einem zweiten Schritt ab
+    change_password:
+        title: Passwort ändern
+        subtitle: Geben Sie Ihr aktuelles Passwort ein und legen Sie ein neues fest
+    flash:
+        password_changed: Ihr Passwort wurde geändert.
+        updated: Ihr Profil wurde aktualisiert.
+        updated_verification_failed: Ihr Profil wurde aktualisiert, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte fordern Sie eine neue an.
+        updated_verification_sent: Ihr Profil wurde aktualisiert. Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.
+
+two_factor:
+    title: Zwei-Faktor-Authentifizierung
+    subtitle: Sichern Sie Ihre Anmeldung mit einem zweiten Schritt ab, damit das Passwort allein nicht ausreicht
+    challenge:
+        title: Bestätigung in zwei Schritten
+        app_instructions: Bitte geben Sie den Code aus Ihrer Authenticator-App ein.
+        app_lost: Sie haben keinen Zugriff mehr auf Ihre Authenticator-App? Verwenden Sie einen Ihrer Backup-Codes.
+        email_instructions: Wir haben Ihnen einen Bestätigungscode per E-Mail gesendet.
+        email_enter_code: Bitte geben Sie den Code in das Feld unten ein.
+        trust_device: Diesem Gerät vertrauen
+        other_method: 'Oder verwenden Sie eine andere Methode:'
+        not_received: Keinen Code erhalten?
+        resend: Code erneut senden
+        resent: Der Code für die Zwei-Faktor-Authentifizierung wurde erneut gesendet.
+    email:
+        description: Erhalten Sie beim Anmelden einen Bestätigungscode per E-Mail
+        note: Codes werden an %email% gesendet
+    app:
+        title: Authenticator-App
+        description: Generieren Sie Codes mit einer App wie Google Authenticator oder 1Password
+        note_enabled: Die Codes stammen aus der App, die Sie mit diesem Konto verknüpft haben
+        note_disabled: Verknüpfen Sie eine App, um Codes zu generieren, ohne auf eine E-Mail zu warten
+    backup_codes:
+        title: Backup-Codes
+        subtitle: So erhalten Sie wieder Zugriff, wenn Ihr zweiter Faktor nicht mehr verfügbar ist
+        recovery_title: Ihre Backup-Codes
+        recovery_description: Einmalcodes, die Ihren zweiten Faktor ersetzen
+        remaining: '%count% Code übrig|%count% Codes übrig'
+        note: Bewahren Sie die Codes sicher auf. Jeder Code funktioniert nur einmal, und nur hier werden sie vollständig angezeigt.
+        view: Codes anzeigen
+        save_title: Jetzt speichern
+        save_description: Jeder Code funktioniert nur einmal. Bewahren Sie die Codes an einem Ort auf, den Sie auch ohne dieses Konto erreichen. Sobald Sie neue Codes generieren, werden die bisherigen nicht mehr angezeigt.
+        download: Als Textdatei herunterladen
+        regenerate: Neue Codes generieren
+    trusted_devices:
+        title: Vertrauenswürdige Geräte
+        subtitle: Geräte, auf denen der zweite Schritt entfällt, bis die Vertrauensdauer abläuft
+        this_browser: Dieser Browser
+        description: Bei der Anmeldung von hier aus wird kein Code abgefragt
+        trusted: Vertrauenswürdig
+        note: Entziehen Sie das Vertrauen, wenn auch andere das Gerät nutzen oder Sie es nicht mehr besitzen
+        revoke: Vertrauen entziehen
+    setup:
+        title: Authenticator-App einrichten
+        step_scan: Code scannen
+        step_confirm: Einrichtung prüfen
+        qr_alt: QR-Code zum Verknüpfen einer Authenticator-App
+        scan_instructions: Öffnen Sie Ihre Authenticator-App und scannen Sie diesen Code.
+        manual_entry: Scannen nicht möglich? Schlüssel manuell eingeben
+        code_label: Geben Sie den 6-stelligen Code aus Ihrer App ein
+        verification_code_label: Geben Sie den Bestätigungscode aus Ihrer mobilen App ein.
+        submit: Bestätigen und aktivieren
+
+tenant:
+    create_new: Neuen Arbeitsbereich erstellen
+    no_access: Sie haben keinen Zugriff auf einen Arbeitsbereich.
+    none_selected: Es ist kein Arbeitsbereich ausgewählt.
+    select: Arbeitsbereich auswählen
+    onboarding:
+        name: Name des Arbeitsbereichs
+        name_placeholder: Muster GmbH
+    switcher:
+        open: Arbeitsbereichsmenü öffnen
+        title: Arbeitsbereiche
+
+text_editor:
+    blockquote: Zitat
+    bold: Fett
+    bullet_list: Aufzählungsliste
+    code: Inline-Code
+    code_block: Codeblock
+    formatting: Formatierung
+    heading1: Überschrift 1
+    heading2: Überschrift 2
+    heading3: Überschrift 3
+    horizontal_rule: Trennlinie
+    italic: Kursiv
+    link: Link
+    link_prompt: Geben Sie eine URL ein (leer lassen, um den Link zu entfernen)
+    ordered_list: Nummerierte Liste
+    redo: Wiederholen
+    strike: Durchgestrichen
+    undo: Rückgängig

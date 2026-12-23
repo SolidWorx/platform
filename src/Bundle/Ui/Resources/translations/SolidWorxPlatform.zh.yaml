@@ -1,0 +1,31 @@
+card:
+    progress: '已完成 %progress%%'
+
+layout:
+    page_header: 页眉
+    toggle_navigation: 展开或收起导航
+    user_menu: 打开用户菜单
+
+login:
+    title: 登录您的账号
+    forgot_password: 忘记密码？
+    logout: 退出登录
+    password_placeholder: 输入密码
+    remember_me: 在此设备上保持登录状态
+
+notification:
+    empty: 没有新通知
+    expired: 已过期
+    show: 显示通知
+    unread: '%number% 条未读通知'
+
+tenant:
+    no_access_page:
+        title: 未分配工作区
+        ask_administrator: 请联系管理员将您添加到工作区。
+    onboarding:
+        title: 创建工作区
+        description: 每个工作区的数据相互独立，他人无法看到您的数据。您可以稍后再邀请成员加入。
+        submit: 创建工作区
+    selection:
+        empty: 您目前还没有可访问的工作区。

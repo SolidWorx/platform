@@ -1,0 +1,6 @@
+# Texts the package itself does not have in this language.
+'The link to verify your email has expired. Please request a new link.': 'メールアドレスの確認用リンクは有効期限が切れています。新しいリンクをリクエストしてください。'
+'The link to verify your email is invalid. Please request a new link.': 'メールアドレスの確認用リンクが無効です。新しいリンクをリクエストしてください。'
+'The link to verify your email appears to be for a different account or email. Please request a new link.': 'このリンクは、別のアカウントまたはメールアドレスの確認用のようです。新しいリンクをリクエストしてください。'
+# The package's own reads as a date: January, February.
+'%count% month|%count% months': '%count% か月'

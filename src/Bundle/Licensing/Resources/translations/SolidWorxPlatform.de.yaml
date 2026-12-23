@@ -1,0 +1,64 @@
+licensing:
+    addons:
+        title: Add-ons
+        subtitle: Zusätzliche Funktionen, die Sie für diese Installation kaufen können.
+        buy: Kaufen
+        not_on_sale: Dieses Add-on ist derzeit nicht erhältlich.
+        price:
+            from: Ab %price%
+            every:
+                day: '%price% / Tag'
+                week: '%price% / Woche'
+                month: '%price% / Monat'
+                year: '%price% / Jahr'
+            every_n:
+                day: '%price% alle %count% Tage'
+                week: '%price% alle %count% Wochen'
+                month: '%price% alle %count% Monate'
+                year: '%price% alle %count% Jahre'
+        manage: Abonnement verwalten
+        remove: Entfernen
+        remove_label: Lizenzschlüssel %prefix%… entfernen
+        key: Lizenzschlüssel %prefix%…
+        status:
+            active: Aktiv
+            inactive: Inaktiv
+            activation_limit: Aktivierungslimit erreicht
+            activating: Wird aktiviert …
+            invalid: Ungültig
+            wrong_app: Nicht für diese Anwendung
+            revoked: Widerrufen
+            unknown: Unbekannt
+        other:
+            title: Weitere Lizenzen
+        hint:
+            inactive: Diese Lizenz ist nicht mehr aktiv. Verlängern Sie sie über „Abonnement verwalten“ oder kaufen Sie sie erneut.
+            activation_limit: Diese Lizenz wird bereits auf der maximal zulässigen Anzahl von Installationen verwendet. Entfernen Sie sie aus einer anderen Installation und stellen Sie sie anschließend hier wieder her.
+            activating: Ihre Zahlung wird gerade bestätigt. Diese Seite wird aktualisiert, sobald die Lizenz aktiv ist.
+        restore:
+            title: Kauf wiederherstellen
+            description: Sie haben bereits ein Add-on gekauft? Geben Sie den Lizenzschlüssel aus der E-Mail zu Ihrem Kauf ein.
+            label: Lizenzschlüssel
+            submit: Wiederherstellen
+        activating:
+            title: Ihre Lizenz wird aktiviert
+            body: Ihre Zahlung ist eingegangen. Wir aktivieren jetzt Ihre Lizenz. Das dauert in der Regel nur wenige Sekunden.
+            gave_up: Das dauert länger als üblich. Ihre Lizenz wird innerhalb weniger Stunden automatisch aktiviert. Sie müssen nicht erneut bezahlen.
+            back: Zurück zu den Add-ons
+
+    flash:
+        activated: Ihr Add-on ist jetzt aktiv.
+        purchase_not_found: Dieser Kauf wurde nicht gefunden. Falls Ihnen der Betrag berechnet wurde, stellen Sie den Kauf mit dem Lizenzschlüssel aus der E-Mail zu Ihrem Kauf wieder her.
+        no_active_key: Es gibt kein Lizenzabonnement, das Sie verwalten können.
+        key_not_found: Dieser Lizenzschlüssel ist in dieser Installation nicht gespeichert.
+        removed: Der Lizenzschlüssel wurde aus dieser Installation entfernt.
+        key_invalid: Dieser Lizenzschlüssel konnte nicht hinzugefügt werden. Überprüfen Sie den Schlüssel oder entfernen Sie zuerst einen nicht verwendeten (es können höchstens 100 gespeichert werden).
+        unavailable: Der Lizenzierungsdienst ist derzeit nicht verfügbar. Bitte versuchen Sie es in einigen Minuten erneut.
+        try_again: Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.
+        too_many_keys: In dieser Installation ist bereits die maximale Anzahl von Lizenzschlüsseln gespeichert. Entfernen Sie zuerst einen nicht verwendeten Schlüssel.
+        subject_changed: Sie haben das Unternehmen gewechselt, nachdem Sie diese Seite geöffnet haben. Überprüfen Sie, ob das richtige Unternehmen ausgewählt ist, und versuchen Sie es erneut.
+        restore:
+            active: Der Lizenzschlüssel wurde wiederhergestellt und ist aktiv.
+            inactive: Der Lizenzschlüssel wurde hinzugefügt, das zugehörige Abonnement ist jedoch nicht aktiv.
+            activation_limit: Der Lizenzschlüssel wurde hinzugefügt, wird aber bereits auf der maximal zulässigen Anzahl von Installationen verwendet.
+            unconfirmed: Der Lizenzschlüssel wurde hinzugefügt. Sein Status wird hier angezeigt, sobald der Lizenzierungsdienst ihn bestätigt hat.

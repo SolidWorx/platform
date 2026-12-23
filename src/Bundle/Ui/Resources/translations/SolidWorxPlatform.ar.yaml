@@ -1,0 +1,31 @@
+card:
+    progress: اكتمل بنسبة %progress%%
+
+layout:
+    page_header: رأس الصفحة
+    toggle_navigation: إظهار قائمة التنقل أو إخفاؤها
+    user_menu: فتح قائمة المستخدم
+
+login:
+    title: تسجيل الدخول إلى حسابك
+    forgot_password: هل نسيت كلمة المرور؟
+    logout: تسجيل الخروج
+    password_placeholder: أدخل كلمة المرور
+    remember_me: تذكّرني على هذا الجهاز
+
+notification:
+    empty: لا توجد إشعارات جديدة
+    expired: منتهي الصلاحية
+    show: عرض الإشعارات
+    unread: 'الإشعارات غير المقروءة: %number%'
+
+tenant:
+    no_access_page:
+        title: لا توجد مساحة عمل مخصّصة لك
+        ask_administrator: اطلب من أحد المسؤولين إضافتك إلى مساحة عمل.
+    onboarding:
+        title: إنشاء مساحة عمل
+        description: تحفظ مساحة العمل بياناتك بمعزل عن بيانات الآخرين، ويمكنك دعوة أشخاص إليها لاحقًا.
+        submit: إنشاء مساحة العمل
+    selection:
+        empty: ليس لديك إذن بالوصول إلى أي مساحة عمل حتى الآن.

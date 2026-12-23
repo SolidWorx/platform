@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+'auth_code': 'رمز المصادقة'
+'choose_provider': 'تغيير طريقة المصادقة'
+'login': 'تسجيل الدخول'
+'code_invalid': 'رمز التحقق غير صالح.'
+'trusted': 'هذا الجهاز موثوق به'
+'cancel': 'إلغاء'
+'code_reused': 'سبق استخدام رمز المصادقة الثنائية هذا.'

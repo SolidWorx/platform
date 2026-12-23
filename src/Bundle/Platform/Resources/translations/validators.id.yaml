@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Alamat email sementara atau sekali pakai tidak diizinkan. Gunakan alamat email permanen.
+        invalid: '{{ value }} bukan alamat email yang valid.'
+        required: Masukkan alamat email Anda.
+        taken: Sudah ada akun dengan alamat email ini.
+    password:
+        current_invalid: Kata sandi saat ini yang Anda masukkan salah.
+        mismatch: Kedua kata sandi tidak cocok.
+        too_long: Kata sandi tidak boleh lebih dari {{ limit }} karakter.
+        too_short: Kata sandi harus terdiri dari minimal {{ limit }} karakter.
+    two_factor:
+        code_invalid: Kode tidak valid

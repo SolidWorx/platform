@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: Les adresses e-mail jetables ou temporaires ne sont pas acceptées. Veuillez utiliser une adresse e-mail permanente.
+        invalid: '{{ value }} n’est pas une adresse e-mail valide.'
+        required: Veuillez saisir votre adresse e-mail.
+        taken: Un compte utilise déjà cette adresse e-mail.
+    password:
+        current_invalid: Le mot de passe actuel saisi est incorrect.
+        mismatch: Les deux mots de passe ne correspondent pas.
+        too_long: Votre mot de passe ne peut pas dépasser {{ limit }} caractère.|Votre mot de passe ne peut pas dépasser {{ limit }} caractères.
+        too_short: Votre mot de passe doit comporter au moins {{ limit }} caractère.|Votre mot de passe doit comporter au moins {{ limit }} caractères.
+    two_factor:
+        code_invalid: Le code n’est pas valide

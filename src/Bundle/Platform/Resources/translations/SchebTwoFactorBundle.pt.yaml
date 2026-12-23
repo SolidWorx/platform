@@ -1,0 +1,8 @@
+# Texts the package itself does not have in this language.
+'auth_code': 'Código de verificação'
+'choose_provider': 'Usar outro método de autenticação'
+'login': 'Entrar'
+'code_invalid': 'O código de verificação é inválido.'
+'trusted': 'Confiar neste dispositivo'
+'cancel': 'Cancelar'
+'code_reused': 'Este código de verificação já foi usado.'

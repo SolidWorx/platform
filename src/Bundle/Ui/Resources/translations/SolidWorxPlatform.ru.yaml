@@ -1,0 +1,31 @@
+card:
+    progress: 'Выполнено %progress%%'
+
+layout:
+    page_header: Заголовок страницы
+    toggle_navigation: Показать или скрыть меню
+    user_menu: Открыть меню пользователя
+
+login:
+    title: Вход в учетную запись
+    forgot_password: Забыли пароль?
+    logout: Выйти
+    password_placeholder: Ваш пароль
+    remember_me: Запомнить меня на этом устройстве
+
+notification:
+    empty: Новых уведомлений нет
+    expired: Истекло
+    show: Показать уведомления
+    unread: 'Непрочитанных уведомлений: %number%'
+
+tenant:
+    no_access_page:
+        title: Нет рабочего пространства
+        ask_administrator: Попросите администратора добавить вас в одно из них.
+    onboarding:
+        title: Создайте рабочее пространство
+        description: В рабочем пространстве ваши данные хранятся отдельно от чужих. Пригласить в него других людей можно позже.
+        submit: Создать рабочее пространство
+    selection:
+        empty: У вас пока нет доступа ни к одному рабочему пространству.

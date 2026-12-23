@@ -246,12 +246,12 @@
                         </button>
 
                         <button type="button" class="btn btn-primary" data-step="0" {{ stimulus_target(two_factor_controller, 'step') }} {{ stimulus_action(two_factor_controller, 'next') }}>
-                            {{ 'action.next'|trans({}, 'SolidWorxPlatform') }}
-                            {{ ux_icon('tabler:arrow-right', {class: 'icon'}) }}
+                            {{ 'action.continue'|trans({}, 'SolidWorxPlatform') }}
+                            {{ ux_icon('tabler:arrow-right', {class: 'icon swp-icon-directional'}) }}
                         </button>
 
                         <button type="button" class="btn btn-link d-none me-auto" data-step="1" {{ stimulus_target(two_factor_controller, 'step') }} {{ stimulus_action(two_factor_controller, 'previous') }}>
-                            {{ ux_icon('tabler:arrow-left', {class: 'icon'}) }}
+                            {{ ux_icon('tabler:arrow-left', {class: 'icon swp-icon-directional'}) }}
                             {{ 'action.back'|trans({}, 'SolidWorxPlatform') }}
                         </button>
 

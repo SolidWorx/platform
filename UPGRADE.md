@@ -21,7 +21,9 @@ action:
   a `licensing.` prefix (`addons.title` is `licensing.addons.title`), and `flash.csrf` became
   `flash.session_expired`.
 - Messages of the platform's validation constraints are `solidworx_platform.*` keys in `validators`.
-- If you set `framework.enabled_locales`, it must include `en`, or untranslated strings show as keys.
+- The platform now ships 15 languages. An application whose locale is one of them shows the platform's
+  text in that language instead of English. If you replaced the base layout, set `dir` on `<html>`
+  before you enable Arabic, and rebuild your assets.
 - Profile menu items keep their names (`$menu->getChild('Change password')`), but `getLabel()` returns
   a key. A custom menu template must translate it with
   `item.label|trans({}, item.extras.translation_domain|default('messages'))`.

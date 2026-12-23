@@ -1,0 +1,13 @@
+solidworx_platform:
+    email:
+        disposable: No se permiten direcciones de correo electrónico temporales o desechables. Utilice una dirección permanente.
+        invalid: '{{ value }} no es una dirección de correo electrónico válida.'
+        required: Introduzca su dirección de correo electrónico.
+        taken: Ya existe una cuenta con esta dirección de correo electrónico.
+    password:
+        current_invalid: La contraseña actual no es correcta.
+        mismatch: Las contraseñas no coinciden.
+        too_long: La contraseña no puede tener más de {{ limit }} carácter.|La contraseña no puede tener más de {{ limit }} caracteres.
+        too_short: La contraseña debe tener al menos {{ limit }} carácter.|La contraseña debe tener al menos {{ limit }} caracteres.
+    two_factor:
+        code_invalid: El código no es válido.

@@ -1,0 +1,31 @@
+card:
+    progress: '%progress%% 완료'
+
+layout:
+    page_header: 페이지 헤더
+    toggle_navigation: 탐색 메뉴 열기/닫기
+    user_menu: 사용자 메뉴 열기
+
+login:
+    title: 계정에 로그인
+    forgot_password: 비밀번호를 잊으셨나요?
+    logout: 로그아웃
+    password_placeholder: 비밀번호 입력
+    remember_me: 이 기기에서 로그인 상태 유지
+
+notification:
+    empty: 새 알림 없음
+    expired: 만료됨
+    show: 알림 보기
+    unread: 읽지 않은 알림 %number%개
+
+tenant:
+    no_access_page:
+        title: 배정된 워크스페이스 없음
+        ask_administrator: 관리자에게 워크스페이스에 추가해 달라고 요청하세요.
+    onboarding:
+        title: 워크스페이스 만들기
+        description: 워크스페이스의 데이터는 다른 워크스페이스와 분리되어 보관됩니다. 다른 사용자는 나중에 초대할 수 있습니다.
+        submit: 워크스페이스 만들기
+    selection:
+        empty: 아직 액세스할 수 있는 워크스페이스가 없습니다.

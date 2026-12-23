@@ -109,7 +109,15 @@ a template, form, menu, flash message, email, validation message or Stimulus con
 6.  **JavaScript gets its text from the server,** as a Stimulus value filled with a translated string.
 7.  **Text for developers stays in English:** exceptions about misconfiguration, console commands,
     config `info()`, logs and the profiler panel.
+8.  **Every language, in the same commit.** The platform ships 15 languages (listed in
+    `docs/src/content/docs/frontend/translations.md`). A key you add, change or remove in an `.en.yaml`
+    file changes in every other language's file too. Write what a native speaker would, not a
+    word-for-word translation: read the neighbouring strings first, and keep their terms and form of
+    address. Adding a language also means adding it to `LanguageTest` and the docs.
+9.  **Right to left:** use start and end utilities (`ms-2`, `text-end`), never left and right, and
+    `swp-icon-directional` on icons that point along the text.
 
+`LanguageTest` fails on a missing key, a changed placeholder and a missing plural form in any language.
 `TranslationCatalogTest` fails on untranslated template text, a missing domain, and unknown, unused
 or duplicate keys.
 

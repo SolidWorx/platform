@@ -1,0 +1,4 @@
+notification:
+    history:
+        empty: Nessuna notifica
+        support_id: 'ID assistenza: %id%'
