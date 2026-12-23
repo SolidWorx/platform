@@ -804,7 +804,11 @@ final class AddonsControllerTest extends TestCase
             new Product('template_modern', 'modern', 'subject', 'licensing.product.template_modern.label', 'licensing.product.template_modern.description'),
         ]);
 
-        $controller = new AddonsController($products, new ProductCatalog($client, $this->cache), $entitlements, $refresher, $this->store, $client, $this->clock, new IdentityTranslator(), subjects: $subjects);
+        // Without a locale it takes the machine's, and prices are formatted for that.
+        $translator = new IdentityTranslator();
+        $translator->setLocale('en');
+
+        $controller = new AddonsController($products, new ProductCatalog($client, $this->cache), $entitlements, $refresher, $this->store, $client, $this->clock, $translator, subjects: $subjects);
         $controller->setContainer($this->container());
 
         return $controller;
