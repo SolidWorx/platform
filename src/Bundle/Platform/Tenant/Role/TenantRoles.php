@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Tenant\Role;
 
+use Override;
+use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Uid\Ulid;
 use function array_filter;
 use function array_search;
 use function array_values;
@@ -23,14 +26,16 @@ use function min;
 use function strtolower;
 
 /**
- * The ordered list of roles a member can hold in a tenant, `platform.multi_tenancy.roles`.
+ * The default {@see TenantRoleProviderInterface}: the ordered list of roles in
+ * `platform.multi_tenancy.roles`, the same for every tenant. The list starts with the built-in
+ * {@see TenantRole::OWNER}.
  *
  * The order is the ranking: the first role is the highest, the last the lowest. "At least this
  * role" therefore means "this role or any role listed before it". A role stored on a membership
  * that is no longer in the list (the config changed) ranks below every configured role, so it never
  * grants anything.
  */
-final readonly class TenantRoles
+final readonly class TenantRoles implements TenantRoleProviderInterface
 {
     /**
      * @var list<string>
@@ -50,28 +55,23 @@ final readonly class TenantRoles
     /**
      * @return list<string> highest role first
      */
-    public function all(): array
+    #[Override]
+    public function all(TenantInterface | Ulid $tenant): array
     {
         return $this->roles;
     }
 
-    public function has(string $role): bool
+    #[Override]
+    public function has(TenantInterface | Ulid $tenant, string $role): bool
     {
         return in_array($role, $this->roles, strict: true);
     }
 
     /**
-     * The role that owns a tenant: the first one, and the only one that can hand ownership on.
-     */
-    public function highest(): string
-    {
-        return $this->roles[0];
-    }
-
-    /**
      * The role a new member gets when none is chosen: the last one.
      */
-    public function lowest(): string
+    #[Override]
+    public function lowest(TenantInterface | Ulid $tenant): string
     {
         return $this->roles[count($this->roles) - 1];
     }
@@ -80,7 +80,8 @@ final readonly class TenantRoles
      * The lowest role that may manage members, invitations and roles: the second one, or the only
      * one when a single role is configured.
      */
-    public function manager(): string
+    #[Override]
+    public function manager(TenantInterface | Ulid $tenant): string
     {
         return $this->roles[min(1, count($this->roles) - 1)];
     }
@@ -88,9 +89,10 @@ final readonly class TenantRoles
     /**
      * The role an owner steps down to when they hand ownership on.
      */
-    public function stepDown(): string
+    #[Override]
+    public function stepDown(TenantInterface | Ulid $tenant): string
     {
-        return $this->manager();
+        return $this->manager($tenant);
     }
 
     /**
@@ -106,15 +108,17 @@ final readonly class TenantRoles
     /**
      * Whether `$role` is `$minimum` or any role above it. An unknown role is never enough.
      */
-    public function isAtLeast(string $role, string $minimum): bool
+    #[Override]
+    public function isAtLeast(TenantInterface | Ulid $tenant, string $role, string $minimum): bool
     {
-        return $this->has($role) && $this->has($minimum) && $this->rank($role) <= $this->rank($minimum);
+        return $this->has($tenant, $role) && $this->has($tenant, $minimum) && $this->rank($role) <= $this->rank($minimum);
     }
 
     /**
      * The configured role named by a voter attribute suffix or Twig argument, in any case.
      */
-    public function find(string $name): ?string
+    #[Override]
+    public function find(TenantInterface | Ulid $tenant, string $name): ?string
     {
         $name = strtolower($name);
 
@@ -122,24 +126,25 @@ final readonly class TenantRoles
     }
 
     /**
-     * The roles a member holding `$actorRole` may hand out. Only the highest role can assign the
-     * highest role; everyone else gives out roles below their own.
+     * The roles a member holding `$actorRole` may hand out. Only an owner can hand out the owner
+     * role; everyone else gives out the roles below it.
      *
      * @return list<string>
      */
-    public function assignableBy(string $actorRole): array
+    #[Override]
+    public function assignableBy(TenantInterface | Ulid $tenant, string $actorRole): array
     {
-        if (! $this->isAtLeast($actorRole, $this->manager())) {
+        if (! $this->isAtLeast($tenant, $actorRole, $this->manager($tenant))) {
             return [];
         }
 
-        if ($actorRole === $this->highest()) {
+        if ($actorRole === TenantRole::OWNER) {
             return $this->roles;
         }
 
         return array_values(array_filter(
             $this->roles,
-            fn (string $role): bool => $role !== $this->highest(),
+            fn (string $role): bool => $role !== TenantRole::OWNER,
         ));
     }
 }

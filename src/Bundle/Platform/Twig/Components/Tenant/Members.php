@@ -23,7 +23,9 @@ use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MembersTableEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberRow;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -65,7 +67,7 @@ final class Members
         private readonly TenantContext $tenantContext,
         private readonly UserTenantRepository $userTenantRepository,
         private readonly InvitationRepository $invitationRepository,
-        private readonly TenantRoles $roles,
+        private readonly TenantRoleProviderInterface $roles,
         private readonly FeatureGate $featureGate,
         private readonly EventDispatcherInterface $eventDispatcher,
     ) {
@@ -78,14 +80,21 @@ final class Members
     }
 
     /**
-     * Whether the signed-in member can change members and invitations.
+     * Whether the signed-in member can change members.
      */
     #[ExposeInTemplate]
     public function isManager(): bool
     {
-        $role = $this->actorRole();
+        return $this->actorRole() !== null && $this->security->isGranted(TenantPermission::MEMBERS_MANAGE);
+    }
 
-        return $role !== null && $this->roles->assignableBy($role) !== [];
+    /**
+     * Whether the signed-in member can invite people and manage the open invitations.
+     */
+    #[ExposeInTemplate]
+    public function canInvite(): bool
+    {
+        return $this->actorRole() !== null && $this->security->isGranted(TenantPermission::INVITE);
     }
 
     /**
@@ -103,30 +112,31 @@ final class Members
         }
 
         $memberships = $this->userTenantRepository->findByTenant($tenantId);
-        $owner = $this->roles->highest();
+        $owner = TenantRole::OWNER;
         $isOwner = $actorRole === $owner;
+        $canTransfer = $this->security->isGranted(TenantPermission::OWNERSHIP_TRANSFER);
         $isManager = $this->isManager();
         $activeOwners = count(array_filter(
             $memberships,
             static fn (UserTenantInterface $membership): bool => $membership->isActive() && $membership->getRole() === $owner,
         ));
 
-        return array_map(function (UserTenantInterface $membership) use ($user, $actorRole, $owner, $isOwner, $isManager, $activeOwners): MemberRow {
+        return array_map(function (UserTenantInterface $membership) use ($user, $tenantId, $actorRole, $owner, $isOwner, $isManager, $canTransfer, $activeOwners): MemberRow {
             $isSelf = $membership->getUser()->getId()->equals($user->getId());
             $isOwnerRow = $membership->getRole() === $owner;
             $lastOwner = $isOwnerRow && $membership->isActive() && $activeOwners <= 1;
 
-            // A manager acts on everyone below the highest role; only the highest role acts on itself.
+            // Whoever may manage members acts on everyone but owners; only an owner acts on an owner.
             $manageable = $isManager && (! $isOwnerRow || $isOwner);
 
             return new MemberRow(
                 membership: $membership,
                 isSelf: $isSelf,
-                assignableRoles: $manageable && ! $lastOwner ? $this->roles->assignableBy($actorRole) : [],
+                assignableRoles: $manageable && ! $lastOwner ? $this->roles->assignableBy($tenantId, $actorRole) : [],
                 canDeactivate: $manageable && $membership->isActive() && ! $lastOwner,
                 canReactivate: $manageable && ! $membership->isActive(),
                 canRemove: $manageable && ! $isSelf && ! $lastOwner,
-                canTransferOwnership: $isOwner && ! $isSelf && $membership->isActive() && ! $isOwnerRow && $this->roles->stepDown() !== $owner,
+                canTransferOwnership: $canTransfer && ! $isSelf && $membership->isActive() && ! $isOwnerRow && $this->roles->stepDown($tenantId) !== $owner,
                 canLeave: $isSelf && ! $lastOwner,
             );
         }, $memberships);
@@ -140,7 +150,7 @@ final class Members
     {
         $tenantId = $this->tenantContext->getTenantId();
 
-        if (! $tenantId instanceof Ulid || ! $this->isManager()) {
+        if (! $tenantId instanceof Ulid || ! $this->canInvite()) {
             return [];
         }
 
@@ -156,16 +166,23 @@ final class Members
     public function getInvitableRoles(): array
     {
         $role = $this->actorRole();
+        $tenantId = $this->tenantContext->getTenantId();
 
-        return $role === null ? [] : $this->roles->assignableBy($role);
+        if ($role === null || ! $tenantId instanceof Ulid || ! $this->canInvite()) {
+            return [];
+        }
+
+        return $this->roles->assignableBy($tenantId, $role);
     }
 
     #[ExposeInTemplate]
     public function getDefaultInviteRole(): string
     {
         $invitable = $this->getInvitableRoles();
+        $tenantId = $this->tenantContext->getTenantId();
+        $lowest = $tenantId instanceof Ulid ? $this->roles->lowest($tenantId) : '';
 
-        return in_array($this->roles->lowest(), $invitable, strict: true) ? $this->roles->lowest() : ($invitable[0] ?? $this->roles->lowest());
+        return in_array($lowest, $invitable, strict: true) ? $lowest : ($invitable[0] ?? $lowest);
     }
 
     /**

@@ -17,6 +17,11 @@
   roles, deactivate, reactivate, remove and invite; `MembersTableEvent` adds columns and row
   actions. Events: `InvitationSentEvent`, `InvitationAcceptedEvent`, `MemberRoleChangedEvent`,
   `MemberDeactivatedEvent`, `MemberRemovedEvent`. New workspaces make their creator the owner.
+  The platform's own checks are permissions (`TENANT_MEMBERS_VIEW`, `TENANT_MEMBERS_MANAGE`,
+  `TENANT_INVITE`, `TENANT_OWNERSHIP_TRANSFER` on `TenantPermission`) that `TenantPermissionVoter`
+  maps onto the role order, and the roles come from `TenantRoleProviderInterface` (default
+  `TenantRoles`), so an app can swap in per-tenant roles or its own voter. `owner` is a built-in
+  role and the roles list must start with it.
   The schema changes (generate a migration, and run `UserTenantRoleBackfill::sql()` so existing
   workspaces get an owner). See the Members, roles and invitations docs.
 - User timezone, locale and formatting preferences. Users and tenants get a nullable `timezone`,

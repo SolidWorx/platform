@@ -17,7 +17,7 @@ use Override;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -43,7 +43,7 @@ final class TenantRoleVoter extends Voter
 
     public function __construct(
         private readonly UserTenantRepository $userTenantRepository,
-        private readonly TenantRoles $roles,
+        private readonly TenantRoleProviderInterface $roles,
         private readonly TenantContext $tenantContext,
     ) {
     }
@@ -72,20 +72,20 @@ final class TenantRoleVoter extends Voter
             return false;
         }
 
-        $required = $this->roles->find(substr($attribute, strlen(self::PREFIX)));
-
-        if ($required === null) {
-            return false;
-        }
-
         $tenant = $subject ?? $this->tenantContext->getTenantId();
 
         if ($tenant === null) {
             return false;
         }
 
+        $required = $this->roles->find($tenant, substr($attribute, strlen(self::PREFIX)));
+
+        if ($required === null) {
+            return false;
+        }
+
         $role = $this->userTenantRepository->findRole($user, $tenant);
 
-        return $role !== null && $this->roles->isAtLeast($role, $required);
+        return $role !== null && $this->roles->isAtLeast($tenant, $role, $required);
     }
 }

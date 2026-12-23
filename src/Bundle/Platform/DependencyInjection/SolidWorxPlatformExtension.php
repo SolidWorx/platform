@@ -87,9 +87,13 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitedUserFactory;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\DefaultTenantOnboarder;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\TenantOnboarder;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\DomainTenantResolver;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\RouteTenantResolver;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\SessionTenantResolver;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\Scope\TenantScopeGuardListener;
 use SolidWorx\Platform\PlatformBundle\Tenant\Scope\TenantScopeResolver;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantAccessValidationListener;
@@ -225,6 +229,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         Switcher::class,
         Members::class,
         TenantRoleVoter::class,
+        TenantPermissionVoter::class,
+        TenantPermissionChecker::class,
         MemberManager::class,
         InvitationManager::class,
         InvitationMailer::class,
@@ -550,6 +556,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         }
 
         $container->setAlias(TenantOnboarder::class, DefaultTenantOnboarder::class);
+        $container->setAlias(TenantRoleProviderInterface::class, TenantRoles::class);
         $container->setAlias(InvitedUserFactory::class, DefaultInvitedUserFactory::class);
 
         // The onboarding services stay registered even when onboarding is disabled. Its route is

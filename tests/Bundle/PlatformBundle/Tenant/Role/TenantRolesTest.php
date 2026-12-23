@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use Symfony\Component\Uid\Ulid;
 
 #[CoversClass(TenantRoles::class)]
 final class TenantRolesTest extends TestCase
@@ -25,10 +26,14 @@ final class TenantRolesTest extends TestCase
     {
         $roles = new TenantRoles();
 
-        $this->assertSame(['owner', 'admin', 'member'], $roles->all());
-        $this->assertSame('owner', $roles->highest());
-        $this->assertSame('member', $roles->lowest());
-        $this->assertSame('admin', $roles->manager());
+        $this->assertSame(['owner', 'admin', 'member'], $roles->all($this->tenant()));
+        $this->assertSame('member', $roles->lowest($this->tenant()));
+        $this->assertSame('admin', $roles->manager($this->tenant()));
+    }
+
+    private function tenant(): Ulid
+    {
+        return new Ulid();
     }
 
     /**
@@ -52,44 +57,43 @@ final class TenantRolesTest extends TestCase
     #[DataProvider('provideAtLeast')]
     public function testRolesRankByTheirOrder(string $role, string $minimum, bool $expected): void
     {
-        $this->assertSame($expected, new TenantRoles()->isAtLeast($role, $minimum));
+        $this->assertSame($expected, new TenantRoles()->isAtLeast($this->tenant(), $role, $minimum));
     }
 
     public function testTheOrderIsWhateverTheAppConfigures(): void
     {
         $roles = new TenantRoles(['admin', 'editor', 'viewer']);
 
-        $this->assertTrue($roles->isAtLeast('admin', 'viewer'));
-        $this->assertTrue($roles->isAtLeast('editor', 'viewer'));
-        $this->assertFalse($roles->isAtLeast('viewer', 'editor'));
-        $this->assertSame('editor', $roles->manager());
+        $this->assertTrue($roles->isAtLeast($this->tenant(), 'admin', 'viewer'));
+        $this->assertTrue($roles->isAtLeast($this->tenant(), 'editor', 'viewer'));
+        $this->assertFalse($roles->isAtLeast($this->tenant(), 'viewer', 'editor'));
+        $this->assertSame('editor', $roles->manager($this->tenant()));
     }
 
     public function testASingleRoleIsItsOwnManager(): void
     {
         $roles = new TenantRoles(['owner']);
 
-        $this->assertSame('owner', $roles->manager());
-        $this->assertSame('owner', $roles->highest());
-        $this->assertSame('owner', $roles->lowest());
+        $this->assertSame('owner', $roles->manager($this->tenant()));
+        $this->assertSame('owner', $roles->lowest($this->tenant()));
     }
 
     public function testFindsARoleInAnyCase(): void
     {
         $roles = new TenantRoles();
 
-        $this->assertSame('admin', $roles->find('ADMIN'));
-        $this->assertNull($roles->find('stranger'));
+        $this->assertSame('admin', $roles->find($this->tenant(), 'ADMIN'));
+        $this->assertNull($roles->find($this->tenant(), 'stranger'));
     }
 
-    public function testOnlyTheHighestRoleCanHandOutTheHighestRole(): void
+    public function testOnlyAnOwnerCanHandOutTheOwnerRole(): void
     {
         $roles = new TenantRoles();
 
-        $this->assertSame(['owner', 'admin', 'member'], $roles->assignableBy('owner'));
-        $this->assertSame(['admin', 'member'], $roles->assignableBy('admin'));
-        $this->assertSame([], $roles->assignableBy('member'));
-        $this->assertSame([], $roles->assignableBy('stranger'));
+        $this->assertSame(['owner', 'admin', 'member'], $roles->assignableBy($this->tenant(), 'owner'));
+        $this->assertSame(['admin', 'member'], $roles->assignableBy($this->tenant(), 'admin'));
+        $this->assertSame([], $roles->assignableBy($this->tenant(), 'member'));
+        $this->assertSame([], $roles->assignableBy($this->tenant(), 'stranger'));
     }
 
     public function testAnUnknownRoleRanksBelowEveryConfiguredRole(): void

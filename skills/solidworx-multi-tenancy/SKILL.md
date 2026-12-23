@@ -172,8 +172,8 @@ $this->denyAccessUnlessGranted(TenantVoter::TENANT_ACCESS, $tenant);
 `countTenantsForUser($user)`, `findByTenant($tenant)`.
 
 **Roles** are the ordered list `platform.multi_tenancy.roles`, highest first, default
-`[owner, admin, member]`. Use your own names if you need to (`[admin, editor, viewer]`); the order is
-what counts. Check one with the voter, where `TENANT_ROLE_ADMIN` means admin or above:
+`[owner, admin, member]`. The list must start with the built-in `owner`; the other names are yours
+(`[owner, editor, viewer]`) and the order is what counts. Check one with the voter, where `TENANT_ROLE_ADMIN` means admin or above:
 
 ```php
 #[IsGranted('TENANT_ROLE_ADMIN')]                      // the tenant in scope
@@ -183,6 +183,12 @@ $this->denyAccessUnlessGranted('TENANT_ROLE_OWNER', $tenant);
 ```twig
 {% if is_tenant_role('admin') %} … {% endif %}
 ```
+
+For "may this person invite / manage members / hand ownership on?" ask a permission, not a rank:
+`TenantPermission::INVITE`, `MEMBERS_MANAGE`, `MEMBERS_VIEW`, `OWNERSHIP_TRANSFER` (`TENANT_INVITE` …,
+also in Twig `is_granted()`). `TenantPermissionVoter` maps them onto the role order. To keep roles per
+tenant, alias `TenantRoleProviderInterface` to your own service; to decide permissions differently, add a
+voter. Do not compare role ranks yourself.
 
 Do not add a `role` column to your own membership entity for this any more: extend the platform's
 `UserTenant` and it is there.

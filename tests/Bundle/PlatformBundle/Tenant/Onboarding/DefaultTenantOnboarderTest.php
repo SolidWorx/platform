@@ -25,7 +25,6 @@ use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\TenantCreatedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\TenantSwitchedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\DefaultTenantOnboarder;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantLock;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantManager;
@@ -43,7 +42,6 @@ use Symfony\Component\Uid\Ulid;
 #[UsesClass(TenantManager::class)]
 #[UsesClass(TenantLock::class)]
 #[UsesClass(TenantSessionStorage::class)]
-#[UsesClass(TenantRoles::class)]
 #[UsesClass(TenantSwitchedEvent::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\Tenant::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\UserTenant::class)]
@@ -161,7 +159,6 @@ final class DefaultTenantOnboarderTest extends TestCase
             new TenantManager($this->context, self::createStub(EntityManagerInterface::class), new TenantLock()),
             new TenantSessionStorage($requestStack, '_tenant_id'),
             $this->eventDispatcher,
-            new TenantRoles(),
             UserTenant::class,
         );
     }

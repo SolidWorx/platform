@@ -29,7 +29,10 @@ use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\InvitationAcceptedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\InvitationSentEvent;
-use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
+use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
+use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -42,8 +45,8 @@ use function trim;
 /**
  * Invites people to a tenant by email, and turns an accepted invitation into a membership.
  *
- * Inviting, resending and revoking need the manager role or above in the tenant, and only an owner
- * can invite as an owner. Every invitation counts against the plan's `members` seats alongside the
+ * Inviting, resending and revoking need the {@see TenantPermission::INVITE} permission in the tenant (the manager role or above
+ * by default), and only an owner can invite as an owner. Every invitation counts against the plan's `members` seats alongside the
  * members already in: {@see FeatureGate::canUse()} is asked before one is created.
  */
 final readonly class InvitationManager
@@ -57,7 +60,8 @@ final readonly class InvitationManager
         private EntityManagerInterface $entityManager,
         private InvitationRepository $invitationRepository,
         private UserTenantRepository $userTenantRepository,
-        private TenantRoles $roles,
+        private TenantRoleProviderInterface $roles,
+        private TenantPermissionChecker $permissions,
         private InvitationTokens $tokens,
         private InvitationMailer $mailer,
         private FeatureGate $featureGate,
@@ -81,7 +85,7 @@ final readonly class InvitationManager
             throw new MemberException('The address is not a valid email address.', 'members.error.invalid_email');
         }
 
-        if (! $this->roles->has($role)) {
+        if (! $this->roles->has($tenant, $role)) {
             throw MemberException::unknownRole($role);
         }
 
@@ -228,7 +232,7 @@ final readonly class InvitationManager
         }
 
         if (! $membership instanceof UserTenantInterface) {
-            $role = $this->roles->has($invitation->getRole()) ? $invitation->getRole() : $this->roles->lowest();
+            $role = $this->roles->has($invitation->getTenant(), $invitation->getRole()) ? $invitation->getRole() : $this->roles->lowest($invitation->getTenant());
             $membership = new $this->userTenantClass($user, $invitation->getTenant(), $role);
             $this->entityManager->persist($membership);
         }
@@ -261,7 +265,7 @@ final readonly class InvitationManager
     {
         $actorRole = $this->userTenantRepository->findRole($inviter, $tenant);
 
-        if ($actorRole === null || ! in_array($role, $this->roles->assignableBy($actorRole), strict: true)) {
+        if ($actorRole === null || ! $this->permissions->isGranted($inviter, TenantPermission::INVITE, $tenant) || ! in_array($role, $this->roles->assignableBy($tenant, $actorRole), strict: true)) {
             throw MemberException::notAllowed('The inviter cannot invite with this role.');
         }
     }
@@ -270,11 +274,11 @@ final readonly class InvitationManager
     {
         $actorRole = $this->userTenantRepository->findRole($actor, $invitation->getTenant());
 
-        if ($actorRole === null || $this->roles->assignableBy($actorRole) === []) {
-            throw MemberException::notAllowed('Only a member with the manager role or above can manage invitations.');
+        if ($actorRole === null || ! $this->permissions->isGranted($actor, TenantPermission::INVITE, $invitation->getTenant())) {
+            throw MemberException::notAllowed('The actor is not allowed to manage invitations.');
         }
 
-        if ($invitation->getRole() === $this->roles->highest() && $actorRole !== $this->roles->highest()) {
+        if ($invitation->getRole() === TenantRole::OWNER && $actorRole !== TenantRole::OWNER) {
             throw MemberException::notAllowed('Only an owner can manage an owner invitation.');
         }
     }

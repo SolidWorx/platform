@@ -245,11 +245,11 @@ final class PlatformConfigurationTest extends TestCase
     {
         $result = $this->process([
             'multi_tenancy' => [
-                'roles' => ['admin', 'editor', 'billing_admin', 'viewer'],
+                'roles' => ['owner', 'editor', 'billing_admin', 'viewer'],
             ],
         ]);
 
-        self::assertSame(['admin', 'editor', 'billing_admin', 'viewer'], $result['multi_tenancy']['roles']);
+        self::assertSame(['owner', 'editor', 'billing_admin', 'viewer'], $result['multi_tenancy']['roles']);
     }
 
     /**
@@ -262,6 +262,7 @@ final class PlatformConfigurationTest extends TestCase
         yield 'upper case' => [['Owner', 'member']];
         yield 'with a space' => [['owner', 'team member']];
         yield 'blank' => [['owner', '']];
+        yield 'not starting with the owner' => [['admin', 'member']];
     }
 
     /**
