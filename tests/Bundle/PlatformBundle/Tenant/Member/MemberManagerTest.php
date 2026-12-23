@@ -40,7 +40,6 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(MemberDeactivatedEvent::class)]
 #[CoversClass(MemberRemovedEvent::class)]
 #[UsesClass(TenantRoles::class)]
-#[UsesClass(EveryMemberManagesProvider::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken::class)]

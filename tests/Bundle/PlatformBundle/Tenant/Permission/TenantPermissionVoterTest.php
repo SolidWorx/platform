@@ -45,7 +45,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 #[UsesClass(TenantContext::class)]
 #[UsesClass(UserTenantRepository::class)]
 #[UsesClass(EntityRepository::class)]
-#[UsesClass(EveryMemberManagesProvider::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\Tenant::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\User::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\UserTenant::class)]
