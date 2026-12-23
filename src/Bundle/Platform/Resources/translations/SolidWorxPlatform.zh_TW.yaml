@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: 個人資料已更新，但無法寄出驗證郵件。請重新寄送驗證郵件。
         updated_verification_sent: 個人資料已更新。我們已將驗證連結寄到您的新電子郵件地址。
 
+preferences:
+    title: 偏好設定
+    subtitle: 您的時區、語言和顯示設定
+    timezone:
+        label: 時區
+        placeholder: 使用預設時區
+        help: 時間會以此時區顯示，每天和每週的起始時間也以此時區為準。
+    locale:
+        label: 語言與地區
+        placeholder: 使用預設語言
+    time_format:
+        label: 時間格式
+        hours_12: 12 小時制（下午3:30）
+        hours_24: 24 小時制（15:30）
+    flash:
+        saved: 偏好設定已儲存。
+
 two_factor:
     title: 兩步驟驗證
     subtitle: 為登入程序多加一道驗證，光有密碼也無法登入

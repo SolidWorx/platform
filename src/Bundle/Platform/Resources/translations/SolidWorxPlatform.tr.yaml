@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Profiliniz güncellendi, ancak doğrulama e-postası gönderilemedi. Lütfen yeni bir doğrulama e-postası isteyin.
         updated_verification_sent: Profiliniz güncellendi. Yeni e-posta adresinize bir doğrulama bağlantısı gönderdik.
 
+preferences:
+    title: Tercihler
+    subtitle: Saat diliminiz, diliniz ve görünüm ayarlarınız
+    timezone:
+        label: Saat dilimi
+        placeholder: Varsayılan saat dilimini kullan
+        help: Saatler bu saat diliminde gösterilir; günlerin ve haftaların başlangıcı da buna göre belirlenir.
+    locale:
+        label: Dil ve bölge
+        placeholder: Varsayılan dili kullan
+    time_format:
+        label: Saat biçimi
+        hours_12: 12 saat (ÖS 3:30)
+        hours_24: 24 saat (15:30)
+    flash:
+        saved: Tercihleriniz kaydedildi.
+
 two_factor:
     title: İki faktörlü kimlik doğrulama
     subtitle: Oturum açma işlemine ikinci bir adım ekleyin; böylece şifre tek başına yeterli olmaz

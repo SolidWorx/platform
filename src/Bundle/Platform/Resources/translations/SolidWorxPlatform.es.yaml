@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Su perfil se ha actualizado, pero no se pudo enviar el correo de verificación. Solicite uno nuevo.
         updated_verification_sent: Su perfil se ha actualizado. Hemos enviado un enlace de verificación a su nueva dirección de correo electrónico.
 
+preferences:
+    title: Preferencias
+    subtitle: Su zona horaria, idioma y opciones de visualización
+    timezone:
+        label: Zona horaria
+        placeholder: Usar la zona horaria predeterminada
+        help: Las horas se muestran en esta zona horaria, que también determina cuándo empiezan los días y las semanas.
+    locale:
+        label: Idioma y región
+        placeholder: Usar el idioma predeterminado
+    time_format:
+        label: Formato de hora
+        hours_12: 12 horas (3:30 p. m.)
+        hours_24: 24 horas (15:30)
+    flash:
+        saved: Sus preferencias se han guardado.
+
 two_factor:
     title: Autenticación de dos factores
     subtitle: Añada un segundo paso al inicio de sesión para que no baste con la contraseña

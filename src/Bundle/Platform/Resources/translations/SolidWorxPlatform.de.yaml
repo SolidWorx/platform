@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Ihr Profil wurde aktualisiert, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte fordern Sie eine neue an.
         updated_verification_sent: Ihr Profil wurde aktualisiert. Wir haben einen Bestätigungslink an Ihre neue E-Mail-Adresse gesendet.
 
+preferences:
+    title: Einstellungen
+    subtitle: Ihre Zeitzone, Sprache und Anzeigeeinstellungen
+    timezone:
+        label: Zeitzone
+        placeholder: Standardzeitzone verwenden
+        help: Uhrzeiten sowie der Beginn von Tagen und Wochen richten sich nach dieser Zeitzone.
+    locale:
+        label: Sprache und Region
+        placeholder: Standardsprache verwenden
+    time_format:
+        label: Zeitformat
+        hours_12: 12 Stunden (3:30 PM)
+        hours_24: 24 Stunden (15:30)
+    flash:
+        saved: Ihre Einstellungen wurden gespeichert.
+
 two_factor:
     title: Zwei-Faktor-Authentifizierung
     subtitle: Sichern Sie Ihre Anmeldung mit einem zweiten Schritt ab, damit das Passwort allein nicht ausreicht

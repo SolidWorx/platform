@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Je profiel is bijgewerkt, maar de bevestigingsmail kon niet worden verstuurd. Vraag een nieuwe aan.
         updated_verification_sent: Je profiel is bijgewerkt. We hebben een bevestigingslink naar je nieuwe e-mailadres gestuurd.
 
+preferences:
+    title: Voorkeuren
+    subtitle: Je tijdzone, taal en weergave-instellingen
+    timezone:
+        label: Tijdzone
+        placeholder: Standaardtijdzone gebruiken
+        help: Tijden worden in deze tijdzone weergegeven. Ook het begin van dagen en weken volgt deze tijdzone.
+    locale:
+        label: Taal en regio
+        placeholder: Standaardtaal gebruiken
+    time_format:
+        label: Tijdnotatie
+        hours_12: 12 uur (3:30 p.m.)
+        hours_24: 24 uur (15:30)
+    flash:
+        saved: Je voorkeuren zijn opgeslagen.
+
 two_factor:
     title: Tweefactorauthenticatie
     subtitle: Voeg een tweede stap toe bij het inloggen, zodat alleen een wachtwoord niet genoeg is

@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Seu perfil foi atualizado, mas não foi possível enviar o e-mail de confirmação. Peça um novo.
         updated_verification_sent: Seu perfil foi atualizado. Enviamos um link de confirmação para seu novo endereço de e-mail.
 
+preferences:
+    title: Preferências
+    subtitle: Seu fuso horário, idioma e configurações de exibição
+    timezone:
+        label: Fuso horário
+        placeholder: Usar o fuso horário padrão
+        help: Os horários são exibidos neste fuso horário, que também define o início dos dias e das semanas.
+    locale:
+        label: Idioma e região
+        placeholder: Usar o idioma padrão
+    time_format:
+        label: Formato de hora
+        hours_12: 12 horas (3:30 PM)
+        hours_24: 24 horas (15:30)
+    flash:
+        saved: Suas preferências foram salvas.
+
 two_factor:
     title: Autenticação de dois fatores
     subtitle: Adicione uma segunda etapa ao login para que só a senha não seja suficiente

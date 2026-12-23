@@ -138,6 +138,23 @@ profile:
         updated_verification_failed: Votre profil a été mis à jour, mais l’e-mail de vérification n’a pas pu être envoyé. Veuillez en demander un nouveau.
         updated_verification_sent: Votre profil a été mis à jour. Nous avons envoyé un lien de vérification à votre nouvelle adresse e-mail.
 
+preferences:
+    title: Préférences
+    subtitle: Votre fuseau horaire, votre langue et vos paramètres d’affichage
+    timezone:
+        label: Fuseau horaire
+        placeholder: Utiliser le fuseau horaire par défaut
+        help: Les heures sont affichées dans ce fuseau horaire, qui détermine aussi le début des jours et des semaines.
+    locale:
+        label: Langue et région
+        placeholder: Utiliser la langue par défaut
+    time_format:
+        label: Format de l’heure
+        hours_12: 12 heures (3:30 PM)
+        hours_24: 24 heures (15:30)
+    flash:
+        saved: Vos préférences ont été enregistrées.
+
 two_factor:
     title: Authentification à deux facteurs
     subtitle: Ajoutez une deuxième étape à votre connexion, pour que le mot de passe seul ne suffise pas
