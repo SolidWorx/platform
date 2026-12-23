@@ -27,6 +27,7 @@ use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MembersTableEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberRow;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
@@ -52,6 +53,7 @@ use Twig\TwigFunction;
 #[CoversClass(Members::class)]
 #[CoversClass(MemberRow::class)]
 #[CoversClass(MembersTableEvent::class)]
+#[UsesClass(MemberSeats::class)]
 #[UsesClass(TenantRoles::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
 #[UsesClass(ActorToken::class)]
@@ -282,7 +284,7 @@ final class MembersTest extends TenantOrmTestCase
             $memberships,
             new InvitationRepository($registry),
             $roles,
-            $gate ?? new NoopFeatureGate(),
+            new MemberSeats($memberships, new InvitationRepository($registry), $gate ?? new NoopFeatureGate()),
             $dispatcher ?? new EventDispatcher(),
         );
     }

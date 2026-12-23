@@ -41,6 +41,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationMailer;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
@@ -74,6 +75,7 @@ use Twig\Loader\ArrayLoader;
 #[CoversClass(ManageInvitations::class)]
 #[CoversClass(ShowMembers::class)]
 #[CoversClass(CurrentTenant::class)]
+#[UsesClass(MemberSeats::class)]
 #[UsesClass(BaseController::class)]
 #[UsesClass(RedirectResponse::class)]
 #[UsesClass(MemberManager::class)]
@@ -178,7 +180,7 @@ final class ManageMemberTest extends TenantOrmTestCase
         $stack = new RequestStack();
         $stack->push($request);
 
-        $this->members = new ManageMember(new MemberManager($this->em, $memberships, $roles, TenantPermissions::checker($memberships, $roles), new EventDispatcher()), $memberships, $currentTenant, new TenantSessionStorage($stack, '_tenant_id'), $translator);
+        $this->members = new ManageMember(new MemberManager($this->em, $memberships, $roles, TenantPermissions::checker($memberships, $roles), new EventDispatcher(), new MemberSeats($memberships, new InvitationRepository($registry), new NoopFeatureGate())), $memberships, $currentTenant, new TenantSessionStorage($stack, '_tenant_id'), $translator);
         $this->members->setContainer($container);
 
         $urls = self::createStub(UrlGeneratorInterface::class);
@@ -192,7 +194,7 @@ final class ManageMemberTest extends TenantOrmTestCase
             TenantPermissions::checker($memberships, $roles),
             new InvitationTokens('secret'),
             new InvitationMailer(self::createStub(MailerInterface::class), $translator, new EmailLinkContext($router, new RequestStack(), '', true), $urls, 'email.html.twig', null),
-            new NoopFeatureGate(),
+            new MemberSeats($memberships, new InvitationRepository($registry), new NoopFeatureGate()),
             new EventDispatcher(),
             new NullLogger(),
             UserTenant::class,

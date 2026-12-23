@@ -20,8 +20,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\PlatformBundle\Entity\Invitation;
 use SolidWorx\Platform\PlatformBundle\Exception\MemberException;
-use SolidWorx\Platform\PlatformBundle\Exception\SeatLimitReachedException;
-use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
@@ -29,6 +27,7 @@ use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\InvitationAcceptedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\InvitationSentEvent;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
@@ -47,12 +46,10 @@ use function trim;
  *
  * Inviting, resending and revoking need the {@see TenantPermission::INVITE} permission in the tenant (the manager role or above
  * by default), and only an owner can invite as an owner. Every invitation counts against the plan's `members` seats alongside the
- * members already in: {@see FeatureGate::canUse()} is asked before one is created.
+ * members already in: {@see MemberSeats} is asked before one is created, and before an expired one is opened again.
  */
 final readonly class InvitationManager
 {
-    public const string FEATURE_KEY = 'members';
-
     /**
      * @param class-string<UserTenantInterface> $userTenantClass
      */
@@ -64,7 +61,7 @@ final readonly class InvitationManager
         private TenantPermissionChecker $permissions,
         private InvitationTokens $tokens,
         private InvitationMailer $mailer,
-        private FeatureGate $featureGate,
+        private MemberSeats $seats,
         private EventDispatcherInterface $eventDispatcher,
         private LoggerInterface $logger,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.models.user_tenant')]
@@ -91,22 +88,7 @@ final readonly class InvitationManager
 
         $this->assertMayInvite($tenant, $inviter, $role);
 
-        $existing = $this->findUserByEmail($email);
-
-        if ($existing instanceof UserInterface && $this->userTenantRepository->findMembership($existing, $tenant) instanceof UserTenantInterface) {
-            throw new MemberException('The person is already a member.', 'members.error.already_member');
-        }
-
-        if ($this->invitationRepository->findPendingForEmail($tenant, $email) instanceof Invitation) {
-            throw new MemberException('The person already has an open invitation.', 'members.error.already_invited');
-        }
-
-        $seats = $this->userTenantRepository->countActive($tenant) + $this->invitationRepository->countPending($tenant);
-
-        // `canUse()` takes the usage so far and says whether one more fits.
-        if (! $this->featureGate->canUse(self::FEATURE_KEY, $seats)) {
-            throw new SeatLimitReachedException();
-        }
+        $this->assertMayOpen($tenant, $email);
 
         ['token' => $token, 'hash' => $hash] = $this->tokens->generate();
 
@@ -132,6 +114,11 @@ final readonly class InvitationManager
 
         if ($invitation->isAccepted() || $invitation->isRevoked()) {
             throw new MemberException('Only an open invitation can be sent again.', 'members.error.invitation_closed');
+        }
+
+        // It gave up its seat when it expired, and the person may have joined or been invited since.
+        if ($invitation->isExpired()) {
+            $this->assertMayOpen($invitation->getTenant(), $invitation->getEmail());
         }
 
         ['token' => $token, 'hash' => $hash] = $this->tokens->generate();
@@ -259,6 +246,24 @@ final readonly class InvitationManager
         }
 
         $this->eventDispatcher->dispatch(new InvitationSentEvent($invitation, $resent));
+    }
+
+    /**
+     * Whether the address can have a new open invitation: not a member, not invited, and a seat free.
+     */
+    private function assertMayOpen(TenantInterface $tenant, string $email): void
+    {
+        $existing = $this->findUserByEmail($email);
+
+        if ($existing instanceof UserInterface && $this->userTenantRepository->findMembership($existing, $tenant) instanceof UserTenantInterface) {
+            throw new MemberException('The person is already a member.', 'members.error.already_member');
+        }
+
+        if ($this->invitationRepository->findPendingForEmail($tenant, $email) instanceof Invitation) {
+            throw new MemberException('The person already has an open invitation.', 'members.error.already_invited');
+        }
+
+        $this->seats->assertFree($tenant);
     }
 
     private function assertMayInvite(TenantInterface $tenant, UserInterface $inviter, string $role): void

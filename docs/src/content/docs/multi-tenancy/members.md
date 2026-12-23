@@ -130,7 +130,13 @@ public function up(Schema $schema): void
 ```
 
 `doctrine:migrations:diff` writes the two `ALTER TABLE` lines with the right column types for your
-database; add the last one by hand. It sets the built-in `owner` role, quoted by the connection.
+database; add the last one by hand, after them.
+
+If you change the `Schema` object instead (`$table->addColumn('role', …)`), put the data step in a
+second migration. Doctrine runs `addSql()` statements before the changes made to `$schema`, so in the
+same migration it would update a column that does not exist yet.
+
+The data step sets the built-in `owner` role, quoted by the connection.
 The statement is plain SQL that runs on PostgreSQL, MySQL, MariaDB and SQLite, and workspaces that
 have an owner already are left alone, so running it twice does nothing. Everyone else starts as `member`.
 
@@ -232,8 +238,8 @@ Links are built on a trusted host, like the password reset link; see
 
 ### Seats
 
-Before an invitation is created, the platform asks the `FeatureGate` whether one more `members` seat
-fits:
+Before an invitation is created, an expired one is sent again, or a deactivated member is
+reactivated, the platform asks the `FeatureGate` whether one more `members` seat fits:
 
 ```php
 $gate->canUse('members', $activeMembers + $openInvitations);
@@ -243,7 +249,8 @@ $gate->canUse('members', $activeMembers + $openInvitations);
 are active plus invitations still open. When it is refused, a `SeatLimitReachedException` carries a
 clear message, and the members page shows it in place of the invite form, ahead of time. The
 default gate never refuses. With [Subscriptions](../saas/plan-features.md), give plans a `members` quantity
-feature. A revoked, expired or accepted invitation frees its seat.
+feature. A deactivated member, and a revoked or expired invitation, frees its seat. An accepted
+invitation passes its seat to the new member.
 
 ## The members page
 

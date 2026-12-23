@@ -77,6 +77,9 @@ manage its members:
 $this->addSql(UserTenantRoleBackfill::sql($this->connection));   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
 ```
 
+Put it after the `ALTER TABLE` statements. If you change the `Schema` object instead, put it in a second
+migration: Doctrine runs `addSql()` statements before the changes made to `$schema`.
+
 It makes the earliest member of each workspace that has no owner its owner. Everyone else stays a
 `member`. Check the result: someone who joined first is not always who you would pick.
 

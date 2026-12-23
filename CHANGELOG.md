@@ -125,6 +125,9 @@
 
 ### Fixed
 
+- The `members` seat limit now also applies when a deactivated member is reactivated and when an expired
+  invitation is sent again. Both could take a workspace over its plan. `MemberManager`,
+  `InvitationManager` and the members component take a `MemberSeats` service for it.
 - The Preferences page saves for a user whose profile is incomplete. It validated the whole user, so
   one without a first or last name, or with a blocked email address, got errors about fields that are
   not on the page. It now validates its own fields and the `preferences` validation group only.

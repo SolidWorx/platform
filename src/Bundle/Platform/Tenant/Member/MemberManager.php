@@ -50,6 +50,7 @@ final readonly class MemberManager
         private TenantRoleProviderInterface $roles,
         private TenantPermissionChecker $permissions,
         private EventDispatcherInterface $eventDispatcher,
+        private MemberSeats $seats,
     ) {
     }
 
@@ -106,6 +107,8 @@ final readonly class MemberManager
     }
 
     /**
+     * A deactivated member gave up their seat, so the plan needs a free one to take them back.
+     *
      * @throws MemberException
      */
     public function reactivate(UserTenantInterface $membership, UserInterface $actor): void
@@ -115,6 +118,8 @@ final readonly class MemberManager
         if ($membership->isActive()) {
             return;
         }
+
+        $this->seats->assertFree($membership->getTenant());
 
         $membership->reactivate();
         $this->entityManager->flush();

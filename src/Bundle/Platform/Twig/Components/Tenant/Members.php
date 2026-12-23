@@ -15,14 +15,13 @@ namespace SolidWorx\Platform\PlatformBundle\Twig\Components\Tenant;
 
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Members\ManageMember;
 use SolidWorx\Platform\PlatformBundle\Entity\Invitation;
-use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MembersTableEvent;
-use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberRow;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoleProviderInterface;
@@ -68,7 +67,7 @@ final class Members
         private readonly UserTenantRepository $userTenantRepository,
         private readonly InvitationRepository $invitationRepository,
         private readonly TenantRoleProviderInterface $roles,
-        private readonly FeatureGate $featureGate,
+        private readonly MemberSeats $seats,
         private readonly EventDispatcherInterface $eventDispatcher,
     ) {
     }
@@ -197,10 +196,7 @@ final class Members
             return false;
         }
 
-        return $this->featureGate->canUse(
-            InvitationManager::FEATURE_KEY,
-            $this->userTenantRepository->countActive($tenantId) + $this->invitationRepository->countPending($tenantId),
-        );
+        return $this->seats->hasFree($tenantId);
     }
 
     /**
