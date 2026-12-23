@@ -21,12 +21,16 @@ use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
 use SolidWorx\Platform\PlatformBundle\Exception\LastOwnerException;
 use SolidWorx\Platform\PlatformBundle\Exception\MemberException;
+use SolidWorx\Platform\PlatformBundle\Exception\SeatLimitReachedException;
+use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
+use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberDeactivatedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberRemovedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Event\MemberRoleChangedEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\EveryMemberManagesProvider;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
@@ -34,6 +38,8 @@ use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[CoversClass(MemberManager::class)]
+#[CoversClass(MemberSeats::class)]
+#[CoversClass(SeatLimitReachedException::class)]
 #[CoversClass(MemberException::class)]
 #[CoversClass(LastOwnerException::class)]
 #[CoversClass(MemberRoleChangedEvent::class)]
@@ -44,6 +50,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\ActorToken::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRole::class)]
+#[UsesClass(InvitationRepository::class)]
 #[UsesClass(UserTenantRepository::class)]
 #[UsesClass(EntityRepository::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Model\Tenant::class)]
@@ -75,6 +82,8 @@ final class MemberManagerTest extends TenantOrmTestCase
 
     private UserTenant $memberMembership;
 
+    private int $seatLimit = 100;
+
     /**
      * @var list<object>
      */
@@ -93,7 +102,7 @@ final class MemberManagerTest extends TenantOrmTestCase
             });
         }
 
-        $this->manager = new MemberManager($this->em, $this->repository, new TenantRoles(), TenantPermissions::checker($this->repository, new TenantRoles()), $this->dispatcher);
+        $this->manager = new MemberManager($this->em, $this->repository, new TenantRoles(), TenantPermissions::checker($this->repository, new TenantRoles()), $this->dispatcher, $this->seats());
 
         $this->tenant = $this->persistTenant($this->em);
         $this->owner = $this->persistUser($this->em, 'owner@example.com');
@@ -263,7 +272,7 @@ final class MemberManagerTest extends TenantOrmTestCase
     public function testAnotherRoleProviderChangesWhoMayManageMembers(): void
     {
         $roles = new EveryMemberManagesProvider();
-        $manager = new MemberManager($this->em, $this->repository, $roles, TenantPermissions::checker($this->repository, $roles), $this->dispatcher);
+        $manager = new MemberManager($this->em, $this->repository, $roles, TenantPermissions::checker($this->repository, $roles), $this->dispatcher, $this->seats());
 
         // The default setup refuses a plain member; this provider makes every member a manager.
         $manager->deactivate($this->adminMembership, $this->member);
@@ -293,5 +302,41 @@ final class MemberManagerTest extends TenantOrmTestCase
 
         $this->assertSame('member', $this->memberMembership->getRole());
         $this->assertTrue($this->memberMembership->isActive());
+    }
+
+    /**
+     * Deactivating frees a seat. Once someone else has it, the member cannot come back over the limit.
+     */
+    public function testReactivatingNeedsAFreeSeat(): void
+    {
+        $this->seatLimit = 3;
+
+        $this->manager->deactivate($this->memberMembership, $this->owner);
+        $this->persistMembership($this->em, $this->persistUser($this->em, 'new@example.com'), $this->tenant, 'member');
+        $this->em->flush();
+
+        self::assertThrows(SeatLimitReachedException::class, fn () => $this->manager->reactivate($this->memberMembership, $this->owner), 'The seat limit was ignored.');
+        $this->assertFalse($this->memberMembership->isActive());
+
+        $this->seatLimit = 4;
+        $this->manager->reactivate($this->memberMembership, $this->owner);
+        $this->assertTrue($this->memberMembership->isActive());
+    }
+
+    public function testReactivatingAnActiveMemberOnAFullPlanChangesNothing(): void
+    {
+        $this->seatLimit = 3;
+
+        $this->manager->reactivate($this->memberMembership, $this->owner);
+
+        $this->assertTrue($this->memberMembership->isActive());
+    }
+
+    private function seats(): MemberSeats
+    {
+        $gate = self::createStub(FeatureGate::class);
+        $gate->method('canUse')->willReturnCallback(fn (string $key, int $usage): bool => $key === 'members' && $usage < $this->seatLimit);
+
+        return new MemberSeats($this->repository, new InvitationRepository($this->createRegistry($this->em)), $gate);
     }
 }

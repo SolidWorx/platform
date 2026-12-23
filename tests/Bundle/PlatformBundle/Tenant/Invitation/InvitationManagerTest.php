@@ -35,6 +35,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Event\InvitationSentEvent;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationMailer;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Role\TenantRoles;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
@@ -62,6 +63,7 @@ use function str_replace;
 #[CoversClass(InvitationSentEvent::class)]
 #[CoversClass(InvitationAcceptedEvent::class)]
 #[UsesClass(InvitationTokens::class)]
+#[UsesClass(MemberSeats::class)]
 #[UsesClass(TenantRoles::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker::class)]
 #[UsesClass(\SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionVoter::class)]
@@ -305,6 +307,47 @@ final class InvitationManagerTest extends TenantOrmTestCase
         $this->assertCount(1, $this->pending());
     }
 
+    public function testSendingAnExpiredInvitationAgainNeedsAFreeSeat(): void
+    {
+        $manager = $this->manager(seats: 3);
+        $expired = $this->expiredInvitation($manager, 'one@example.com');
+        $manager->invite($this->tenant, 'two@example.com', 'member', $this->owner);
+
+        self::assertThrows(SeatLimitReachedException::class, fn () => $manager->resend($expired, $this->owner), 'The seat limit was ignored.');
+        $this->assertTrue($expired->isExpired());
+        $this->assertCount(1, $this->pending());
+    }
+
+    public function testAnOpenInvitationIsSentAgainOnAFullPlan(): void
+    {
+        $manager = $this->manager(seats: 3);
+        $invitation = $manager->invite($this->tenant, 'one@example.com', 'member', $this->owner);
+
+        $manager->resend($invitation, $this->owner);
+
+        $this->assertCount(2, $this->sent);
+    }
+
+    public function testAnExpiredInvitationIsNotSentAgainToAMemberOrSomeoneInvitedSince(): void
+    {
+        $manager = $this->manager();
+        $joined = $this->expiredInvitation($manager, 'joined@example.com');
+        $invited = $this->expiredInvitation($manager, 'invited@example.com');
+
+        $this->persistMembership($this->em, $this->persistUser($this->em, 'joined@example.com'), $this->tenant, 'member');
+        $this->em->flush();
+        $manager->invite($this->tenant, 'invited@example.com', 'member', $this->owner);
+
+        foreach ([[$joined, 'members.error.already_member'], [$invited, 'members.error.already_invited']] as [$invitation, $key]) {
+            try {
+                $manager->resend($invitation, $this->owner);
+                self::fail('The expired invitation was opened again.');
+            } catch (MemberException $memberException) {
+                $this->assertSame($key, $memberException->getTranslationKey());
+            }
+        }
+    }
+
     public function testRevokingFreesTheSeat(): void
     {
         $manager = $this->manager(seats: 3);
@@ -465,6 +508,15 @@ final class InvitationManagerTest extends TenantOrmTestCase
         return str_replace('/invitation/', '', $url);
     }
 
+    private function expiredInvitation(InvitationManager $manager, string $email): Invitation
+    {
+        $invitation = $manager->invite($this->tenant, $email, 'member', $this->owner);
+        $invitation->renew($invitation->getTokenHash(), CarbonImmutable::now()->subDay());
+        $this->em->flush();
+
+        return $invitation;
+    }
+
     private function manager(?int $seats = null): InvitationManager
     {
         $mailer = self::createStub(MailerInterface::class);
@@ -505,7 +557,7 @@ final class InvitationManagerTest extends TenantOrmTestCase
             TenantPermissions::checker($this->memberships, new TenantRoles()),
             new InvitationTokens('secret'),
             new InvitationMailer($mailer, PlatformTranslator::create(), $linkContext, $urls, '@SolidWorxPlatform/Invitation/email.html.twig', null),
-            $gate,
+            new MemberSeats($this->memberships, new InvitationRepository($this->createRegistry($this->em)), $gate),
             $dispatcher,
             new NullLogger(),
             UserTenant::class,

@@ -85,6 +85,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitedUserFactory;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
+use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberSeats;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\DefaultTenantOnboarder;
 use SolidWorx\Platform\PlatformBundle\Tenant\Onboarding\TenantOnboarder;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermissionChecker;
@@ -232,6 +233,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         TenantPermissionVoter::class,
         TenantPermissionChecker::class,
         MemberManager::class,
+        MemberSeats::class,
         InvitationManager::class,
         InvitationMailer::class,
         InvitationTokens::class,

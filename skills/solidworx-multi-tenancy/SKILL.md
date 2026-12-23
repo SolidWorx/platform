@@ -204,7 +204,8 @@ build these. Add a column or a row action with a `MembersTableEvent` listener, r
 and check the acting user's role in that tenant. Do not write `UserTenant` rows by hand to add a person
 who should be invited.
 
-Seats: an invitation asks `FeatureGate::canUse('members', …)` first. For a paid plan, give the plan a
+Seats: inviting, sending an expired invitation again and reactivating a member all ask
+`FeatureGate::canUse('members', …)` first. For a paid plan, give the plan a
 `members` quantity feature (see the SaaS skill).
 
 When you add the migration for the new columns, include the data step so existing workspaces have an
@@ -213,6 +214,9 @@ owner:
 ```php
 $this->addSql(UserTenantRoleBackfill::sql($this->connection));   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
 ```
+
+Put it after the `ALTER TABLE` statements. If the migration changes the `Schema` object instead, put it
+in a second migration: Doctrine runs `addSql()` before the `$schema` changes, when `role` does not exist.
 
 To add someone from a seed or a test, persist `new UserTenant($user, $tenant, 'member')` (the third
 argument is the role).
