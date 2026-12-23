@@ -1,0 +1,51 @@
+# Reusable: PHP code quality for applications built on the platform.
+name: App quality
+
+on:
+  workflow_call:
+    inputs:
+      php-extensions:
+        description: Extensions to install
+        type: string
+        default: intl, ctype, iconv
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: PHPStan
+            run: vendor/bin/phpstan --no-progress --memory-limit=-1
+          - name: Rector
+            run: vendor/bin/rector --dry-run
+          - name: ECS
+            run: vendor/bin/ecs check
+          - name: Composer normalize
+            run: composer normalize --diff --dry-run
+          - name: Security audit
+            run: composer audit --locked
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          coverage: none
+          php-version-file: .php-version
+          extensions: ${{ inputs.php-extensions }}
+          ini-values: memory_limit=-1
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}

@@ -1,0 +1,8 @@
+# Shared PHPStan defaults. The application's phpstan.dist.neon includes this file and sets `paths`.
+parameters:
+    level: max
+    treatPhpDocTypesAsCertain: false
+    reportMaybesInPropertyPhpDocTypes: false
+
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
