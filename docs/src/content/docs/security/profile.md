@@ -452,6 +452,10 @@ $preferences->set($user, 'week_start', null);           // back to the default
 
 A stored value that no longer fits its definition (a removed choice, say) reads as the default.
 
+The page does not validate the rest of the user, so an account without a name can still save its
+preferences. Constraints passed in `formOptions` apply as usual. Put a constraint of your user class
+in the `preferences` group (`PreferencesType::VALIDATION_GROUP`) to check it on this page.
+
 ### Pickers in your own forms
 
 Symfony's `TimezoneType` and `LocaleType` are [searchable dropdowns](../form-types/index.md#searchable-dropdowns),

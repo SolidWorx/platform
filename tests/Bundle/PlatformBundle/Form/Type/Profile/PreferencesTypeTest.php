@@ -13,22 +13,31 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Form\Type\Profile;
 
+use EmailChecker\Constraints\NotThrowawayEmailValidator;
+use EmailChecker\EmailChecker;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\PreferencesType;
 use SolidWorx\Platform\PlatformBundle\Preferences\PlatformPreferences;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceDefinition;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferencesRegistry;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceType;
 use SolidWorx\Platform\PlatformBundle\Preferences\UserPreferences;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ClockTestUser;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormExtensionInterface;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\ConstraintValidatorFactory;
+use Symfony\Component\Validator\Validation;
 use function array_column;
 use function array_keys;
 
@@ -47,7 +56,7 @@ final class PreferencesTypeTest extends TypeTestCase
         self::assertSame('Send me a weekly digest', $preferences->get('digest')->getConfig()->getOption('label'));
         self::assertInstanceOf(ChoiceType::class, $preferences->get('week_start')->getConfig()->getType()->getInnerType());
         // The platform's own preference sits on the same page, before the application's.
-        self::assertSame([PlatformPreferences::TIME_FORMAT, 'digest', 'week_start'], array_keys($preferences->all()));
+        self::assertSame([PlatformPreferences::TIME_FORMAT, 'digest', 'week_start', 'nickname'], array_keys($preferences->all()));
     }
 
     public function testTheFormStartsFromTheUsersStoredValuesAndDefaults(): void
@@ -142,9 +151,70 @@ final class PreferencesTypeTest extends TypeTestCase
         self::assertSame([], $user->getPreferences());
     }
 
+    public function testAnIncompleteProfileDoesNotBlockSavingPreferences(): void
+    {
+        // A user without a first and last name, which the profile page requires.
+        $user = new ClockTestUser();
+
+        $form = $this->factory->create(PreferencesType::class, $user);
+        $form->submit([
+            'timezone' => 'Africa/Johannesburg',
+            'preferences' => [
+                PlatformPreferences::TIME_FORMAT => '12',
+                'week_start' => 'sun',
+                'nickname' => 'Jo',
+            ],
+        ]);
+
+        self::assertTrue($form->isValid(), (string) $form->getErrors(true));
+        self::assertSame('Africa/Johannesburg', $user->getTimezone());
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('invalidSubmissions')]
+    public function testThePagesOwnFieldsAreStillValidated(array $data, string $field): void
+    {
+        $form = $this->factory->create(PreferencesType::class, new ClockTestUser());
+        $form->submit($data);
+
+        self::assertFalse($form->isValid());
+
+        $error = $form->getErrors(true)->current();
+
+        self::assertInstanceOf(FormError::class, $error);
+        self::assertSame($field, $error->getOrigin()?->getName());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidSubmissions(): iterable
+    {
+        $preferences = [
+            PlatformPreferences::TIME_FORMAT => '24',
+            'week_start' => 'mon',
+            'nickname' => 'Jo',
+        ];
+
+        yield 'unknown timezone' => [[
+            'timezone' => 'Mars/Olympus_Mons',
+            'preferences' => $preferences,
+        ], 'timezone'];
+
+        yield 'constraint on a registered preference' => [[
+            'preferences' => [
+                ...$preferences,
+                'nickname' => 'Much too long',
+            ],
+        ], 'nickname'];
+    }
+
     public function testOnlyEnabledLocalesAreOffered(): void
     {
         $factory = Forms::createFormFactoryBuilder()
+            ->addExtension(self::validatorExtension())
             ->addExtension(new PreloadedExtension([$this->type(['en', 'fr'])], []))
             ->getFormFactory();
 
@@ -162,7 +232,19 @@ final class PreferencesTypeTest extends TypeTestCase
     #[Override]
     protected function getExtensions(): array
     {
-        return [new PreloadedExtension([$this->type()], [])];
+        return [self::validatorExtension(), new PreloadedExtension([$this->type()], [])];
+    }
+
+    private static function validatorExtension(): ValidatorExtension
+    {
+        return new ValidatorExtension(
+            Validation::createValidatorBuilder()
+                ->enableAttributeMapping()
+                ->setConstraintValidatorFactory(new ConstraintValidatorFactory([
+                    NotThrowawayEmailValidator::class => new NotThrowawayEmailValidator(new EmailChecker()),
+                ]))
+                ->getValidator(),
+        );
     }
 
     /**
@@ -180,6 +262,9 @@ final class PreferencesTypeTest extends TypeTestCase
                         'Monday' => 'mon',
                         'Sunday' => 'sun',
                     ], 'mon');
+                    yield new PreferenceDefinition('nickname', PreferenceType::String, 'Nickname', formOptions: [
+                        'constraints' => [new Length(max: 5)],
+                    ]);
                 }
             },
         ]);
