@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Nhập mã xác minh do ứng dụng trên điện thoại tạo ra.
         submit: Xác minh và bật
 
+invitation:
+    email:
+        accept: 'Chấp nhận lời mời'
+        expires: 'Lời mời có hiệu lực đến %date%.'
+        ignore: 'Nếu bạn không mong đợi lời mời này, bạn có thể bỏ qua email này.'
+        intro: 'Bạn được mời tham gia %tenant% với vai trò %role%.'
+        subject: 'Bạn được mời tham gia %tenant%'
+    error:
+        expired: 'Lời mời này đã hết hạn. Hãy yêu cầu gửi lời mời mới.'
+        invalid: 'Liên kết lời mời này không hợp lệ.'
+        revoked: 'Lời mời này đã bị thu hồi.'
+        used: 'Lời mời này đã được sử dụng.'
+        wrong_email: 'Lời mời này được gửi đến một địa chỉ email khác.'
+    flash:
+        joined: 'Bạn đã tham gia %tenant%.'
+    page:
+        error_title: 'Lời mời này không dùng được'
+        intro: 'Bạn được mời tham gia %tenant% với vai trò %role%.'
+        join: 'Tham gia không gian làm việc'
+        sign_in_intro: 'Đăng nhập bằng %email% để chấp nhận lời mời này.'
+        sign_up_intro: 'Tạo tài khoản cho %email% để tham gia.'
+        sign_up_submit: 'Tạo tài khoản và tham gia'
+        title: 'Tham gia %tenant%'
+        wrong_email: 'Bạn đang đăng nhập bằng %email%, nhưng lời mời này được gửi đến %invited%. Hãy đăng xuất, rồi mở lại liên kết để tham gia bằng đúng tài khoản.'
+
+members:
+    action:
+        change_role: 'Đổi vai trò'
+        deactivate: 'Vô hiệu hóa'
+        leave: 'Rời khỏi không gian làm việc'
+        reactivate: 'Kích hoạt lại'
+        remove: 'Xóa khỏi không gian làm việc'
+        transfer: 'Chuyển quyền chủ sở hữu'
+    actions: 'Thao tác với thành viên'
+    column:
+        name: 'Tên'
+        role: 'Vai trò'
+        status: 'Trạng thái'
+    confirm:
+        leave: 'Rời khỏi không gian làm việc này?'
+        remove: 'Xóa thành viên này khỏi không gian làm việc?'
+        transfer: 'Chuyển quyền chủ sở hữu cho thành viên này? Bạn sẽ trở thành quản trị viên.'
+    error:
+        already_invited: 'Địa chỉ này đã có một lời mời đang chờ. Hãy gửi lại từ danh sách.'
+        already_member: 'Người này đã là thành viên của không gian làm việc.'
+        email_failed: 'Lời mời đã được lưu, nhưng không thể gửi email. Hãy gửi lại từ danh sách.'
+        invalid_email: 'Nhập một địa chỉ email hợp lệ.'
+        invitation_closed: 'Không thể thay đổi lời mời này nữa.'
+        last_owner: 'Một không gian làm việc cần có ít nhất một chủ sở hữu. Hãy chuyển quyền chủ sở hữu cho một thành viên khác trước.'
+        not_allowed: 'Bạn không có quyền thực hiện thao tác này.'
+        seat_limit: 'Gói của bạn đã hết chỗ. Hãy nâng cấp gói hoặc xóa một thành viên trước khi mời người khác.'
+        unknown_role: 'Vai trò này không tồn tại.'
+    flash:
+        deactivated: 'Đã vô hiệu hóa thành viên.'
+        invitation_resent: 'Đã gửi lại lời mời. Liên kết trước đó không còn hiệu lực.'
+        invitation_revoked: 'Đã thu hồi lời mời.'
+        invited: 'Đã gửi lời mời.'
+        left: 'Bạn đã rời khỏi không gian làm việc.'
+        ownership_transferred: 'Đã chuyển quyền chủ sở hữu.'
+        reactivated: 'Đã kích hoạt lại thành viên.'
+        removed: 'Đã xóa thành viên.'
+        role_changed: 'Đã đổi vai trò.'
+    invitations:
+        empty: 'Không có lời mời nào đang chờ.'
+        expires: 'Hết hạn'
+        resend: 'Gửi lại'
+        revoke: 'Thu hồi'
+        title: 'Lời mời đang chờ'
+    invite:
+        submit: 'Gửi lời mời'
+        subtitle: 'Họ sẽ nhận được email kèm liên kết để tham gia.'
+        title: 'Mời người khác'
+    role:
+        admin: 'Quản trị viên'
+        member: 'Thành viên'
+        owner: 'Chủ sở hữu'
+    status:
+        active: 'Có quyền truy cập'
+        deactivated: 'Đã vô hiệu hóa'
+    subtitle: 'Những người có thể làm việc trong không gian làm việc này'
+    title: 'Thành viên'
+    you: 'Bạn'
+
 tenant:
     create_new: Tạo không gian làm việc mới
     no_access: Bạn không có quyền truy cập vào không gian làm việc nào.

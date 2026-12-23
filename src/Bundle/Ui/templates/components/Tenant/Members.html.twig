@@ -1,0 +1,220 @@
+{##
+    The members table, the invite form and the open invitations of the workspace in scope.
+
+        <twig:Platform:Tenant:Members />
+
+    It renders nothing unless the signed-in user is an active member of the workspace. Managers see
+    the controls; everyone else reads the list. Columns and row actions added by `MembersTableEvent`
+    listeners are templates included once per row with `membership`, `row` and `manager`.
+##}
+{% macro role_label(role) %}
+    {% set key = 'members.role.' ~ role %}
+    {% set label = key|trans({}, 'SolidWorxPlatform') %}
+    {{ label == key ? role|replace({'_': ' '})|capitalize : label }}
+{% endmacro %}
+
+{% if isAvailable %}
+    {% import _self as members %}
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">{{ 'members.title'|trans({}, 'SolidWorxPlatform') }}</h3>
+                <p class="card-subtitle">{{ 'members.subtitle'|trans({}, 'SolidWorxPlatform') }}</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'members.column.name'|trans({}, 'SolidWorxPlatform') }}</th>
+                        <th>{{ 'members.column.role'|trans({}, 'SolidWorxPlatform') }}</th>
+                        <th>{{ 'members.column.status'|trans({}, 'SolidWorxPlatform') }}</th>
+                        {% for column in columns %}
+                            <th>{{ column.label|trans }}</th>
+                        {% endfor %}
+                        <th class="w-1"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set membership = row.membership %}
+                        {% set user = membership.user %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="avatar avatar-sm me-3">{{ (user.email|default('?'))|slice(0, 1)|upper }}</span>
+                                    <div>
+                                        <div>
+                                            {{ user }}
+                                            {% if row.isSelf %}
+                                                <span class="badge bg-blue-lt ms-1">{{ 'members.you'|trans({}, 'SolidWorxPlatform') }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-secondary">{{ user.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if row.assignableRoles is not empty %}
+                                    <form method="post" action="{{ path('solidworx_platform_tenant_member_role', {id: membership.id}) }}" class="d-flex gap-2">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                        <select name="role" class="form-select form-select-sm" aria-label="{{ 'members.column.role'|trans({}, 'SolidWorxPlatform') }}">
+                                            {% for role in row.assignableRoles %}
+                                                <option value="{{ role }}"{{ role == membership.role ? ' selected' }}>{{ members.role_label(role) }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-icon" aria-label="{{ 'members.action.change_role'|trans({}, 'SolidWorxPlatform') }}">
+                                            {{ ux_icon('tabler:check', {class: 'icon'}) }}
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    {{ members.role_label(membership.role) }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if membership.active %}
+                                    <span class="badge bg-green-lt">{{ 'members.status.active'|trans({}, 'SolidWorxPlatform') }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-lt">{{ 'members.status.deactivated'|trans({}, 'SolidWorxPlatform') }}</span>
+                                {% endif %}
+                            </td>
+                            {% for column in columns %}
+                                <td>{{ include(column.template, {membership: membership, row: row, manager: isManager}) }}</td>
+                            {% endfor %}
+                            <td>
+                                {% if row.hasActions or extraActions is not empty %}
+                                    <div class="dropdown">
+                                        <a href="#" class="btn btn-sm btn-icon" data-bs-toggle="dropdown" aria-label="{{ 'members.actions'|trans({}, 'SolidWorxPlatform') }}">
+                                            {{ ux_icon('tabler:dots-vertical', {class: 'icon'}) }}
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-end">
+                                            {% if row.canTransferOwnership %}
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_transfer', {id: membership.id}) }}" onsubmit="return confirm('{{ 'members.confirm.transfer'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <button type="submit" class="dropdown-item">{{ 'members.action.transfer'|trans({}, 'SolidWorxPlatform') }}</button>
+                                                </form>
+                                            {% endif %}
+                                            {% if row.canDeactivate %}
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_deactivate', {id: membership.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <button type="submit" class="dropdown-item">{{ 'members.action.deactivate'|trans({}, 'SolidWorxPlatform') }}</button>
+                                                </form>
+                                            {% endif %}
+                                            {% if row.canReactivate %}
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_reactivate', {id: membership.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <button type="submit" class="dropdown-item">{{ 'members.action.reactivate'|trans({}, 'SolidWorxPlatform') }}</button>
+                                                </form>
+                                            {% endif %}
+                                            {% for template in extraActions %}
+                                                {{ include(template, {membership: membership, row: row, manager: isManager}) }}
+                                            {% endfor %}
+                                            {% if row.canRemove %}
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_remove', {id: membership.id}) }}" onsubmit="return confirm('{{ 'members.confirm.remove'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <button type="submit" class="dropdown-item text-danger">{{ 'members.action.remove'|trans({}, 'SolidWorxPlatform') }}</button>
+                                                </form>
+                                            {% endif %}
+                                            {% if row.canLeave %}
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_leave') }}" onsubmit="return confirm('{{ 'members.confirm.leave'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <button type="submit" class="dropdown-item text-danger">{{ 'members.action.leave'|trans({}, 'SolidWorxPlatform') }}</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if isManager %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">{{ 'members.invite.title'|trans({}, 'SolidWorxPlatform') }}</h3>
+                    <p class="card-subtitle">{{ 'members.invite.subtitle'|trans({}, 'SolidWorxPlatform') }}</p>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if not hasFreeSeat %}
+                    <div class="alert alert-warning" role="alert">
+                        <div class="alert-icon">{{ ux_icon('tabler:alert-triangle') }}</div>
+                        {{ 'members.error.seat_limit'|trans({}, 'SolidWorxPlatform') }}
+                    </div>
+                {% else %}
+                    <form method="post" action="{{ path('solidworx_platform_tenant_invitation_invite') }}" class="row g-3 align-items-end">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                        <div class="col-12 col-md">
+                            <label class="form-label" for="members-invite-email">{{ 'field.email_address'|trans({}, 'SolidWorxPlatform') }}</label>
+                            <input type="email" id="members-invite-email" name="email" class="form-control" required autocomplete="off" placeholder="{{ 'field.email_placeholder'|trans({}, 'SolidWorxPlatform') }}" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label" for="members-invite-role">{{ 'members.column.role'|trans({}, 'SolidWorxPlatform') }}</label>
+                            <select id="members-invite-role" name="role" class="form-select">
+                                {% for role in invitableRoles %}
+                                    <option value="{{ role }}"{{ role == defaultInviteRole ? ' selected' }}>{{ members.role_label(role) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-auto">
+                            <button type="submit" class="btn btn-primary w-100">
+                                {{ ux_icon('tabler:send', {class: 'icon'}) }}
+                                {{ 'members.invite.submit'|trans({}, 'SolidWorxPlatform') }}
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">{{ 'members.invitations.title'|trans({}, 'SolidWorxPlatform') }}</h3>
+            </div>
+            {% if invitations is empty %}
+                <div class="card-body text-secondary">{{ 'members.invitations.empty'|trans({}, 'SolidWorxPlatform') }}</div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table">
+                        <thead>
+                            <tr>
+                                <th>{{ 'field.email_address'|trans({}, 'SolidWorxPlatform') }}</th>
+                                <th>{{ 'members.column.role'|trans({}, 'SolidWorxPlatform') }}</th>
+                                <th>{{ 'members.invitations.expires'|trans({}, 'SolidWorxPlatform') }}</th>
+                                <th class="w-1"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invitation in invitations %}
+                                <tr>
+                                    <td>{{ invitation.email }}</td>
+                                    <td>{{ members.role_label(invitation.role) }}</td>
+                                    <td>{{ invitation.expiresAt|user_date }}</td>
+                                    <td>
+                                        <div class="btn-list flex-nowrap">
+                                            <form method="post" action="{{ path('solidworx_platform_tenant_invitation_resend', {id: invitation.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                <button type="submit" class="btn btn-sm">{{ 'members.invitations.resend'|trans({}, 'SolidWorxPlatform') }}</button>
+                                            </form>
+                                            <form method="post" action="{{ path('solidworx_platform_tenant_invitation_revoke', {id: invitation.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'members.invitations.revoke'|trans({}, 'SolidWorxPlatform') }}</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endif %}

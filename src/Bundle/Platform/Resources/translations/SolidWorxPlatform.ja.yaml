@@ -208,6 +208,88 @@ two_factor:
         verification_code_label: モバイル アプリに表示された確認コードを入力してください。
         submit: 確認して有効にする
 
+invitation:
+    email:
+        accept: '招待を承諾'
+        expires: 'この招待は%date%まで有効です。'
+        ignore: 'この招待に心当たりがない場合は、このメールを無視してください。'
+        intro: '%tenant%に%role%として招待されました。'
+        subject: '%tenant%への招待が届いています'
+    error:
+        expired: 'この招待は有効期限が切れています。新しい招待を依頼してください。'
+        invalid: 'この招待リンクは無効です。'
+        revoked: 'この招待は取り消されました。'
+        used: 'この招待はすでに使用されています。'
+        wrong_email: 'この招待は別のメールアドレス宛てに送信されました。'
+    flash:
+        joined: '%tenant%に参加しました。'
+    page:
+        error_title: 'この招待は利用できません'
+        intro: '%tenant%に%role%として招待されました。'
+        join: 'ワークスペースに参加'
+        sign_in_intro: 'この招待を承諾するには、%email%でログインしてください。'
+        sign_up_intro: '参加するには、%email%のアカウントを作成してください。'
+        sign_up_submit: 'アカウントを作成して参加'
+        title: '%tenant%に参加'
+        wrong_email: '現在%email%でログインしていますが、この招待は%invited%宛てに送信されました。ログアウトしてから、もう一度リンクを開き、正しいアカウントで参加してください。'
+members:
+    action:
+        change_role: 'ロールを変更'
+        deactivate: '無効にする'
+        leave: 'ワークスペースから退出'
+        reactivate: '再び有効にする'
+        remove: 'ワークスペースから削除'
+        transfer: 'オーナーにする'
+    actions: 'メンバーの操作'
+    column:
+        name: '名前'
+        role: 'ロール'
+        status: 'ステータス'
+    confirm:
+        leave: 'このワークスペースから退出しますか？'
+        remove: 'このメンバーをワークスペースから削除しますか？'
+        transfer: 'このメンバーをオーナーにしますか？あなたは管理者になります。'
+    error:
+        already_invited: 'このアドレスにはすでに未承諾の招待があります。代わりに一覧から再送信してください。'
+        already_member: 'このユーザーはすでにワークスペースのメンバーです。'
+        email_failed: '招待は保存されましたが、メールを送信できませんでした。一覧から再送信してください。'
+        invalid_email: '有効なメールアドレスを入力してください。'
+        invitation_closed: 'この招待はこれ以上変更できません。'
+        last_owner: 'ワークスペースには少なくとも1人のオーナーが必要です。先に別のメンバーをオーナーにしてください。'
+        not_allowed: 'この操作を行う権限がありません。'
+        seat_limit: 'ご利用のプランに空きシートがありません。他のユーザーを招待する前に、プランをアップグレードするかメンバーを削除してください。'
+        unknown_role: 'このロールは存在しません。'
+    flash:
+        deactivated: 'メンバーを無効にしました。'
+        invitation_resent: '招待を再送信しました。以前のリンクは使用できなくなりました。'
+        invitation_revoked: '招待を取り消しました。'
+        invited: '招待を送信しました。'
+        left: 'ワークスペースから退出しました。'
+        ownership_transferred: 'オーナー権限を譲渡しました。'
+        reactivated: 'メンバーを再び有効にしました。'
+        removed: 'メンバーを削除しました。'
+        role_changed: 'ロールを変更しました。'
+    invitations:
+        empty: '未承諾の招待はありません。'
+        expires: '有効期限'
+        resend: '再送信'
+        revoke: '取り消す'
+        title: '未承諾の招待'
+    invite:
+        submit: '招待を送信'
+        subtitle: '参加用のリンクを記載したメールが届きます。'
+        title: 'ユーザーを招待'
+    role:
+        admin: '管理者'
+        member: 'メンバー'
+        owner: 'オーナー'
+    status:
+        active: 'アクセス可能'
+        deactivated: '無効'
+    subtitle: 'このワークスペースで作業できるユーザー'
+    title: 'メンバー'
+    you: 'あなた'
+
 tenant:
     create_new: 新しいワークスペースを作成
     no_access: アクセスできるワークスペースがありません。

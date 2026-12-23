@@ -1,0 +1,77 @@
+{##
+    The page an invitation link opens. `state` says which of the five it is:
+
+    - `error`: the link does not work; `message` says why.
+    - `confirm`: signed in as the invited address; a button joins the workspace.
+    - `wrong_email`: signed in as someone else; `user` is that someone.
+    - `sign_in`: the address has an account; `login_route` is the page to sign in on.
+    - `sign_up`: the address has none; `form` is the minimal sign-up.
+
+    `invitation` is set in every state but `error`. Point `platform.ui.templates.tenant.invitation` at
+    a template extending this one to redefine a block.
+##}
+{% extends '@Ui/Layout/security.html.twig' %}
+
+{% block content %}
+    {% if state == 'error' %}
+        <div class="card card-md">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    {{ ux_icon('tabler:mail-off', {width: 48, height: 48, class: 'text-secondary'}) }}
+                </div>
+                <h2 class="h2 mb-2">{{ 'invitation.page.error_title'|trans({}, 'SolidWorxPlatform') }}</h2>
+                <p class="text-secondary mb-0">{{ message }}</p>
+            </div>
+        </div>
+    {% else %}
+        {% set role_key = 'members.role.' ~ invitation.role %}
+        {% set role_label = role_key|trans({}, 'SolidWorxPlatform') %}
+        {% set role_name = role_label == role_key ? invitation.role|replace({'_': ' '})|capitalize : role_label %}
+
+        <twig:Ui:AuthCard title="{{ 'invitation.page.title'|trans({'%tenant%': invitation.tenant.name}, 'SolidWorxPlatform') }}">
+            <p class="text-secondary text-center mb-4">
+                {{ 'invitation.page.intro'|trans({'%tenant%': invitation.tenant.name, '%role%': role_name}, 'SolidWorxPlatform') }}
+            </p>
+
+            {% if state == 'confirm' %}
+                <form method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}" />
+                    <button type="submit" class="btn btn-primary w-100">
+                        {{ ux_icon('tabler:door-enter', {class: 'icon'}) }}
+                        {{ 'invitation.page.join'|trans({}, 'SolidWorxPlatform') }}
+                    </button>
+                </form>
+            {% elseif state == 'wrong_email' %}
+                <div class="alert alert-warning" role="alert">
+                    {{ 'invitation.page.wrong_email'|trans({'%email%': user.email, '%invited%': invitation.email}, 'SolidWorxPlatform') }}
+                </div>
+                <twig:Ui:Security:LogoutLink color="secondary" />
+            {% elseif state == 'sign_in' %}
+                <p class="text-center">{{ 'invitation.page.sign_in_intro'|trans({'%email%': invitation.email}, 'SolidWorxPlatform') }}</p>
+                <a href="{{ path(login_route) }}" class="btn btn-primary w-100">
+                    {{ ux_icon('tabler:login', {class: 'icon'}) }}
+                    {{ 'action.sign_in'|trans({}, 'SolidWorxPlatform') }}
+                </a>
+            {% else %}
+                {% form_theme form '@SolidWorxPlatform/Form/theme.html.twig' %}
+
+                <p class="text-center">{{ 'invitation.page.sign_up_intro'|trans({'%email%': invitation.email}, 'SolidWorxPlatform') }}</p>
+
+                {{ form_start(form) }}
+                    {{ form_errors(form) }}
+                    {{ form_row(form.firstName) }}
+                    {{ form_row(form.lastName) }}
+                    {{ form_row(form.password.first) }}
+                    {{ form_row(form.password.second) }}
+
+                    <div class="form-footer">
+                        <button type="submit" class="btn btn-primary w-100">
+                            {{ ux_icon('tabler:user-plus', {class: 'icon'}) }}
+                            {{ 'invitation.page.sign_up_submit'|trans({}, 'SolidWorxPlatform') }}
+                        </button>
+                    </div>
+                {{ form_end(form) }}
+            {% endif %}
+        </twig:Ui:AuthCard>
+    {% endif %}
+{% endblock %}

@@ -66,6 +66,34 @@ action:
 - Services that show text now need a `TranslatorInterface`. Autowiring handles it; code that builds
   `PasswordPolicy`, `ChangePasswordType` or the profile controllers by hand must pass one.
 
+### Tenant roles, deactivation and invitations
+
+With `platform.multi_tenancy.enabled`, `UserTenant` gains a `role` column (`VARCHAR(64)`, default
+`member`) and a nullable `deactivated_at`, and a `platform_tenant_invitation` table is mapped.
+Generate a migration, then give every existing workspace an owner in the same one, or nobody can
+manage its members:
+
+```php
+$this->addSql(UserTenantRoleBackfill::sql());   // SolidWorx\Platform\PlatformBundle\Doctrine\Migration
+```
+
+It makes the earliest member of each workspace that has no owner its owner. Everyone else stays a
+`member`. Check the result: someone who joined first is not always who you would pick.
+
+- Nothing changes for an app that ignores roles: the default roles are `owner`, `admin` and `member`,
+  and no existing check looks at them. New workspaces make their creator the owner.
+- A member with `deactivated_at` set fails `TENANT_ACCESS` and is left out of `findTenantsForUser()`,
+  `countTenantsForUser()` and `hasAccess()`. Nothing sets it until you use the members page or
+  `MemberManager`.
+- `UserTenantInterface` has six new methods. A class that extends the `UserTenant` model has them. One
+  that implements the interface from scratch must add them.
+- `new DefaultTenantOnboarder(...)` takes a `TenantRoles` before the user tenant class, if you build
+  it by hand.
+- The `^/invitation/` pages are public when multi-tenancy is on. The rule is part of
+  `LoginExtension::defaultFormLoginConfig()`; if you build your `access_control` by hand, add it.
+- A remember-me session is now put in a workspace, as a fully signed-in one is. The workspace picker
+  asks for `IS_AUTHENTICATED_REMEMBERED` instead of `IS_AUTHENTICATED_FULLY`.
+
 ### New user and tenant columns for timezone, locale and preferences
 
 The mapped `User` gains `timezone`, `locale` and `preferences` columns, and the mapped `Tenant`

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Config;
 
+use const SORT_REGULAR;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
@@ -27,10 +28,15 @@ use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Form\FormTypeInterface;
+use function array_any;
+use function array_unique;
+use function array_values;
+use function count;
 use function implode;
 use function in_array;
 use function is_string;
 use function is_subclass_of;
+use function preg_match;
 use function sprintf;
 use function timezone_identifiers_list;
 
@@ -320,6 +326,55 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                                     ->validate()
                                         ->ifTrue(static fn ($v): bool => ! is_string($v) || ! is_subclass_of($v, FormTypeInterface::class))
                                         ->thenInvalid(sprintf('The onboarding form type must implement %s', FormTypeInterface::class))
+                                    ->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                        ->arrayNode('roles')
+                            ->info('The roles a member can hold in a tenant, highest first: with the default, an owner outranks an admin, who outranks a member. TENANT_ROLE_<ROLE> means "this role or above". Members and invitations are managed by the second role and above, and only the first role can hand out the first.')
+                            ->defaultValue(['owner', 'admin', 'member'])
+                            ->requiresAtLeastOneElement()
+                            ->scalarPrototype()
+                                ->cannotBeEmpty()
+                            ->end()
+                            ->beforeNormalization()
+                                ->ifArray()
+                                ->then(static fn (array $roles): array => array_values($roles))
+                            ->end()
+                            ->validate()
+                                ->ifTrue(static fn (array $roles): bool => count($roles) !== count(array_unique($roles, SORT_REGULAR)))
+                                ->thenInvalid('The roles must be unique.')
+                            ->end()
+                            ->validate()
+                                ->ifTrue(static fn (array $roles): bool => array_any($roles, static fn (mixed $role): bool => ! is_string($role) || preg_match('/^[a-z][a-z0-9_]*$/', $role) !== 1))
+                                ->thenInvalid('A role is lower case letters, digits and underscores, starting with a letter, such as "owner" or "billing_admin".')
+                            ->end()
+                        ->end()
+                        ->arrayNode('invitations')
+                            ->info('Inviting people to a tenant by email.')
+                            ->addDefaultsIfNotSet()
+                            ->children()
+                                ->integerNode('lifetime')
+                                    ->defaultValue(604800)
+                                    ->min(60)
+                                    ->info('How long an invitation link works, in seconds. Defaults to 7 days.')
+                                ->end()
+                                ->scalarNode('firewall')
+                                    ->defaultValue('main')
+                                    ->cannotBeEmpty()
+                                    ->info('The firewall a person who signs up through an invitation is signed in on.')
+                                ->end()
+                                ->arrayNode('email')
+                                    ->addDefaultsIfNotSet()
+                                    ->children()
+                                        ->scalarNode('template')
+                                            ->defaultValue('@SolidWorxPlatform/Invitation/email.html.twig')
+                                            ->info('The template of the invitation email. Receives invitation, tenant, inviter, role, acceptUrl and expiresAt.')
+                                        ->end()
+                                        ->scalarNode('subject')
+                                            ->defaultNull()
+                                            ->info('A translation key, or text, for the subject. Defaults to the platform\'s own, which names the workspace. "%tenant%" is replaced by its name.')
+                                        ->end()
                                     ->end()
                                 ->end()
                             ->end()

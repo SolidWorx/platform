@@ -1,0 +1,20 @@
+{##
+    The invitation email. Replace it with `platform.multi_tenancy.invitations.email.template`.
+
+    Context: `invitation`, `tenant`, `inviter` (null when the inviter's account is gone), `role`,
+    `acceptUrl` and `expiresAt`.
+##}
+{# `auto`: right-to-left when the text is, e.g. in Arabic. #}
+<div dir="auto">
+    {% set role_key = 'members.role.' ~ role %}
+    {% set role_label = role_key|trans({}, 'SolidWorxPlatform') %}
+    {% set role_name = role_label == role_key ? role|replace({'_': ' '})|capitalize : role_label %}
+
+    <p>{{ 'invitation.email.intro'|trans({'%tenant%': tenant.name, '%role%': role_name}, 'SolidWorxPlatform') }}</p>
+
+    <p><a href="{{ acceptUrl }}">{{ 'invitation.email.accept'|trans({}, 'SolidWorxPlatform') }}</a></p>
+
+    <p>{{ 'invitation.email.expires'|trans({'%date%': expiresAt|date('Y-m-d H:i', 'UTC') ~ ' UTC'}, 'SolidWorxPlatform') }}</p>
+
+    <p>{{ 'invitation.email.ignore'|trans({}, 'SolidWorxPlatform') }}</p>
+</div>

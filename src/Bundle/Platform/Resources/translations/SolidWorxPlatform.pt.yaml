@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Insira o código de verificação gerado pelo aplicativo no seu celular.
         submit: Verificar e ativar
 
+invitation:
+    email:
+        accept: Aceitar o convite
+        expires: 'O convite é válido até %date%.'
+        ignore: Se você não esperava este convite, pode ignorar este e-mail.
+        intro: 'Você foi convidado para participar de %tenant% como %role%.'
+        subject: 'Você foi convidado para participar de %tenant%'
+    error:
+        expired: Este convite expirou. Peça um novo.
+        invalid: Este link de convite não é válido.
+        revoked: Este convite foi cancelado.
+        used: Este convite já foi usado.
+        wrong_email: Este convite foi enviado para outro endereço de e-mail.
+    flash:
+        joined: 'Você entrou em %tenant%.'
+    page:
+        error_title: Este convite não funciona
+        intro: 'Você foi convidado para participar de %tenant% como %role%.'
+        join: Entrar no espaço de trabalho
+        sign_in_intro: 'Entre como %email% para aceitar este convite.'
+        sign_up_intro: 'Crie uma conta para %email% para participar.'
+        sign_up_submit: Criar conta e participar
+        title: 'Participar de %tenant%'
+        wrong_email: 'Você está conectado como %email%, mas este convite foi enviado para %invited%. Saia da conta e abra o link novamente para participar com a conta correta.'
+
+members:
+    action:
+        change_role: Alterar função
+        deactivate: Desativar
+        leave: Sair do espaço de trabalho
+        reactivate: Reativar
+        remove: Remover do espaço de trabalho
+        transfer: Tornar proprietário
+    actions: Ações do membro
+    column:
+        name: Nome
+        role: Função
+        status: Status
+    confirm:
+        leave: Sair deste espaço de trabalho?
+        remove: Remover este membro do espaço de trabalho?
+        transfer: Tornar este membro proprietário? Você passará a ser administrador.
+    error:
+        already_invited: Este endereço já tem um convite pendente. Reenvie-o pela lista.
+        already_member: Esta pessoa já é membro do espaço de trabalho.
+        email_failed: O convite foi salvo, mas não foi possível enviar o e-mail. Reenvie-o pela lista.
+        invalid_email: Informe um endereço de e-mail válido.
+        invitation_closed: Este convite não pode mais ser alterado.
+        last_owner: Um espaço de trabalho precisa de pelo menos um proprietário. Primeiro torne outro membro proprietário.
+        not_allowed: Você não tem permissão para fazer isso.
+        seat_limit: Seu plano não tem mais vagas. Faça upgrade do plano ou remova um membro antes de convidar outra pessoa.
+        unknown_role: Esta função não existe.
+    flash:
+        deactivated: O membro foi desativado.
+        invitation_resent: O convite foi reenviado. O link anterior não funciona mais.
+        invitation_revoked: O convite foi cancelado.
+        invited: O convite foi enviado.
+        left: Você saiu do espaço de trabalho.
+        ownership_transferred: A propriedade foi transferida.
+        reactivated: O membro foi reativado.
+        removed: O membro foi removido.
+        role_changed: A função foi alterada.
+    invitations:
+        empty: Não há convites pendentes.
+        expires: Expira em
+        resend: Reenviar
+        revoke: Cancelar convite
+        title: Convites pendentes
+    invite:
+        submit: Enviar convite
+        subtitle: A pessoa receberá um e-mail com um link para participar.
+        title: Convidar alguém
+    role:
+        admin: Administrador
+        member: Membro
+        owner: Proprietário
+    status:
+        active: Tem acesso
+        deactivated: Desativado
+    subtitle: As pessoas que podem trabalhar neste espaço de trabalho
+    title: Membros
+    you: Você
+
 tenant:
     create_new: Criar novo espaço de trabalho
     no_access: Você não tem acesso a nenhum espaço de trabalho.

@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Mobil uygulamanızın oluşturduğu doğrulama kodunu girin.
         submit: Doğrula ve etkinleştir
 
+invitation:
+    email:
+        accept: Daveti kabul et
+        expires: 'Davet %date% tarihine kadar geçerlidir.'
+        ignore: Bu daveti beklemiyorsanız bu e-postayı yok sayabilirsiniz.
+        intro: '%tenant% çalışma alanına %role% olarak katılmaya davet edildiniz.'
+        subject: '%tenant% çalışma alanına davet edildiniz'
+    error:
+        expired: Bu davetin süresi dolmuş. Yeni bir davet isteyin.
+        invalid: Bu davet bağlantısı geçerli değil.
+        revoked: Bu davet geri çekildi.
+        used: Bu davet daha önce kullanıldı.
+        wrong_email: Bu davet başka bir e-posta adresine gönderilmiş.
+    flash:
+        joined: '%tenant% çalışma alanına katıldınız.'
+    page:
+        error_title: Bu davet çalışmıyor
+        intro: '%tenant% çalışma alanına %role% olarak katılmaya davet edildiniz.'
+        join: Çalışma alanına katıl
+        sign_in_intro: 'Bu daveti kabul etmek için %email% olarak giriş yapın.'
+        sign_up_intro: 'Katılmak için %email% adresine bir hesap oluşturun.'
+        sign_up_submit: Hesap oluştur ve katıl
+        title: '%tenant% çalışma alanına katıl'
+        wrong_email: '%email% olarak giriş yaptınız, ancak bu davet %invited% adresine gönderilmiş. Çıkış yapıp bağlantıyı yeniden açarak doğru hesapla katılın.'
+
+members:
+    action:
+        change_role: Rolü değiştir
+        deactivate: Devre dışı bırak
+        leave: Çalışma alanından ayrıl
+        reactivate: Yeniden etkinleştir
+        remove: Çalışma alanından çıkar
+        transfer: Sahip yap
+    actions: Üye işlemleri
+    column:
+        name: Ad
+        role: Rol
+        status: Durum
+    confirm:
+        leave: Bu çalışma alanından ayrılmak istiyor musunuz?
+        remove: Bu üyeyi çalışma alanından çıkarmak istiyor musunuz?
+        transfer: Bu üyeyi sahip yapmak istiyor musunuz? Siz yönetici olacaksınız.
+    error:
+        already_invited: Bu adres için zaten bekleyen bir davet var. Daveti listeden yeniden gönderin.
+        already_member: Bu kişi zaten çalışma alanının üyesi.
+        email_failed: Davet kaydedildi ancak e-posta gönderilemedi. Daveti listeden yeniden gönderin.
+        invalid_email: Geçerli bir e-posta adresi girin.
+        invitation_closed: Bu davet artık değiştirilemez.
+        last_owner: Bir çalışma alanının en az bir sahibi olmalıdır. Önce başka bir üyeyi sahip yapın.
+        not_allowed: Bu işlemi yapma yetkiniz yok.
+        seat_limit: Planınızda boş kullanıcı yeri kalmadı. Başka birini davet etmeden önce planınızı yükseltin veya bir üyeyi çıkarın.
+        unknown_role: Böyle bir rol yok.
+    flash:
+        deactivated: Üye devre dışı bırakıldı.
+        invitation_resent: Davet yeniden gönderildi. Önceki bağlantı artık çalışmıyor.
+        invitation_revoked: Davet geri çekildi.
+        invited: Davet gönderildi.
+        left: Çalışma alanından ayrıldınız.
+        ownership_transferred: Sahiplik devredildi.
+        reactivated: Üye yeniden etkinleştirildi.
+        removed: Üye çıkarıldı.
+        role_changed: Rol değiştirildi.
+    invitations:
+        empty: Bekleyen davet yok.
+        expires: Son geçerlilik
+        resend: Yeniden gönder
+        revoke: Geri çek
+        title: Bekleyen davetler
+    invite:
+        submit: Davet gönder
+        subtitle: Katılmaları için bağlantı içeren bir e-posta alırlar.
+        title: Birini davet et
+    role:
+        admin: Yönetici
+        member: Üye
+        owner: Sahip
+    status:
+        active: Erişimi var
+        deactivated: Devre dışı
+    subtitle: Bu çalışma alanında çalışabilen kişiler
+    title: Üyeler
+    you: Siz
+
 tenant:
     create_new: Yeni çalışma alanı oluştur
     no_access: Hiçbir çalışma alanına erişiminiz yok.

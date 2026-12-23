@@ -85,6 +85,16 @@ final class PlatformConfigState
         return ! is_array($config) || ($config['enabled'] ?? true) === true;
     }
 
+    /**
+     * Whether multi-tenancy is enabled. False when no platform configuration has been published.
+     */
+    public static function isMultiTenancyEnabled(): bool
+    {
+        $config = self::$config['multi_tenancy'] ?? null;
+
+        return is_array($config) && ($config['enabled'] ?? false) === true;
+    }
+
     public static function clear(): void
     {
         self::$config = null;

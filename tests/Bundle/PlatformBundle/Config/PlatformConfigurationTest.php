@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Config;
 
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfiguration;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
@@ -231,6 +232,66 @@ final class PlatformConfigurationTest extends TestCase
         ]);
     }
 
+    public function testTenantRolesDefaultToOwnerAdminMember(): void
+    {
+        $result = $this->process([]);
+
+        self::assertSame(['owner', 'admin', 'member'], $result['multi_tenancy']['roles']);
+        self::assertSame(604800, $result['multi_tenancy']['invitations']['lifetime']);
+        self::assertSame('main', $result['multi_tenancy']['invitations']['firewall']);
+    }
+
+    public function testTheTenantRolesAreTheAppsOwnOrderedList(): void
+    {
+        $result = $this->process([
+            'multi_tenancy' => [
+                'roles' => ['admin', 'editor', 'billing_admin', 'viewer'],
+            ],
+        ]);
+
+        self::assertSame(['admin', 'editor', 'billing_admin', 'viewer'], $result['multi_tenancy']['roles']);
+    }
+
+    /**
+     * @return iterable<string, array{list<mixed>}>
+     */
+    public static function provideInvalidRoles(): iterable
+    {
+        yield 'empty' => [[]];
+        yield 'duplicate' => [['owner', 'member', 'owner']];
+        yield 'upper case' => [['Owner', 'member']];
+        yield 'with a space' => [['owner', 'team member']];
+        yield 'blank' => [['owner', '']];
+    }
+
+    /**
+     * @param list<mixed> $roles
+     */
+    #[DataProvider('provideInvalidRoles')]
+    public function testInvalidTenantRolesAreRejected(array $roles): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([
+            'multi_tenancy' => [
+                'roles' => $roles,
+            ],
+        ]);
+    }
+
+    public function testAnInvitationLifetimeUnderAMinuteIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([
+            'multi_tenancy' => [
+                'invitations' => [
+                    'lifetime' => 30,
+                ],
+            ],
+        ]);
+    }
+
     public function testCustomNameIsApplied(): void
     {
         $result = $this->process([
@@ -433,11 +494,11 @@ final class PlatformConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig}
+     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}}
      */
     private function process(array $config): array
     {
-        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig} */
+        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }

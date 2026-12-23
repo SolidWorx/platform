@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Wpisz kod weryfikacyjny wygenerowany w aplikacji mobilnej.
         submit: Zweryfikuj i włącz
 
+invitation:
+    email:
+        accept: Przyjmij zaproszenie
+        expires: 'Zaproszenie jest ważne do %date%.'
+        ignore: Jeśli nie spodziewałeś się tego zaproszenia, zignoruj tę wiadomość.
+        intro: 'Zaproszono Cię do dołączenia do %tenant% jako %role%.'
+        subject: 'Zaproszenie do dołączenia do %tenant%'
+    error:
+        expired: To zaproszenie wygasło. Poproś o nowe.
+        invalid: Ten link do zaproszenia jest nieprawidłowy.
+        revoked: To zaproszenie zostało wycofane.
+        used: To zaproszenie zostało już wykorzystane.
+        wrong_email: To zaproszenie wysłano na inny adres e-mail.
+    flash:
+        joined: 'Dołączono do %tenant%.'
+    page:
+        error_title: To zaproszenie nie działa
+        intro: 'Zaproszono Cię do dołączenia do %tenant% jako %role%.'
+        join: Dołącz do obszaru roboczego
+        sign_in_intro: 'Zaloguj się jako %email%, aby przyjąć to zaproszenie.'
+        sign_up_intro: 'Utwórz konto dla adresu %email%, aby dołączyć.'
+        sign_up_submit: Utwórz konto i dołącz
+        title: 'Dołącz do %tenant%'
+        wrong_email: 'Jesteś zalogowany jako %email%, ale to zaproszenie wysłano na adres %invited%. Wyloguj się, a następnie otwórz link ponownie, aby dołączyć z właściwego konta.'
+
+members:
+    action:
+        change_role: Zmień rolę
+        deactivate: Dezaktywuj
+        leave: Opuść obszar roboczy
+        reactivate: Aktywuj ponownie
+        remove: Usuń z obszaru roboczego
+        transfer: Ustaw jako właściciela
+    actions: Akcje dla członka
+    column:
+        name: Nazwa
+        role: Rola
+        status: Status
+    confirm:
+        leave: Opuścić ten obszar roboczy?
+        remove: Usunąć tego członka z obszaru roboczego?
+        transfer: Ustawić tego członka jako właściciela? Zostaniesz administratorem.
+    error:
+        already_invited: Ten adres ma już oczekujące zaproszenie. Wyślij je ponownie z listy.
+        already_member: Ta osoba jest już członkiem obszaru roboczego.
+        email_failed: Zaproszenie zapisano, ale nie udało się wysłać wiadomości e-mail. Wyślij je ponownie z listy.
+        invalid_email: Wpisz prawidłowy adres e-mail.
+        invitation_closed: Tego zaproszenia nie można już zmienić.
+        last_owner: Obszar roboczy musi mieć co najmniej jednego właściciela. Najpierw ustaw innego członka jako właściciela.
+        not_allowed: Nie masz uprawnień do wykonania tej czynności.
+        seat_limit: Twój plan nie ma już wolnych miejsc. Zmień plan na wyższy lub usuń członka, zanim zaprosisz kolejną osobę.
+        unknown_role: Taka rola nie istnieje.
+    flash:
+        deactivated: Członek został dezaktywowany.
+        invitation_resent: Zaproszenie wysłano ponownie. Poprzedni link już nie działa.
+        invitation_revoked: Zaproszenie zostało wycofane.
+        invited: Zaproszenie zostało wysłane.
+        left: Opuszczono obszar roboczy.
+        ownership_transferred: Własność została przekazana.
+        reactivated: Członek został aktywowany ponownie.
+        removed: Członek został usunięty.
+        role_changed: Rola została zmieniona.
+    invitations:
+        empty: Brak oczekujących zaproszeń.
+        expires: Wygasa
+        resend: Wyślij ponownie
+        revoke: Wycofaj
+        title: Oczekujące zaproszenia
+    invite:
+        submit: Wyślij zaproszenie
+        subtitle: Otrzymają wiadomość e-mail z linkiem do dołączenia.
+        title: Zaproś kogoś
+    role:
+        admin: Administrator
+        member: Członek
+        owner: Właściciel
+    status:
+        active: Ma dostęp
+        deactivated: Dezaktywowany
+    subtitle: Osoby, które mogą pracować w tym obszarze roboczym
+    title: Członkowie
+    you: Ty
+
 tenant:
     create_new: Utwórz nowy obszar roboczy
     no_access: Nie masz dostępu do żadnego obszaru roboczego.

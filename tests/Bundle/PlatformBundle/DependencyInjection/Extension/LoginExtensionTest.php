@@ -92,6 +92,43 @@ final class LoginExtensionTest extends TestCase
     }
 
     /**
+     * Someone invited to a workspace opens the link signed out, often before they have an account.
+     */
+    public function testTheInvitationPageIsPublicWhenMultiTenancyIsEnabled(): void
+    {
+        PlatformConfigState::set([
+            'multi_tenancy' => [
+                'enabled' => true,
+            ],
+        ]);
+
+        $rules = self::rules();
+
+        self::assertContains([
+            'path' => '^/invitation/',
+            'roles' => ['PUBLIC_ACCESS'],
+        ], $rules);
+
+        PlatformConfigState::clear();
+
+        self::assertNotContains([
+            'path' => '^/invitation/',
+            'roles' => ['PUBLIC_ACCESS'],
+        ], self::rules());
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private static function rules(): array
+    {
+        $rules = LoginExtension::defaultFormLoginConfig()['security']['access_control'];
+        self::assertIsArray($rules);
+
+        return array_values($rules);
+    }
+
+    /**
      * Someone who forgot their password is signed out, so the reset pages have to stay reachable
      * past an application's catch-all `^/` rule — which lands after this one.
      */

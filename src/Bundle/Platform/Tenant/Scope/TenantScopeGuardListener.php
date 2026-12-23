@@ -93,11 +93,14 @@ final readonly class TenantScopeGuardListener
     }
 
     /**
-     * The user, but only once they are *fully* authenticated.
+     * The user, but only once they are authenticated: fully, or through a remember-me cookie.
+     *
+     * A remember-me session starts without the tenant the session of the last visit held, so it has
+     * to be brought into one like any other, or it would run with no tenant in scope at all.
      *
      * A half-authenticated two-factor token must not be pushed towards tenant selection: the user
      * has not finished proving who they are, so which tenants they belong to is not yet a
-     * meaningful question.
+     * meaningful question. `IS_AUTHENTICATED_REMEMBERED` refuses it.
      */
     private function authenticatedUser(): ?UserInterface
     {
@@ -105,7 +108,7 @@ final readonly class TenantScopeGuardListener
             return null;
         }
 
-        if (! $this->security->isGranted('IS_AUTHENTICATED_FULLY')) {
+        if (! $this->security->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
             return null;
         }
 

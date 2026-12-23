@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: 请输入手机应用生成的验证码。
         submit: 验证并启用
 
+invitation:
+    email:
+        accept: '接受邀请'
+        expires: '此邀请有效期至 %date%。'
+        ignore: '如果您没有预期收到此邀请，请忽略这封邮件。'
+        intro: '您已被邀请以“%role%”身份加入 %tenant%。'
+        subject: '您被邀请加入 %tenant%'
+    error:
+        expired: '此邀请已过期，请联系对方重新发送。'
+        invalid: '此邀请链接无效。'
+        revoked: '此邀请已被撤销。'
+        used: '此邀请已被使用。'
+        wrong_email: '此邀请发送到了另一个邮箱地址。'
+    flash:
+        joined: '您已加入 %tenant%。'
+    page:
+        error_title: '此邀请无法使用'
+        intro: '您已被邀请以“%role%”身份加入 %tenant%。'
+        join: '加入工作区'
+        sign_in_intro: '请以 %email% 登录以接受此邀请。'
+        sign_up_intro: '请为 %email% 创建账号以加入。'
+        sign_up_submit: '创建账号并加入'
+        title: '加入 %tenant%'
+        wrong_email: '您当前登录的是 %email%，但此邀请发送给了 %invited%。请先退出登录，然后重新打开链接，使用正确的账号加入。'
+
+members:
+    action:
+        change_role: '更改角色'
+        deactivate: '停用'
+        leave: '退出工作区'
+        reactivate: '重新启用'
+        remove: '从工作区移除'
+        transfer: '设为所有者'
+    actions: '成员操作'
+    column:
+        name: '姓名'
+        role: '角色'
+        status: '状态'
+    confirm:
+        leave: '要退出此工作区吗？'
+        remove: '要将此成员从工作区移除吗？'
+        transfer: '要将此成员设为所有者吗？您将成为管理员。'
+    error:
+        already_invited: '该地址已有待处理的邀请，请在列表中重新发送。'
+        already_member: '此人已经是该工作区的成员。'
+        email_failed: '邀请已保存，但邮件发送失败。请在列表中重新发送。'
+        invalid_email: '请输入有效的邮箱地址。'
+        invitation_closed: '此邀请已无法再更改。'
+        last_owner: '工作区至少需要一位所有者。请先将其他成员设为所有者。'
+        not_allowed: '您无权执行此操作。'
+        seat_limit: '您的套餐已没有空余席位。请升级套餐或移除一位成员，然后再邀请其他人。'
+        unknown_role: '该角色不存在。'
+    flash:
+        deactivated: '成员已停用。'
+        invitation_resent: '邀请已重新发送，之前的链接已失效。'
+        invitation_revoked: '邀请已撤销。'
+        invited: '邀请已发送。'
+        left: '您已退出工作区。'
+        ownership_transferred: '所有权已转让。'
+        reactivated: '成员已重新启用。'
+        removed: '成员已移除。'
+        role_changed: '角色已更改。'
+    invitations:
+        empty: '没有待处理的邀请。'
+        expires: '到期时间'
+        resend: '重新发送'
+        revoke: '撤销'
+        title: '待处理的邀请'
+    invite:
+        submit: '发送邀请'
+        subtitle: '对方会收到一封带有加入链接的邮件。'
+        title: '邀请成员'
+    role:
+        admin: '管理员'
+        member: '成员'
+        owner: '所有者'
+    status:
+        active: '可访问'
+        deactivated: '已停用'
+    subtitle: '可以在此工作区中工作的人员'
+    title: '成员'
+    you: '您'
+
 tenant:
     create_new: 新建工作区
     no_access: 您无权访问任何工作区。

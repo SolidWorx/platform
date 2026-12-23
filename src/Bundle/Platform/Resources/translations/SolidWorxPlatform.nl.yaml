@@ -208,6 +208,89 @@ two_factor:
         verification_code_label: Vul de verificatiecode uit je mobiele app in.
         submit: Verifiëren en inschakelen
 
+invitation:
+    email:
+        accept: Uitnodiging accepteren
+        expires: 'De uitnodiging is geldig tot %date%.'
+        ignore: Verwachtte je deze uitnodiging niet? Dan kun je deze e-mail negeren.
+        intro: 'Je bent uitgenodigd om als %role% lid te worden van %tenant%.'
+        subject: 'Je bent uitgenodigd voor %tenant%'
+    error:
+        expired: Deze uitnodiging is verlopen. Vraag een nieuwe aan.
+        invalid: Deze uitnodigingslink is ongeldig.
+        revoked: Deze uitnodiging is ingetrokken.
+        used: Deze uitnodiging is al gebruikt.
+        wrong_email: Deze uitnodiging is naar een ander e-mailadres gestuurd.
+    flash:
+        joined: 'Je bent lid geworden van %tenant%.'
+    page:
+        error_title: Deze uitnodiging werkt niet
+        intro: 'Je bent uitgenodigd om als %role% lid te worden van %tenant%.'
+        join: Werkruimte toetreden
+        sign_in_intro: 'Meld je aan als %email% om deze uitnodiging te accepteren.'
+        sign_up_intro: 'Maak een account aan voor %email% om lid te worden.'
+        sign_up_submit: Account maken en toetreden
+        title: 'Toetreden tot %tenant%'
+        wrong_email: 'Je bent aangemeld als %email%, maar deze uitnodiging is verstuurd naar %invited%. Meld je af en open de link opnieuw om met het juiste account toe te treden.'
+
+members:
+    action:
+        change_role: Rol wijzigen
+        deactivate: Deactiveren
+        leave: Werkruimte verlaten
+        reactivate: Opnieuw activeren
+        remove: Uit werkruimte verwijderen
+        transfer: Eigenaar maken
+    actions: Acties voor lid
+    column:
+        name: Naam
+        role: Rol
+        status: Status
+    confirm:
+        leave: Deze werkruimte verlaten?
+        remove: Dit lid uit de werkruimte verwijderen?
+        transfer: Dit lid eigenaar maken? Jij wordt dan beheerder.
+    error:
+        already_invited: Dit adres heeft al een openstaande uitnodiging. Verstuur de uitnodiging opnieuw vanuit de lijst.
+        already_member: Deze persoon is al lid van de werkruimte.
+        email_failed: De uitnodiging is opgeslagen, maar de e-mail kon niet worden verzonden. Verstuur de uitnodiging opnieuw vanuit de lijst.
+        invalid_email: Voer een geldig e-mailadres in.
+        invitation_closed: Deze uitnodiging kan niet meer worden gewijzigd.
+        last_owner: Een werkruimte heeft minimaal één eigenaar nodig. Maak eerst een ander lid eigenaar.
+        not_allowed: Je mag dit niet doen.
+        seat_limit: Je abonnement heeft geen plek meer vrij. Upgrade je abonnement of verwijder een lid voordat je iemand anders uitnodigt.
+        unknown_role: Deze rol bestaat niet.
+    flash:
+        deactivated: Het lid is gedeactiveerd.
+        invitation_resent: De uitnodiging is opnieuw verstuurd. De vorige link werkt niet meer.
+        invitation_revoked: De uitnodiging is ingetrokken.
+        invited: De uitnodiging is verstuurd.
+        left: Je hebt de werkruimte verlaten.
+        ownership_transferred: Het eigenaarschap is overgedragen.
+        reactivated: Het lid is opnieuw geactiveerd.
+        removed: Het lid is verwijderd.
+        role_changed: De rol is gewijzigd.
+    invitations:
+        empty: Er zijn geen openstaande uitnodigingen.
+        expires: Verloopt
+        resend: Opnieuw versturen
+        revoke: Intrekken
+        title: Openstaande uitnodigingen
+    invite:
+        submit: Uitnodiging versturen
+        subtitle: Ze ontvangen een e-mail met een link om lid te worden.
+        title: Iemand uitnodigen
+    role:
+        admin: Beheerder
+        member: Lid
+        owner: Eigenaar
+    status:
+        active: Heeft toegang
+        deactivated: Gedeactiveerd
+    subtitle: De mensen die in deze werkruimte kunnen werken
+    title: Leden
+    you: Jij
+
 tenant:
     create_new: Nieuwe werkruimte maken
     no_access: Je hebt geen toegang tot een werkruimte.

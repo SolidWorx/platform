@@ -43,7 +43,7 @@ use function is_string;
  * the tenant is locked to the request — on a custom domain there is nothing to choose between.
  */
 #[AsTaggedItem(index: 'controller.service_arguments')]
-#[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
+#[IsGranted(attribute: 'IS_AUTHENTICATED_REMEMBERED')]
 #[WithoutTenant]
 final class SelectTenant extends BaseController
 {

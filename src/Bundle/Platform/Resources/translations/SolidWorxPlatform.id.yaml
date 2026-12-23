@@ -208,6 +208,88 @@ two_factor:
         verification_code_label: Masukkan kode verifikasi yang dibuat oleh aplikasi seluler Anda.
         submit: Verifikasi dan aktifkan
 
+invitation:
+    email:
+        accept: 'Terima undangan'
+        expires: 'Undangan berlaku sampai %date%.'
+        ignore: 'Jika Anda tidak merasa diundang, abaikan saja email ini.'
+        intro: 'Anda diundang untuk bergabung dengan %tenant% sebagai %role%.'
+        subject: 'Anda diundang untuk bergabung dengan %tenant%'
+    error:
+        expired: 'Undangan ini sudah kedaluwarsa. Minta undangan baru.'
+        invalid: 'Link undangan ini tidak valid.'
+        revoked: 'Undangan ini telah dibatalkan.'
+        used: 'Undangan ini sudah pernah digunakan.'
+        wrong_email: 'Undangan ini dikirim ke alamat email lain.'
+    flash:
+        joined: 'Anda telah bergabung dengan %tenant%.'
+    page:
+        error_title: 'Undangan ini tidak dapat digunakan'
+        intro: 'Anda diundang untuk bergabung dengan %tenant% sebagai %role%.'
+        join: 'Gabung ke ruang kerja'
+        sign_in_intro: 'Masuk sebagai %email% untuk menerima undangan ini.'
+        sign_up_intro: 'Buat akun untuk %email% agar dapat bergabung.'
+        sign_up_submit: 'Buat akun dan bergabung'
+        title: 'Gabung dengan %tenant%'
+        wrong_email: 'Anda masuk sebagai %email%, tetapi undangan ini dikirim ke %invited%. Keluar, lalu buka kembali link tersebut untuk bergabung dengan akun yang benar.'
+members:
+    action:
+        change_role: 'Ubah peran'
+        deactivate: 'Nonaktifkan'
+        leave: 'Tinggalkan ruang kerja'
+        reactivate: 'Aktifkan kembali'
+        remove: 'Keluarkan dari ruang kerja'
+        transfer: 'Jadikan pemilik'
+    actions: 'Tindakan anggota'
+    column:
+        name: 'Nama'
+        role: 'Peran'
+        status: 'Status'
+    confirm:
+        leave: 'Tinggalkan ruang kerja ini?'
+        remove: 'Keluarkan anggota ini dari ruang kerja?'
+        transfer: 'Jadikan anggota ini pemilik? Anda akan menjadi admin.'
+    error:
+        already_invited: 'Alamat ini sudah memiliki undangan yang masih terbuka. Kirim ulang dari daftar.'
+        already_member: 'Orang ini sudah menjadi anggota ruang kerja.'
+        email_failed: 'Undangan sudah disimpan, tetapi email tidak dapat dikirim. Kirim ulang dari daftar.'
+        invalid_email: 'Masukkan alamat email yang valid.'
+        invitation_closed: 'Undangan ini tidak dapat diubah lagi.'
+        last_owner: 'Ruang kerja harus memiliki setidaknya satu pemilik. Jadikan anggota lain sebagai pemilik terlebih dahulu.'
+        not_allowed: 'Anda tidak diizinkan melakukan tindakan ini.'
+        seat_limit: 'Paket Anda sudah tidak memiliki kursi tersisa. Tingkatkan paket Anda atau keluarkan seorang anggota sebelum mengundang orang lain.'
+        unknown_role: 'Peran ini tidak ada.'
+    flash:
+        deactivated: 'Anggota telah dinonaktifkan.'
+        invitation_resent: 'Undangan telah dikirim ulang. Link sebelumnya tidak berlaku lagi.'
+        invitation_revoked: 'Undangan telah dibatalkan.'
+        invited: 'Undangan telah dikirim.'
+        left: 'Anda telah meninggalkan ruang kerja.'
+        ownership_transferred: 'Kepemilikan telah dialihkan.'
+        reactivated: 'Anggota telah diaktifkan kembali.'
+        removed: 'Anggota telah dikeluarkan.'
+        role_changed: 'Peran telah diubah.'
+    invitations:
+        empty: 'Tidak ada undangan yang masih terbuka.'
+        expires: 'Kedaluwarsa'
+        resend: 'Kirim ulang'
+        revoke: 'Batalkan'
+        title: 'Undangan terbuka'
+    invite:
+        submit: 'Kirim undangan'
+        subtitle: 'Mereka akan menerima email berisi link untuk bergabung.'
+        title: 'Undang seseorang'
+    role:
+        admin: 'Admin'
+        member: 'Anggota'
+        owner: 'Pemilik'
+    status:
+        active: 'Memiliki akses'
+        deactivated: 'Dinonaktifkan'
+    subtitle: 'Orang-orang yang dapat bekerja di ruang kerja ini'
+    title: 'Anggota'
+    you: 'Anda'
+
 tenant:
     create_new: Buat ruang kerja baru
     no_access: Anda tidak memiliki akses ke ruang kerja mana pun.
