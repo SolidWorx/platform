@@ -152,6 +152,7 @@ use function interface_exists;
  *   enabled: bool,
  *   default_timezone: string,
  *   default_time_format: string,
+ *   default_week_start: string,
  *   templates: array{edit: string}
  * }
  *
@@ -513,6 +514,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.preferences.enabled', $config['enabled']);
         $container->setParameter('solidworx_platform.preferences.default_timezone', $config['default_timezone']);
         $container->setParameter('solidworx_platform.preferences.default_time_format', $config['default_time_format']);
+        $container->setParameter('solidworx_platform.preferences.default_week_start', $config['default_week_start']);
         $container->setParameter('solidworx_platform.preferences.templates.edit', $config['templates']['edit']);
 
         $container->registerForAutoconfiguration(PreferenceProviderInterface::class)

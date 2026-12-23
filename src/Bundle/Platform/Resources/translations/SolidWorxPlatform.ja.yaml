@@ -152,6 +152,12 @@ preferences:
         label: 時刻の表示形式
         hours_12: 12時間制（午後3:30）
         hours_24: 24時間制（15:30）
+    week_start:
+        label: 週の開始曜日
+        placeholder: デフォルトを使用
+        monday: 月曜日
+        sunday: 日曜日
+        saturday: 土曜日
     flash:
         saved: 個人設定を保存しました。
 

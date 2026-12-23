@@ -152,6 +152,12 @@ preferences:
         label: تنسيق الوقت
         hours_12: 12 ساعة (3:30 م)
         hours_24: 24 ساعة (15:30)
+    week_start:
+        label: بداية الأسبوع
+        placeholder: استخدام الافتراضي
+        monday: الاثنين
+        sunday: الأحد
+        saturday: السبت
     flash:
         saved: تم حفظ تفضيلاتك.
 

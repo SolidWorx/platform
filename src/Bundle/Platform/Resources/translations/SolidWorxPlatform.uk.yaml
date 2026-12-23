@@ -152,6 +152,12 @@ preferences:
         label: Формат часу
         hours_12: 12-годинний (3:30 пп)
         hours_24: 24-годинний (15:30)
+    week_start:
+        label: Тиждень починається з
+        placeholder: Використовувати типове значення
+        monday: Понеділка
+        sunday: Неділі
+        saturday: Суботи
     flash:
         saved: Уподобання збережено.
 

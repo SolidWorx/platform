@@ -152,6 +152,12 @@ preferences:
         label: Định dạng giờ
         hours_12: 12 giờ (3:30 CH)
         hours_24: 24 giờ (15:30)
+    week_start:
+        label: Tuần bắt đầu vào
+        placeholder: Dùng mặc định
+        monday: Thứ Hai
+        sunday: Chủ nhật
+        saturday: Thứ Bảy
     flash:
         saved: Đã lưu tùy chọn của bạn.
 

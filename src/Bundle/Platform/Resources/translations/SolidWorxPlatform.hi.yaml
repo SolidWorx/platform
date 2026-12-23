@@ -152,6 +152,12 @@ preferences:
         label: समय का फ़ॉर्मैट
         hours_12: 12 घंटे (3:30 pm)
         hours_24: 24 घंटे (15:30)
+    week_start:
+        label: सप्ताह की शुरुआत
+        placeholder: डिफ़ॉल्ट का उपयोग करें
+        monday: सोमवार
+        sunday: रविवार
+        saturday: शनिवार
     flash:
         saved: आपकी प्राथमिकताएं सेव हो गई हैं।
 

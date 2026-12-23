@@ -22,6 +22,7 @@ use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceDefinition;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
 use SolidWorx\Platform\PlatformBundle\Preferences\PreferencesRegistry;
 use SolidWorx\Platform\PlatformBundle\Preferences\UserPreferences;
+use SolidWorx\Platform\PlatformBundle\Preferences\WeekStart;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ClockTestUser;
 
 #[CoversClass(UserPreferences::class)]
@@ -30,28 +31,53 @@ final class UserPreferencesTest extends TestCase
 {
     public function testAnUnsetPreferenceReturnsItsDefault(): void
     {
-        self::assertSame('mon', $this->preferences()->get(new ClockTestUser(), 'week_start'));
+        self::assertSame('dashboard', $this->preferences()->get(new ClockTestUser(), 'landing_page'));
         self::assertSame('24', $this->preferences()->get(new ClockTestUser(), PlatformPreferences::TIME_FORMAT));
+    }
+
+    public function testTheWeekStartHasNoDefaultOfItsOwnSoTheTenantAndAppDefaultsApply(): void
+    {
+        $preferences = $this->preferences();
+        $user = new ClockTestUser();
+
+        self::assertNull($preferences->get($user, PlatformPreferences::WEEK_START));
+
+        foreach (WeekStart::cases() as $weekStart) {
+            $preferences->set($user, PlatformPreferences::WEEK_START, $weekStart->value);
+
+            self::assertSame($weekStart->value, $preferences->get($user, PlatformPreferences::WEEK_START));
+        }
+
+        $preferences->set($user, PlatformPreferences::WEEK_START, null);
+
+        self::assertSame([], $user->getPreferences());
+    }
+
+    public function testAnUnknownWeekStartIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->preferences()->set(new ClockTestUser(), PlatformPreferences::WEEK_START, 'friday');
     }
 
     public function testAStoredValueIsReturnedWithItsType(): void
     {
         $user = new ClockTestUser()->setPreferences([
             'digest' => '1',
-            'week_start' => 'sun',
+            'landing_page' => 'reports',
         ]);
 
         self::assertTrue($this->preferences()->get($user, 'digest'));
-        self::assertSame('sun', $this->preferences()->get($user, 'week_start'));
+        self::assertSame('reports', $this->preferences()->get($user, 'landing_page'));
     }
 
     public function testAStaleValueFallsBackToTheDefault(): void
     {
         $user = new ClockTestUser()->setPreferences([
-            'week_start' => 'someday',
+            'landing_page' => 'nowhere',
         ]);
 
-        self::assertSame('mon', $this->preferences()->get($user, 'week_start'));
+        self::assertSame('dashboard', $this->preferences()->get($user, 'landing_page'));
     }
 
     public function testSettingStoresTheValueAndNullRestoresTheDefault(): void
@@ -59,27 +85,27 @@ final class UserPreferencesTest extends TestCase
         $user = new ClockTestUser();
         $preferences = $this->preferences();
 
-        $preferences->set($user, 'week_start', 'sun');
+        $preferences->set($user, 'landing_page', 'reports');
         $preferences->set($user, 'digest', false);
 
         self::assertSame([
-            'week_start' => 'sun',
+            'landing_page' => 'reports',
             'digest' => false,
         ], $user->getPreferences());
 
-        $preferences->set($user, 'week_start', null);
+        $preferences->set($user, 'landing_page', null);
 
         self::assertSame([
             'digest' => false,
         ], $user->getPreferences());
-        self::assertSame('mon', $preferences->get($user, 'week_start'));
+        self::assertSame('dashboard', $preferences->get($user, 'landing_page'));
     }
 
     public function testAnInvalidValueIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        $this->preferences()->set(new ClockTestUser(), 'week_start', 'someday');
+        $this->preferences()->set(new ClockTestUser(), 'landing_page', 'nowhere');
     }
 
     public function testAnUnregisteredPreferenceIsRefused(): void
@@ -98,7 +124,8 @@ final class UserPreferencesTest extends TestCase
         self::assertSame(
             [
                 PlatformPreferences::TIME_FORMAT => '24',
-                'week_start' => 'mon',
+                PlatformPreferences::WEEK_START => null,
+                'landing_page' => 'dashboard',
                 'digest' => false,
             ],
             $this->preferences()->all($user),
@@ -112,10 +139,10 @@ final class UserPreferencesTest extends TestCase
             new readonly class implements PreferenceProviderInterface {
                 public function getPreferences(): iterable
                 {
-                    yield PreferenceDefinition::choice('week_start', 'Week starts on', [
-                        'Monday' => 'mon',
-                        'Sunday' => 'sun',
-                    ], 'mon');
+                    yield PreferenceDefinition::choice('landing_page', 'Opens on', [
+                        'Dashboard' => 'dashboard',
+                        'Reports' => 'reports',
+                    ], 'dashboard');
                     yield PreferenceDefinition::bool('digest', 'Digest', true);
                 }
             },

@@ -18,6 +18,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
+use SolidWorx\Platform\PlatformBundle\Preferences\WeekStart;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use function array_filter;
 use function array_values;
@@ -47,11 +48,12 @@ final class UserPreferencesSchemaTest extends TenantOrmTestCase
         $connection->executeStatement('ALTER TABLE ' . $this->table($entityManager, User::class) . ' DROP COLUMN locale');
         $connection->executeStatement('ALTER TABLE ' . $this->table($entityManager, User::class) . ' DROP COLUMN preferences');
         $connection->executeStatement('ALTER TABLE ' . $this->table($entityManager, Tenant::class) . ' DROP COLUMN timezone');
+        $connection->executeStatement('ALTER TABLE ' . $this->table($entityManager, Tenant::class) . ' DROP COLUMN week_start');
         $entityManager->clear();
 
         // This is what the application's generated migration contains.
         $statements = $this->updateStatements($entityManager);
-        $added = array_filter($statements, static fn (string $sql): bool => str_contains($sql, 'ADD') && (str_contains($sql, 'timezone') || str_contains($sql, 'locale') || str_contains($sql, 'preferences')));
+        $added = array_filter($statements, static fn (string $sql): bool => str_contains($sql, 'ADD') && (str_contains($sql, 'timezone') || str_contains($sql, 'locale') || str_contains($sql, 'preferences') || str_contains($sql, 'week_start')));
 
         // MySQL adds all columns of a table in one statement, other databases use one per column.
         self::assertNotSame([], $added, 'The user and tenant columns are added.');
@@ -68,13 +70,15 @@ final class UserPreferencesSchemaTest extends TenantOrmTestCase
         self::assertNull($reloaded->getTimezone());
         self::assertNull($reloaded->getLocale());
         self::assertSame([], $reloaded->getPreferences());
+        self::assertNull($this->findTenant($entityManager)->getWeekStart());
 
         // And the new columns work. MySQL returns JSON keys shortest first, so they are written that way.
         $reloaded->setTimezone('Europe/Amsterdam')->setLocale('nl')->setPreferences([
             'digest' => false,
             'time_format' => '12',
+            'week_start' => 'sunday',
         ]);
-        $this->findTenant($entityManager)->setTimezone('Asia/Tokyo');
+        $this->findTenant($entityManager)->setTimezone('Asia/Tokyo')->setWeekStart(WeekStart::Saturday);
         $entityManager->flush();
         $entityManager->clear();
 
@@ -85,8 +89,10 @@ final class UserPreferencesSchemaTest extends TenantOrmTestCase
         self::assertSame([
             'digest' => false,
             'time_format' => '12',
+            'week_start' => 'sunday',
         ], $again->getPreferences());
         self::assertSame('Asia/Tokyo', $this->findTenant($entityManager)->getTimezone());
+        self::assertSame(WeekStart::Saturday, $this->findTenant($entityManager)->getWeekStart());
     }
 
     private function findUser(EntityManagerInterface $entityManager): ?User

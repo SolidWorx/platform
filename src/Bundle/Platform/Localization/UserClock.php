@@ -17,6 +17,10 @@ use DateTimeImmutable;
 use DateTimeZone;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\TimezoneAwareInterface;
+use SolidWorx\Platform\PlatformBundle\Model\UserPreferencesAwareInterface;
+use SolidWorx\Platform\PlatformBundle\Model\WeekStartAwareInterface;
+use SolidWorx\Platform\PlatformBundle\Preferences\PlatformPreferences;
+use SolidWorx\Platform\PlatformBundle\Preferences\WeekStart;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Component\Clock\ClockInterface;
@@ -41,6 +45,9 @@ use function timezone_identifiers_list;
  *
  *     $start = $clock->now()->setTime(0, 0);          // midnight for this user, as an instant
  *     $zone = $clock->timezone($invoice->getOwner());  // for someone other than the signed-in user
+ *
+ * The first day of the week ({@see weekStart()}) follows the same order: the user's `week_start`
+ * preference, the tenant's, then `platform.preferences.default_week_start`.
  */
 final readonly class UserClock
 {
@@ -52,6 +59,8 @@ final readonly class UserClock
         // Only registered when multi-tenancy is enabled.
         private ?TenantContext $tenantContext = null,
         private ?TenantRepository $tenants = null,
+        #[Autowire(param: 'solidworx_platform.preferences.default_week_start')]
+        private string $defaultWeekStart = 'monday',
     ) {
     }
 
@@ -75,6 +84,31 @@ final readonly class UserClock
         }
 
         return self::isValid($this->defaultTimezone) ? $this->defaultTimezone : 'UTC';
+    }
+
+    /**
+     * The day the week starts on for $user, or for the signed-in user when null (a console command
+     * or message handler has none, and gets the tenant or application default).
+     */
+    public function weekStart(?UserInterface $user = null): WeekStart
+    {
+        $user ??= $this->tokenStorage->getToken()?->getUser();
+
+        if ($user instanceof UserPreferencesAwareInterface) {
+            $stored = $user->getPreferences()[PlatformPreferences::WEEK_START] ?? null;
+
+            if (is_string($stored) && ($weekStart = WeekStart::tryFrom($stored)) instanceof WeekStart) {
+                return $weekStart;
+            }
+        }
+
+        $tenant = $this->tenant();
+
+        if ($tenant instanceof WeekStartAwareInterface && ($weekStart = $tenant->getWeekStart()) instanceof WeekStart) {
+            return $weekStart;
+        }
+
+        return WeekStart::tryFrom($this->defaultWeekStart) ?? WeekStart::Monday;
     }
 
     /**

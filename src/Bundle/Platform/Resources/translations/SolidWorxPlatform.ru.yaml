@@ -152,6 +152,12 @@ preferences:
         label: Формат времени
         hours_12: 12-часовой (3:30 PM)
         hours_24: 24-часовой (15:30)
+    week_start:
+        label: Неделя начинается с
+        placeholder: Использовать значение по умолчанию
+        monday: Понедельника
+        sunday: Воскресенья
+        saturday: Субботы
     flash:
         saved: Предпочтения сохранены.
 

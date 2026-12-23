@@ -18,6 +18,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
+use SolidWorx\Platform\PlatformBundle\Preferences\WeekStart;
 use Symfony\Bridge\Doctrine\IdGenerator\UlidGenerator;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\NilUlid;
@@ -31,7 +32,7 @@ use Symfony\Component\Uid\Ulid;
  * `platform.multi_tenancy.models.tenant`.
  */
 #[ORM\MappedSuperclass]
-abstract class Tenant implements TenantInterface, TimezoneAwareInterface
+abstract class Tenant implements TenantInterface, TimezoneAwareInterface, WeekStartAwareInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: UlidType::NAME, unique: true)]
@@ -50,6 +51,12 @@ abstract class Tenant implements TenantInterface, TimezoneAwareInterface
      */
     #[ORM\Column(name: 'timezone', type: Types::STRING, length: 64, nullable: true)]
     protected ?string $timezone = null;
+
+    /**
+     * The day the week starts on for members who have not chosen their own.
+     */
+    #[ORM\Column(name: 'week_start', type: Types::STRING, length: 16, nullable: true, enumType: WeekStart::class)]
+    protected ?WeekStart $weekStart = null;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     protected DateTimeImmutable $createdAt;
@@ -133,6 +140,19 @@ abstract class Tenant implements TenantInterface, TimezoneAwareInterface
     public function setTimezone(?string $timezone): static
     {
         $this->timezone = $timezone === '' ? null : $timezone;
+
+        return $this;
+    }
+
+    #[Override]
+    public function getWeekStart(): ?WeekStart
+    {
+        return $this->weekStart;
+    }
+
+    public function setWeekStart(?WeekStart $weekStart): static
+    {
+        $this->weekStart = $weekStart;
 
         return $this;
     }

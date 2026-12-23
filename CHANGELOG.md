@@ -34,6 +34,11 @@
   and on their 12 or 24 hour clock. `platform.preferences.enabled` adds a profile **Preferences**
   page and applies the user's locale to each request. Apps add fields to the page with a
   `PreferenceProviderInterface` and read them through `UserPreferences`. See the User Profile docs.
+- Week start as a user preference. The Preferences page has a **Week starts on** field (Monday,
+  Sunday or Saturday), tenants get a nullable `week_start` column (generate a migration), and
+  `UserClock::weekStart()` returns a `WeekStart` enum (with `isoDay()` and `carbonDay()`) resolved
+  user, then tenant, then `platform.preferences.default_week_start` (default `monday`). Apps that
+  registered their own `week_start` preference must rename it, as the key is now built in.
 - Searchable dropdowns: `symfony/ux-autocomplete` is now a dependency, and every `ChoiceType`-based
   field uses it by default. Pass `'autocomplete' => false` to opt a field out. See the Form Types docs.
 - `Money`: one float-free way to store, enter, format and serialise money. `Money` wraps

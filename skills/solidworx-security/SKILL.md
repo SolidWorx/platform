@@ -285,9 +285,9 @@ Things that go wrong here:
 ## 5b. Timezone, locale and preferences
 
 `platform.preferences.enabled: true` adds `/profile/preferences` (timezone, language, 12/24 hour
-clock) and applies the user's locale to each request. `default_timezone` and `default_time_format`
-are the last fallback after the user and the tenant. Store times in UTC and use `UserClock`
-(`timezone()`, `now()`) for day and week boundaries, and `|user_datetime`, `|user_date` and
+clock, week start) and applies the user's locale to each request. `default_timezone`, `default_time_format` and
+`default_week_start` (monday, sunday or saturday) are the last fallback after the user and the tenant. Store times in UTC and use `UserClock`
+(`timezone()`, `now()`, `weekStart()`) for day and week boundaries (never read the raw `week_start` preference), and `|user_datetime`, `|user_date` and
 `|user_time` to display them. An app adds its own fields to the page with a service implementing
 `PreferenceProviderInterface` that yields `PreferenceDefinition::bool|string|int|choice()`, and reads
 them with `UserPreferences::get($user, $key)`. The new columns need a migration. The User Profile docs page (`security/profile`) has the full options.

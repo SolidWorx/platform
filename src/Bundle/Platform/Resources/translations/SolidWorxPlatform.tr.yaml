@@ -152,6 +152,12 @@ preferences:
         label: Saat biçimi
         hours_12: 12 saat (ÖS 3:30)
         hours_24: 24 saat (15:30)
+    week_start:
+        label: Haftanın başlangıcı
+        placeholder: Varsayılanı kullan
+        monday: Pazartesi
+        sunday: Pazar
+        saturday: Cumartesi
     flash:
         saved: Tercihleriniz kaydedildi.
 

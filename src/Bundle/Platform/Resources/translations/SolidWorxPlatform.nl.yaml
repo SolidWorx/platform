@@ -152,6 +152,12 @@ preferences:
         label: Tijdnotatie
         hours_12: 12 uur (3:30 p.m.)
         hours_24: 24 uur (15:30)
+    week_start:
+        label: Week begint op
+        placeholder: Standaard gebruiken
+        monday: Maandag
+        sunday: Zondag
+        saturday: Zaterdag
     flash:
         saved: Je voorkeuren zijn opgeslagen.
 
