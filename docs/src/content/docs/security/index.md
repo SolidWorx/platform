@@ -28,6 +28,8 @@ One helper gives you the whole thing:
 Calling `LoginExtension::defaultFormLoginConfig()` contributes a complete `main`
 firewall plus its supporting config:
 
+- **Login required everywhere.** Every page needs a signed-in user unless a rule opens it. See
+  [Access-control rules](#add-access-control-rules).
 - **Form login** against the platform user provider, with CSRF protection.
 - **A login page** — the platform auto-registers the `/login` route and renders a
   ready-made (and overridable) Twig template. You do **not** write a login controller
@@ -155,7 +157,7 @@ produces is:
 | `form_login.login_path` | `/login` | Where the login form is served. |
 | `form_login.check_path` | `_login_check` | The route the form posts to. |
 | `form_login.enable_csrf` | `true` | CSRF protection on the login form. |
-| `form_login.always_use_default_target_path` | `true` | Always redirect to the default target after login. |
+| `form_login.always_use_default_target_path` | `false` | After login, users return to the page they asked for. `default_target_path` is used when they opened the login page directly. |
 | `remember_me.lifetime` | `604800` (7 days) | Uses the `Time::WEEK` constant. |
 | `remember_me.path` | `/` | Cookie path. |
 | `logout.path` | `/logout` | The logout route. |
@@ -226,7 +228,7 @@ Pass an `$overrides` array — keyed by the same `security` sub-keys — and the
 - **associative arrays** merge by key (so you set only what you want to change);
 - **scalars** are overwritten;
 - **sequential lists** (like `access_control`) are **concatenated**, platform values
-  first.
+  first. The rule that requires a login always stays last.
 
 You only write the keys you care about — everything else stays at the platform
 default. (Your IDE autocompletes the top-level keys from the method's typed signature.)
@@ -238,7 +240,7 @@ return App::config(LoginExtension::defaultFormLoginConfig([
     'firewalls' => [
         'main' => [
             'custom_authenticators' => [App\Security\OAuthAuthenticator::class],
-            // where users land after a successful login
+            // where users land when they opened the login page directly
             'form_login' => ['default_target_path' => '_dashboard'],
         ],
     ],
@@ -285,27 +287,33 @@ return App::config(LoginExtension::defaultFormLoginConfig([
 
 ### Add access-control rules
 
-Access-control order matters — Symfony evaluates rules top-to-bottom and the first
-match wins. Because lists **concatenate**, your rules land **after** the platform's
-(e.g. the 2FA rules), so platform rules keep precedence while yours still apply:
+Every page needs a login, so you only list the exceptions: pages that are public, and pages
+that need a role. Symfony evaluates rules top-to-bottom and the first match wins. Your rules
+land after the platform's own pages (the table below) and before the catch-all:
 
 ```php
 return App::config(LoginExtension::defaultFormLoginConfig([
     'access_control' => [
+        ['path' => '^/status$', 'roles' => ['PUBLIC_ACCESS']],
         ['path' => '^/admin', 'roles' => ['ROLE_ADMIN']],
-        ['path' => '^/', 'roles' => ['ROLE_USER']],
     ],
 ]));
 ```
 
-The platform's own rules let signed-out and half-signed-in users reach the pages they need, so a
-catch-all `^/` rule like the one above is safe:
+The rules apply to every firewall. An `api` firewall whose endpoints work without a token needs a
+`PUBLIC_ACCESS` rule for those endpoints.
+
+The platform's own rules let signed-out and half-signed-in users reach the pages they need:
 
 | Rule | Added while |
 |------|-------------|
+| `^/_(profiler\|wdt)/` → `PUBLIC_ACCESS` | Always. The routes only exist in development. |
+| `^/webhook/lemon_squeezy$` → `PUBLIC_ACCESS` | Always. The request is authenticated by its signature. |
+| `^/login$` → `PUBLIC_ACCESS` | Always. Follows `form_login.login_path` if you change it. |
 | `^/reset-password` → `PUBLIC_ACCESS` | `platform.security.reset_password.enabled` |
 | `^/verify$` → `PUBLIC_ACCESS` | `platform.security.email_verification.enabled` (on by default). The emailed verification link is usually opened signed out. It signs the user in once; opened again it leads to the login page. `/verify/resend` stays behind sign-in. |
 | `^/2fa/resend`, `^/2fa` → `IS_AUTHENTICATED_2FA_IN_PROGRESS` | `platform.security.two_factor.enabled` |
+| `^/` → `IS_AUTHENTICATED_REMEMBERED` | Always, after your own rules. |
 
 > Need to *replace* (not extend) the platform config wholesale? Skip the helper and
 > write the `security` array yourself — the helper is for the common

@@ -19,6 +19,11 @@ updates:
       include: "scope"
       prefix: "github-actions"
     directory: "/"
+    groups:
+      # The steps of the CodeQL workflow only work together in the same version.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
     labels:
       - "dependency"
     open-pull-requests-limit: 10

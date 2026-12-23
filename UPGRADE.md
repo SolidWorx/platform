@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+### Every page needs a login
+
+**Breaking** if your app has pages that work signed out and no `^/` rule of its own.
+`LoginExtension::defaultFormLoginConfig()` now ends `access_control` with
+`['path' => '^/', 'roles' => ['IS_AUTHENTICATED_REMEMBERED']]`, after your rules. List the exceptions:
+
+```php
+return App::config(LoginExtension::defaultFormLoginConfig([
+    'access_control' => [
+        ['path' => '^/status$', 'roles' => ['PUBLIC_ACCESS']],
+    ],
+]));
+```
+
+- The rules apply to every firewall. Check API endpoints that work without a token, and webhooks.
+- The login page, the profiler and `/webhook/lemon_squeezy` are public without a rule of yours.
+- Remove your own `^/login` and profiler rules. Remove your `^/` rule too, unless it asks for more
+  than being signed in; it is matched first and keeps working.
+
+### Signing in returns to the requested page
+
+`form_login` and `two_factor` on the `main` firewall now set `always_use_default_target_path` to
+`false`. To keep sending everyone to `default_target_path`, set it to `true` in your overrides. Set
+the `two_factor` one only while two-factor authentication is enabled:
+
+```php
+'firewalls' => [
+    'main' => [
+        'form_login' => ['always_use_default_target_path' => true],
+        'two_factor' => ['always_use_default_target_path' => true],
+    ],
+],
+```
+
 ### Platform strings moved to the `SolidWorxPlatform` translation domain
 
 **Breaking** if you override or translate the platform's text. It used to be English text in the
@@ -31,6 +65,24 @@ action:
   returns translated text.
 - Services that show text now need a `TranslatorInterface`. Autowiring handles it; code that builds
   `PasswordPolicy`, `ChangePasswordType` or the profile controllers by hand must pass one.
+
+### New user and tenant columns for timezone, locale and preferences
+
+The mapped `User` gains `timezone`, `locale` and `preferences` columns, and the mapped `Tenant`
+gains `timezone`. All are nullable, so the generated migration only adds columns and existing rows
+keep working. If your `UserInterface` implementation does not extend the platform `User`, nothing
+changes until you implement `UserPreferencesAwareInterface` yourself.
+
+### Every dropdown is searchable
+
+The platform now requires `symfony/ux-autocomplete`, registers its bundle and turns its
+`autocomplete` option on for every field built on `ChoiceType`, except expanded ones and `CountryType`.
+
+- Pass `'autocomplete' => false` to keep the browser's select on a field.
+- Remove your own form extension that sets the same default.
+- In `assets/controllers.json`, enable `@symfony/ux-autocomplete` and set its three `tom-select` stylesheets
+  to `false`; the platform ships Tabler's. Without the entry, dropdowns stay plain selects.
+- Remove your own tom-select controller from fields that now use `autocomplete`. Two on one select fail.
 
 ### Tenant-aware entities hold a relation to the tenant
 

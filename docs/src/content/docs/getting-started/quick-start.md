@@ -48,15 +48,11 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\LoginExtension;
 
-return App::config(LoginExtension::defaultFormLoginConfig([
-    'access_control' => [
-        ['path' => '^/login', 'roles' => ['PUBLIC_ACCESS']],
-        ['path' => '^/', 'roles' => ['ROLE_USER']],
-    ],
-]));
+return App::config(LoginExtension::defaultFormLoginConfig());
 ```
 
 This gives you form login at `/login`, logout, remember-me, throttling and password hashing.
+Every page needs a login; pass `access_control` rules only for pages that should be public.
 The login page and its route ship with the platform — you do not write a controller.
 [Authentication & Security](../security/index.md) explains every part and how to override it.
 

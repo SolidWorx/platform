@@ -9,8 +9,60 @@ The platform ships a small set of opinionated, reusable Symfony form types that 
 
 - [TextEditorType](./text-editor.md) — a Tiptap-powered rich text editor with server-side HTML sanitization.
 - [CountryType](./country.md) — Symfony's country field, extended into a searchable dropdown with Tabler flags.
+- [Searchable dropdowns](#searchable-dropdowns) — every `ChoiceType`, `EntityType` and `EnumType` field, through Symfony UX Autocomplete.
 
 ## Form extensions
+
+### Searchable dropdowns
+
+Every field built on `ChoiceType` (`EntityType`, `EnumType`, `TimezoneType`, `LocaleType` and so on)
+renders as a searchable [tom-select](https://tom-select.js.org/) dropdown. The platform installs
+[Symfony UX Autocomplete](https://symfony.com/bundles/ux-autocomplete/current/index.html), registers its
+bundle and turns its `autocomplete` option on. Expanded choices (radios and checkboxes) are left alone,
+and [`CountryType`](./country.md) keeps its own dropdown with flags.
+
+All of UX Autocomplete's options work, such as `tom_select_options`, `max_options` and
+`allow_options_create`. Turn it off for one field to get the browser's select:
+
+```php
+$builder->add('status', ChoiceType::class, [
+    'choices' => $choices,
+    'autocomplete' => false,
+]);
+```
+
+The JavaScript is enabled in your `assets/controllers.json`, which Symfony Flex normally updates for
+you. The platform already ships Tabler's tom-select styles, so turn off the stylesheets there:
+
+```json
+{
+  "controllers": {
+    "@symfony/ux-autocomplete": {
+      "autocomplete": {
+        "enabled": true,
+        "fetch": "eager",
+        "autoimport": {
+          "tom-select/dist/css/tom-select.default.css": false,
+          "tom-select/dist/css/tom-select.bootstrap4.css": false,
+          "tom-select/dist/css/tom-select.bootstrap5.css": false
+        }
+      }
+    }
+  }
+}
+```
+
+Without that entry the fields stay plain selects and keep working.
+
+Fields that load their options over AJAX (`#[AsEntityAutocompleteField]`) also need the bundle's
+route. Flex adds it; otherwise create it:
+
+```yaml
+# config/routes/ux_autocomplete.yaml
+ux_autocomplete:
+    resource: '@AutocompleteBundle/config/routes.php'
+    prefix: '/autocomplete'
+```
 
 ### Loading overlay
 

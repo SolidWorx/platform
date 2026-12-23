@@ -121,9 +121,10 @@ webhook:
     prefix: /webhook
 ```
 
-That serves `POST /webhook/lemon_squeezy`. If `access_control` has a catch-all (`^/` with
-`ROLE_USER`), webhooks get a 302 to the login page: make the path public before the catch-all. The
-request is authenticated by its signature, not a session.
+That serves `POST /webhook/lemon_squeezy`. `LoginExtension::defaultFormLoginConfig()` makes that path
+public; the request is authenticated by its signature, not a session. With another prefix, an older
+platform version or a `security` config built without the helper, webhooks get a 302 to the login
+page. Make the path public before the catch-all:
 
 ```php
 // config/packages/security.php, in the array passed to LoginExtension::defaultFormLoginConfig()

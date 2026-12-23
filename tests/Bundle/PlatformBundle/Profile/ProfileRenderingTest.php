@@ -21,6 +21,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Profile\ShowProfile;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
+use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\PreferencesType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
@@ -164,6 +165,24 @@ final class ProfileRenderingTest extends KernelTestCase
         self::assertStringContainsString('value="ada@example.com"', $this->renderEditPage());
     }
 
+    public function testThePreferencesPageRendersTheTimezoneLocaleAndRegisteredPreferenceFields(): void
+    {
+        $html = $this->renderPreferencesPage();
+
+        self::assertStringContainsString('name="preferences[timezone]"', $html);
+        self::assertStringContainsString('name="preferences[locale]"', $html);
+        self::assertStringContainsString('name="preferences[preferences][time_format]"', $html);
+        // Every dropdown on the page is searchable: timezone, locale and time format.
+        self::assertSame(3, substr_count($html, 'data-controller="symfony--ux-autocomplete--autocomplete"'));
+        self::assertStringContainsString('name="preferences[_token]"', $html);
+        // The platform's labels, placeholders and choices are translated, not shown as keys.
+        self::assertStringContainsString('Use the default timezone', $html);
+        self::assertStringContainsString('Time format', $html);
+        self::assertStringContainsString('24-hour (15:30)', $html);
+        self::assertStringNotContainsString('preferences.time', $html);
+        self::assertStringContainsString('swp-settings-nav', $html);
+    }
+
     public function testTheChangePasswordPageAsksForTheCurrentPasswordAndTheNewOneTwice(): void
     {
         $html = $this->renderChangePasswordPage();
@@ -273,6 +292,16 @@ final class ProfileRenderingTest extends KernelTestCase
         $form = $this->formFactory()->create(ProfileType::class, $this->user);
 
         return $this->twig()->render('@SolidWorxPlatform/Profile/edit.html.twig', [
+            'form' => $form->createView(),
+            'user' => $this->user,
+        ]);
+    }
+
+    private function renderPreferencesPage(): string
+    {
+        $form = $this->formFactory()->create(PreferencesType::class, $this->user);
+
+        return $this->twig()->render('@SolidWorxPlatform/Profile/preferences.html.twig', [
             'form' => $form->createView(),
             'user' => $this->user,
         ]);

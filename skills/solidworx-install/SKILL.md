@@ -187,26 +187,24 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\LoginExtension;
 
-return App::config(LoginExtension::defaultFormLoginConfig([
-    'access_control' => [
-        ['path' => '^/(_(profiler|wdt)|static)/', 'roles' => ['PUBLIC_ACCESS']],
-        ['path' => '^/login', 'roles' => ['PUBLIC_ACCESS']],
-        ['path' => '^/', 'roles' => ['ROLE_USER']],
-    ],
-]));
+return App::config(LoginExtension::defaultFormLoginConfig());
 ```
+
+Every page now needs a login. The platform opens its own pages (`/login`, the profiler) itself; pass
+`access_control` rules only for the app's public pages and for pages that need a role.
 
 Carry the app's own rules over:
 
 - `access_control`, `role_hierarchy`, `providers` and `password_hashers`: pass them in the array.
-  The platform's own access rules stay first.
+  The platform's own access rules stay first and its login-required catch-all stays last. Every page
+  that was reachable signed out before the move needs a `PUBLIC_ACCESS` rule.
 - **Other firewalls** (`api`, a public area): pass them under `firewalls` with all their existing
   settings. The platform places them before `main`, whose `^/` pattern matches every path. A firewall
   that loaded users by a property (`entity: { property: email }`) can use the `platform_user` provider
   instead.
 
-- The old `dev` firewall is not needed; the `access_control` line above keeps the profiler and the
-  built assets public.
+- The old `dev` firewall is not needed; the platform keeps the profiler public, and the web server
+  serves the built assets.
 
 ## 4. Wire the frontend
 
@@ -259,6 +257,9 @@ export default Encore
   Platform pages extend `ui_layout_app` and do not use it. If you removed the `app` entry, remove those
   calls, or the template if nothing else extends it.
 - Keep `assets/controllers.json` and an `assets/controllers/` directory, even if empty.
+- `controllers.json` needs `@symfony/ux-autocomplete` → `autocomplete` with `"enabled": true`, which makes
+  every dropdown searchable. Flex adds it. Set all three `tom-select/dist/css/*` keys under its
+  `autoimport` to `false`: the platform ships Tabler's styles, and the default ones clash.
 
 The package declares `typescript` (5.9; ts-loader cannot run on 6 or 7) and
 `@symfony/stimulus-bridge` as peer dependencies, which bun and npm install by themselves. Yarn 1 and

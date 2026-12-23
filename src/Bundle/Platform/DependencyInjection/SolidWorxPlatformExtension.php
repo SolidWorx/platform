@@ -20,6 +20,7 @@ use ReflectionMethod;
 use Reflector;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfiguration;
+use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditPreferences;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendTwoFactorCode;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckResetPasswordEmail;
@@ -48,12 +49,15 @@ use SolidWorx\Platform\PlatformBundle\Kms\LocalKeyGuardEnvelopeEncrypter;
 use SolidWorx\Platform\PlatformBundle\Kms\LocalKeyManager;
 use SolidWorx\Platform\PlatformBundle\Kms\TenantEnvelopeEncrypter;
 use SolidWorx\Platform\PlatformBundle\Kms\TenantScopeRegistry;
+use SolidWorx\Platform\PlatformBundle\Localization\UserLocaleListener;
 use SolidWorx\Platform\PlatformBundle\Logger\Processor\TenantLoggingProcessor;
+use SolidWorx\Platform\PlatformBundle\Menu\PreferencesMenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Menu\TwoFactorMenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Messenger\TenantMiddleware;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
+use SolidWorx\Platform\PlatformBundle\Preferences\PreferenceProviderInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
@@ -118,6 +122,13 @@ use function interface_exists;
  *   password: array{min_length: int, strength: string, check_compromised: bool}
  * }
  *
+ * @phpstan-type PreferencesConfig array{
+ *   enabled: bool,
+ *   default_timezone: string,
+ *   default_time_format: string,
+ *   templates: array{edit: string}
+ * }
+ *
  * @phpstan-type EmailVerificationConfig array{
  *   enabled: bool,
  *   lifetime: int,
@@ -150,6 +161,7 @@ use function interface_exists;
  *   doctrine: array{types: array{enable_utc_date: bool}},
  *   models: array{user: string},
  *   profile: ProfileConfig,
+ *   preferences: PreferencesConfig,
  *   kms: array{enabled: bool|null, dsn: string, key_id: string, allow_local_key_in_prod: bool},
  *   multi_tenancy: MultiTenancyConfig
  * }
@@ -260,6 +272,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.security.base_url', $config['security']['base_url'] ?? '%router.request_context.base_url%');
 
         $this->loadProfile($container, $config['profile']);
+
+        $this->loadPreferences($container, $config['preferences']);
 
         $container->setParameter('solidworx_platform.security.two_factor.enabled', $config['security']['two_factor']['enabled']);
 
@@ -438,6 +452,29 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         // already validated instead of re-parsing a string it would have to guard against.
         $container->setParameter('solidworx_platform.profile.password.strength', PasswordStrengthLevel::from($config['password']['strength']));
         $container->setParameter('solidworx_platform.profile.password.check_compromised', $config['password']['check_compromised']);
+    }
+
+    /**
+     * The defaults are always parameters, because the Twig filters and the clock read them whether or
+     * not the page is enabled. Only the page, its menu entry and the locale listener are opt-in.
+     *
+     * @param PreferencesConfig $config
+     */
+    private function loadPreferences(ContainerBuilder $container, array $config): void
+    {
+        $container->setParameter('solidworx_platform.preferences.enabled', $config['enabled']);
+        $container->setParameter('solidworx_platform.preferences.default_timezone', $config['default_timezone']);
+        $container->setParameter('solidworx_platform.preferences.default_time_format', $config['default_time_format']);
+        $container->setParameter('solidworx_platform.preferences.templates.edit', $config['templates']['edit']);
+
+        $container->registerForAutoconfiguration(PreferenceProviderInterface::class)
+            ->addTag('platform.preference_provider');
+
+        if (! $config['enabled']) {
+            $container->removeDefinition(EditPreferences::class);
+            $container->removeDefinition(PreferencesMenuBuilder::class);
+            $container->removeDefinition(UserLocaleListener::class);
+        }
     }
 
     /**

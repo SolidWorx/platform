@@ -31,6 +31,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
  *     templates: array{layout: string, show: string, edit: string, change_password: string},
  *     password: array{min_length: int, strength: string, check_compromised: bool},
  * }
+ * @phpstan-type PreferencesConfig array{
+ *     enabled: bool,
+ *     default_timezone: string,
+ *     default_time_format: string,
+ *     templates: array{edit: string},
+ * }
  */
 #[CoversClass(PlatformConfiguration::class)]
 final class PlatformConfigurationTest extends TestCase
@@ -298,6 +304,16 @@ final class PlatformConfigurationTest extends TestCase
         self::assertSame('@SolidWorxPlatform/Profile/change_password.html.twig', $result['profile']['templates']['change_password']);
     }
 
+    public function testPreferencesAreOptInWithUtcAnd24HourDefaults(): void
+    {
+        $result = $this->process([]);
+
+        self::assertFalse($result['preferences']['enabled']);
+        self::assertSame('UTC', $result['preferences']['default_timezone']);
+        self::assertSame('24', $result['preferences']['default_time_format']);
+        self::assertSame('@SolidWorxPlatform/Profile/preferences.html.twig', $result['preferences']['templates']['edit']);
+    }
+
     public function testProfilePasswordRulesDefaultToTwelveCharactersMediumStrengthAndABreachCheck(): void
     {
         $result = $this->process([]);
@@ -417,11 +433,11 @@ final class PlatformConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig}
+     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig}
      */
     private function process(array $config): array
     {
-        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig} */
+        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }

@@ -22,6 +22,8 @@ use Symfony\Component\RateLimiter\RateLimit;
 use function array_is_list;
 use function class_exists;
 use function is_array;
+use function is_string;
+use function preg_quote;
 
 final class LoginExtension
 {
@@ -64,9 +66,11 @@ final class LoginExtension
      * catch their requests first.
      *
      * Merge rules ({@see self::mergeSecurityConfig()}): associative arrays merge by key, scalars
-     * are overwritten, and sequential lists are concatenated (defaults first). The list rule is
-     * why your `access_control` rules land *after* the platform's 2FA rules — `access_control` is
-     * evaluated top-to-bottom, so platform rules keep precedence while your rules still apply.
+     * are overwritten, and sequential lists are concatenated (defaults first).
+     *
+     * Every page needs a login. `access_control` is evaluated top-to-bottom and the first match
+     * wins: the platform's rules for its own pages come first, then your rules, then a catch-all
+     * that requires a signed-in user. Pass a rule only to open a page or to ask for a role.
      *
      * @param array{
      *     password_hashers?: array<class-string, mixed>,
@@ -95,7 +99,8 @@ final class LoginExtension
                 'login_path' => '/login',
                 'check_path' => '_login_check',
                 'enable_csrf' => true,
-                'always_use_default_target_path' => true,
+                // Return to the page that sent the user to sign in.
+                'always_use_default_target_path' => false,
             ],
             'logout' => [
                 'path' => '/logout',
@@ -113,7 +118,18 @@ final class LoginExtension
             ];
         }
 
-        $accessControl = [];
+        $accessControl = [
+            // The debug toolbar also shows on the login page. Its routes only exist in dev.
+            [
+                'path' => '^/_(profiler|wdt)/',
+                'roles' => ['PUBLIC_ACCESS'],
+            ],
+            // Called by the payment provider and authenticated by its signature.
+            [
+                'path' => '^/webhook/lemon_squeezy$',
+                'roles' => ['PUBLIC_ACCESS'],
+            ],
+        ];
 
         if (PlatformConfigState::isResetPasswordEnabled()) {
             // Someone who forgot their password is not signed in, whatever the app's own rules say.
@@ -146,6 +162,19 @@ final class LoginExtension
         $mainFirewall = $firewalls['main'];
         unset($firewalls['main'], $overrides['firewalls']);
 
+        $formLogin = is_array($mainFirewall) ? $mainFirewall['form_login'] ?? null : null;
+        $loginPath = is_array($formLogin) ? $formLogin['login_path'] ?? null : null;
+
+        if (is_string($loginPath)) {
+            $accessControl[] = [
+                'path' => '^' . preg_quote($loginPath) . '$',
+                'roles' => ['PUBLIC_ACCESS'],
+            ];
+        }
+
+        $applicationRules = $overrides['access_control'] ?? [];
+        unset($overrides['access_control']);
+
         $security = [
             'password_hashers' => [
                 UserInterface::class => [
@@ -156,7 +185,16 @@ final class LoginExtension
                 ...$firewalls,
                 'main' => $mainFirewall,
             ],
-            'access_control' => $accessControl,
+            'access_control' => [
+                ...$accessControl,
+                ...$applicationRules,
+                // Last, so the application's own rules are matched first. Unlike IS_AUTHENTICATED,
+                // this attribute refuses a user who still has to pass the two-factor challenge.
+                [
+                    'path' => '^/',
+                    'roles' => ['IS_AUTHENTICATED_REMEMBERED'],
+                ],
+            ],
         ];
 
         return [

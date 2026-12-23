@@ -4,6 +4,15 @@
 
 ### Added
 
+- User timezone, locale and formatting preferences. Users and tenants get a nullable `timezone`,
+  users a `locale` and a JSON `preferences` column (generate a migration). `UserClock::timezone()`
+  resolves user, then tenant, then `platform.preferences.default_timezone`; the `|user_datetime`,
+  `|user_date` and `|user_time` Twig filters show UTC instants in that timezone, in the user's locale
+  and on their 12 or 24 hour clock. `platform.preferences.enabled` adds a profile **Preferences**
+  page and applies the user's locale to each request. Apps add fields to the page with a
+  `PreferenceProviderInterface` and read them through `UserPreferences`. See the User Profile docs.
+- Searchable dropdowns: `symfony/ux-autocomplete` is now a dependency, and every `ChoiceType`-based
+  field uses it by default. Pass `'autocomplete' => false` to opt a field out. See the Form Types docs.
 - Encrypted Doctrine columns with per-tenant keys: `#[Encrypted]` columns on tenant-aware entities
   are encrypted with one data key per tenant and can only be read inside that tenant's context.
   Needs Symfony 8.2 and `symfony/doctrine-orm-key-management`. Configure it under `platform.kms`;
@@ -42,6 +51,13 @@
 
 ### Changed
 
+- **Breaking:** `LoginExtension::defaultFormLoginConfig()` requires a login on every page. It ends
+  `access_control` with a `^/` rule after your own rules, and makes the login page, the profiler and
+  `/webhook/lemon_squeezy` public. Pages that must work signed out need a `PUBLIC_ACCESS` rule. See
+  UPGRADE.md.
+- After signing in, including the two-factor challenge, users return to the page they asked for.
+  They always landed on `default_target_path`, which is now only used when they opened the login page
+  directly.
 - **Breaking:** the platform's strings are keys in the `SolidWorxPlatform` domain. They were English
   text in `messages`, and `licensing` for the add-ons page. Overrides must move. See UPGRADE.md.
 - The two-factor pages use the platform's own "Sign in" text on their button.
