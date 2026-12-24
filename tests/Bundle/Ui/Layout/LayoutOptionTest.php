@@ -57,6 +57,7 @@ final class LayoutOptionTest extends TestCase
             'sidebar_expand' => 'lg',
             'page_header' => true,
             'footer' => true,
+            'flashes' => 'alert',
             'centered' => false,
         ], LayoutOption::defaults());
     }

@@ -107,7 +107,9 @@ final class ToastComponentTest extends KernelTestCase
             'delay' => 6000,
             'actionLabel' => 'Restore',
             'actionEvent' => 'invoice:restore',
-            'actionDetail' => ['id' => 42],
+            'actionDetail' => [
+                'id' => 42,
+            ],
         ]);
 
         $toast = $crawler->filter('.toast');
@@ -166,7 +168,7 @@ final class ToastComponentTest extends KernelTestCase
         self::assertSame(['success', 'info', 'warning', 'error'], $blueprints->each(static fn (Crawler $node): ?string => $node->attr('data-type')));
 
         // A blueprint carries every part the controller fills in, the action included.
-        $error = new Crawler((string) $blueprints->eq(3)->html());
+        $error = new Crawler($blueprints->eq(3)->html());
         self::assertSame('alert', $error->filter('.toast')->attr('role'));
         self::assertCount(1, $error->filter('[data-toast-target="title"][hidden]'));
         self::assertCount(1, $error->filter('[data-toast-target="message"]'));

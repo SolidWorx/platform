@@ -74,7 +74,7 @@ names. That buys three things a bare hash cannot:
   ```
   Unknown argument "navbarstick" for function "ui_layout(theme, fluid, boxed, container, navbar,
   navbar_theme, navbar_sticky, navbar_overlap, navbar_expand, sidebar, sidebar_theme,
-  sidebar_position, sidebar_transparent, sidebar_expand, page_header, footer, centered)"
+  sidebar_position, sidebar_transparent, sidebar_expand, page_header, footer, flashes, centered)"
   ```
 
 - **A value outside the allowed set is rejected** — `navbar_expand: 'xxl'` fails with
@@ -113,6 +113,7 @@ Options are resolved once, in the base layout, from three sources in increasing 
 | `sidebar_expand` | `sm`/`md`/`lg`/`xl` | `lg` | Breakpoint at which the sidebar expands |
 | `page_header` | bool | `true` | Renders the page header |
 | `footer` | bool | `true` | Renders the page footer |
+| `flashes` | `alert` / `toast` | `alert` | Shows flash messages as alerts above the content, or as [toasts](components/toast.md) |
 | `centered` | bool | `false` | Centres the content in a narrow column — `clean` layout only |
 
 That table is generated from

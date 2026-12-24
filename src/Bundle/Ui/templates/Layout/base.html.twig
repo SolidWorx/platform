@@ -110,6 +110,10 @@
 
 <body{% if body_class is not empty %} class="{{ body_class }}"{% endif %}{% block body_attributes %}{% endblock %}>
 {% block body %}{% endblock %}
+
+{## The toast stack, after the page so it renders the flash messages the page left (`flashes: 'toast'`),
+    and so a `toast:show` event works on every page. ##}
+{% block toasts %}<twig:Ui:ToastContainer :flashes="layout.flashes == 'toast'" />{% endblock %}
 </body>
 
 </html>

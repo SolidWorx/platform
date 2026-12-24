@@ -36,6 +36,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
  *     sidebar_expand: 'sm'|'md'|'lg'|'xl',
  *     page_header: bool,
  *     footer: bool,
+ *     flashes: 'alert'|'toast',
  * }
  * @phpstan-type UiLayoutTemplates array{app: string, condensed: string, clean: string}
  * @phpstan-type UiTenantTemplates array{select: string, onboarding: string, no_access: string, members: string, invitation: string}

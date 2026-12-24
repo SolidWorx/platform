@@ -99,7 +99,8 @@ layout swap later reaches every page:
   `PUBLIC_ACCESS` (that is `solidworx-security` territory).
 
 **Flash messages** are rendered by every layout above `content`. Use the labels `success`, `error`
-(or `danger`), `warning` and `info`; any other label renders as info.
+(or `danger`), `warning` and `info`; any other label renders as info. To show them as toasts instead,
+set `ui.layout.flashes: toast` in `platform.yaml` (or `ui_layout(flashes: 'toast')` on one page).
 
 ```php
 $this->addFlash('success', 'Invoice sent.');
@@ -142,7 +143,7 @@ ui:
 If the user says "everywhere", "all pages" or "the whole app", it goes in `ui.layout`, not in each
 template. The options are `theme`, `fluid`, `boxed`, `navbar`, `navbar_theme`, `navbar_sticky`,
 `navbar_overlap`, `navbar_expand`, `sidebar`, `sidebar_theme`, `sidebar_position`,
-`sidebar_transparent`, `sidebar_expand`, `page_header`, `footer`; plus template-only `container` and
+`sidebar_transparent`, `sidebar_expand`, `page_header`, `footer`, `flashes`; plus template-only `container` and
 `centered`. Values and effects: [references/layouts.md](references/layouts.md).
 
 ## 4. Navigation

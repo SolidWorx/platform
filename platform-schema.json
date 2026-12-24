@@ -1380,7 +1380,8 @@
                     "sidebar_transparent": false,
                     "sidebar_expand": "lg",
                     "page_header": true,
-                    "footer": true
+                    "footer": true,
+                    "flashes": "alert"
                 }
             },
             "type": "object",
@@ -1505,7 +1506,8 @@
                         "sidebar_transparent": false,
                         "sidebar_expand": "lg",
                         "page_header": true,
-                        "footer": true
+                        "footer": true,
+                        "flashes": "alert"
                     },
                     "type": "object",
                     "properties": {
@@ -1707,6 +1709,23 @@
                                 "string"
                             ],
                             "pattern": "^%[^%\\s]+%$"
+                        },
+                        "flashes": {
+                            "description": "Show flash messages as alerts above the content, or as toasts",
+                            "default": "alert",
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "alert",
+                                        "toast"
+                                    ]
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^%[^%\\s]+%$"
+                                }
+                            ]
                         }
                     },
                     "additionalProperties": false

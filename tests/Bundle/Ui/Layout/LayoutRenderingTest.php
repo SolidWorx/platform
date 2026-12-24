@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -240,6 +241,41 @@ final class LayoutRenderingTest extends KernelTestCase
         self::assertStringContainsString('Something went wrong', $html);
         self::assertStringContainsString('class="alert alert-success alert-dismissible no-print"', $html);
         self::assertStringContainsString('Saved', $html);
+
+        // Alerts by default: the toast stack is on the page, but holds none of them.
+        $pending = new Crawler($html)->filter('template[data-toast-container-target="pending"]');
+        self::assertCount(1, $pending);
+        self::assertSame('', trim($pending->html()));
+    }
+
+    public function testTheToastOptionShowsFlashMessagesAsToasts(): void
+    {
+        $this->session->getFlashBag()->add('error', 'Something went wrong');
+        $this->session->getFlashBag()->add('success', 'Saved');
+        $this->session->getFlashBag()->add('notice', 'Heads up');
+
+        $html = $this->render('@LayoutTest/app_toast_flashes.html.twig');
+        $crawler = new Crawler($html);
+
+        self::assertCount(0, $crawler->filter('.alert'));
+        self::assertCount(1, $crawler->filter('#app-content'));
+
+        $container = $crawler->filter('body > .toast-container[data-controller="toast-container"]');
+        self::assertCount(1, $container);
+
+        $toasts = new Crawler($container->filter('template[data-toast-container-target="pending"]')->html())->filter('.toast');
+        self::assertCount(3, $toasts);
+        self::assertSame('alert', $toasts->eq(0)->attr('role'));
+        self::assertSame('Something went wrong', $toasts->eq(0)->filter('[data-toast-target="message"]')->text());
+        self::assertCount(1, $toasts->eq(0)->filter('.text-danger'));
+        self::assertSame('status', $toasts->eq(1)->attr('role'));
+        self::assertSame('Saved', $toasts->eq(1)->filter('[data-toast-target="message"]')->text());
+        self::assertCount(1, $toasts->eq(2)->filter('.text-info'));
+
+        // Flash messages are not actions.
+        self::assertCount(0, $toasts->filter('[data-toast-target="action"]'));
+        // Shown once: reading the flashes empties the bag.
+        self::assertSame([], $this->session->getFlashBag()->peekAll());
     }
 
     public function testTheUserMenuIsOmittedForAnonymousVisitors(): void
@@ -273,7 +309,8 @@ final class LayoutRenderingTest extends KernelTestCase
         $html = $this->render($page);
 
         self::assertStringNotContainsString('notification', $html);
-        self::assertStringNotContainsString('toast', $html);
+        // The notice card's toast, not the base layout's own (empty) toast stack.
+        self::assertStringNotContainsString('bottom-0 end-0', $html);
     }
 
     /**
