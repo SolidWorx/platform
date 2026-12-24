@@ -24,7 +24,7 @@ use SolidWorx\Platform\PlatformBundle\Kernel;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\ContainerLoader;
 
-#[CoversClass(Kernel::class)]
+#[CoversClass(className: Kernel::class)]
 final class KernelTest extends TestCase
 {
     protected function tearDown(): void
@@ -128,7 +128,7 @@ final class KernelTest extends TestCase
                 ],
             ],
         ], $resolved);
-        $this->assertStringNotContainsString('secret-value', var_export($resolved, true));
+        $this->assertStringNotContainsString('secret-value', var_export($resolved, return: true));
     }
 
     public function testNotificationDeploymentIsReadAtRuntime(): void
@@ -180,10 +180,10 @@ final class KernelTest extends TestCase
     /**
      * @param array<string, mixed> $rawConfig
      */
-    #[DataProvider('dataGridEnabledProvider')]
+    #[DataProvider(methodName: 'dataGridEnabledProvider')]
     public function testIsDataGridEnabled(array $rawConfig, bool $expected): void
     {
-        $kernel = new DataGridKernelFixture('test', false);
+        $kernel = new DataGridKernelFixture('test', debug: false);
 
         // Reflected on the declaring class, not the fixture subclass: a private property is
         // not found by name when reflecting a child class in current PHP.
@@ -192,7 +192,7 @@ final class KernelTest extends TestCase
 
         $isDataGridEnabled = new ReflectionMethod($kernel, 'isDataGridEnabled');
 
-        self::assertSame($expected, $isDataGridEnabled->invoke($kernel));
+        $this->assertSame($expected, $isDataGridEnabled->invoke($kernel));
     }
 
     /**
@@ -252,33 +252,30 @@ final class KernelTest extends TestCase
      * service uses for a `type: service` import — ContainerLoader (an ObjectLoader) reading
      * a container service by id and calling a named method on it — with the exact resource
      * string Kernel::configureRoutes() passes, proving it resolves to the real upstream
-     * route loader and yields the eight ajax routes. isDataGridEnabled(), which gates the
+     * route loader and yields its Ajax routes. isDataGridEnabled(), which gates the
      * import, already has full coverage above via testIsDataGridEnabled().
      */
-    public function testTheDataGridRouteImportResolvesToTheEightAjaxRoutes(): void
+    public function testTheDataGridRouteImportResolvesToTheAjaxRoutes(): void
     {
         $container = new ContainerBuilder();
         $container->set('datatables.route_loader', new RouteLoader());
 
         $loader = new ContainerLoader($container);
 
-        self::assertTrue($loader->supports('datatables.route_loader::loadRoutes', 'service'));
+        $this->assertTrue($loader->supports('datatables.route_loader::loadRoutes', 'service'));
 
         $routes = $loader->load('datatables.route_loader::loadRoutes', 'service');
 
-        self::assertSame(
-            [
-                'ux_datatables_ajax_data',
-                'ux_datatables_ajax_templates',
-                'ux_datatables_ajax_edit',
-                'ux_datatables_ajax_delete',
-                'ux_datatables_ajax_edit_form',
-                'ux_datatables_ajax_edit_form_submit',
-                'ux_datatables_ajax_detail',
-                'ux_datatables_ajax_export',
-            ],
-            array_keys(iterator_to_array($routes)),
-        );
+        $this->assertSame([
+            'ux_datatables_ajax_data',
+            'ux_datatables_ajax_edit',
+            'ux_datatables_ajax_delete',
+            'ux_datatables_ajax_edit_form',
+            'ux_datatables_ajax_edit_form_submit',
+            'ux_datatables_ajax_detail',
+            'ux_datatables_ajax_bulk',
+            'ux_datatables_ajax_export',
+        ], array_keys(iterator_to_array($routes)));
     }
 
     /**

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\DataGridBundle\Column;
 
+use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -23,13 +24,14 @@ use Pentiminax\UX\DataTables\Column\MoneyColumn;
 use Pentiminax\UX\DataTables\Column\NumberColumn;
 use Pentiminax\UX\DataTables\Column\PropertyNameHumanizer;
 use Pentiminax\UX\DataTables\Column\TextColumn;
+use ReflectionNamedType;
 use Stringable;
 use function ucfirst;
 
 /**
  * Builds a column list from Doctrine mapping metadata.
  *
- * Upstream auto-detects columns only from #[Column] attributes on the entity or
+ * Upstream auto-detects columns only from #[DataTableColumn] attributes or
  * from API Platform metadata, so a plain Doctrine entity would otherwise render
  * no columns at all.
  */
@@ -62,7 +64,7 @@ final readonly class DoctrineColumnFactory
             if ($metadata->isIdentifier($fieldName)) {
                 // An identifier is useful to display and to order by, but a
                 // free-text search across it produces no meaningful matches.
-                $column->setSearchable(false);
+                $column->searchable(searchable: false);
             }
 
             $columns[] = $column;
@@ -80,7 +82,7 @@ final readonly class DoctrineColumnFactory
 
             $targetClass = $metadata->getAssociationTargetClass($associationName);
 
-            if (! is_a($targetClass, Stringable::class, true)) {
+            if (! is_a($targetClass, Stringable::class, allow_string: true)) {
                 continue;
             }
 
@@ -99,12 +101,32 @@ final readonly class DoctrineColumnFactory
             Types::BOOLEAN => BooleanColumn::new($fieldName, $title),
             Types::INTEGER, Types::SMALLINT, Types::BIGINT, Types::FLOAT => NumberColumn::new($fieldName, $title),
             Types::DECIMAL => MoneyColumn::new($fieldName, $title),
-            Types::DATE_MUTABLE, Types::DATE_IMMUTABLE,
-            Types::DATETIME_MUTABLE, Types::DATETIME_IMMUTABLE,
-            Types::DATETIMETZ_MUTABLE, Types::DATETIMETZ_IMMUTABLE,
-            Types::TIME_MUTABLE, Types::TIME_IMMUTABLE => DateColumn::new($fieldName, $title),
-            default => TextColumn::new($fieldName, $title),
+            default => $this->holdsADate($metadata, $fieldName)
+                ? DateColumn::new($fieldName, $title)
+                : TextColumn::new($fieldName, $title),
         };
+    }
+
+    /**
+     * Reads the property's PHP type rather than the Doctrine type name, so every date and time
+     * mapping is a date column: DBAL's own, mutable or immutable, and application types such as
+     * the platform's UTC date type.
+     *
+     * @param ClassMetadata<object> $metadata
+     */
+    private function holdsADate(ClassMetadata $metadata, string $fieldName): bool
+    {
+        $reflection = $metadata->getReflectionClass();
+
+        if (! $reflection->hasProperty($fieldName)) {
+            return false;
+        }
+
+        $type = $reflection->getProperty($fieldName)->getType();
+
+        return $type instanceof ReflectionNamedType
+            && ! $type->isBuiltin()
+            && is_a($type->getName(), DateTimeInterface::class, allow_string: true);
     }
 
     /**

@@ -23,7 +23,7 @@ use Symfony\Component\Config\Definition\Processor;
 /**
  * @phpstan-import-type DataGridConfig from DataGridConfiguration
  */
-#[CoversClass(DataGridConfiguration::class)]
+#[CoversClass(className: DataGridConfiguration::class)]
 final class DataGridConfigurationTest extends TestCase
 {
     private DataGridConfiguration $configuration;
@@ -39,27 +39,27 @@ final class DataGridConfigurationTest extends TestCase
 
     public function testGetConfigSectionKeyReturnsDatagrid(): void
     {
-        self::assertSame('datagrid', $this->configuration->getConfigSectionKey());
+        $this->assertSame('datagrid', $this->configuration->getConfigSectionKey());
     }
 
     public function testTreeBuilderRootNodeIsNamedDatagrid(): void
     {
-        self::assertSame('datagrid', $this->configuration->getTreeBuilder()->buildTree()->getName());
+        $this->assertSame('datagrid', $this->configuration->getTreeBuilder()->buildTree()->getName());
     }
 
     public function testDefaults(): void
     {
         $config = $this->process([]);
 
-        self::assertTrue($config['enabled']);
-        self::assertSame(25, $config['page_length']);
-        self::assertSame([10, 25, 50, 100], $config['length_menu']);
-        self::assertTrue($config['responsive']);
-        self::assertTrue($config['column_control']);
-        self::assertSame('table table-vcenter card-table', $config['table_class']);
-        self::assertSame('IS_AUTHENTICATED_FULLY', $config['security']['ajax_access']);
-        self::assertTrue($config['export']['enabled']);
-        self::assertSame(['csv', 'xlsx'], $config['export']['formats']);
+        $this->assertTrue($config['enabled']);
+        $this->assertSame(25, $config['page_length']);
+        $this->assertSame([10, 25, 50, 100], $config['length_menu']);
+        $this->assertTrue($config['responsive']);
+        $this->assertTrue($config['column_control']);
+        $this->assertSame('table table-vcenter card-table', $config['table_class']);
+        $this->assertSame('IS_AUTHENTICATED_FULLY', $config['security']['default_permission']);
+        $this->assertTrue($config['export']['enabled']);
+        $this->assertSame(['csv', 'xlsx'], $config['export']['formats']);
     }
 
     public function testValuesCanBeOverridden(): void
@@ -70,19 +70,19 @@ final class DataGridConfigurationTest extends TestCase
             'length_menu' => [50, 100],
             'table_class' => 'table',
             'security' => [
-                'ajax_access' => 'ROLE_ADMIN',
+                'default_permission' => 'ROLE_ADMIN',
             ],
             'export' => [
                 'formats' => ['csv'],
             ],
         ]);
 
-        self::assertFalse($config['enabled']);
-        self::assertSame(50, $config['page_length']);
-        self::assertSame([50, 100], $config['length_menu']);
-        self::assertSame('table', $config['table_class']);
-        self::assertSame('ROLE_ADMIN', $config['security']['ajax_access']);
-        self::assertSame(['csv'], $config['export']['formats']);
+        $this->assertFalse($config['enabled']);
+        $this->assertSame(50, $config['page_length']);
+        $this->assertSame([50, 100], $config['length_menu']);
+        $this->assertSame('table', $config['table_class']);
+        $this->assertSame('ROLE_ADMIN', $config['security']['default_permission']);
+        $this->assertSame(['csv'], $config['export']['formats']);
     }
 
     public function testPageLengthMustBePositive(): void
@@ -94,13 +94,23 @@ final class DataGridConfigurationTest extends TestCase
         ]);
     }
 
-    public function testAjaxAccessCannotBeEmpty(): void
+    public function testPageLengthMustBeOneOfTheLengthMenuValues(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('The "datagrid.page_length" value 30 is not one of the "datagrid.length_menu" values.');
+
+        $this->process([
+            'page_length' => 30,
+        ]);
+    }
+
+    public function testDefaultPermissionCannotBeEmpty(): void
     {
         $this->expectException(InvalidConfigurationException::class);
 
         $this->process([
             'security' => [
-                'ajax_access' => '',
+                'default_permission' => '',
             ],
         ]);
     }

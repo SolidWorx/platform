@@ -20,23 +20,23 @@ use SolidWorx\Platform\DataGridBundle\Grid\GridNameResolver;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\NamedDataGrid;
 
-#[CoversClass(GridNameResolver::class)]
+#[CoversClass(className: GridNameResolver::class)]
 final class GridNameResolverTest extends TestCase
 {
     public function testDerivesTheNameFromTheClass(): void
     {
-        self::assertSame('client', GridNameResolver::resolve(ClientDataGrid::class));
+        $this->assertSame('client', GridNameResolver::resolve(ClientDataGrid::class));
     }
 
     public function testAConstantOverridesTheDerivedName(): void
     {
-        self::assertSame('overridden', GridNameResolver::resolve(NamedDataGrid::class));
+        $this->assertSame('overridden', GridNameResolver::resolve(NamedDataGrid::class));
     }
 
-    #[DataProvider('classNames')]
+    #[DataProvider(methodName: 'classNames')]
     public function testDerivation(string $shortName, string $expected): void
     {
-        self::assertSame($expected, GridNameResolver::fromShortName($shortName));
+        $this->assertSame($expected, GridNameResolver::fromShortName($shortName));
     }
 
     /**

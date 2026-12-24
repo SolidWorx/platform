@@ -20,8 +20,8 @@ use SolidWorx\Platform\DataGridBundle\Grid\DataGridRegistry;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
-#[CoversClass(DataGridRegistry::class)]
-#[CoversClass(UnknownDataGridException::class)]
+#[CoversClass(className: DataGridRegistry::class)]
+#[CoversClass(className: UnknownDataGridException::class)]
 final class DataGridRegistryTest extends TestCase
 {
     public function testResolvesAGridByName(): void
@@ -34,7 +34,7 @@ final class DataGridRegistryTest extends TestCase
             ]),
         );
 
-        self::assertSame($grid, $registry->get('client'));
+        $this->assertSame($grid, $registry->get('client'));
     }
 
     public function testNamesListsEveryRegisteredGrid(): void
@@ -46,7 +46,7 @@ final class DataGridRegistryTest extends TestCase
             ]),
         );
 
-        self::assertSame(['client', 'invoice'], $registry->names());
+        $this->assertSame(['client', 'invoice'], $registry->names());
     }
 
     public function testUnknownNameThrowsAndListsTheKnownOnes(): void

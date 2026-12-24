@@ -23,8 +23,9 @@ use Webmozart\Assert\Assert;
  *     use SolidWorx\Platform\DataGridBundle\Config\Builder\DataGridConfigBuilder;
  *
  *     return DataGridConfigBuilder::create()
+ *         ->enabled()
  *         ->pageLength(50)
- *         ->ajaxAccess('ROLE_ADMIN')
+ *         ->defaultPermission('ROLE_ADMIN')
  *         ->build();
  */
 final class DataGridConfigBuilder
@@ -40,7 +41,7 @@ final class DataGridConfigBuilder
 
     private ?string $tableClass = null;
 
-    private ?string $ajaxAccess = null;
+    private ?string $defaultPermission = null;
 
     /**
      * @var list<'csv'|'xlsx'>|null
@@ -56,9 +57,9 @@ final class DataGridConfigBuilder
         return new self();
     }
 
-    public function disabled(): self
+    public function enabled(bool $enabled = true): self
     {
-        $this->enabled = false;
+        $this->enabled = $enabled;
 
         return $this;
     }
@@ -93,11 +94,11 @@ final class DataGridConfigBuilder
         return $this;
     }
 
-    public function ajaxAccess(string $attribute): self
+    public function defaultPermission(string $attribute): self
     {
         Assert::stringNotEmpty($attribute);
 
-        $this->ajaxAccess = $attribute;
+        $this->defaultPermission = $attribute;
 
         return $this;
     }
@@ -137,9 +138,9 @@ final class DataGridConfigBuilder
             $config['table_class'] = $this->tableClass;
         }
 
-        if ($this->ajaxAccess !== null) {
+        if ($this->defaultPermission !== null) {
             $config['security'] = [
-                'ajax_access' => $this->ajaxAccess,
+                'default_permission' => $this->defaultPermission,
             ];
         }
 

@@ -49,7 +49,7 @@ final class DataGridRegistryPass implements CompilerPassInterface
         foreach ($container->findTaggedServiceIds(DataTableRegistryPass::TAG) as $id => $tags) {
             $class = $container->getDefinition($id)->getClass() ?? $id;
 
-            if (! is_a($class, AbstractDataGrid::class, true)) {
+            if (! is_a($class, AbstractDataGrid::class, allow_string: true)) {
                 continue;
             }
 

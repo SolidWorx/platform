@@ -23,7 +23,7 @@ use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
  * exception message names both offending classes rather than the same one
  * twice.
  */
-#[AsDataTable(Client::class)]
+#[AsDataTable(dataClass: Client::class)]
 final class DuplicateNamedDataGrid extends AbstractDataGrid
 {
     public const string NAME = 'overridden';

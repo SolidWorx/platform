@@ -19,32 +19,32 @@ use SolidWorx\Platform\DataGridBundle\Config\Builder\DataGridConfigBuilder;
 use SolidWorx\Platform\DataGridBundle\Config\DataGridConfiguration;
 use Symfony\Component\Config\Definition\Processor;
 
-#[CoversClass(DataGridConfigBuilder::class)]
+#[CoversClass(className: DataGridConfigBuilder::class)]
 final class DataGridConfigBuilderTest extends TestCase
 {
     public function testEmptyBuilderProducesAnEmptyArray(): void
     {
-        self::assertSame([], DataGridConfigBuilder::create()->build());
+        $this->assertSame([], DataGridConfigBuilder::create()->build());
     }
 
     public function testBuiltValuesAreSet(): void
     {
         $config = DataGridConfigBuilder::create()
-            ->disabled()
+            ->enabled()
             ->pageLength(50)
             ->lengthMenu([25, 50])
             ->tableClass('table')
-            ->ajaxAccess('ROLE_ADMIN')
+            ->defaultPermission('ROLE_ADMIN')
             ->exportFormats(['csv'])
             ->build();
 
-        self::assertSame([
-            'enabled' => false,
+        $this->assertSame([
+            'enabled' => true,
             'page_length' => 50,
             'length_menu' => [25, 50],
             'table_class' => 'table',
             'security' => [
-                'ajax_access' => 'ROLE_ADMIN',
+                'default_permission' => 'ROLE_ADMIN',
             ],
             'export' => [
                 'formats' => ['csv'],
@@ -52,15 +52,24 @@ final class DataGridConfigBuilderTest extends TestCase
         ], $config);
     }
 
+    public function testEnabledCanTurnTheBundleBackOff(): void
+    {
+        $this->assertSame([
+            'enabled' => false,
+        ], DataGridConfigBuilder::create()->enabled(enabled: false)->build());
+    }
+
     public function testOutputIsAcceptedByTheConfigurationTree(): void
     {
-        $built = DataGridConfigBuilder::create()->pageLength(10)->build();
+        $built = DataGridConfigBuilder::create()->pageLength(10)->defaultPermission('ROLE_ADMIN')->build();
 
         $processed = new Processor()->process(
             new DataGridConfiguration()->getTreeBuilder()->buildTree(),
             [$built],
         );
 
-        self::assertSame(10, $processed['page_length']);
+        $this->assertSame(10, $processed['page_length']);
+        $this->assertIsArray($processed['security']);
+        $this->assertSame('ROLE_ADMIN', $processed['security']['default_permission']);
     }
 }

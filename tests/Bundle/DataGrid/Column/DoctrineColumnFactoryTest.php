@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
 
-#[CoversClass(DoctrineColumnFactory::class)]
+#[CoversClass(className: DoctrineColumnFactory::class)]
 final class DoctrineColumnFactoryTest extends TestCase
 {
     private DoctrineColumnFactory $factory;
@@ -36,8 +36,8 @@ final class DoctrineColumnFactoryTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../Fixtures/Entity'], true);
-        $config->enableNativeLazyObjects(true);
+        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../Fixtures/Entity'], isDevMode: true);
+        $config->enableNativeLazyObjects(nativeLazyObjects: true);
 
         $connection = DriverManager::getConnection([
             'driver' => 'pdo_sqlite',
@@ -51,63 +51,63 @@ final class DoctrineColumnFactoryTest extends TestCase
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertInstanceOf(NumberColumn::class, $columns['id']);
-        self::assertInstanceOf(TextColumn::class, $columns['companyName']);
-        self::assertInstanceOf(TextColumn::class, $columns['notes']);
-        self::assertInstanceOf(BooleanColumn::class, $columns['active']);
-        self::assertInstanceOf(NumberColumn::class, $columns['seatCount']);
-        self::assertInstanceOf(MoneyColumn::class, $columns['monthlyFee']);
-        self::assertInstanceOf(DateColumn::class, $columns['createdAt']);
+        $this->assertInstanceOf(NumberColumn::class, $columns['id']);
+        $this->assertInstanceOf(TextColumn::class, $columns['companyName']);
+        $this->assertInstanceOf(TextColumn::class, $columns['notes']);
+        $this->assertInstanceOf(BooleanColumn::class, $columns['active']);
+        $this->assertInstanceOf(NumberColumn::class, $columns['seatCount']);
+        $this->assertInstanceOf(MoneyColumn::class, $columns['monthlyFee']);
+        $this->assertInstanceOf(DateColumn::class, $columns['createdAt']);
     }
 
     public function testHumanisesTitles(): void
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertSame('Company Name', $columns['companyName']->getTitle());
+        $this->assertSame('Company Name', $columns['companyName']->getTitle());
     }
 
     public function testIdentifierIsPresentButNotSearchable(): void
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertArrayHasKey('id', $columns);
-        self::assertFalse($columns['id']->isSearchable());
+        $this->assertArrayHasKey('id', $columns);
+        $this->assertFalse($columns['id']->isSearchable());
     }
 
     public function testFieldWithoutAPublicReaderIsSkipped(): void
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertArrayNotHasKey('internalToken', $columns);
+        $this->assertArrayNotHasKey('internalToken', $columns);
     }
 
     public function testToOneAssociationWithToStringIsIncluded(): void
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertArrayHasKey('country', $columns);
-        self::assertInstanceOf(TextColumn::class, $columns['country']);
-        self::assertSame('Country', $columns['country']->getTitle());
+        $this->assertArrayHasKey('country', $columns);
+        $this->assertInstanceOf(TextColumn::class, $columns['country']);
+        $this->assertSame('Country', $columns['country']->getTitle());
     }
 
     public function testToOneAssociationWithoutToStringIsSkipped(): void
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertArrayNotHasKey('primaryTag', $columns);
+        $this->assertArrayNotHasKey('primaryTag', $columns);
     }
 
     public function testToManyAssociationIsSkipped(): void
     {
         $columns = $this->indexByName($this->factory->createForEntity(Client::class));
 
-        self::assertArrayNotHasKey('tags', $columns);
+        $this->assertArrayNotHasKey('tags', $columns);
 
         // `countries` targets Country, which IS Stringable, so this can only be
         // excluded by the to-many rule -- unlike `tags`, whose target Tag is not
         // Stringable and would be excluded by that gate on its own.
-        self::assertArrayNotHasKey('countries', $columns);
+        $this->assertArrayNotHasKey('countries', $columns);
     }
 
     /**

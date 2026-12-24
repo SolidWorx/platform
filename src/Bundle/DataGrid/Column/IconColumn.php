@@ -65,7 +65,7 @@ final class IconColumn extends TemplateColumn
 
     private function applyTemplate(): static
     {
-        return $this->setTemplate(self::TEMPLATE, [
+        return $this->template(self::TEMPLATE, [
             'icons' => $this->icons,
             'fallbackIcon' => $this->fallbackIcon,
         ]);

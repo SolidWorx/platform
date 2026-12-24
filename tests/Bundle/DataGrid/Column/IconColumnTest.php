@@ -17,15 +17,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\IconColumn;
 
-#[CoversClass(IconColumn::class)]
+#[CoversClass(className: IconColumn::class)]
 final class IconColumnTest extends TestCase
 {
     public function testUsesThePlatformTemplate(): void
     {
-        self::assertSame(
-            '@DataGrid/columns/icon.html.twig',
-            IconColumn::new('status')->getTemplate(),
-        );
+        $this->assertSame('@DataGrid/columns/icon.html.twig', IconColumn::new('status')->getTemplate());
     }
 
     public function testIconMapAndFallbackArePassedToTheTemplate(): void
@@ -36,23 +33,20 @@ final class IconColumnTest extends TestCase
             ])
             ->fallbackIcon('tabler:circle-x');
 
-        self::assertSame(
-            [
-                'icons' => [
-                    'active' => 'tabler:circle-check',
-                ],
-                'fallbackIcon' => 'tabler:circle-x',
+        $this->assertSame([
+            'icons' => [
+                'active' => 'tabler:circle-check',
             ],
-            $column->getTemplateParameters(),
-        );
+            'fallbackIcon' => 'tabler:circle-x',
+        ], $column->getTemplateParameters());
     }
 
     public function testIsNotSearchableOrOrderable(): void
     {
         $column = IconColumn::new('status');
 
-        self::assertFalse($column->isSearchable());
-        self::assertFalse($column->isOrderable());
+        $this->assertFalse($column->isSearchable());
+        $this->assertFalse($column->isOrderable());
     }
 
     /**
@@ -68,15 +62,12 @@ final class IconColumnTest extends TestCase
             'active' => 'tabler:circle-check',
         ]);
 
-        self::assertSame(
-            [
-                'icons' => [
-                    'active' => 'tabler:circle-check',
-                ],
-                'fallbackIcon' => null,
+        $this->assertSame([
+            'icons' => [
+                'active' => 'tabler:circle-check',
             ],
-            $column->getTemplateParameters(),
-        );
+            'fallbackIcon' => null,
+        ], $column->getTemplateParameters());
     }
 
     /**
@@ -87,12 +78,9 @@ final class IconColumnTest extends TestCase
     {
         $column = IconColumn::new('status')->fallbackIcon('tabler:circle-x');
 
-        self::assertSame(
-            [
-                'icons' => [],
-                'fallbackIcon' => 'tabler:circle-x',
-            ],
-            $column->getTemplateParameters(),
-        );
+        $this->assertSame([
+            'icons' => [],
+            'fallbackIcon' => 'tabler:circle-x',
+        ], $column->getTemplateParameters());
     }
 }

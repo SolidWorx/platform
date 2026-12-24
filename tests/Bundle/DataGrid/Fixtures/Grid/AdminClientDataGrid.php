@@ -15,16 +15,16 @@ namespace SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid;
 
 use Override;
 use Pentiminax\UX\DataTables\Attribute\AsDataTable;
+use Pentiminax\UX\DataTables\Model\DataTable;
 use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
-use Symfony\Component\ExpressionLanguage\Expression;
 
-#[AsDataTable(Client::class)]
-final class ExpressionSecuredDataGrid extends AbstractDataGrid
+#[AsDataTable(dataClass: Client::class)]
+final class AdminClientDataGrid extends AbstractDataGrid
 {
     #[Override]
-    public function getSecurityAttribute(): Expression
+    public function configureDataTable(DataTable $table): DataTable
     {
-        return new Expression('is_granted("ROLE_ADMIN")');
+        return $table->permission('ROLE_ADMIN');
     }
 }

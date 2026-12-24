@@ -28,7 +28,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use function array_keys;
 
-#[CoversClass(DataGridRegistryPass::class)]
+#[CoversClass(className: DataGridRegistryPass::class)]
 final class DataGridRegistryPassTest extends TestCase
 {
     public function testTaggedGridsAreMappedByName(): void
@@ -40,7 +40,7 @@ final class DataGridRegistryPassTest extends TestCase
 
         new DataGridRegistryPass()->process($container);
 
-        self::assertSame(['client', 'overridden'], array_keys($this->locatorMap($container)));
+        $this->assertSame(['client', 'overridden'], array_keys($this->locatorMap($container)));
     }
 
     public function testDuplicateNamesAreRejected(): void
@@ -60,9 +60,9 @@ final class DataGridRegistryPassTest extends TestCase
             new DataGridRegistryPass()->process($container);
             self::fail('Expected a LogicException for the colliding "overridden" name.');
         } catch (LogicException $exception) {
-            self::assertStringContainsString('Two data grids resolve to the name "overridden"', $exception->getMessage());
-            self::assertStringContainsString(NamedDataGrid::class, $exception->getMessage());
-            self::assertStringContainsString(DuplicateNamedDataGrid::class, $exception->getMessage());
+            $this->assertStringContainsString('Two data grids resolve to the name "overridden"', $exception->getMessage());
+            $this->assertStringContainsString(NamedDataGrid::class, $exception->getMessage());
+            $this->assertStringContainsString(DuplicateNamedDataGrid::class, $exception->getMessage());
         }
     }
 
@@ -74,7 +74,7 @@ final class DataGridRegistryPassTest extends TestCase
 
         new DataGridRegistryPass()->process($container);
 
-        self::assertSame([], $this->locatorMap($container));
+        $this->assertSame([], $this->locatorMap($container));
     }
 
     /**

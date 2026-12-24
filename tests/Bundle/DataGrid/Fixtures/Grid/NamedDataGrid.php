@@ -17,7 +17,7 @@ use Pentiminax\UX\DataTables\Attribute\AsDataTable;
 use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
 
-#[AsDataTable(Client::class)]
+#[AsDataTable(dataClass: Client::class)]
 final class NamedDataGrid extends AbstractDataGrid
 {
     public const string NAME = 'overridden';

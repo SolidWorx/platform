@@ -13,18 +13,19 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\DataGrid\DependencyInjection;
 
-use Pentiminax\UX\DataTables\DataTablesBundle;
+use Pentiminax\UX\DataTables\PentiminaxDataTablesBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
 use SolidWorx\Platform\DataGridBundle\DependencyInjection\SolidWorxPlatformDataGridExtension;
 use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
-use SolidWorx\Platform\DataGridBundle\Grid\DataGridDefaults;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-#[CoversClass(SolidWorxPlatformDataGridExtension::class)]
+#[CoversClass(className: SolidWorxPlatformDataGridExtension::class)]
 final class SolidWorxPlatformDataGridExtensionTest extends TestCase
 {
     public function testDefaultParametersAreSet(): void
@@ -33,14 +34,11 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
 
         new SolidWorxPlatformDataGridExtension([])->load([], $container);
 
-        self::assertSame('IS_AUTHENTICATED_FULLY', $container->getParameter('solidworx_platform_datagrid.security.ajax_access'));
-        self::assertSame(25, $container->getParameter('solidworx_platform_datagrid.page_length'));
-        self::assertSame([10, 25, 50, 100], $container->getParameter('solidworx_platform_datagrid.length_menu'));
-        self::assertTrue($container->getParameter('solidworx_platform_datagrid.responsive'));
-        self::assertTrue($container->getParameter('solidworx_platform_datagrid.column_control'));
-        self::assertSame('table table-vcenter card-table', $container->getParameter('solidworx_platform_datagrid.table_class'));
-        self::assertTrue($container->getParameter('solidworx_platform_datagrid.export.enabled'));
-        self::assertSame(['csv', 'xlsx'], $container->getParameter('solidworx_platform_datagrid.export.formats'));
+        $this->assertSame('IS_AUTHENTICATED_FULLY', $container->getParameter('solidworx_platform_datagrid.security.default_permission'));
+        $this->assertTrue($container->getParameter('solidworx_platform_datagrid.responsive'));
+        $this->assertTrue($container->getParameter('solidworx_platform_datagrid.column_control'));
+        $this->assertTrue($container->getParameter('solidworx_platform_datagrid.export.enabled'));
+        $this->assertSame(['csv', 'xlsx'], $container->getParameter('solidworx_platform_datagrid.export.formats'));
     }
 
     public function testRawSectionOverridesDefaults(): void
@@ -48,10 +46,10 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
         $container = new ContainerBuilder();
 
         new SolidWorxPlatformDataGridExtension([
-            'page_length' => 100,
+            'responsive' => false,
         ])->load([], $container);
 
-        self::assertSame(100, $container->getParameter('solidworx_platform_datagrid.page_length'));
+        $this->assertFalse($container->getParameter('solidworx_platform_datagrid.responsive'));
     }
 
     public function testDataTablesDefaultsArePrepended(): void
@@ -60,18 +58,27 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
         $container->registerExtension(new DataTablesStubExtension());
 
         new SolidWorxPlatformDataGridExtension([
-            'page_length' => 15,
+            'page_length' => 50,
+            'length_menu' => [50, 100],
+            'table_class' => 'table',
         ])->prepend($container);
 
         $config = $container->getExtensionConfig('data_tables');
 
-        $options = $config[0]['options'];
-        self::assertIsArray($options);
-        self::assertSame(15, $options['pageLength']);
-
-        $editModal = $config[0]['edit_modal'];
-        self::assertIsArray($editModal);
-        self::assertSame('@DataTables/modal/bs5/edit_modal.html.twig', $editModal['template']);
+        $this->assertSame([
+            'style_framework' => 'bs5',
+            'options' => [
+                'pageLength' => 50,
+                'lengthMenu' => [50, 100],
+            ],
+            'table_attributes' => [
+                'class' => 'table',
+            ],
+            'edit_modal' => [
+                'template' => '@PentiminaxDataTables/modal/bs5/edit_modal.html.twig',
+                'body_template' => '@PentiminaxDataTables/modal/bs5/_form_body.html.twig',
+            ],
+        ], $config[0]);
     }
 
     public function testPrependIsSkippedWhenTheDataTablesExtensionIsAbsent(): void
@@ -80,10 +87,10 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
 
         new SolidWorxPlatformDataGridExtension([])->prepend($container);
 
-        self::assertSame([], $container->getExtensionConfig('data_tables'));
+        $this->assertSame([], $container->getExtensionConfig('data_tables'));
     }
 
-    public function testAbstractDataGridIsAutoconfiguredWithDataGridDefaults(): void
+    public function testAbstractDataGridIsAutoconfiguredWithTheColumnFactory(): void
     {
         $container = new ContainerBuilder();
 
@@ -91,18 +98,18 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
 
         $instanceOf = $container->getAutoconfiguredInstanceof();
 
-        self::assertArrayHasKey(AbstractDataGrid::class, $instanceOf);
+        $this->assertArrayHasKey(AbstractDataGrid::class, $instanceOf);
 
         $definition = $instanceOf[AbstractDataGrid::class];
-        self::assertInstanceOf(ChildDefinition::class, $definition);
+        $this->assertInstanceOf(ChildDefinition::class, $definition);
 
-        self::assertCount(1, $definition->getMethodCalls());
+        $this->assertCount(1, $definition->getMethodCalls());
 
         [$method, $arguments] = $this->firstMethodCall($definition);
-        self::assertSame('setDataGridDefaults', $method);
-        self::assertCount(1, $arguments);
-        self::assertInstanceOf(Reference::class, $arguments[0]);
-        self::assertSame(DataGridDefaults::class, (string) $arguments[0]);
+        $this->assertSame('setColumnFactory', $method);
+        $this->assertCount(1, $arguments);
+        $this->assertInstanceOf(Reference::class, $arguments[0]);
+        $this->assertSame(DoctrineColumnFactory::class, (string) $arguments[0]);
     }
 
     /**
@@ -114,7 +121,6 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
      */
     private function firstMethodCall(ChildDefinition $definition): array
     {
-        /** @var array{0: string, 1: list<mixed>} */
         return $definition->getMethodCalls()[0];
     }
 
@@ -124,14 +130,14 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
      */
     public function testStubExtensionAliasMatchesTheRealDataTablesBundle(): void
     {
-        $extension = new DataTablesBundle()->getContainerExtension();
+        $extension = new PentiminaxDataTablesBundle()->getContainerExtension();
 
-        self::assertInstanceOf(ExtensionInterface::class, $extension);
-        self::assertSame($extension->getAlias(), new DataTablesStubExtension()->getAlias());
+        $this->assertInstanceOf(ExtensionInterface::class, $extension);
+        $this->assertSame($extension->getAlias(), new DataTablesStubExtension()->getAlias());
     }
 }
 
-final class DataTablesStubExtension extends \Symfony\Component\DependencyInjection\Extension\Extension
+final class DataTablesStubExtension extends Extension
 {
     public function load(array $configs, ContainerBuilder $container): void
     {

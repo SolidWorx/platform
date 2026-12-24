@@ -16,6 +16,11 @@ namespace SolidWorx\Platform\DataGridBundle\Config;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigurationInterface;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use function in_array;
+use function is_array;
+use function sprintf;
+use function var_export;
 
 /**
  * @phpstan-type DataGridConfig array{
@@ -25,7 +30,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
  *     responsive: bool,
  *     column_control: bool,
  *     table_class: string,
- *     security: array{ajax_access: string},
+ *     security: array{default_permission: string},
  *     export: array{enabled: bool, formats: list<'csv'|'xlsx'>},
  * }
  */
@@ -46,6 +51,15 @@ final class DataGridConfiguration implements PlatformConfigurationInterface
         $treeBuilder->getRootNode()
             ->info('Data grid configuration')
             ->addDefaultsIfNotSet()
+            ->validate()
+                ->ifTrue(static fn (array $config): bool => is_array($config['length_menu']) && ! in_array($config['page_length'], $config['length_menu'], strict: true))
+                ->then(static function (array $config): never {
+                    throw new InvalidConfigurationException(sprintf(
+                        'The "datagrid.page_length" value %s is not one of the "datagrid.length_menu" values. Add it to the menu or choose one of its entries.',
+                        var_export($config['page_length'], return: true),
+                    ));
+                })
+            ->end()
             ->children()
                 ->booleanNode('enabled')
                     ->info('Register the data grid bundle; false removes it and its dependency entirely')
@@ -77,8 +91,8 @@ final class DataGridConfiguration implements PlatformConfigurationInterface
                 ->arrayNode('security')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->scalarNode('ajax_access')
-                            ->info('Attribute required to reach the /datatables/ajax/* routes')
+                        ->scalarNode('default_permission')
+                            ->info('Attribute a user needs to render a grid and reach its Ajax routes, unless the grid sets its own permission()')
                             ->cannotBeEmpty()
                             ->defaultValue('IS_AUTHENTICATED_FULLY')
                         ->end()

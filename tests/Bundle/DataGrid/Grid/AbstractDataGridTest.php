@@ -16,28 +16,26 @@ namespace SolidWorx\Platform\Tests\Bundle\DataGrid\Grid;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
+use LogicException;
 use Override;
-use Pentiminax\UX\DataTables\Contracts\ColumnInterface;
-use Pentiminax\UX\DataTables\Model\DataTable;
+use Pentiminax\UX\DataTables\Attribute\AsDataTable;
+use Pentiminax\UX\DataTables\Column\AbstractColumn;
+use Pentiminax\UX\DataTables\Column\TextColumn;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
 use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
-use SolidWorx\Platform\DataGridBundle\Grid\DataGridDefaults;
+use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
 use function array_map;
 use function iterator_to_array;
 
 /**
- * `DoctrineColumnFactory` is `final readonly` (see Task 4), so PHPUnit cannot
- * mock it -- doing so errors rather than fails. Build a real instance over an
- * in-memory SQLite `EntityManager` instead, the same way
- * {@see \SolidWorx\Platform\Tests\Bundle\DataGrid\Column\DoctrineColumnFactoryTest}
- * does, and assert against the columns it really produces for the `Client`
- * fixture.
+ * `DoctrineColumnFactory` is final, so this builds a real one over an
+ * in-memory SQLite entity manager and asserts against the columns it really
+ * produces for the `Client` fixture.
  */
-#[CoversClass(AbstractDataGrid::class)]
-#[CoversClass(DataGridDefaults::class)]
+#[CoversClass(className: AbstractDataGrid::class)]
 final class AbstractDataGridTest extends TestCase
 {
     private DoctrineColumnFactory $columnFactory;
@@ -45,8 +43,8 @@ final class AbstractDataGridTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../Fixtures/Entity'], true);
-        $config->enableNativeLazyObjects(true);
+        $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../Fixtures/Entity'], isDevMode: true);
+        $config->enableNativeLazyObjects(nativeLazyObjects: true);
 
         $connection = DriverManager::getConnection([
             'driver' => 'pdo_sqlite',
@@ -56,73 +54,54 @@ final class AbstractDataGridTest extends TestCase
         $this->columnFactory = new DoctrineColumnFactory(new EntityManager($connection, $config));
     }
 
-    public function testTablesAreServerSideByDefault(): void
-    {
-        $table = $this->configure();
-
-        self::assertTrue($table->isServerSide());
-    }
-
-    public function testStyleFrameworkIsBootstrap5(): void
-    {
-        self::assertSame('bs5', $this->configure()->getOption('styleFramework'));
-    }
-
-    public function testPageLengthAndLengthMenuComeFromTheDefaults(): void
-    {
-        $table = $this->configure();
-
-        self::assertSame(25, $table->getOption('pageLength'));
-        self::assertSame([10, 25, 50, 100], $table->getOption('lengthMenu'));
-    }
-
-    public function testTableClassIsAppliedAsAnAttribute(): void
-    {
-        self::assertSame(
-            [
-                'class' => 'table table-vcenter card-table',
-            ],
-            $this->configure()->getAttributes(),
-        );
-    }
-
     public function testColumnsFallBackToDoctrineDetection(): void
     {
-        $grid = $this->createGrid();
-
-        $columns = iterator_to_array($grid->configureColumns());
-
-        self::assertNotSame([], $columns, 'The fallback to Doctrine metadata was not taken.');
-
-        $names = array_map(static fn (ColumnInterface $column): string => $column->getName(), $columns);
-
-        self::assertContains('companyName', $names);
-    }
-
-    public function testGetSecurityAttributeDefaultsToNull(): void
-    {
-        self::assertNull($this->createGrid()->getSecurityAttribute());
-    }
-
-    private function createGrid(): ClientDataGrid
-    {
         $grid = new ClientDataGrid();
-        $grid->setDataGridDefaults(new DataGridDefaults(
-            columnFactory: $this->columnFactory,
-            pageLength: 25,
-            lengthMenu: [10, 25, 50, 100],
-            responsive: true,
-            columnControl: true,
-            tableClass: 'table table-vcenter card-table',
-            exportEnabled: true,
-            exportFormats: ['csv', 'xlsx'],
-        ));
+        $grid->setColumnFactory($this->columnFactory);
 
-        return $grid;
+        $names = $this->columnNames($grid);
+
+        $this->assertContains('companyName', $names);
     }
 
-    private function configure(): DataTable
+    public function testDeclaredColumnsWinOverDoctrineDetection(): void
     {
-        return $this->createGrid()->configureDataTable(new DataTable('ClientDataGrid'));
+        $grid = new #[AsDataTable(dataClass: Client::class)] class() extends AbstractDataGrid {
+            #[Override]
+            public function configureColumns(): iterable
+            {
+                return [TextColumn::new('companyName')];
+            }
+        };
+        $grid->setColumnFactory($this->columnFactory);
+
+        $this->assertSame(['companyName'], $this->columnNames($grid));
+    }
+
+    public function testAGridWithoutAnEntityHasNoColumns(): void
+    {
+        $grid = new class() extends AbstractDataGrid {
+        };
+
+        $this->assertSame([], $this->columnNames($grid));
+    }
+
+    public function testAMissingColumnFactoryIsReported(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('setColumnFactory()');
+
+        iterator_to_array(new ClientDataGrid()->configureColumns());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function columnNames(AbstractDataGrid $grid): array
+    {
+        return array_map(
+            static fn (AbstractColumn $column): string => $column->getName(),
+            iterator_to_array($grid->configureColumns(), preserve_keys: false),
+        );
     }
 }

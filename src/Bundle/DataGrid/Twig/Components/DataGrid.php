@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\DataGridBundle\Twig\Components;
 
+use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
 use SolidWorx\Platform\DataGridBundle\Grid\DataGridRegistry;
-use SolidWorx\Platform\DataGridBundle\Grid\DataGridRenderer;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
@@ -30,14 +30,30 @@ final class DataGrid
      */
     public string $name;
 
+    /**
+     * The table element's id. Upstream derives it from the grid's short class
+     * name, so a grid rendered twice on one page needs its own id the second
+     * time.
+     */
+    public ?string $id = null;
+
     public function __construct(
         private readonly DataGridRegistry $registry,
-        private readonly DataGridRenderer $renderer,
     ) {
     }
 
-    public function render(): string
+    public function getGrid(): AbstractDataGrid
     {
-        return $this->renderer->render($this->registry->get($this->name));
+        return $this->registry->get($this->name);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getTableAttributes(): array
+    {
+        return $this->id === null ? [] : [
+            'id' => $this->id,
+        ];
     }
 }
