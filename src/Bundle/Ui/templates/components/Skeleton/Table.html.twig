@@ -1,0 +1,42 @@
+{##
+    A table-shaped loading placeholder, for while the real rows are on their way (a Live Component's
+    `loading` state, a lazy Turbo frame):
+
+        <twig:Ui:Skeleton:Table :rows="5" :cols="4" />
+
+    Screen readers hear "Loading..." once instead of the empty cells.
+##}
+{% props
+    rows = 5,
+    cols = 4,
+    header = true,
+    animation = 'glow',
+%}
+
+{# Varied widths so the rows read as text rather than as a grid of identical bars. #}
+{% set widths = ['col-8', 'col-6', 'col-10', 'col-5', 'col-7', 'col-9'] %}
+{% set effect = animation == 'wave' ? 'placeholder-wave' : 'placeholder-glow' %}
+
+<div {{ attributes.defaults({class: 'table-responsive'}) }} role="status" aria-busy="true">
+    <span class="visually-hidden">{{ 'loading.text'|trans({}, 'SolidWorxPlatform') }}</span>
+    <table class="table table-vcenter {{ effect }}" aria-hidden="true">
+        {% if header %}
+            <thead>
+                <tr>
+                    {% for col in 1..cols %}
+                        <th><span class="placeholder placeholder-xs col-6"></span></th>
+                    {% endfor %}
+                </tr>
+            </thead>
+        {% endif %}
+        <tbody>
+            {% for row in 1..rows %}
+                <tr>
+                    {% for col in 1..cols %}
+                        <td><span class="placeholder {{ widths[(row + col) % widths|length] }}"></span></td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
