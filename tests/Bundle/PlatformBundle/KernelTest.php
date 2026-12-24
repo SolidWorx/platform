@@ -24,7 +24,7 @@ use SolidWorx\Platform\PlatformBundle\Kernel;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\ContainerLoader;
 
-#[CoversClass(className: Kernel::class)]
+#[CoversClass(Kernel::class)]
 final class KernelTest extends TestCase
 {
     protected function tearDown(): void
@@ -180,7 +180,7 @@ final class KernelTest extends TestCase
     /**
      * @param array<string, mixed> $rawConfig
      */
-    #[DataProvider(methodName: 'dataGridEnabledProvider')]
+    #[DataProvider('dataGridEnabledProvider')]
     public function testIsDataGridEnabled(array $rawConfig, bool $expected): void
     {
         $kernel = new DataGridKernelFixture('test', debug: false);

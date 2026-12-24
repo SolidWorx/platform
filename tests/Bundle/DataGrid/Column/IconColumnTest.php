@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\IconColumn;
 
-#[CoversClass(className: IconColumn::class)]
+#[CoversClass(IconColumn::class)]
 final class IconColumnTest extends TestCase
 {
     public function testUsesThePlatformTemplate(): void

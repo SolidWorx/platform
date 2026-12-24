@@ -23,7 +23,7 @@ use Symfony\Component\Config\Definition\Processor;
 /**
  * @phpstan-import-type DataGridConfig from DataGridConfiguration
  */
-#[CoversClass(className: DataGridConfiguration::class)]
+#[CoversClass(DataGridConfiguration::class)]
 final class DataGridConfigurationTest extends TestCase
 {
     private DataGridConfiguration $configuration;

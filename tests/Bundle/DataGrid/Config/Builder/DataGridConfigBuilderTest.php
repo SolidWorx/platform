@@ -19,7 +19,7 @@ use SolidWorx\Platform\DataGridBundle\Config\Builder\DataGridConfigBuilder;
 use SolidWorx\Platform\DataGridBundle\Config\DataGridConfiguration;
 use Symfony\Component\Config\Definition\Processor;
 
-#[CoversClass(className: DataGridConfigBuilder::class)]
+#[CoversClass(DataGridConfigBuilder::class)]
 final class DataGridConfigBuilderTest extends TestCase
 {
     public function testEmptyBuilderProducesAnEmptyArray(): void

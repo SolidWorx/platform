@@ -25,7 +25,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-#[CoversClass(className: SolidWorxPlatformDataGridExtension::class)]
+#[CoversClass(SolidWorxPlatformDataGridExtension::class)]
 final class SolidWorxPlatformDataGridExtensionTest extends TestCase
 {
     public function testDefaultParametersAreSet(): void
@@ -103,25 +103,16 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
         $definition = $instanceOf[AbstractDataGrid::class];
         $this->assertInstanceOf(ChildDefinition::class, $definition);
 
-        $this->assertCount(1, $definition->getMethodCalls());
+        $calls = $definition->getMethodCalls();
+        $this->assertCount(1, $calls);
+        $this->assertIsArray($calls[0]);
 
-        [$method, $arguments] = $this->firstMethodCall($definition);
+        [$method, $arguments] = $calls[0];
         $this->assertSame('setColumnFactory', $method);
+        $this->assertIsArray($arguments);
         $this->assertCount(1, $arguments);
         $this->assertInstanceOf(Reference::class, $arguments[0]);
         $this->assertSame(DoctrineColumnFactory::class, (string) $arguments[0]);
-    }
-
-    /**
-     * `Definition::getMethodCalls()` returns a bare `array`, so PHPStan sees
-     * each entry as `mixed`. Narrow the one entry this test cares about to
-     * its real shape instead of destructuring `mixed` directly.
-     *
-     * @return array{0: string, 1: list<mixed>}
-     */
-    private function firstMethodCall(ChildDefinition $definition): array
-    {
-        return $definition->getMethodCalls()[0];
     }
 
     /**

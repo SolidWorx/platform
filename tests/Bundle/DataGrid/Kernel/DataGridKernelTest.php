@@ -41,7 +41,7 @@ use function sys_get_temp_dir;
  * the Doctrine column fallback and the default permission are checked where upstream applies them.
  */
 #[CoversNothing]
-#[RequiresPhpExtension(extension: 'pdo_sqlite')]
+#[RequiresPhpExtension('pdo_sqlite')]
 final class DataGridKernelTest extends TestCase
 {
     private DataGridTestKernel $kernel;

@@ -20,8 +20,8 @@ use SolidWorx\Platform\DataGridBundle\Grid\DataGridRegistry;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
-#[CoversClass(className: DataGridRegistry::class)]
-#[CoversClass(className: UnknownDataGridException::class)]
+#[CoversClass(DataGridRegistry::class)]
+#[CoversClass(UnknownDataGridException::class)]
 final class DataGridRegistryTest extends TestCase
 {
     public function testResolvesAGridByName(): void

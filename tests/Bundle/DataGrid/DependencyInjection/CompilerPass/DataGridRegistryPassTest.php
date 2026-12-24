@@ -28,7 +28,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use function array_keys;
 
-#[CoversClass(className: DataGridRegistryPass::class)]
+#[CoversClass(DataGridRegistryPass::class)]
 final class DataGridRegistryPassTest extends TestCase
 {
     public function testTaggedGridsAreMappedByName(): void

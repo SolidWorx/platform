@@ -35,7 +35,7 @@ use function iterator_to_array;
  * in-memory SQLite entity manager and asserts against the columns it really
  * produces for the `Client` fixture.
  */
-#[CoversClass(className: AbstractDataGrid::class)]
+#[CoversClass(AbstractDataGrid::class)]
 final class AbstractDataGridTest extends TestCase
 {
     private DoctrineColumnFactory $columnFactory;

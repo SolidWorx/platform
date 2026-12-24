@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Grid\DataGridDefaultsConfigurator;
 use function array_keys;
 
-#[CoversClass(className: DataGridDefaultsConfigurator::class)]
+#[CoversClass(DataGridDefaultsConfigurator::class)]
 final class DataGridDefaultsConfiguratorTest extends TestCase
 {
     public function testEveryTableGetsTheDefaultPermission(): void

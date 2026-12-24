@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
 
-#[CoversClass(className: DoctrineColumnFactory::class)]
+#[CoversClass(DoctrineColumnFactory::class)]
 final class DoctrineColumnFactoryTest extends TestCase
 {
     private DoctrineColumnFactory $factory;
