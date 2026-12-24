@@ -345,25 +345,32 @@
                 "doctrine": {
                     "default": {
                         "types": {
-                            "enable_utc_date": true
+                            "enable_utc_date": true,
+                            "utc_date_class": "DateTimeImmutable"
                         }
                     },
                     "type": "object",
                     "properties": {
                         "types": {
                             "default": {
-                                "enable_utc_date": true
+                                "enable_utc_date": true,
+                                "utc_date_class": "DateTimeImmutable"
                             },
                             "type": "object",
                             "properties": {
                                 "enable_utc_date": {
-                                    "description": "Enable UTC date type.",
+                                    "description": "Store datetime_immutable and datetimetz_immutable columns in UTC, and read them back in UTC, whatever PHP's default timezone is. Replaces any application mapping of these two types.",
                                     "default": true,
                                     "type": [
                                         "boolean",
                                         "string"
                                     ],
                                     "pattern": "^%[^%\\s]+%$"
+                                },
+                                "utc_date_class": {
+                                    "description": "The class the UTC date type hydrates: DateTimeImmutable or a subclass, such as Carbon\\CarbonImmutable.",
+                                    "default": "DateTimeImmutable",
+                                    "type": "string"
                                 }
                             },
                             "additionalProperties": false

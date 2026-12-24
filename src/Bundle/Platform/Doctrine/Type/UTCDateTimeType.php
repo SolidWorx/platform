@@ -21,11 +21,46 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\DateTimeTzImmutableType;
 use Doctrine\DBAL\Types\Exception\InvalidFormat;
 use Doctrine\DBAL\Types\Exception\InvalidType;
+use InvalidArgumentException;
 use Override;
+use function is_a;
+use function is_string;
+use function sprintf;
 
+/**
+ * Writes dates in UTC and reads them back in UTC, whatever PHP's default timezone is.
+ *
+ * Doctrine creates types without arguments, so the class to hydrate is set once, globally, by
+ * the bundle at boot from `platform.doctrine.types.utc_date_class`.
+ */
 final class UTCDateTimeType extends DateTimeTzImmutableType
 {
     private static DateTimeZone $utc;
+
+    /**
+     * @var class-string<DateTimeImmutable>
+     */
+    private static string $dateClass = DateTimeImmutable::class;
+
+    /**
+     * @param class-string<DateTimeImmutable> $class
+     */
+    public static function setDateClass(string $class): void
+    {
+        if (! is_a($class, DateTimeImmutable::class, allow_string: true)) {
+            throw new InvalidArgumentException(sprintf('The UTC date class must be %s or a subclass of it, got "%s".', DateTimeImmutable::class, $class));
+        }
+
+        self::$dateClass = $class;
+    }
+
+    /**
+     * @return class-string<DateTimeImmutable>
+     */
+    public static function getDateClass(): string
+    {
+        return self::$dateClass;
+    }
 
     /**
      * @throws InvalidType
@@ -51,7 +86,7 @@ final class UTCDateTimeType extends DateTimeTzImmutableType
         }
 
         if ($value instanceof DateTimeInterface) {
-            return DateTimeImmutable::createFromInterface($value);
+            return self::$dateClass::createFromInterface($value)->setTimezone($this->getUtc());
         }
 
         if (! is_string($value)) {
@@ -62,7 +97,7 @@ final class UTCDateTimeType extends DateTimeTzImmutableType
             );
         }
 
-        $converted = DateTimeImmutable::createFromFormat(
+        $converted = self::$dateClass::createFromFormat(
             $platform->getDateTimeTzFormatString(),
             $value,
             $this->getUtc()
@@ -76,7 +111,8 @@ final class UTCDateTimeType extends DateTimeTzImmutableType
             );
         }
 
-        return $converted;
+        // A string with an offset (PostgreSQL's timestamptz) keeps that offset: normalise to UTC.
+        return $converted->setTimezone($this->getUtc());
     }
 
     private function getUtc(): DateTimeZone

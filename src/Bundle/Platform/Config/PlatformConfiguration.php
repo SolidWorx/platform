@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Config;
 
 use const SORT_REGULAR;
+use DateTimeImmutable;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
@@ -35,6 +36,7 @@ use function array_values;
 use function count;
 use function implode;
 use function in_array;
+use function is_a;
 use function is_string;
 use function is_subclass_of;
 use function preg_match;
@@ -249,7 +251,15 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                             ->children()
                                 ->booleanNode('enable_utc_date')
                                     ->defaultTrue()
-                                    ->info('Enable UTC date type.')
+                                    ->info("Store datetime_immutable and datetimetz_immutable columns in UTC, and read them back in UTC, whatever PHP's default timezone is. Replaces any application mapping of these two types.")
+                                ->end()
+                                ->scalarNode('utc_date_class')
+                                    ->defaultValue(DateTimeImmutable::class)
+                                    ->info('The class the UTC date type hydrates: DateTimeImmutable or a subclass, such as Carbon\CarbonImmutable.')
+                                    ->validate()
+                                        ->ifTrue(static fn (mixed $v): bool => ! is_string($v) || ! is_a($v, DateTimeImmutable::class, allow_string: true))
+                                        ->thenInvalid(sprintf('The UTC date class must be %s or a subclass of it, got %%s', DateTimeImmutable::class))
+                                    ->end()
                                 ->end()
                             ->end()
                         ->end()

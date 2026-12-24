@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### The UTC date type wins over `doctrine.dbal.types`
+
+With `platform.doctrine.types.enable_utc_date` on (the default), the platform now replaces your own
+mapping of `datetime_immutable` and `datetimetz_immutable`. If you mapped Carbon's types to get
+Carbon objects, remove the mapping and set the class instead:
+
+```yaml
+# config/packages/doctrine.yaml: remove
+#   datetime_immutable: Carbon\Doctrine\DateTimeImmutableType
+
+# platform.yaml
+platform:
+  doctrine:
+    types:
+      utc_date_class: Carbon\CarbonImmutable
+```
+
+A `date_default_timezone_set('UTC')` kept only so that stored times read back as UTC is no longer
+needed. To keep a type of your own for these columns, set `enable_utc_date: false`.
+
 ### Every page needs a login
 
 **Breaking** if your app has pages that work signed out and no `^/` rule of its own.

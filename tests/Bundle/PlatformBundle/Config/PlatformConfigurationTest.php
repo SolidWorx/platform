@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Config;
 
+use Carbon\CarbonImmutable;
+use DateTime;
+use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -182,6 +185,32 @@ final class PlatformConfigurationTest extends TestCase
     {
         $result = $this->process([]);
         self::assertTrue($result['doctrine']['types']['enable_utc_date']);
+        self::assertSame(DateTimeImmutable::class, $result['doctrine']['types']['utc_date_class']);
+    }
+
+    public function testUtcDateClassAcceptsADateTimeImmutableSubclass(): void
+    {
+        $result = $this->process([
+            'doctrine' => [
+                'types' => [
+                    'utc_date_class' => CarbonImmutable::class,
+                ],
+            ],
+        ]);
+        self::assertSame(CarbonImmutable::class, $result['doctrine']['types']['utc_date_class']);
+    }
+
+    public function testUtcDateClassRejectsAMutableDate(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([
+            'doctrine' => [
+                'types' => [
+                    'utc_date_class' => DateTime::class,
+                ],
+            ],
+        ]);
     }
 
     public function testDefaultUserModelIsUserClass(): void
@@ -497,11 +526,11 @@ final class PlatformConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}}
+     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}}
      */
     private function process(array $config): array
     {
-        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}} */
+        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }

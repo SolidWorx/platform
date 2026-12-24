@@ -189,10 +189,19 @@ platform:
     types:
       # Whether to override Doctrine's datetime types with UTC-aware equivalents.
       # When true, all DATETIME_IMMUTABLE and DATETIMETZ_IMMUTABLE columns are
-      # stored and read in UTC, preventing timezone drift across environments.
+      # stored and read in UTC, whatever PHP's default timezone is.
       # Default: true
       enable_utc_date: true
+
+      # The class those columns hydrate: DateTimeImmutable or a subclass.
+      # Default: DateTimeImmutable
+      utc_date_class: Carbon\CarbonImmutable
 ```
+
+With `enable_utc_date` on, the platform's type replaces any mapping of `datetime_immutable` or
+`datetimetz_immutable` under `doctrine.dbal.types`. To get Carbon objects, set `utc_date_class`
+rather than mapping Carbon's Doctrine types: those read stored values in PHP's default timezone, so
+they only come back right when that timezone is UTC.
 
 ---
 
@@ -432,6 +441,7 @@ return PlatformConfigBuilder::create()
         ->end()
     ->end()
     ->enableUtcDate(true)
+    ->utcDateClass(\Carbon\CarbonImmutable::class)
     ->userModel(\App\Entity\User::class)
     ->withSaasConfig(
         SaasConfigBuilder::create()

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Config\Builder;
 
+use DateTimeImmutable;
 use Webmozart\Assert\Assert;
 
 /**
@@ -41,6 +42,8 @@ final class PlatformConfigBuilder
     private ?ProfileConfigBuilder $profile = null;
 
     private ?bool $enableUtcDate = null;
+
+    private ?string $utcDateClass = null;
 
     /**
      * @var array<string, string>
@@ -93,6 +96,15 @@ final class PlatformConfigBuilder
     public function enableUtcDate(bool $enable = true): self
     {
         $this->enableUtcDate = $enable;
+        return $this;
+    }
+
+    /**
+     * @param class-string<DateTimeImmutable> $class DateTimeImmutable or a subclass, such as Carbon\CarbonImmutable
+     */
+    public function utcDateClass(string $class): self
+    {
+        $this->utcDateClass = $class;
         return $this;
     }
 
@@ -149,11 +161,18 @@ final class PlatformConfigBuilder
             $platform['profile'] = $this->profile->toArray();
         }
 
+        $types = [];
         if ($this->enableUtcDate !== null) {
+            $types['enable_utc_date'] = $this->enableUtcDate;
+        }
+
+        if ($this->utcDateClass !== null) {
+            $types['utc_date_class'] = $this->utcDateClass;
+        }
+
+        if ($types !== []) {
             $platform['doctrine'] = [
-                'types' => [
-                    'enable_utc_date' => $this->enableUtcDate,
-                ],
+                'types' => $types,
             ];
         }
 
