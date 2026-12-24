@@ -97,13 +97,15 @@ Add the UI bundle:
 SolidWorx\Platform\UiBundle\SolidWorxPlatformUiBundle::class => ['all' => true],
 ```
 
-Remove these lines if Flex added them. The kernel registers the first three itself when
-`platform.yaml` turns their feature on, and the last two refuse to boot without config of their own
-(the Licensing bundle fails on a missing `licensing.app_id`):
+Remove these lines if Flex added them. The kernel registers the first four itself when
+`platform.yaml` turns their feature on (`datagrid.enabled` for the data grid), and the last two
+refuse to boot without config of their own (the Licensing bundle fails on a missing
+`licensing.app_id`):
 
 - `Scheb\TwoFactorBundle\SchebTwoFactorBundle`
 - `SymfonyCasts\Bundle\VerifyEmail\SymfonyCastsVerifyEmailBundle`
 - `SymfonyCasts\Bundle\ResetPassword\SymfonyCastsResetPasswordBundle`
+- `Pentiminax\UX\DataTables\PentiminaxDataTablesBundle`
 - `SolidWorx\Platform\SaasBundle\SolidWorxPlatformSaasBundle` (add it back only when the app sells
   subscriptions, following the SaaS docs)
 - `SolidWorx\Platform\LicensingBundle\SolidWorxPlatformLicensingBundle` (add it back only when the
@@ -112,8 +114,9 @@ Remove these lines if Flex added them. The kernel registers the first three itse
 `SolidWorxPlatformBundle` may stay; the kernel skips a bundle that is already registered.
 
 Delete the recipe files for the bundles you removed: `config/packages/scheb_2fa.yaml`,
-`config/routes/scheb_2fa.yaml` (it adds `/2fa` routes with no controller behind them) and
-`config/packages/reset_password.yaml`.
+`config/routes/scheb_2fa.yaml` (it adds `/2fa` routes with no controller behind them),
+`config/packages/reset_password.yaml` and `config/routes/data_tables.yaml` (the kernel imports the
+data grid's Ajax routes itself when the grid is on).
 
 ### platform.yaml
 
