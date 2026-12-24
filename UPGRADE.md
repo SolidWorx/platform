@@ -4,21 +4,28 @@
 
 ### Data grids
 
-A new `DataGridBundle` wraps [`pentiminax/ux-datatables`](https://github.com/pentiminax/ux-datatables)
-to render a Doctrine entity as a paginated, sortable, searchable Tabler
-table with no controller or route of your own. See the data grids guide in the documentation.
+A new `DataGridBundle`, built on [`pentiminax/ux-datatables`](https://github.com/pentiminax/ux-datatables)
+2.1, renders a Doctrine entity as a paginated, sortable, searchable Tabler table with no controller or
+route of your own. See the data grids guide in the documentation.
 
-- **Two new Composer dependencies**: `pentiminax/ux-datatables` (`~0.87.0`)
-  and `openspout/openspout` (`^4.0`, used for the server-side XLSX export).
-- **Grids are registered by default.** `SolidWorxPlatformDataGridBundle` (and
-  its required `Pentiminax\UX\DataTables\DataTablesBundle`) is registered
-  automatically — nothing to opt into. Disable both entirely with:
+- **Two new Composer dependencies**: `pentiminax/ux-datatables` (`^2.1`) and `openspout/openspout`
+  (`^5.1`, used for the server-side XLSX export). The frontend package now depends on
+  `@pentiminax/ux-datatables` from npm; run `bun install` (or your package manager's install).
+- **Off by default.** Nothing is registered until you turn it on:
 
   ```yaml
   datagrid:
-    enabled: false
+    enabled: true
   ```
 
+  Then the kernel registers `SolidWorxPlatformDataGridBundle`, `PentiminaxDataTablesBundle` and
+  `StimulusBundle` and imports the `/datatables/ajax/*` routes. If Flex added
+  `Pentiminax\UX\DataTables\PentiminaxDataTablesBundle` to `config/bundles.php` and created
+  `config/routes/data_tables.yaml`, remove both.
+- **Every table needs a permission.** With the grid on, every ux-datatables table in the app, not
+  only platform grids, gets `datagrid.security.default_permission` (default
+  `IS_AUTHENTICATED_FULLY`), checked when it renders and on every Ajax route. A table that calls
+  `permission()` itself replaces it.
 - **`platform-schema.json` gained a `datagrid:` section.** Regenerate your own copy with
   `php bin/console platform:generate-schema` to pick it up in your editor.
 

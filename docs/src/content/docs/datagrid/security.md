@@ -1,118 +1,72 @@
 ---
 title: "Security"
-description: "How the data grid Ajax routes are protected, per bundle and per grid."
+description: "Who can see a data grid, run its actions, and which rows it reads."
 ---
 
-Every route `pentiminax/ux-datatables` registers is Ajax-only — there are no
-controllers or templates of your own to secure. Three things gate access to
-them: a bundle-wide route check, an optional per-grid check, and upstream's
-own per-column/per-action permissions. Each is independent; none of them
-substitutes for another.
+Grids have no controllers of your own to secure: the browser talks to the
+`/datatables/ajax/*` routes `pentiminax/ux-datatables` registers. Upstream
+checks four things on them, and the platform sets the defaults.
 
-## The bundle-wide route gate
+## Who can see a grid
 
-`DataGridAccessSubscriber` guards all eight routes the bundle registers
-(`ux_datatables_ajax_data`, `_templates`, `_edit`, `_delete`, `_edit_form`,
-`_edit_form_submit`, `_detail`, `_export`). Every request to any of them must
-be granted `datagrid.security.ajax_access` (default `IS_AUTHENTICATED_FULLY`,
-see [Customization](./customization.md)) or the subscriber throws
-`AccessDeniedException` before the request reaches a controller.
+Every table has a `permission()`. Upstream checks it when
+`render_datatable()` (or `<twig:Platform:DataGrid>`) renders the table, and
+again whenever an Ajax route resolves the table's token: the data, export,
+edit, delete, detail and bulk routes. A user without it gets an
+`AccessDeniedException`, so the page or the request answers 403 (or sends a
+signed-out visitor to the login).
 
-This is a `kernel.request` event subscriber, **not** a prepended
-`security.access_control` rule. `access_control` is first-match-wins and
-strictly ordered: inserting an entry into an application's existing rule list
-would silently change the meaning of every rule that follows it. A subscriber
-avoids that entirely, at the cost of not being visible in
-`security.access_control`.
-
-## The per-grid check
-
-The bundle-wide gate answers "can this user reach the Ajax endpoints at
-all?" — it says nothing about *which* grid a given request is for. The table
-token embedded in the rendered page identifies which grid is being requested,
-not who is asking, so `DataGridAccessSubscriber` also resolves the grid a
-request's token points to and, when that grid is one of ours, checks
-`getSecurityAttribute()` against it:
+The platform gives every table `datagrid.security.default_permission`
+(default `IS_AUTHENTICATED_FULLY`, see [Customization](./customization.md)).
+A grid that calls `permission()` itself replaces it:
 
 ```php
-#[Override]
-public function getSecurityAttribute(): string
-{
-    return 'ROLE_ADMIN';
-}
-```
-
-```php
+use Override;
+use Pentiminax\UX\DataTables\Model\DataTable;
 use Symfony\Component\ExpressionLanguage\Expression;
 
 #[Override]
-public function getSecurityAttribute(): Expression
+public function configureDataTable(DataTable $table): DataTable
 {
-    return new Expression('is_granted("ROLE_ADMIN")');
+    return $table->permission('ROLE_ADMIN');
+    // or: $table->permission(new Expression('is_granted("ROLE_ADMIN") and user.isVerified()'));
 }
 ```
 
-Returning `null` (the default) means the bundle-wide gate is the only check
-for that grid. There is no way to exempt a grid from the bundle-wide gate —
-only to add to it.
+The attribute is voted on with the table as its subject, so a voter of your
+own can decide per grid. The replacement is not added to the default: a grid
+open to `PUBLIC_ACCESS` is open to signed-out visitors.
 
-**This check applies to all eight routes, not just the ones that read
-data.** The token identifying a grid is carried differently depending on the
-route:
+The table token in the page only says which grid a request is for. Because
+the permission is checked on every route that resolves a token, a user who
+holds the token of one grid cannot read another grid they are not allowed to
+see.
 
-| Routes | Token carried | Resolved via |
-|--------|----------------|---------------|
-| `ux_datatables_ajax_data`, `ux_datatables_ajax_export` | Query string, key `table` | `AjaxDataTableRegistry::get()` |
-| `ux_datatables_ajax_templates` | Request body, key `table` | `AjaxDataTableRegistry::get()` |
-| `ux_datatables_ajax_edit`, `_delete`, `_edit_form`, `_edit_form_submit`, `_detail` | Request body, key `dataTable` | `AjaxDataTableRegistry::resolveAction()` |
+## Columns, actions and rows
 
-Every one of these is resolved and checked, because there is no safe way to
-carve out a subset by token type: an authenticated user holding one grid's
-token could otherwise use it to read or mutate a different, more sensitive
-grid simply by knowing (or guessing) its route. An unresolvable token — a
-garbage value, one that has expired, or one whose signature does not match —
-is treated as "no grid to check," which does **not** bypass the check; the
-request still reaches the controller, which independently re-derives and
-rejects the same token.
+- `permission()` on a column hides the column, its values and its search and
+  ordering from users without the attribute.
+- `permission()` on a row or bulk action hides the action and refuses it on
+  the server. Pass a subject resolver to decide per row:
+  `->permission('CLIENT_EDIT', static fn (Client $client): Client => $client)`.
+- Before an edit, delete, toggle or detail request touches a row, upstream
+  checks the row is one the grid would show to this user (its *row scope*):
+  the Doctrine provider runs the grid's query, `customizeQueryBuilder()`
+  included, for that identifier. A row outside the scope answers 404.
+- The edit, delete, toggle and bulk routes also check a CSRF token sent in the
+  `X-CSRF-Token` header. CSRF proves the request came from your page; it says
+  nothing about who may do what, which is what the checks above are for.
 
-### CSRF is a separate, narrower protection
+## Tenant isolation
 
-Of the eight routes, only three validate a CSRF token, via upstream's own
-`MutationTokenValidator` (an `X-CSRF-Token` header checked against the
-`ux_datatables_mutation` token id): **`ux_datatables_ajax_edit`** (the inline
-boolean toggle), **`ux_datatables_ajax_delete`**, and
-**`ux_datatables_ajax_edit_form_submit`** (the full edit-modal submission).
-The other five — `_data`, `_export`, `_templates`, `_edit_form` (opening the
-modal), and `_detail` — carry no CSRF check at all; they are read-only, so
-CSRF (which defends against a *mutation* triggered from another origin) does
-not apply to them.
+With multi-tenancy on, the platform enables its Doctrine `TenantFilter` for
+the tenant in scope on every main request, the Ajax routes included. The
+grid's Doctrine provider queries through the same entity manager, so the
+rows, the counts, the export, the row scope check and the "select all
+matching" of a bulk action only see the current tenant's rows of every entity
+implementing `TenantAwareInterface`. Nothing in the grid needs to filter by
+tenant itself.
 
-CSRF also proves a different thing than the per-grid check does: it proves
-the request originated from your own page, never that the authenticated user
-making it is allowed to read or mutate *this particular* grid. That is why
-the per-grid check above applies uniformly across every route regardless of
-its CSRF status — CSRF and authorization answer different questions, and
-neither can stand in for the other.
-
-## Upstream's per-column and per-action permissions
-
-Independent of both checks above, upstream's own `AbstractColumn::setPermission()`
-and `Action::setPermission()` restrict visibility of individual columns and
-actions, evaluated per-request against the current security context (unlike
-the `configure*()` hooks, which must stay pure and cannot read the security
-token):
-
-```php
-use Symfony\Component\ExpressionLanguage\Expression;
-
-TextColumn::new('internalNotes', 'Internal notes')
-    ->setPermission('ROLE_ADMIN');
-
-// or, with an Expression:
-$action->setPermission(new Expression('is_granted("ROLE_ADMIN")'));
-```
-
-Both accept a role string or an `Expression`, exactly like
-`getSecurityAttribute()`. Use these for "everyone can see this grid, but only
-some users see this column/action" — `getSecurityAttribute()` is coarser: it
-gates the whole grid.
+The filter does not cover a grid that reads rows another way: an
+`ArrayDataProvider`, a custom provider, inline `rows`, or native SQL. Scope
+those yourself.

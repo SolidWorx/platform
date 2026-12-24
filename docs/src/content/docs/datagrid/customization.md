@@ -1,26 +1,25 @@
 ---
 title: "Customization"
-description: "The datagrid configuration reference and where the styling lives."
+description: "The datagrid configuration reference, the frontend, and where the styling lives."
 ---
 
 ## Configuration reference
 
-`datagrid:` is a top-level section, a sibling of `platform:` — not nested
-under it (the same way `ui:` is). All eight keys are optional; every one has a
-default.
+`datagrid:` is a top-level section of `platform.yaml`, next to `platform:`,
+not inside it. Every key is optional.
 
 ```yaml
 datagrid:
-  # Register the data grid bundle. false removes it and pentiminax/ux-datatables
-  # entirely -- no compiler pass, no Ajax routes, nothing to configure.
-  # Default: true
+  # Register the data grid bundle, pentiminax/ux-datatables and the
+  # /datatables/ajax/* routes.
+  # Default: false
   enabled: true
 
-  # Rows shown per page.
+  # Rows shown per page. Must be one of length_menu.
   # Default: 25
   page_length: 25
 
-  # Page size options offered to the user in the length menu.
+  # Page sizes offered to the user.
   # Default: [10, 25, 50, 100]
   length_menu: [10, 25, 50, 100]
 
@@ -32,84 +31,98 @@ datagrid:
   # Default: true
   column_control: true
 
-  # CSS classes applied to every rendered <table> element.
+  # CSS classes of every rendered <table> element.
   # Default: 'table table-vcenter card-table'
   table_class: 'table table-vcenter card-table'
 
   security:
-    # Symfony security attribute (role or expression) required to reach any
-    # of the /datatables/ajax/* routes. See docs/datagrid/security.md.
+    # Attribute (a role or a voter attribute) a user needs to render a table
+    # and to reach its Ajax routes, unless the table calls permission() itself.
+    # See the Security page.
     # Default: 'IS_AUTHENTICATED_FULLY'
-    ajax_access: 'IS_AUTHENTICATED_FULLY'
+    default_permission: 'IS_AUTHENTICATED_FULLY'
 
   export:
-    # Add server-side export buttons to every grid.
+    # Add server-side export buttons to every table.
     # Default: true
     enabled: true
 
-    # Export formats offered. One or both of 'csv', 'xlsx'.
+    # Export formats offered: csv, xlsx or both.
     # Default: ['csv', 'xlsx']
     formats: ['csv', 'xlsx']
 ```
 
-`page_length` must be a positive integer, `security.ajax_access` cannot be
-empty, and `export.formats` only accepts `csv` and `xlsx` — an unknown format
-is rejected when the container compiles.
+The container refuses a `page_length` that is not in `length_menu`, an empty
+`default_permission`, and an export format other than `csv` and `xlsx`.
 
-## The PHP fluent builder
+Anything else is upstream's `data_tables:` configuration, in
+`config/packages/data_tables.yaml`, for example `max_page_length` (default
+`1000`, the largest page the Ajax route serves). The platform prepends its
+values to that section, so your own file wins.
 
-`DataGridConfigBuilder` mirrors a subset of the above for `platform.php`
-config (or anywhere else you assemble the array in PHP). It only exposes
-fluent methods for the keys most apps override:
+## The PHP builder
+
+`DataGridConfigBuilder` builds the same array for a `platform.php`
+configuration:
 
 | Method | Sets |
 |--------|------|
-| `disabled()` | `enabled: false` — there is no `enabled(bool)` method; the builder only ever turns the bundle off, never explicitly on (the default is already on) |
+| `enabled(bool $enabled = true)` | `enabled` |
 | `pageLength(int)` | `page_length` |
 | `lengthMenu(list<int>)` | `length_menu` |
 | `tableClass(string)` | `table_class` |
-| `ajaxAccess(string)` | `security.ajax_access` |
+| `defaultPermission(string)` | `security.default_permission` |
 | `exportFormats(list<'csv'\|'xlsx'>)` | `export.formats` |
-
-`responsive` and `column_control` are not covered by the builder and must be
-set through the plain array form (or YAML) if you need to change them from
-their defaults.
 
 ```php
 use SolidWorx\Platform\DataGridBundle\Config\Builder\DataGridConfigBuilder;
 
 return [
     'datagrid' => DataGridConfigBuilder::create()
+        ->enabled()
         ->pageLength(50)
-        ->ajaxAccess('ROLE_ADMIN')
+        ->defaultPermission('ROLE_ADMIN')
         ->build(),
 ];
 ```
 
-To disable the bundle entirely through the builder:
+`build()` only writes the keys you set. `responsive`, `column_control` and
+`export.enabled` have no builder method; set them in the array.
 
-```php
-DataGridConfigBuilder::create()->disabled()->build();
-// ['enabled' => false]
+## Frontend
+
+The platform's frontend package depends on `@pentiminax/ux-datatables` from
+npm. `assets/datatables.js` registers the DataTables packages a grid can use:
+the Bootstrap 5 core, buttons, column control, responsive and select, and
+Tabler's Bootstrap for the edit modal. ux-datatables 2 loads only packages that
+are registered, so an extension that is not in that file (for example
+`fixedHeader` or `rowGroup`) needs its package installed and a line of your
+own:
+
+```js
+import { packageLoaders } from '@pentiminax/ux-datatables/dist/core.js';
+
+packageLoaders.register('fixedHeader', () => import('datatables.net-fixedheader-bs5'), 'bs5');
 ```
 
-`build()` only emits the keys you called a method for, so anything you don't
-set keeps the platform default.
+The Stimulus controller is lazy: a page without a grid does not download
+DataTables. Do not also enable ux-datatables' own `datatable` controller in
+your `controllers.json`: the platform already registers it under the same
+identifier.
 
 ## Styling
 
-The bs5 DataTables theme and its extensions (responsive, column control,
-buttons) are imported and adjusted for Tabler in `assets/scss/_datagrid.scss`.
-It intentionally contains **no rules for the length menu `<select>` or the
-search `<input>`** — DataTables' own Bootstrap 5 integration already applies
-Bootstrap's real `form-select`/`form-control` classes to both, sized inline
-by the vendor CSS. A hand-written override here would only regress: it would
-miss the dark-mode chevron Bootstrap's real `.form-select` rule provides, and
-Tabler's layered focus box-shadow. Do not add rules for those two elements —
-duplicating Bootstrap classes with custom CSS breaks dark mode.
+`assets/scss/_datagrid.scss` imports the DataTables Bootstrap 5 theme, the
+stylesheets of the extensions above and ux-datatables' filter and bulk action
+bar styles, and adjusts them for Tabler:
 
-What the stylesheet *does* override: it removes the double table border/
-padding that results from Tabler's `.card-table` and DataTables' `dt-container`
-wrapper both drawing chrome, restyles the sort-order chevrons to match
-Tabler's muted style, and keeps the `ActionsColumn` button group
-(`.btn-list`) from wrapping onto a second line.
+- the filter and bulk bars take their colours, borders and radii from
+  Tabler's custom properties, so they follow the light and dark theme;
+- the double border and padding from Tabler's `.card-table` and DataTables'
+  `dt-container` wrapper are removed;
+- the sort indicators use Tabler's muted colour.
+
+It has no rules for the length menu `<select>` or the search `<input>`:
+DataTables' Bootstrap 5 integration already gives them Bootstrap's
+`form-select` and `form-control` classes, which handle dark mode and Tabler's
+focus ring. Do not add rules for them.

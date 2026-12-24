@@ -4,11 +4,20 @@ description: "Render a Doctrine entity as a server-side, sortable, Tabler-styled
 ---
 
 A data grid renders a Doctrine entity as a paginated, sortable, searchable
-table, styled to match Tabler. It wraps [`pentiminax/ux-datatables`](https://github.com/pentiminax/ux-datatables),
-adding Doctrine-metadata column auto-detection, Tabler-styled icon and action
-columns, and route-level security on top of it.
+table, styled to match Tabler. It is built on
+[`pentiminax/ux-datatables`](https://github.com/pentiminax/ux-datatables) 2.1
+and adds the platform's defaults on top of it: Tabler styling, server-side
+CSV and XLSX export, a permission every grid needs by default, columns read
+from the Doctrine mapping, and grids you render by name.
 
-Declare the grid and render it:
+The data grid is **off by default**. Turn it on in `platform.yaml`:
+
+```yaml
+datagrid:
+  enabled: true
+```
+
+Then declare a grid and render it:
 
 ```php
 use Pentiminax\UX\DataTables\Attribute\AsDataTable;
@@ -24,32 +33,30 @@ final class ClientDataGrid extends AbstractDataGrid
 <twig:Platform:DataGrid name="client" />
 ```
 
-That's it — no controller, no route, no Ajax wiring. Columns are detected from
-the `Client` entity's Doctrine mapping, the table fetches data server-side, and
-the Ajax endpoint and table token the browser needs are generated
-automatically. Grids are registered as regular container services, so
-`ClientDataGrid` needs no constructor arguments and no manual registration.
+That is all: no controller, no route, no Ajax wiring. The columns come from
+the `Client` entity's Doctrine mapping, the rows are fetched page by page from
+the server, and only users who signed in during this session (`IS_AUTHENTICATED_FULLY`) can see the grid. Grids are container
+services, so `ClientDataGrid` needs no constructor arguments and no manual
+registration.
 
-- [Defining grids](./grids.md) — naming, the `#[AsDataTable]` attribute, the platform defaults, and the hooks that override them
-- [Columns](./columns.md) — the Doctrine auto-detection rules, and the icon and action columns
-- [Security](./security.md) — the route gate, per-grid authorization, and upstream's per-column/per-action permissions
-- [Customization](./customization.md) — the full `datagrid:` configuration reference and where the Tabler styling lives
+- [Defining grids](./grids.md): naming, the `#[AsDataTable]` attribute, the platform defaults, and the hooks that override them
+- [Columns](./columns.md): the Doctrine column rules, `#[DataTableColumn]`, row actions and the Tabler icon column
+- [Security](./security.md): the default permission, per-grid and per-action permissions, and tenant isolation
+- [Customization](./customization.md): the full `datagrid:` configuration reference, the frontend, and where the Tabler styling lives
 
-## Disabling
+## What `enabled` registers
 
-The grid bundle is registered by default. Turn it off entirely with:
+With `datagrid.enabled: true` the platform kernel registers
+`SolidWorxPlatformDataGridBundle`, `Pentiminax\UX\DataTables\PentiminaxDataTablesBundle`
+and Symfony's `StimulusBundle`, and imports the `/datatables/ajax/*` routes.
+With it off, none of them is registered.
 
-```yaml
-datagrid:
-  enabled: false
-```
-
-When disabled, neither `SolidWorxPlatformDataGridBundle` nor
-`Pentiminax\UX\DataTables\DataTablesBundle` is registered — there is no
-compiler pass, no Ajax routes, and no config to validate.
+If Symfony Flex added `PentiminaxDataTablesBundle` to `config/bundles.php` and
+created `config/routes/data_tables.yaml` when you installed the platform,
+remove both: the kernel registers them itself when the grid is on.
 
 ## Out of scope
 
 Mercure-based live updates (`#[AsDataTable(mercure: ...)]` upstream) are not
-part of this integration. Nothing in the platform bundle configures a Mercure
-hub for grids, and using the option is unsupported.
+part of this integration. Nothing in the platform configures a Mercure hub for
+grids, and using the option is unsupported.

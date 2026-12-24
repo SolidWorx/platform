@@ -1,115 +1,112 @@
 ---
 title: "Columns"
-description: "Columns built from Doctrine metadata, and the icon and actions columns."
+description: "Columns from the Doctrine mapping or #[DataTableColumn], row actions, and the Tabler icon column."
 ---
 
-When a grid's `configureColumns()` returns no columns — the default, unless
-you override it — `AbstractDataGrid` builds a column list from the Doctrine
-metadata of the entity declared on `#[AsDataTable]`. Upstream only
-auto-detects columns from `#[Column]` attributes it defines itself, or from
-API Platform metadata, so a plain Doctrine entity would otherwise render no
-columns at all.
+A grid takes its columns from the first of these that declares any:
 
-## Doctrine type mapping
+1. `configureColumns()` on the grid.
+2. `#[DataTableColumn]` attributes, on the grid class or on the members of the
+   class named by `#[AsDataTable]` (upstream).
+3. API Platform metadata, when the grid opts into it (upstream).
+4. The entity's Doctrine mapping (the platform's `DoctrineColumnFactory`).
 
-Each mapped field becomes a column, chosen by its Doctrine DBAL type:
+Upstream stops at step 3, so without the last step a plain Doctrine entity
+would render no columns at all.
 
-| Doctrine type(s) | Column |
-|-------------------|--------|
+```php
+use Pentiminax\UX\DataTables\Attribute\DataTableColumn;
+use Pentiminax\UX\DataTables\Column\DateColumn;
+
+final class Client
+{
+    #[DataTableColumn(options: ['title' => 'client.company_name'])]
+    private string $companyName = '';
+
+    #[DataTableColumn(type: DateColumn::class, options: ['orderable' => true])]
+    private DateTimeImmutable $createdAt;
+}
+```
+
+Upstream translates column titles in the default `messages` domain when it
+renders the table, so a title can be a translation key of your application.
+
+## Columns from the Doctrine mapping
+
+Each mapped field becomes a column, chosen by its Doctrine type:
+
+| Doctrine type | Column |
+|---------------|--------|
 | `boolean` | `BooleanColumn` |
 | `integer`, `smallint`, `bigint`, `float` | `NumberColumn` |
 | `decimal` | `MoneyColumn` |
-| `date`, `date_immutable`, `datetime`, `datetime_immutable`, `datetimetz`, `datetimetz_immutable`, `time`, `time_immutable` | `DateColumn` |
+| any type whose property holds a `DateTimeInterface` | `DateColumn` |
 | anything else (`string`, `text`, `json`, …) | `TextColumn` |
 
-## Auto-detection rules
+The date rule reads the property's PHP type, so DBAL's mutable and immutable
+date types, and the platform's UTC date type, all become date columns.
 
-- **A field with no public reader is skipped entirely.** The default row
-  mapper reads values through the property accessor, so a field with a
-  private getter (or no getter at all) would otherwise map to `null` on
-  every row. A field counts as readable when the entity exposes
-  `get<Field>()`, `is<Field>()`, `has<Field>()`, or a public property of the
-  same name.
+- **A field with no public reader is skipped.** Values are read through the
+  property accessor, so a field without a public `get<Field>()`,
+  `is<Field>()`, `has<Field>()` or property would be `null` on every row.
 - **A to-many association is skipped.** A collection cannot be ordered or
-  searched in a single SQL statement, so `ManyToMany` and one-to-many fields
-  never produce a column.
+  searched in one SQL statement.
 - **A to-one association is skipped unless its target implements `Stringable`.**
-  Without a `__toString()` method there is nothing meaningful to render or
-  search on.
-- **The identifier field is not skipped, but it is marked non-searchable.**
-  It is still shown and orderable — an id is useful to display and sort by —
-  but excluded from free-text search, since a substring match against a
-  numeric id rarely produces a meaningful result.
+- **The identifier is shown and orderable, but not searchable.** A substring
+  match on an id rarely finds what the user meant.
 
-Column titles are humanized from the property name (e.g. `companyName` →
-"Company Name") using upstream's `PropertyNameHumanizer`.
+Column titles are humanized from the property name (`companyName` becomes
+"Company Name") and go through the translator like any other title.
 
-## Platform column types
+## Row actions
 
-Two column types exist only in this bundle, because upstream's own
-equivalents don't render Tabler icons.
+Row actions are upstream's `configureActions()`. Upstream renders the
+buttons, checks each action's `permission()` per row, checks the row is in
+the grid's scope before it edits or deletes it, and sends the CSRF token.
 
-### `IconColumn`
+```php
+use Override;
+use Pentiminax\UX\DataTables\Enum\Icon;
+use Pentiminax\UX\DataTables\Model\Action;
+use Pentiminax\UX\DataTables\Model\Actions;
 
-Renders one icon per cell, chosen by the cell's value, through `ux_icon()` so
-it matches the rest of the Tabler UI. Upstream's own `IconColumn` resolves
-icon names from a Lucide-only enum in the browser instead, which does not
-draw from the Tabler icon set — this is why the platform has its own.
+#[Override]
+public function configureActions(Actions $actions): Actions
+{
+    return $actions
+        ->add(Action::new('show', 'View', 'btn btn-sm btn-ghost-secondary')
+            ->linkToRoute('app_client_show', static fn (Client $client): array => ['id' => $client->getId()]))
+        ->add(Action::edit('Edit', 'btn btn-sm btn-ghost-secondary')->icon(Icon::Pencil))
+        ->add(Action::delete('Delete', 'btn btn-sm btn-ghost-danger')
+            // The label of the confirm button in the confirmation dialog.
+            ->askConfirmation('Delete')
+            ->permission('ROLE_ADMIN'));
+}
+```
+
+Upstream renders action labels as given: it does not pass them through the
+translator. `configureActions()` runs once per table, not per request, so it
+cannot translate them for the user's locale either. Keep that in mind for an
+application with more than one language.
+
+`Action::icon()` takes a CSS class string or a Lucide `Icon` case; Lucide
+icons need the `lucide` package registered in `assets/datatables.js`, which the
+platform does not do. For Tabler icons in a cell, use the `IconColumn` below.
+
+## `IconColumn`
+
+`SolidWorx\Platform\DataGridBundle\Column\IconColumn` renders one Tabler icon
+per cell, chosen by the cell's value, through `ux_icon()`, so it matches the
+rest of the UI. Upstream's own `IconColumn` draws Lucide icons in the browser.
 
 ```php
 use SolidWorx\Platform\DataGridBundle\Column\IconColumn;
 
-IconColumn::new('status', 'Status')
+IconColumn::new('status', 'client.status')
     ->icons(['active' => 'tabler:circle-check', 'suspended' => 'tabler:circle-x'])
     ->fallbackIcon('tabler:help-circle');
 ```
 
-`icons()` maps a cell value to a `ux_icon()` icon name. `fallbackIcon()` is
-used when the cell value matches no entry in the map (and may be `null`, in
-which case no icon renders for an unmapped value).
-
-### `ActionsColumn`
-
-Renders row action buttons — edit, delete, and plain links — server-side,
-also through `ux_icon()`.
-
-```php
-use SolidWorx\Platform\DataGridBundle\Column\ActionsColumn;
-
-ActionsColumn::new()
-    ->link(route: 'app_client_show', icon: 'tabler:eye', label: 'View')
-    ->edit()
-    ->delete(confirm: 'Delete this client?');
-```
-
-- `link(route, icon, label, routeParameter: 'id')` — a plain link, its URL
-  generated per row by passing the row's identifier (by default the `id`
-  field) as `routeParameter` to `path()`.
-- `edit(icon: 'tabler:pencil', label: 'Edit')` — opens the inline edit modal
-  for the row (the upstream Stimulus controller matches on
-  `data-action-type="EDIT"`, which this column renders).
-- `delete(icon: 'tabler:trash', label: 'Delete', confirm: null)` — deletes
-  the row; pass `confirm` to render a `data-confirm` prompt before the delete
-  fires.
-- `identifiedBy('field')` — change which row key is used as the identifier
-  passed to route generation and to the delete/edit Ajax calls (default
-  `id`).
-
-**`delete()` does not reproduce upstream's client-side button disabling.**
-Upstream's own action renderer disables the delete button when no session is
-available (`mutationsEnabled`); `ActionsColumn` renders its own markup and
-does not check for this. The server still validates CSRF on the delete
-route regardless (see [Security](./security.md)), so a delete attempted
-without a valid session fails server-side with an error rather than being
-disabled client-side ahead of time.
-
-**Per-row Ajax actions are not supported by `ActionsColumn`.** Their CSRF
-token is written into the row under the `__ux_datatables_actions` key, and
-`RowProcessingPipeline` populates that key only *after* template columns
-(which is what `ActionsColumn` and `IconColumn` both are) have already
-rendered — so a `ActionsColumn`-rendered Ajax action would have no token to
-send. If you need a per-row Ajax action, use upstream's own `ActionColumn`
-(built through `configureActions()`, see [Defining grids](./grids.md))
-instead. Its own action icons come from a `string` CSS class you supply or
-from its Lucide-only `Icon` enum — neither renders a Tabler icon through
-`ux_icon()` the way `ActionsColumn`'s do.
+`icons()` maps a cell value to a `ux_icon()` name. `fallbackIcon()` is used
+when the value matches no entry; `null` renders nothing for an unmapped value.
+The column is neither searchable nor orderable.

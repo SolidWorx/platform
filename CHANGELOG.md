@@ -33,7 +33,15 @@
   and `EntityPurgedEvent` announce what happened. The soft delete itself is Gedmo's SoftDeleteable
   and Blameable (`gedmo/doctrine-extensions` is now a requirement), registered by the platform for
   every `SoftDeletableInterface` entity.
-
+- Data grids, built on `pentiminax/ux-datatables` 2.1 and off until `datagrid.enabled: true`. A
+  grid extends `AbstractDataGrid` with `#[AsDataTable(Entity::class)]` and renders with
+  `<twig:Platform:DataGrid name="…" />`; its columns come from `#[DataTableColumn]` or, failing
+  that, the entity's Doctrine mapping. Every table gets the Bootstrap 5 style, the configured page
+  length and table class, responsive and column control, server-side CSV and XLSX export, and
+  `datagrid.security.default_permission` (default `IS_AUTHENTICATED_FULLY`), which a table replaces
+  with its own `permission()`. `IconColumn` renders Tabler icons; row actions are upstream's
+  `configureActions()`. The frontend loads `@pentiminax/ux-datatables` from npm, lazily. See the
+  Data grids docs.
 - `platform.doctrine.types.utc_date_class` picks the class the UTC date type hydrates, such as
   `Carbon\CarbonImmutable` (default `DateTimeImmutable`), and `PlatformConfigBuilder::utcDateClass()`
   sets it.
