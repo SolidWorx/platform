@@ -20,6 +20,7 @@ use SolidWorx\Platform\PlatformBundle\Model\TimezoneAwareInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserPreferencesAwareInterface;
 use SolidWorx\Platform\PlatformBundle\Model\WeekStartAwareInterface;
 use SolidWorx\Platform\PlatformBundle\Preferences\PlatformPreferences;
+use SolidWorx\Platform\PlatformBundle\Preferences\TimeFormat;
 use SolidWorx\Platform\PlatformBundle\Preferences\WeekStart;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
@@ -61,6 +62,8 @@ final readonly class UserClock
         private ?TenantRepository $tenants = null,
         #[Autowire(param: 'solidworx_platform.preferences.default_week_start')]
         private string $defaultWeekStart = 'monday',
+        #[Autowire(param: 'solidworx_platform.preferences.default_time_format')]
+        private string $defaultTimeFormat = '24',
     ) {
     }
 
@@ -109,6 +112,25 @@ final readonly class UserClock
         }
 
         return WeekStart::tryFrom($this->defaultWeekStart) ?? WeekStart::Monday;
+    }
+
+    /**
+     * Whether $user, or the signed-in user when null, reads clock times on a 12 or 24 hour clock:
+     * their `time_format` preference, then `platform.preferences.default_time_format`.
+     */
+    public function timeFormat(?UserInterface $user = null): TimeFormat
+    {
+        $user ??= $this->tokenStorage->getToken()?->getUser();
+
+        if ($user instanceof UserPreferencesAwareInterface) {
+            $stored = $user->getPreferences()[PlatformPreferences::TIME_FORMAT] ?? null;
+
+            if (is_string($stored) && ($timeFormat = TimeFormat::tryFrom($stored)) instanceof TimeFormat) {
+                return $timeFormat;
+            }
+        }
+
+        return TimeFormat::tryFrom($this->defaultTimeFormat) ?? TimeFormat::Hours24;
     }
 
     /**
