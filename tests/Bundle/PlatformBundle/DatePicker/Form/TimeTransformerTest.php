@@ -36,6 +36,14 @@ final class TimeTransformerTest extends TestCase
         $this->assertSame('9:15 PM', $transformer->transform($time));
     }
 
+    public function testATimeColumnValueKeepsItsWallClockTime(): void
+    {
+        // A `time` column hydrates in PHP's default timezone, which need not be UTC.
+        $stored = new DateTimeImmutable('1970-01-01 21:15:00', new DateTimeZone('Europe/Berlin'));
+
+        $this->assertSame('21:15', $this->transformer('de', TimeFormat::Hours24, 'Africa/Johannesburg')->transform($stored));
+    }
+
     public function testWithAReferenceDateTheTimeIsAnInstant(): void
     {
         $transformer = $this->transformer('de', TimeFormat::Hours24, 'Africa/Johannesburg', CarbonImmutable::parse('2026-03-09'));

@@ -82,6 +82,8 @@ export default defineConfig({
                         { label: 'Form types', slug: 'form-types' },
                         'form-types/text-editor',
                         'form-types/country',
+                        'form-types/date-pickers',
+                        'form-types/grouped-autocomplete',
                         { label: 'Doctrine types', slug: 'doctrine-types' },
                         'doctrine-types/url-type',
                         'money',

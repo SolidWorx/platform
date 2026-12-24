@@ -288,10 +288,12 @@ Things that go wrong here:
 clock, week start) and applies the user's locale to each request. `default_timezone`, `default_time_format` and
 `default_week_start` (monday, sunday or saturday) are the last fallback after the user and the tenant. Store times in UTC (the platform's UTC type does this for `datetime_immutable` columns; set
 `platform.doctrine.types.utc_date_class: Carbon\CarbonImmutable` for Carbon, never map Carbon's Doctrine types) and use `UserClock`
-(`timezone()`, `now()`, `weekStart()`) for day and week boundaries (never read the raw `week_start` preference), and `|user_datetime`, `|user_date` and
+(`timezone()`, `now()`, `weekStart()`, `timeFormat()`) for day and week boundaries (never read the raw `week_start` preference), and `|user_datetime`, `|user_date` and
 `|user_time` to display them. An app adds its own fields to the page with a service implementing
 `PreferenceProviderInterface` that yields `PreferenceDefinition::bool|string|int|choice()`, and reads
 them with `UserPreferences::get($user, $key)`. The new columns need a migration. The User Profile docs page (`security/profile`) has the full options.
+For date, time and range fields use the platform's `DatePickerType`, `TimePickerType` and
+`DateRangePickerType`, which apply all of these settings on their own (see the solidworx-ui skill).
 
 ## 6. Password rules
 

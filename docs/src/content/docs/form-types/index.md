@@ -9,6 +9,8 @@ The platform ships a small set of opinionated, reusable Symfony form types that 
 
 - [TextEditorType](./text-editor.md) — a Tiptap-powered rich text editor with server-side HTML sanitization.
 - [CountryType](./country.md) — Symfony's country field, extended into a searchable dropdown with Tabler flags.
+- [Date, time and range pickers](./date-pickers.md) — `DatePickerType`, `TimePickerType` and `DateRangePickerType`, typed in the user's locale and timezone, with a calendar, a time list and range presets.
+- [Grouped autocomplete](./grouped-autocomplete.md) — Recent and Favourites sections, colour dots, secondary labels and cascading fields on any searchable dropdown, preloaded or over Ajax.
 - [Searchable dropdowns](#searchable-dropdowns) — every `ChoiceType`, `EntityType` and `EnumType` field, through Symfony UX Autocomplete.
 
 ## Form extensions
@@ -53,6 +55,9 @@ you. The platform already ships Tabler's tom-select styles, so turn off the styl
 ```
 
 Without that entry the fields stay plain selects and keep working.
+
+For sections, groups, colour dots and cascading fields on these dropdowns, see
+[Grouped autocomplete](./grouped-autocomplete.md).
 
 Fields that load their options over AJAX (`#[AsEntityAutocompleteField]`) also need the bundle's
 route. Flex adds it; otherwise create it:

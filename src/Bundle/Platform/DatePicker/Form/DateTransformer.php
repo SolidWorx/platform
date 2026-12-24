@@ -51,6 +51,12 @@ final readonly class DateTransformer implements DataTransformerInterface
             throw new UnexpectedTypeException($value, DateTimeInterface::class);
         }
 
+        // A value at midnight in its own timezone is a calendar date (a `date` column hydrates as
+        // midnight in PHP's default timezone): show that date as it is. Anything else is an instant.
+        if ($value->format('H:i:s') === '00:00:00') {
+            return $this->pattern->format($value);
+        }
+
         return $this->pattern->format(DateTimeImmutable::createFromInterface($value)->setTimezone($this->timezone));
     }
 
