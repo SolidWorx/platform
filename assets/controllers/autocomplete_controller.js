@@ -35,6 +35,7 @@ export default class extends Controller {
 
     #onPreConnect = (event) => {
         this.#configure(event.detail.options);
+        this.#keepClearButton(event.detail.options);
         configured.add(event.detail.options);
     };
 
@@ -95,6 +96,28 @@ export default class extends Controller {
         settings.lockOptgroupOrder = true;
     }
 
+    /**
+     * UX Autocomplete leaves the clear button out of a field that is disabled when it mounts. A
+     * field this controller disabled only waits for its parent: it gets one like any other field.
+     */
+    #keepClearButton(options) {
+        const select = this.element;
+
+        if (!(select instanceof HTMLSelectElement) || select.multiple || !('autocompleteNoParent' in select.dataset)) {
+            return;
+        }
+
+        const plugins = options.plugins;
+
+        if (plugins === null || typeof plugins !== 'object' || Array.isArray(plugins) || 'clear_button' in plugins) {
+            return;
+        }
+
+        if (Array.from(select.options).some((option) => option.value === '')) {
+            plugins.clear_button = { title: '' };
+        }
+    }
+
     #render(data, escape, render) {
         const label = render(data, escape);
         const color = typeof data.color === 'string' && COLOR.test(data.color) ? data.color : null;
@@ -127,10 +150,40 @@ export default class extends Controller {
         }
 
         this.#tomSelect = tomSelect;
+        this.#unhideOptions(tomSelect);
         this.#readOptionData(tomSelect);
         this.#allOptions = { ...tomSelect.options };
         this.#rerender(tomSelect);
         this.#applyParent(false);
+    }
+
+    /**
+     * Undoes the filtering of the <option> elements done before tom-select mounted: tom-select read
+     * them as disabled, and a disabled <option> is not submitted even when it is selected. From now
+     * on the filtering happens in tom-select's options.
+     */
+    #unhideOptions(tomSelect) {
+        if (!(this.element instanceof HTMLSelectElement)) {
+            return;
+        }
+
+        for (const option of this.element.options) {
+            if (!('autocompleteHidden' in option.dataset)) {
+                continue;
+            }
+
+            const disabled = option.dataset.autocompleteHidden === 'disabled';
+            option.hidden = false;
+            option.disabled = disabled;
+            delete option.dataset.autocompleteHidden;
+
+            const data = tomSelect.options[option.value];
+
+            if (data) {
+                data.disabled = disabled;
+                delete data.autocompleteHidden;
+            }
+        }
     }
 
     /**
@@ -262,8 +315,21 @@ export default class extends Controller {
             if (this.element instanceof HTMLSelectElement) {
                 for (const option of this.element.options) {
                     const hidden = !belongs(option.value);
+                    const marked = 'autocompleteHidden' in option.dataset;
+
+                    if (hidden && !marked) {
+                        // Remember whether the server disabled it, to restore that when it shows again.
+                        option.dataset.autocompleteHidden = option.disabled ? 'disabled' : '';
+                    } else if (!hidden && marked) {
+                        option.disabled = option.dataset.autocompleteHidden === 'disabled';
+                        delete option.dataset.autocompleteHidden;
+                    }
+
                     option.hidden = hidden;
-                    option.disabled = hidden;
+
+                    if (hidden) {
+                        option.disabled = true;
+                    }
                 }
             }
 
@@ -277,11 +343,15 @@ export default class extends Controller {
                 tomSelect.options[value] ??= data;
             } else if (!tomSelect.items.includes(value)) {
                 delete tomSelect.options[value];
+                // Drop its rendered element, or it comes back stale (still marked active or selected).
+                data.$div?.remove();
+                delete data.$div;
             }
         }
 
         tomSelect.clearCache();
         tomSelect.lastQuery = null;
+        tomSelect.isDropdownContentStale = true;
 
         if (tomSelect.isOpen) {
             tomSelect.refreshOptions(false);

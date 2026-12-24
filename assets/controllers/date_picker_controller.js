@@ -485,6 +485,10 @@ export default class extends Controller {
             if (event.key === 'ArrowDown' && event.altKey) {
                 event.preventDefault();
                 this.open();
+            } else if (event.key === 'Escape' && this.#isOpen) {
+                // Focus is back in the input (it was clicked while the calendar was open).
+                event.preventDefault();
+                this.#hide();
             }
 
             return;
@@ -504,6 +508,11 @@ export default class extends Controller {
                         this.#activate(event.key === 'ArrowDown' ? 0 : options.length - 1);
                     }
 
+                    return;
+                }
+
+                if (this.#activeOption === -1) {
+                    this.#activate(event.key === 'ArrowDown' ? 0 : options.length - 1);
                     return;
                 }
 
@@ -602,8 +611,8 @@ export default class extends Controller {
  */
 function normaliseDigits(text) {
     return String(text)
-        .replace(/[‎‏؜]/g, '')
-        .replace(/[   ]/g, ' ')
+        .replace(/[\u200E\u200F\u061C]/g, '')
+        .replace(/[\u00A0\u202F\u2009]/g, ' ')
         .replace(/\p{Nd}/gu, (digit) => String(digitValue(digit)));
 }
 
