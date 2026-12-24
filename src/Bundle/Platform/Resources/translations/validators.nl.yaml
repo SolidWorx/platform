@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: Vul een geldige datum in.
+        invalid_range: Vul een start- en einddatum in. De einddatum mag niet vóór de startdatum liggen.
+        invalid_time: Vul een geldige tijd in.
     email:
         disposable: Tijdelijke e-mailadressen en wegwerpadressen zijn niet toegestaan. Gebruik een permanent e-mailadres.
         invalid: '{{ value }} is geen geldig e-mailadres.'

@@ -37,6 +37,10 @@ field:
 select:
     no_results: لا توجد نتائج
 
+autocomplete:
+    favourites: المفضلة
+    recent: الأخيرة
+
 flash:
     session_expired: انتهت صلاحية جلستك. يُرجى المحاولة مرة أخرى.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: إعادة
     strike: يتوسطه خط
     undo: تراجع
+
+date_picker:
+    choose_date: اختيار تاريخ
+    choose_dates: اختيار التواريخ
+    choose_time: اختيار وقت
+    end_date: تاريخ الانتهاء
+    next_month: الشهر التالي
+    presets: نطاقات سريعة
+    previous_month: الشهر السابق
+    start_date: تاريخ البدء
+    today: اليوم
+    preset:
+        last_30_days: آخر 30 يومًا
+        last_7_days: آخر 7 أيام
+        last_month: الشهر الماضي
+        last_week: الأسبوع الماضي
+        this_month: هذا الشهر
+        this_week: هذا الأسبوع
+        this_year: هذا العام
+        yesterday: أمس

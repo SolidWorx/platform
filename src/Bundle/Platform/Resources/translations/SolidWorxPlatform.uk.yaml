@@ -37,6 +37,10 @@ field:
 select:
     no_results: Нічого не знайдено
 
+autocomplete:
+    favourites: Вибране
+    recent: Нещодавні
+
 flash:
     session_expired: Час сеансу минув. Спробуйте ще раз.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: Повторити
     strike: Закреслений
     undo: Скасувати
+
+date_picker:
+    choose_date: Вибрати дату
+    choose_dates: Вибрати дати
+    choose_time: Вибрати час
+    end_date: Дата завершення
+    next_month: Наступний місяць
+    presets: Швидкий вибір
+    previous_month: Попередній місяць
+    start_date: Дата початку
+    today: Сьогодні
+    preset:
+        last_30_days: Останні 30 днів
+        last_7_days: Останні 7 днів
+        last_month: Минулий місяць
+        last_week: Минулий тиждень
+        this_month: Цей місяць
+        this_week: Цей тиждень
+        this_year: Цей рік
+        yesterday: Учора

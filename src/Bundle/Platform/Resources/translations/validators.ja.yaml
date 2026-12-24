@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: 有効な日付を入力してください。
+        invalid_range: 開始日と終了日を入力してください。終了日は開始日以降の日付にしてください。
+        invalid_time: 有効な時刻を入力してください。
     email:
         disposable: 使い捨てや一時的なメールアドレスは使用できません。普段お使いのメールアドレスを入力してください。
         invalid: '{{ value }}は有効なメールアドレスではありません。'

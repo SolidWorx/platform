@@ -37,6 +37,10 @@ field:
 select:
     no_results: 未找到结果
 
+autocomplete:
+    favourites: 收藏
+    recent: 最近使用
+
 flash:
     session_expired: 会话已过期，请重试。
 
@@ -327,3 +331,23 @@ text_editor:
     redo: 重做
     strike: 删除线
     undo: 撤消
+
+date_picker:
+    choose_date: 选择日期
+    choose_dates: 选择日期范围
+    choose_time: 选择时间
+    end_date: 结束日期
+    next_month: 下个月
+    presets: 快捷选择
+    previous_month: 上个月
+    start_date: 开始日期
+    today: 今天
+    preset:
+        last_30_days: 最近 30 天
+        last_7_days: 最近 7 天
+        last_month: 上月
+        last_week: 上周
+        this_month: 本月
+        this_week: 本周
+        this_year: 今年
+        yesterday: 昨天

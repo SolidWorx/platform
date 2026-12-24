@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: Vui lòng nhập ngày hợp lệ.
+        invalid_range: Vui lòng nhập ngày bắt đầu và ngày kết thúc. Ngày kết thúc phải trùng hoặc sau ngày bắt đầu.
+        invalid_time: Vui lòng nhập giờ hợp lệ.
     email:
         disposable: Không chấp nhận địa chỉ email tạm thời hoặc dùng một lần. Vui lòng dùng địa chỉ email cố định.
         invalid: 'Địa chỉ email {{ value }} không hợp lệ.'

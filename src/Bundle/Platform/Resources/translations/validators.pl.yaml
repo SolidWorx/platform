@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: Wpisz prawidłową datę.
+        invalid_range: Wpisz datę początkową i końcową. Data końcowa nie może być wcześniejsza niż początkowa.
+        invalid_time: Wpisz prawidłową godzinę.
     email:
         disposable: Jednorazowe i tymczasowe adresy e-mail są niedozwolone. Podaj stały adres.
         invalid: 'Adres e-mail {{ value }} jest nieprawidłowy.'

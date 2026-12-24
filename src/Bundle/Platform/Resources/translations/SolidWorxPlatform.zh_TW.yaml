@@ -37,6 +37,10 @@ field:
 select:
     no_results: 找不到符合的結果
 
+autocomplete:
+    favourites: 我的最愛
+    recent: 最近使用
+
 flash:
     session_expired: 您的工作階段已過期，請再試一次。
 
@@ -327,3 +331,23 @@ text_editor:
     redo: 重做
     strike: 刪除線
     undo: 復原
+
+date_picker:
+    choose_date: 選擇日期
+    choose_dates: 選擇日期範圍
+    choose_time: 選擇時間
+    end_date: 結束日期
+    next_month: 下個月
+    presets: 快速選取
+    previous_month: 上個月
+    start_date: 開始日期
+    today: 今天
+    preset:
+        last_30_days: 過去 30 天
+        last_7_days: 過去 7 天
+        last_month: 上月
+        last_week: 上週
+        this_month: 本月
+        this_week: 本週
+        this_year: 今年
+        yesterday: 昨天

@@ -37,6 +37,10 @@ field:
 select:
     no_results: 該当する項目がありません
 
+autocomplete:
+    favourites: お気に入り
+    recent: 最近使用した項目
+
 flash:
     session_expired: セッションの有効期限が切れました。もう一度お試しください。
 
@@ -326,3 +330,23 @@ text_editor:
     redo: やり直す
     strike: 取り消し線
     undo: 元に戻す
+
+date_picker:
+    choose_date: 日付を選択
+    choose_dates: 期間を選択
+    choose_time: 時刻を選択
+    end_date: 終了日
+    next_month: 翌月
+    presets: クイック選択
+    previous_month: 前月
+    start_date: 開始日
+    today: 今日
+    preset:
+        last_30_days: 過去 30 日間
+        last_7_days: 過去 7 日間
+        last_month: 先月
+        last_week: 先週
+        this_month: 今月
+        this_week: 今週
+        this_year: 今年
+        yesterday: 昨日
