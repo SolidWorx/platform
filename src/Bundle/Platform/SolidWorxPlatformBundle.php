@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
@@ -27,6 +28,7 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\MenuCompi
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\ResetPasswordRepositoryPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantEncryptionGuardPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TranslationFallbackPass;
+use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\UTCDateTypePass;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\UTCDateTimeType;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -37,6 +39,8 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\UX\Autocomplete\AutocompleteBundle;
 use Symfony\UX\Icons\UXIconsBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
+use function is_a;
+use function is_string;
 use function sprintf;
 
 #[RequiredBundle(class: SolidWorxPlatformBundle::class)]
@@ -82,6 +86,8 @@ final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSect
         $container->addCompilerPass(new AuthenticationCompilerPass());
         $container->addCompilerPass(new ResetPasswordRepositoryPass());
         $container->addCompilerPass(new TranslationFallbackPass());
+        // Before DoctrineBundle's RegisterDbalTypePass (priority -10) reads the configured types.
+        $container->addCompilerPass(new UTCDateTypePass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 0);
         $container->addCompilerPass(new ClearPlatformConfigStatePass(), PassConfig::TYPE_AFTER_REMOVING);
         // After KeyManagementBundle's RegisterEncryptedColumnsPass (priority 0), before decorators are applied.
         $container->addCompilerPass(new TenantEncryptionGuardPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -32);
@@ -102,10 +108,24 @@ final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSect
         }
 
         $parameter = $this->container->getParameter('solidworx_platform.doctrine.types.enable_utc_date');
-        if ($parameter === true) {
-            Type::overrideType(Types::DATETIMETZ_IMMUTABLE, UTCDateTimeType::class);
-            Type::overrideType(Types::DATETIME_IMMUTABLE, UTCDateTimeType::class);
+        if ($parameter !== true) {
+            return;
         }
+
+        $dateClass = $this->container->hasParameter('solidworx_platform.doctrine.types.utc_date_class')
+            ? $this->container->getParameter('solidworx_platform.doctrine.types.utc_date_class')
+            : DateTimeImmutable::class;
+
+        if (! is_string($dateClass) || ! is_a($dateClass, DateTimeImmutable::class, allow_string: true)) {
+            throw new LogicException(sprintf('The UTC date class must be %s or a subclass of it.', DateTimeImmutable::class));
+        }
+
+        UTCDateTimeType::setDateClass($dateClass);
+
+        // Code that resolves a type before the first connection is created gets the UTC type too;
+        // UTCDateTypePass makes the connection factory register the same class afterwards.
+        Type::overrideType(Types::DATETIMETZ_IMMUTABLE, UTCDateTimeType::class);
+        Type::overrideType(Types::DATETIME_IMMUTABLE, UTCDateTimeType::class);
     }
 
     #[Override]

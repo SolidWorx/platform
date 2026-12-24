@@ -4,6 +4,10 @@
 
 ### Added
 
+- `platform.doctrine.types.utc_date_class` picks the class the UTC date type hydrates, such as
+  `Carbon\CarbonImmutable` (default `DateTimeImmutable`), and `PlatformConfigBuilder::utcDateClass()`
+  sets it.
+
 - Tenant roles, invitations and member management. Every `UserTenant` has a `role` (the ordered
   list `platform.multi_tenancy.roles`, default `[owner, admin, member]`, highest first) and a
   `deactivated_at`; a deactivated member fails `TENANT_ACCESS` and is left out of the workspace
@@ -129,6 +133,12 @@
   exist`. Set it to your User and add `TrialUserInterface` to that class.
 
 ### Fixed
+
+- With `platform.doctrine.types.enable_utc_date` on, an application mapping of `datetime_immutable`
+  or `datetimetz_immutable` in `doctrine.dbal.types` no longer replaces the platform's UTC type.
+  DoctrineBundle registered those mappings after the bundle booted, so a mapping such as Carbon's
+  `DateTimeImmutableType` read stored times in PHP's default timezone. The UTC type also returns
+  values in UTC when the database gives back an offset.
 
 - The `members` seat limit now also applies when a deactivated member is reactivated and when an expired
   invitation is sent again. Both could take a workspace over its plan. `MemberManager`,

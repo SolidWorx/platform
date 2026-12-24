@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\DependencyInjection;
 
+use DateTimeImmutable;
 use Knp\Menu\Provider\MenuProviderInterface;
 use LogicException;
 use Override;
@@ -185,7 +186,7 @@ use function interface_exists;
  *     email_verification: EmailVerificationConfig,
  *     reset_password: ResetPasswordConfig
  *   },
- *   doctrine: array{types: array{enable_utc_date: bool}},
+ *   doctrine: array{types: array{enable_utc_date: bool, utc_date_class: class-string<DateTimeImmutable>}},
  *   models: array{user: string},
  *   profile: ProfileConfig,
  *   preferences: PreferencesConfig,
@@ -289,6 +290,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         $container->setParameter('solidworx_platform.app.name', $config['name']);
         $container->setParameter('solidworx_platform.doctrine.types.enable_utc_date', $config['doctrine']['types']['enable_utc_date']);
+        $container->setParameter('solidworx_platform.doctrine.types.utc_date_class', $config['doctrine']['types']['utc_date_class']);
 
         $container->registerForAutoconfiguration(MenuProviderInterface::class)
             ->addTag('knp_menu.provider');

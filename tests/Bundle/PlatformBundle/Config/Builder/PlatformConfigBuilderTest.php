@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Config\Builder;
 
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +76,19 @@ final class PlatformConfigBuilderTest extends TestCase
             ->build();
 
         self::assertTrue(self::section($result, 'platform', 'doctrine', 'types')['enable_utc_date']);
+    }
+
+    public function testUtcDateClassAppearsInBuild(): void
+    {
+        $result = PlatformConfigBuilder::create()
+            ->enableUtcDate(true)
+            ->utcDateClass(CarbonImmutable::class)
+            ->build();
+
+        self::assertSame([
+            'enable_utc_date' => true,
+            'utc_date_class' => CarbonImmutable::class,
+        ], self::section($result, 'platform', 'doctrine', 'types'));
     }
 
     public function testDoctrineAbsentWhenUtcDateNotSet(): void
