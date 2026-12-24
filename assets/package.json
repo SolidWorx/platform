@@ -22,7 +22,8 @@
   "scripts": {
     "build": "encore production --config webpack.config.standalone.js",
     "dev": "encore dev --config webpack.config.standalone.js",
-    "watch": "encore dev --watch --config webpack.config.standalone.js"
+    "watch": "encore dev --watch --config webpack.config.standalone.js",
+    "test": "bun test"
   },
   "symfony": {
     "controllers": {
@@ -85,6 +86,18 @@
         "webpackMode": "lazy",
         "fetch": "lazy",
         "enabled": true
+      },
+      "toast": {
+        "main": "controllers/toast_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "toast-container": {
+        "main": "controllers/toast_container_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
       }
     },
     "importmap": {
@@ -129,8 +142,9 @@
   "devDependencies": {
     "@babel/core": "^8.0.5",
     "@babel/preset-env": "^8.0.7",
-    "eslint-webpack-plugin": "^5.0.2",
+    "@happy-dom/global-registrator": "^21.0.4",
     "core-js": "^3.46.0",
+    "eslint-webpack-plugin": "^5.0.2",
     "jquery": "^3.7.1",
     "regenerator-runtime": "^0.14.1",
     "sass": "^1.93.0",

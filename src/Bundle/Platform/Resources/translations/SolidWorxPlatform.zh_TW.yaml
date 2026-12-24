@@ -15,6 +15,7 @@ action:
     save_changes: 儲存變更
     set_up: 設定
     sign_in: 登入
+    undo: 復原
     view_all: 查看全部
 
 status:
@@ -334,7 +335,6 @@ text_editor:
     ordered_list: 編號清單
     redo: 重做
     strike: 刪除線
-    undo: 復原
 
 date_picker:
     choose_date: 選擇日期

@@ -15,6 +15,7 @@ action:
     save_changes: Simpan perubahan
     set_up: Siapkan
     sign_in: Masuk
+    undo: Urungkan
     view_all: Lihat semua
 
 status:
@@ -333,7 +334,6 @@ text_editor:
     ordered_list: Daftar bernomor
     redo: Ulangi
     strike: Coret
-    undo: Urungkan
 
 date_picker:
     choose_date: Pilih tanggal

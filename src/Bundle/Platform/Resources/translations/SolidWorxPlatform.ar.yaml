@@ -15,6 +15,7 @@ action:
     save_changes: حفظ التغييرات
     set_up: إعداد
     sign_in: تسجيل الدخول
+    undo: تراجع
     view_all: عرض الكل
 
 status:
@@ -334,7 +335,6 @@ text_editor:
     ordered_list: قائمة مرقّمة
     redo: إعادة
     strike: يتوسطه خط
-    undo: تراجع
 
 date_picker:
     choose_date: اختيار تاريخ

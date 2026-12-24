@@ -15,6 +15,7 @@ action:
     save_changes: Zapisz zmiany
     set_up: Skonfiguruj
     sign_in: Zaloguj się
+    undo: Cofnij
     view_all: Pokaż wszystkie
 
 status:
@@ -334,7 +335,6 @@ text_editor:
     ordered_list: Lista numerowana
     redo: Ponów
     strike: Przekreślenie
-    undo: Cofnij
 
 date_picker:
     choose_date: Wybierz datę

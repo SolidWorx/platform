@@ -15,6 +15,7 @@ action:
     save_changes: 변경사항 저장
     set_up: 설정
     sign_in: 로그인
+    undo: 실행 취소
     view_all: 모두 보기
 
 status:
@@ -333,7 +334,6 @@ text_editor:
     ordered_list: 번호 매기기 목록
     redo: 다시 실행
     strike: 취소선
-    undo: 실행 취소
 
 date_picker:
     choose_date: 날짜 선택

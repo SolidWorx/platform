@@ -15,6 +15,7 @@ action:
     save_changes: Сохранить изменения
     set_up: Настроить
     sign_in: Войти
+    undo: Отменить
     view_all: Показать все
 
 status:
@@ -334,7 +335,6 @@ text_editor:
     ordered_list: Нумерованный список
     redo: Повторить
     strike: Зачеркнутый
-    undo: Отменить
 
 date_picker:
     choose_date: Выбрать дату

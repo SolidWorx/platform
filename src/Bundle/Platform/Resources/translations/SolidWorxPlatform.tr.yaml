@@ -15,6 +15,7 @@ action:
     save_changes: Değişiklikleri kaydet
     set_up: Ayarla
     sign_in: Oturum aç
+    undo: Geri al
     view_all: Tümünü göster
 
 status:
@@ -334,7 +335,6 @@ text_editor:
     ordered_list: Numaralı liste
     redo: Yinele
     strike: Üstü çizili
-    undo: Geri al
 
 date_picker:
     choose_date: Tarih seçin

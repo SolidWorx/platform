@@ -15,6 +15,7 @@ action:
     save_changes: Wijzigingen opslaan
     set_up: Instellen
     sign_in: Inloggen
+    undo: Ongedaan maken
     view_all: Alles bekijken
 
 status:
@@ -334,7 +335,6 @@ text_editor:
     ordered_list: Genummerde lijst
     redo: Opnieuw
     strike: Doorhalen
-    undo: Ongedaan maken
 
 date_picker:
     choose_date: Datum kiezen

@@ -1,0 +1,63 @@
+{##
+    The stack the page's toasts appear in, pinned to a corner. The base layout renders one, so pages do not
+    need to: they fill the default block with `Ui:Toast`s, or show one from JavaScript:
+
+        window.dispatchEvent(new CustomEvent('toast:show', {detail: {
+            type: 'success',
+            message: translatedText,
+            action: {event: 'invoice:restore', detail: {id: 42}, window: 8000},
+        }}));
+
+    With `flashes`, the session's flash messages are shown as toasts; a layout passes it when its `flashes`
+    option is `toast`.
+
+    Toasts are added to the page by JavaScript once it starts, into two live regions: errors are read out
+    at once, everything else when the screen reader is idle.
+##}
+{% props
+    position = 'top-end',
+    flashes = false,
+%}
+
+{% set positions = {
+    'top-end': 'top-0 end-0',
+    'top-start': 'top-0 start-0',
+    'bottom-end': 'bottom-0 end-0',
+    'bottom-start': 'bottom-0 start-0',
+} %}
+
+{% set flash_types = {
+    error: 'error',
+    danger: 'error',
+    warning: 'warning',
+    success: 'success',
+    notice: 'info',
+    info: 'info',
+} %}
+
+<div {{ attributes.defaults({class: 'toast-container position-fixed p-3 no-print ' ~ (positions[position] ?? positions['top-end'])}) }}
+    data-controller="toast-container"
+    data-action="toast:show@window->toast-container#show"
+>
+    <div class="d-flex flex-column gap-2" aria-live="assertive" aria-relevant="additions" data-toast-container-target="assertive"></div>
+    <div class="d-flex flex-column gap-2" aria-live="polite" aria-relevant="additions" data-toast-container-target="polite"></div>
+
+    {# Shown on connect, so the live regions announce them. #}
+    <template data-toast-container-target="pending">
+        {%- if flashes -%}
+            {%- for label, messages in app.flashes -%}
+                {%- for message in messages -%}
+                    <twig:Ui:Toast :type="flash_types[label] ?? 'info'" :message="message|trans" />
+                {%- endfor -%}
+            {%- endfor -%}
+        {%- endif -%}
+        {%- block content %}{% endblock -%}
+    </template>
+
+    {# Blank toasts, one per type, that `toast:show` events are rendered from. #}
+    {% for type in ['success', 'info', 'warning', 'error'] %}
+        <template data-toast-container-target="blueprint" data-type="{{ type }}">
+            <twig:Ui:Toast :type="type" :template="true" />
+        </template>
+    {% endfor %}
+</div>
