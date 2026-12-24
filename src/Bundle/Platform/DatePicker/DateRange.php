@@ -94,7 +94,7 @@ final readonly class DateRange
 
     public function equals(self $other): bool
     {
-        return $this->start == $other->start && $this->end == $other->end;
+        return $this->start->getTimestamp() === $other->start->getTimestamp() && $this->end->getTimestamp() === $other->end->getTimestamp();
     }
 
     private static function midnight(DateTimeInterface $date, DateTimeZone $timezone): DateTimeImmutable

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\DatePicker;
 
+use const STR_PAD_LEFT;
 use DateTimeInterface;
 use IntlDatePatternGenerator;
 use InvalidArgumentException;
@@ -26,7 +27,6 @@ use function str_pad;
 use function str_replace;
 use function strlen;
 use function substr;
-use const STR_PAD_LEFT;
 
 /**
  * How a date is typed and shown in one locale: the numeric day, month and year order and the
@@ -139,13 +139,14 @@ final readonly class DateInputPattern
             $parts[$field] = $groups[$index];
         }
 
-        $year = (int) $parts['y'];
+        $yearText = $parts['y'] ?? '';
+        $year = (int) $yearText;
 
-        if (strlen($parts['y']) <= 2) {
+        if (strlen($yearText) <= 2) {
             $year += 2000;
         }
 
-        return self::valid($year, (int) $parts['M'], (int) $parts['d']);
+        return self::valid($year, (int) ($parts['M'] ?? 0), (int) ($parts['d'] ?? 0));
     }
 
     /**

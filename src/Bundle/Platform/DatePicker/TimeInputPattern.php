@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\DatePicker;
 
+use const STR_PAD_LEFT;
 use IntlDateFormatter;
 use IntlDatePatternGenerator;
 use SolidWorx\Platform\PlatformBundle\Preferences\TimeFormat;
 use function count;
+use function datefmt_format;
 use function mb_strtolower;
 use function preg_match;
 use function preg_match_all;
@@ -28,7 +30,6 @@ use function str_replace;
 use function strlen;
 use function substr;
 use function trim;
-use const STR_PAD_LEFT;
 
 /**
  * How a clock time is typed and shown in one locale on a 12 or 24 hour clock: `15:30`, `3:30 PM`,
@@ -54,8 +55,8 @@ final readonly class TimeInputPattern
 
         return self::fromPattern(
             $pattern === false ? 'HH:mm' : $pattern,
-            (string) $formatter->format(9 * 3600),
-            (string) $formatter->format(21 * 3600),
+            (string) datefmt_format($formatter, 9 * 3600),
+            (string) datefmt_format($formatter, 21 * 3600),
         );
     }
 
@@ -142,7 +143,10 @@ final readonly class TimeInputPattern
             return null;
         }
 
-        foreach (['pm' => $this->pm, 'am' => $this->am] as $period => $marker) {
+        foreach ([
+            'pm' => $this->pm,
+            'am' => $this->am,
+        ] as $period => $marker) {
             $marker = self::squash($marker);
 
             if ($marker !== '' && str_contains($letters, $marker)) {

@@ -24,7 +24,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  *
  *     new CustomDateRangePreset(
  *         'last_quarter',
- *         new TranslatableMessage('report.range.last_quarter', domain: 'messages'),
+ *         new TranslatableMessage(message: 'report.range.last_quarter', domain: 'messages'),
  *         static fn (DateTimeImmutable $now, WeekStart $weekStart): DateRange => …,
  *     );
  */
