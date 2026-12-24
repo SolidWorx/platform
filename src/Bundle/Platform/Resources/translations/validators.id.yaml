@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: Masukkan tanggal yang valid.
+        invalid_range: Masukkan tanggal mulai dan tanggal selesai. Tanggal selesai harus sama dengan atau setelah tanggal mulai.
+        invalid_time: Masukkan waktu yang valid.
     email:
         disposable: Alamat email sementara atau sekali pakai tidak diizinkan. Gunakan alamat email permanen.
         invalid: '{{ value }} bukan alamat email yang valid.'

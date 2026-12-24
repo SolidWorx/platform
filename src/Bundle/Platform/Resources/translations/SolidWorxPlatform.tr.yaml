@@ -37,6 +37,10 @@ field:
 select:
     no_results: Sonuç bulunamadı
 
+autocomplete:
+    favourites: Favoriler
+    recent: Son kullanılanlar
+
 flash:
     session_expired: Oturumunuzun süresi doldu. Lütfen tekrar deneyin.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: Yinele
     strike: Üstü çizili
     undo: Geri al
+
+date_picker:
+    choose_date: Tarih seçin
+    choose_dates: Tarihleri seçin
+    choose_time: Saat seçin
+    end_date: Bitiş tarihi
+    next_month: Sonraki ay
+    presets: Hızlı aralıklar
+    previous_month: Önceki ay
+    start_date: Başlangıç tarihi
+    today: Bugün
+    preset:
+        last_30_days: Son 30 gün
+        last_7_days: Son 7 gün
+        last_month: Geçen ay
+        last_week: Geçen hafta
+        this_month: Bu ay
+        this_week: Bu hafta
+        this_year: Bu yıl
+        yesterday: Dün

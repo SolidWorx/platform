@@ -37,6 +37,10 @@ field:
 select:
     no_results: Tidak ada hasil
 
+autocomplete:
+    favourites: Favorit
+    recent: Terbaru
+
 flash:
     session_expired: Sesi Anda telah berakhir. Silakan coba lagi.
 
@@ -326,3 +330,23 @@ text_editor:
     redo: Ulangi
     strike: Coret
     undo: Urungkan
+
+date_picker:
+    choose_date: Pilih tanggal
+    choose_dates: Pilih rentang tanggal
+    choose_time: Pilih waktu
+    end_date: Tanggal selesai
+    next_month: Bulan berikutnya
+    presets: Rentang cepat
+    previous_month: Bulan sebelumnya
+    start_date: Tanggal mulai
+    today: Hari ini
+    preset:
+        last_30_days: 30 hari terakhir
+        last_7_days: 7 hari terakhir
+        last_month: Bulan lalu
+        last_week: Minggu lalu
+        this_month: Bulan ini
+        this_week: Minggu ini
+        this_year: Tahun ini
+        yesterday: Kemarin

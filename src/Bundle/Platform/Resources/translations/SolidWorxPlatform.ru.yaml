@@ -37,6 +37,10 @@ field:
 select:
     no_results: Ничего не найдено
 
+autocomplete:
+    favourites: Избранное
+    recent: Недавние
+
 flash:
     session_expired: Время сеанса истекло. Повторите попытку.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: Повторить
     strike: Зачеркнутый
     undo: Отменить
+
+date_picker:
+    choose_date: Выбрать дату
+    choose_dates: Выбрать даты
+    choose_time: Выбрать время
+    end_date: Дата окончания
+    next_month: Следующий месяц
+    presets: Быстрый выбор
+    previous_month: Предыдущий месяц
+    start_date: Дата начала
+    today: Сегодня
+    preset:
+        last_30_days: Последние 30 дней
+        last_7_days: Последние 7 дней
+        last_month: Прошлый месяц
+        last_week: Прошлая неделя
+        this_month: Этот месяц
+        this_week: Эта неделя
+        this_year: Этот год
+        yesterday: Вчера

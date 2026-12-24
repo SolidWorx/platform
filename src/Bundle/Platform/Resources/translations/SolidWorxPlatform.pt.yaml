@@ -37,6 +37,10 @@ field:
 select:
     no_results: Nenhum resultado encontrado
 
+autocomplete:
+    favourites: Favoritos
+    recent: Recentes
+
 flash:
     session_expired: Sua sessão expirou. Tente novamente.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: Refazer
     strike: Tachado
     undo: Desfazer
+
+date_picker:
+    choose_date: Escolher uma data
+    choose_dates: Escolher datas
+    choose_time: Escolher um horário
+    end_date: Data de término
+    next_month: Próximo mês
+    presets: Períodos rápidos
+    previous_month: Mês anterior
+    start_date: Data de início
+    today: Hoje
+    preset:
+        last_30_days: Últimos 30 dias
+        last_7_days: Últimos 7 dias
+        last_month: Mês passado
+        last_week: Semana passada
+        this_month: Este mês
+        this_week: Esta semana
+        this_year: Este ano
+        yesterday: Ontem

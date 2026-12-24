@@ -37,6 +37,10 @@ field:
 select:
     no_results: Không tìm thấy kết quả nào
 
+autocomplete:
+    favourites: Yêu thích
+    recent: Gần đây
+
 flash:
     session_expired: Phiên làm việc của bạn đã hết hạn. Vui lòng thử lại.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: Làm lại
     strike: Gạch ngang chữ
     undo: Hoàn tác
+
+date_picker:
+    choose_date: Chọn ngày
+    choose_dates: Chọn các ngày
+    choose_time: Chọn giờ
+    end_date: Ngày kết thúc
+    next_month: Tháng sau
+    presets: Chọn nhanh
+    previous_month: Tháng trước
+    start_date: Ngày bắt đầu
+    today: Hôm nay
+    preset:
+        last_30_days: 30 ngày qua
+        last_7_days: 7 ngày qua
+        last_month: Tháng trước
+        last_week: Tuần trước
+        this_month: Tháng này
+        this_week: Tuần này
+        this_year: Năm nay
+        yesterday: Hôm qua

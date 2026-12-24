@@ -37,6 +37,10 @@ field:
 select:
     no_results: कोई नतीजा नहीं मिला
 
+autocomplete:
+    favourites: पसंदीदा
+    recent: हाल के
+
 flash:
     session_expired: आपका सेशन खत्म हो गया है। फिर से कोशिश करें।
 
@@ -326,3 +330,23 @@ text_editor:
     redo: फिर से करें
     strike: स्ट्राइकथ्रू
     undo: पहले जैसा करें
+
+date_picker:
+    choose_date: तारीख चुनें
+    choose_dates: तारीखें चुनें
+    choose_time: समय चुनें
+    end_date: खत्म होने की तारीख
+    next_month: अगला महीना
+    presets: झटपट चुनें
+    previous_month: पिछला महीना
+    start_date: शुरू होने की तारीख
+    today: आज
+    preset:
+        last_30_days: पिछले 30 दिन
+        last_7_days: पिछले 7 दिन
+        last_month: पिछले महीने
+        last_week: पिछले हफ़्ते
+        this_month: इस महीने
+        this_week: इस हफ़्ते
+        this_year: इस साल
+        yesterday: कल

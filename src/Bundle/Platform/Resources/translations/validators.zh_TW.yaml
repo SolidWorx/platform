@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: 請輸入有效的日期。
+        invalid_range: 請輸入開始日期和結束日期，且結束日期不得早於開始日期。
+        invalid_time: 請輸入有效的時間。
     email:
         disposable: 不接受拋棄式或臨時電子郵件地址，請使用長期有效的電子郵件地址。
         invalid: '{{ value }} 不是有效的電子郵件地址。'

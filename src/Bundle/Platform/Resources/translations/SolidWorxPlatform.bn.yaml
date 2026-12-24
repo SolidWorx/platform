@@ -37,6 +37,10 @@ field:
 select:
     no_results: কোনো ফলাফল পাওয়া যায়নি
 
+autocomplete:
+    favourites: প্রিয়
+    recent: সাম্প্রতিক
+
 flash:
     session_expired: আপনার সেশনের মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে আবার চেষ্টা করুন।
 
@@ -327,3 +331,23 @@ text_editor:
     redo: আবার করুন
     strike: স্ট্রাইকথ্রু
     undo: আগের অবস্থায় ফেরান
+
+date_picker:
+    choose_date: তারিখ বেছে নিন
+    choose_dates: তারিখগুলো বেছে নিন
+    choose_time: সময় বেছে নিন
+    end_date: শেষের তারিখ
+    next_month: পরের মাস
+    presets: দ্রুত সময়সীমা
+    previous_month: আগের মাস
+    start_date: শুরুর তারিখ
+    today: আজ
+    preset:
+        last_30_days: গত ৩০ দিন
+        last_7_days: গত ৭ দিন
+        last_month: গত মাস
+        last_week: গত সপ্তাহ
+        this_month: এই মাস
+        this_week: এই সপ্তাহ
+        this_year: এই বছর
+        yesterday: গতকাল

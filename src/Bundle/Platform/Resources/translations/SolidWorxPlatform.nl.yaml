@@ -37,6 +37,10 @@ field:
 select:
     no_results: Geen resultaten gevonden
 
+autocomplete:
+    favourites: Favorieten
+    recent: Recent
+
 flash:
     session_expired: Je sessie is verlopen. Probeer het opnieuw.
 
@@ -327,3 +331,23 @@ text_editor:
     redo: Opnieuw
     strike: Doorhalen
     undo: Ongedaan maken
+
+date_picker:
+    choose_date: Datum kiezen
+    choose_dates: Datums kiezen
+    choose_time: Tijd kiezen
+    end_date: Einddatum
+    next_month: Volgende maand
+    presets: Snelkeuze
+    previous_month: Vorige maand
+    start_date: Startdatum
+    today: Vandaag
+    preset:
+        last_30_days: Afgelopen 30 dagen
+        last_7_days: Afgelopen 7 dagen
+        last_month: Afgelopen maand
+        last_week: Afgelopen week
+        this_month: Deze maand
+        this_week: Deze week
+        this_year: Dit jaar
+        yesterday: Gisteren

@@ -1,4 +1,8 @@
 solidworx_platform:
+    date_picker:
+        invalid_date: Lütfen geçerli bir tarih girin.
+        invalid_range: Lütfen bir başlangıç ve bir bitiş tarihi girin. Bitiş tarihi, başlangıç tarihiyle aynı gün veya daha sonra olmalıdır.
+        invalid_time: Lütfen geçerli bir saat girin.
     email:
         disposable: Tek kullanımlık veya geçici e-posta adresleri kabul edilmez. Lütfen kalıcı bir e-posta adresi kullanın.
         invalid: '{{ value }} geçerli bir e-posta adresi değil.'
