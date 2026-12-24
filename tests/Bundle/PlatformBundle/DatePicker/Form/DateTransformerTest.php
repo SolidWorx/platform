@@ -44,6 +44,15 @@ final class DateTransformerTest extends TestCase
         $this->assertSame('10.3.2026', $this->transformer('de', 'Europe/Berlin')->transform($stored));
     }
 
+    public function testADateColumnValueKeepsItsCalendarDate(): void
+    {
+        // A `date` column hydrates as midnight in PHP's default timezone, here UTC.
+        $stored = new DateTimeImmutable('2026-03-10 00:00:00', new DateTimeZone('UTC'));
+
+        $this->assertSame('3/10/2026', $this->transformer('en_US', 'America/New_York')->transform($stored));
+        $this->assertSame('10.3.2026', $this->transformer('de', 'Asia/Tokyo')->transform($stored));
+    }
+
     public function testItRoundTrips(): void
     {
         foreach ([

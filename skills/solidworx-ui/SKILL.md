@@ -1,6 +1,6 @@
 ---
 name: solidworx-ui
-description: Builds the screens of a Symfony app that runs on SolidWorx Platform with the platform's Tabler UI - new pages on the ui_layout_app / ui_layout_condensed / ui_layout_clean layouts, page titles and header actions, sidebar, navbar, user dropdown and profile-section menu entries with #[MenuBuilder], Ui:Card, Ui:SettingRow, Ui:AuthCard, Ui:Alert and Ui:Modal components, flash messages, the form theme, logo, app name and brand colours (--tblr-* tokens), the ui section of platform.yaml, and the app's own SCSS and Stimulus controllers. Use it whenever someone wants to add or restyle a page, dashboard, settings page or menu item, change the look (logo, colours, dark navbar, fluid width), add a modal or card, write a Stimulus controller, or asks why a menu entry, icon, form style or brand change does not show. Do not use it to install the platform or set up the frontend build for the first time (use solidworx-install), nor for 2FA, login or access rules (solidworx-security).
+description: Builds the screens of a Symfony app that runs on SolidWorx Platform with the platform's Tabler UI - new pages on the ui_layout_app / ui_layout_condensed / ui_layout_clean layouts, page titles and header actions, sidebar, navbar, user dropdown and profile-section menu entries with #[MenuBuilder], Ui:Card, Ui:SettingRow, Ui:AuthCard, Ui:Alert and Ui:Modal components, flash messages, the form theme, date pickers, grouped autocomplete, logo, app name and brand colours (--tblr-* tokens), the ui section of platform.yaml, and the app's own SCSS and Stimulus controllers. Use it whenever someone wants to add or restyle a page, dashboard, settings page or menu item, change the look (logo, colours, dark navbar, fluid width), add a modal or card, write a Stimulus controller, or asks why a menu entry, icon, form style or brand change does not show. Do not use it to install the platform or set up the frontend build for the first time (use solidworx-install), nor for 2FA, login or access rules (solidworx-security).
 license: MIT
 compatibility: solidworx/platform 0.5+, PHP 8.4+, Symfony 8.1+, Twig 3.13+, symfony/ux-twig-component, symfony/ux-icons, Webpack Encore with bun, npm or yarn.
 ---
@@ -321,7 +321,7 @@ option (`ui.layout.theme: dark`), not hand-written colour overrides.
 
 **Check the shipped controllers first.** These are already registered on every page:
 `clipboard` (copy to clipboard), `checkbox-select-all`, `password-visibility`, `modal`, `loading`
-(spinner overlay), `country-select`, `text-editor`, `csrf-protection`. Copy-to-clipboard, for
+(spinner overlay), `country-select`, `text-editor`, `date-picker`, `autocomplete`, `csrf-protection`. Copy-to-clipboard, for
 example, needs no new code:
 
 ```twig
@@ -334,6 +334,26 @@ example, needs no new code:
 Dropdowns need no code either: every `ChoiceType`-based field (`EntityType`, `EnumType`, …) is already a
 searchable tom-select through Symfony UX Autocomplete. Tune it with that package's form options, or pass
 `'autocomplete' => false` for a plain select. Do not write a tom-select controller.
+
+Long or related lists need no code either. Any choice or entity field takes `group_by`,
+`recent_choices` and `favourite_choices` (an iterable or a callable; listed Recent, then Favourites,
+then the groups, each choice once), `choice_color` (hex or Tabler colour name) and
+`choice_secondary_label` (property paths or callables). `depends_on: 'category'` makes a field offer
+only the choices of the value picked in an earlier sibling field (`choice_parent` when the property
+has another name), checked on the server too. For a list too long to render, put the same options in
+the `configureOptions()` of an `#[AsEntityAutocompleteField]` type; add `filter_by_parent` when
+`choice_parent` is not a plain field or association. Full options: the Grouped autocomplete docs page
+(`form-types/grouped-autocomplete`).
+
+Dates and times need no picker library. Use `DatePickerType`, `TimePickerType` (`step`,
+`reference_date`) and `DateRangePickerType` from `SolidWorx\Platform\PlatformBundle\Form\Type`; the
+range's `presets` are `DateRangePreset` cases or a `CustomDateRangePreset` (both in
+`SolidWorx\Platform\PlatformBundle\DatePicker`, with `DateRange`). `min`/`max` take
+`'today'`, `'+1 year'` or a date. They follow the user's locale, timezone, week start and 12/24 hour
+clock on their own, so never pass a format or timezone. A date is midnight in the user's timezone, to
+store in a UTC `datetime_immutable` column; a range is a `DateRange`, queried with
+`>= $range->startsAt()` and `< $range->endsBefore()`, never with `start`/`end`. The pickers need the
+platform form theme. Full options: the Date, time and range pickers docs page (`form-types/date-pickers`).
 
 When the app needs its own code, add **one** `app` entry on top of the platform config (skip any step
 already done):
@@ -410,4 +430,6 @@ so production does not render blanks.
   repeated per page.
 - An app base template keeps `{{ parent() }}` in `stylesheets` and `javascripts`.
 - Platform form theme registered if the change renders a Symfony form.
+- Dates, times and ranges use the platform pickers, and searchable lists the grouped autocomplete
+  options, not a JavaScript library of the app's own.
 - `lint:twig`, `cache:clear` and (if assets changed) the build pass.

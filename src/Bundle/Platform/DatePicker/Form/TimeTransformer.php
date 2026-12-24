@@ -56,7 +56,11 @@ final readonly class TimeTransformer implements DataTransformerInterface
             throw new UnexpectedTypeException($value, DateTimeInterface::class);
         }
 
-        $local = DateTimeImmutable::createFromInterface($value)->setTimezone($this->referenceDate instanceof DateTimeInterface ? $this->viewTimezone : $this->modelTimezone);
+        // Without a reference date the time stands on its own: show its wall clock time as it is, so
+        // a `time` column hydrated in PHP's default timezone is not shifted.
+        $local = $this->referenceDate instanceof DateTimeInterface
+            ? DateTimeImmutable::createFromInterface($value)->setTimezone($this->viewTimezone)
+            : $value;
 
         return $this->pattern->format((int) $local->format('G'), (int) $local->format('i'));
     }

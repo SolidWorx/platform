@@ -421,6 +421,16 @@ $start = $clock->now()->startOfWeek($weekStart->carbonDay());   // with a Carbon
 The tenant's `week_start` column is new: generate a migration after upgrading. It is nullable, so
 existing tenants follow the application default.
 
+### Which clock applies
+
+`UserClock::timeFormat()` returns a `TimeFormat` enum (`Hours12` or `Hours24`): the user's
+`time_format` preference, then `platform.preferences.default_time_format`. Pass a user for anyone
+other than the one signed in.
+
+The [date, time and range pickers](../form-types/date-pickers.md) read the timezone, the week start
+and the clock from `UserClock`, so their calendars, presets and time lists follow these settings
+without any options.
+
 ### Locale
 
 With the page enabled, the signed-in user's locale becomes the request locale (and the translator's)

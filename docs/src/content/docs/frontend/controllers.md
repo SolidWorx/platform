@@ -221,6 +221,86 @@ Toolbar buttons are matched by their `data-editor-command` attribute. The contro
 
 ---
 
+## date-picker
+
+**File:** `controllers/date_picker_controller.js`
+
+Powers the [date, time and range pickers](../form-types/date-pickers.md). The fields are real text
+inputs; the controller reveals the button next to them and opens the popup:
+
+- **date and range modes**: a dialog with a calendar grid (the WAI-ARIA date picker dialog pattern).
+  Arrow keys move by day and week, PageUp/PageDown by month (with Shift, by year), Home/End to the
+  start and end of the week, Enter or Space selects, Escape closes and returns focus to the button.
+  In range mode the first pick is the start, the second the end, and the presets fill in both.
+- **time mode**: a list of times every `step` minutes, driven from the input (the combobox pattern):
+  ArrowDown opens it and moves down, ArrowUp moves up, Enter picks, Escape closes.
+
+Typed text is read with the same rules as the server and rewritten in the locale's pattern. Dates are
+handled as `Y-m-d` strings, so the browser's timezone never comes into it.
+
+> This controller is wired automatically by the platform form theme — you do not need to add it to
+> your markup manually. Every name, pattern and the week start come from the server as values.
+
+### Values
+
+| Value | Type | Description |
+|-------|------|-------------|
+| `mode` | `String` | `date`, `time` or `range`. |
+| `date-pattern` | `String` | The locale's numeric date pattern, such as `M/d/y`. |
+| `month-year-pattern`, `day-label-pattern` | `String` | ICU patterns for the calendar heading and each day's accessible label. |
+| `months`, `months-in-dates`, `weekdays` | `Array` | Month and weekday names in the request locale. |
+| `week-start` | `Number` | ISO day the week starts on: 1 (Monday), 7 (Sunday) or 6 (Saturday). |
+| `today` | `String` | Today in the user's timezone, `Y-m-d`. |
+| `reference-year` | `Number` | The year of a date typed without one. |
+| `min`, `max` | `String` | The first and last day that can be picked, `Y-m-d`, or empty. |
+| `time-pattern`, `am`, `pm` | `String` | The time pattern on the user's 12 or 24 hour clock, and the locale's day period markers. |
+| `step` | `Number` | Minutes between the listed times. |
+
+### Targets
+
+| Target | Description |
+|--------|-------------|
+| `input` | The text input (the start input of a range). |
+| `end` | The end input of a range. |
+| `toggle` | The button that opens the popup. |
+| `popup` | The calendar dialog or the time list. |
+| `heading`, `grid` | The calendar's month heading and day grid. |
+| `preset` | A range preset button. |
+
+### Actions
+
+`toggle`, `close`, `previousMonth`, `nextMonth`, `goToToday`, `applyPreset` and `popupKeydown`, all
+wired by the form theme.
+
+---
+
+## autocomplete
+
+**File:** `controllers/autocomplete_controller.js`
+
+Powers [grouped autocomplete](../form-types/grouped-autocomplete.md). It runs next to Symfony UX
+Autocomplete's controller on the same `<select>`:
+
+- draws every option with its colour dot and secondary label, and keeps the groups in the order the
+  server sends them, so "Recent" and "Favourites" stay on top while searching;
+- makes a field depend on another one: changing or clearing the parent clears the field and only
+  offers the choices of the new parent, and the field is disabled while no parent is selected. A
+  preloaded field filters its options with the `parents` map; an Ajax field sends the parent value to
+  its endpoint.
+
+> This controller is mounted automatically on fields that use `recent_choices`, `favourite_choices`,
+> `choice_color`, `choice_secondary_label` or `depends_on` — you do not need to add it yourself.
+
+### Values
+
+| Value | Type | Description |
+|-------|------|-------------|
+| `depends-on` | `String` | The id of the parent field's element. |
+| `parents` | `Object` | Preloaded fields: the parent value of every choice, keyed by choice value. |
+| `parent-parameter` | `String` | Ajax fields: the query parameter the parent value is sent in (`parent_value`). |
+
+---
+
 ## two-factor
 
 **File:** `controllers/two_factor_controller.js`

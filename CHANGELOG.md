@@ -4,6 +4,25 @@
 
 ### Added
 
+- Date, time and date range pickers. `DatePickerType`, `TimePickerType` and `DateRangePickerType`
+  are text inputs typed in the user's locale (`3/9/2026` in `en`, `09.03.2026` in `de`) and on their
+  12 or 24 hour clock, with an accessible calendar or time list from the `date-picker` Stimulus
+  controller, and keep working without JavaScript. They work in the user's timezone and week start:
+  a date is midnight of that day there, a time is a time on its own or, with `reference_date`, a UTC
+  instant, and a range is a `DateRange` you query with `startsAt()` and `endsBefore()`. `min` and
+  `max` (`'today'`, `'+1 year'` or a date) limit the calendar and are checked on the server. The range
+  picker lists `DateRangePreset` presets (today, this week, last month, …) and takes the app's own
+  through `CustomDateRangePreset` or `DateRangePresetInterface`. `UserClock::timeFormat()` returns the
+  user's 12 or 24 hour clock. The widgets need the platform form theme. See the Date, time and range
+  pickers docs.
+- Grouped, sectioned and dependent autocomplete. Every choice and entity field, and every
+  `#[AsEntityAutocompleteField]` type, takes `recent_choices` and `favourite_choices` (listed as
+  "Recent", then "Favourites", then the `group_by` groups, each choice once), `choice_color` (a colour
+  dot) and `choice_secondary_label`. `depends_on` and `choice_parent` make a cascading field that only
+  offers, and on the server only accepts, the choices of the value picked in another field; over Ajax
+  the parent value is sent to the endpoint, which filters on it (`filter_by_parent` for anything but a
+  plain field or association). Drawn by the new `autocomplete` Stimulus controller, mounted next to UX
+  Autocomplete's. See the Grouped autocomplete docs.
 - `platform.doctrine.types.utc_date_class` picks the class the UTC date type hydrates, such as
   `Carbon\CarbonImmutable` (default `DateTimeImmutable`), and `PlatformConfigBuilder::utcDateClass()`
   sets it.
