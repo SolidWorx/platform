@@ -24,6 +24,12 @@
   },
   "symfony": {
     "controllers": {
+      "autocomplete": {
+        "main": "controllers/autocomplete_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "modal": {
         "main": "controllers/modal.js",
         "webpackMode": "lazy",
@@ -44,6 +50,12 @@
       },
       "country-select": {
         "main": "controllers/country_select_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "date-picker": {
+        "main": "controllers/date_picker_controller.js",
         "webpackMode": "lazy",
         "fetch": "lazy",
         "enabled": true

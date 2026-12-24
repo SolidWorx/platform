@@ -1,0 +1,50 @@
+// Grouped autocomplete options (GroupedAutocompleteTypeExtension), drawn by the
+// `@solidworx/platform/autocomplete` Stimulus controller inside tom-select.
+//
+// Custom properties are written unprefixed, the same way Tabler's own sources do it.
+// PostCSS adds the `--tblr-` prefix at build time (see webpack.config.js).
+
+.swp-autocomplete-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+
+    &__dot {
+        flex: none;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background-color: var(--secondary);
+        box-shadow: 0 0 0 1px var(--border-color-translucent, transparent);
+    }
+
+    &__label {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__secondary {
+        flex: none;
+        margin-inline-start: auto;
+        color: var(--secondary);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// The selected item of a single select sits in the control: keep the code next to the label.
+.ts-control .swp-autocomplete-option__secondary {
+    margin-inline-start: 0;
+}
+
+.ts-dropdown .optgroup-header.swp-autocomplete-group {
+    color: var(--secondary);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
