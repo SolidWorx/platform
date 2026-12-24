@@ -61,6 +61,20 @@ final class DataGridConfigurationTest extends TestCase
         $this->assertTrue($config['export']['enabled']);
         $this->assertSame(['csv', 'xlsx'], $config['export']['formats']);
         $this->assertSame(5000, $config['bulk']['max_selection']);
+        $this->assertTrue($config['column_chooser']);
+        $this->assertTrue($config['keyboard']);
+        $this->assertTrue($config['card_layout']);
+        $this->assertSame('comfortable', $config['density']);
+        $this->assertFalse($config['preferences']['enabled']);
+    }
+
+    public function testAnUnknownDensityIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([
+            'density' => 'spacious',
+        ]);
     }
 
     public function testTheBulkSelectionCapMustBePositive(): void

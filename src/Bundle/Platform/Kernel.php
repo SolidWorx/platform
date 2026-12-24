@@ -20,6 +20,7 @@ use const PATHINFO_EXTENSION;
 use Override;
 use RuntimeException;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
+use SolidWorx\Platform\DataGridBundle\Routing\DataGridRouteLoader;
 use SolidWorx\Platform\DataGridBundle\SolidWorxPlatformDataGridBundle;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigSectionInterface;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
@@ -209,6 +210,7 @@ abstract class Kernel extends BaseKernel
 
         if ($this->isDataGridEnabled()) {
             $routes->import('datatables.route_loader::loadRoutes', 'service');
+            $routes->import(DataGridRouteLoader::class . '::loadRoutes', 'service');
         }
     }
 

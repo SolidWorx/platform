@@ -17,6 +17,7 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Knp\Bundle\MenuBundle\KnpMenuBundle;
 use Override;
 use Pentiminax\UX\DataTables\PentiminaxDataTablesBundle;
+use SolidWorx\Platform\DataGridBundle\Routing\DataGridRouteLoader;
 use SolidWorx\Platform\DataGridBundle\SolidWorxPlatformDataGridBundle;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\GridUser;
@@ -219,6 +220,7 @@ final class DataGridTestKernel extends Kernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import('datatables.route_loader::loadRoutes', 'service');
+        $routes->import(DataGridRouteLoader::class . '::loadRoutes', 'service');
         $routes->add('render_grid', '/grid/{name}')->controller(RenderGridController::class);
         $routes->add('test_csrf', '/_test/csrf/{id}')->controller('kernel::csrfToken');
     }

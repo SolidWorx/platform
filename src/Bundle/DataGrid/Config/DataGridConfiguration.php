@@ -33,6 +33,11 @@ use function var_export;
  *     security: array{default_permission: string},
  *     export: array{enabled: bool, formats: list<'csv'|'xlsx'>},
  *     bulk: array{max_selection: int},
+ *     column_chooser: bool,
+ *     keyboard: bool,
+ *     card_layout: bool,
+ *     density: 'comfortable'|'compact',
+ *     preferences: array{enabled: bool},
  * }
  */
 final class DataGridConfiguration implements PlatformConfigurationInterface
@@ -83,6 +88,32 @@ final class DataGridConfiguration implements PlatformConfigurationInterface
                 ->booleanNode('column_control')
                     ->info('Show per-column ordering and search controls in the header')
                     ->defaultTrue()
+                ->end()
+                ->booleanNode('column_chooser')
+                    ->info('Add a button that shows and hides columns')
+                    ->defaultTrue()
+                ->end()
+                ->booleanNode('keyboard')
+                    ->info('Move between cells with the arrow keys, and select rows with the space bar')
+                    ->defaultTrue()
+                ->end()
+                ->booleanNode('card_layout')
+                    ->info('Below 576px, show each row as a card of label and value pairs instead of collapsing its columns')
+                    ->defaultTrue()
+                ->end()
+                ->enumNode('density')
+                    ->info('Row density a grid starts with; a user can switch it when preferences are enabled')
+                    ->values(['comfortable', 'compact'])
+                    ->defaultValue('comfortable')
+                ->end()
+                ->arrayNode('preferences')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')
+                            ->info('Save each user\'s column visibility and row density per grid, in the user\'s preferences; adds POST /datagrid/preferences/{grid}')
+                            ->defaultFalse()
+                        ->end()
+                    ->end()
                 ->end()
                 ->scalarNode('table_class')
                     ->info('CSS classes applied to the rendered table element')

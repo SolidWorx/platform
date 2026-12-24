@@ -37,6 +37,8 @@ final class DataGridConfigBuilderTest extends TestCase
             ->defaultPermission('ROLE_ADMIN')
             ->exportFormats(['csv'])
             ->maxBulkSelection(1000)
+            ->preferences()
+            ->density('compact')
             ->build();
 
         $this->assertSame([
@@ -50,6 +52,10 @@ final class DataGridConfigBuilderTest extends TestCase
             'export' => [
                 'formats' => ['csv'],
             ],
+            'preferences' => [
+                'enabled' => true,
+            ],
+            'density' => 'compact',
             'bulk' => [
                 'max_selection' => 1000,
             ],

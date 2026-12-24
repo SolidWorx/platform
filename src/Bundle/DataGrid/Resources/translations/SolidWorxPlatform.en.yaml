@@ -1,3 +1,10 @@
 datagrid:
     bulk:
         selection_too_large: "%count% rows are selected, but a bulk action can change at most %max% at a time. Narrow the selection and try again."
+    column_chooser: "Columns"
+    density:
+        comfortable: "Comfortable"
+        compact: "Compact"
+        label: "Row density"
+    pager:
+        label: "Pages"

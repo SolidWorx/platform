@@ -1,3 +1,10 @@
 datagrid:
     bulk:
         selection_too_large: "%count% Zeilen sind ausgewählt, aber eine Sammelaktion kann höchstens %max% auf einmal ändern. Verkleinern Sie die Auswahl und versuchen Sie es erneut."
+    column_chooser: "Spalten"
+    density:
+        comfortable: "Großzügig"
+        compact: "Kompakt"
+        label: "Zeilenabstand"
+    pager:
+        label: "Seiten"

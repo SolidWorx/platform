@@ -50,6 +50,10 @@ final class DataGridConfigBuilder
 
     private ?int $maxBulkSelection = null;
 
+    private ?bool $preferences = null;
+
+    private ?string $density = null;
+
     private function __construct()
     {
     }
@@ -130,6 +134,28 @@ final class DataGridConfigBuilder
     }
 
     /**
+     * Save each user's column visibility and row density per grid.
+     */
+    public function preferences(bool $enabled = true): self
+    {
+        $this->preferences = $enabled;
+
+        return $this;
+    }
+
+    /**
+     * @param 'comfortable'|'compact' $density the row density a grid starts with
+     */
+    public function density(string $density): self
+    {
+        Assert::inArray($density, ['comfortable', 'compact']);
+
+        $this->density = $density;
+
+        return $this;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function build(): array
@@ -162,6 +188,16 @@ final class DataGridConfigBuilder
             $config['export'] = [
                 'formats' => $this->exportFormats,
             ];
+        }
+
+        if ($this->preferences !== null) {
+            $config['preferences'] = [
+                'enabled' => $this->preferences,
+            ];
+        }
+
+        if ($this->density !== null) {
+            $config['density'] = $this->density;
         }
 
         if ($this->maxBulkSelection !== null) {

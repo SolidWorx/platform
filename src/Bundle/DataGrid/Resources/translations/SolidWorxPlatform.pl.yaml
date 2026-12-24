@@ -1,3 +1,10 @@
 datagrid:
     bulk:
         selection_too_large: "Zaznaczone wiersze: %count%. Działanie zbiorcze może zmienić naraz najwyżej %max%. Zawęź zaznaczenie i spróbuj ponownie."
+    column_chooser: "Kolumny"
+    density:
+        comfortable: "Wygodna"
+        compact: "Kompaktowa"
+        label: "Gęstość wierszy"
+    pager:
+        label: "Strony"

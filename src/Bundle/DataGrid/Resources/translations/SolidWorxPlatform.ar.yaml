@@ -1,3 +1,10 @@
 datagrid:
     bulk:
         selection_too_large: "عدد الصفوف المحددة %count%، لكن الإجراء الجماعي لا يمكنه تغيير أكثر من %max% في المرة الواحدة. قلّل التحديد وحاول مرة أخرى."
+    column_chooser: "الأعمدة"
+    density:
+        comfortable: "مريحة"
+        compact: "مضغوطة"
+        label: "كثافة الصفوف"
+    pager:
+        label: "الصفحات"

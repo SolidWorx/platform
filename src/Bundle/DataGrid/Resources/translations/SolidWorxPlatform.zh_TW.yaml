@@ -1,3 +1,10 @@
 datagrid:
     bulk:
         selection_too_large: "已選取 %count% 列，但批次操作一次最多只能變更 %max% 列。請縮小選取範圍後再試一次。"
+    column_chooser: "欄位"
+    density:
+        comfortable: "寬鬆"
+        compact: "緊湊"
+        label: "列密度"
+    pager:
+        label: "頁面"

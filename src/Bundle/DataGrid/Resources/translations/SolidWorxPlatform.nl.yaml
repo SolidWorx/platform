@@ -1,3 +1,10 @@
 datagrid:
     bulk:
         selection_too_large: "Er zijn %count% rijen geselecteerd, maar een bulkactie kan er maximaal %max% tegelijk wijzigen. Verklein de selectie en probeer het opnieuw."
+    column_chooser: "Kolommen"
+    density:
+        comfortable: "Ruim"
+        compact: "Compact"
+        label: "Rijdichtheid"
+    pager:
+        label: "Pagina's"

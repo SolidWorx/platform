@@ -15,10 +15,10 @@ namespace SolidWorx\Platform\DataGridBundle\Grid;
 
 use Override;
 use Pentiminax\UX\DataTables\Contracts\DataTableDefaultsConfiguratorInterface;
+use Pentiminax\UX\DataTables\Enum\ButtonType;
 use Pentiminax\UX\DataTables\Model\DataTable;
 use Pentiminax\UX\DataTables\Model\Extensions\Button;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use function array_map;
 
 /**
  * Stamps the platform defaults onto every table, before the table's own
@@ -44,6 +44,10 @@ final readonly class DataGridDefaultsConfigurator implements DataTableDefaultsCo
         private bool $exportEnabled,
         #[Autowire(param: 'solidworx_platform_datagrid.export.formats')]
         private array $exportFormats,
+        #[Autowire(param: 'solidworx_platform_datagrid.column_chooser')]
+        private bool $columnChooser = false,
+        #[Autowire(param: 'solidworx_platform_datagrid.keyboard')]
+        private bool $keyboard = false,
     ) {
     }
 
@@ -62,16 +66,34 @@ final readonly class DataGridDefaultsConfigurator implements DataTableDefaultsCo
             $table->columnControl();
         }
 
-        if ($this->exportEnabled && $this->exportFormats !== []) {
+        if ($this->keyboard) {
+            // Arrow keys move between cells; the grid's frontend lets the
+            // space bar select the focused row when the grid selects rows.
+            $table->keyTable();
+        }
+
+        $buttons = [];
+
+        if ($this->columnChooser) {
+            // Serialized as the bare `colvis` button. Its label is set by the
+            // frontend from a translated string, as the table definition is
+            // shared by every locale.
+            $buttons[] = Button::fromType(ButtonType::COLUMN_VISIBILITY);
+        }
+
+        if ($this->exportEnabled) {
             // Server-side: the export streams every filtered row from PHP,
             // not only the page the browser currently holds.
-            $table->buttons(array_map(
-                static fn (string $format): Button => match ($format) {
+            foreach ($this->exportFormats as $format) {
+                $buttons[] = match ($format) {
                     'csv' => Button::csv(serverSide: true),
                     'xlsx' => Button::excel(serverSide: true),
-                },
-                $this->exportFormats,
-            ));
+                };
+            }
+        }
+
+        if ($buttons !== []) {
+            $table->buttons($buttons);
         }
     }
 }
