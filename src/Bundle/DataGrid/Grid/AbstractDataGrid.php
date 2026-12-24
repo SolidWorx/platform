@@ -17,10 +17,14 @@ use LogicException;
 use Override;
 use Pentiminax\UX\DataTables\Attribute\AsDataTable;
 use Pentiminax\UX\DataTables\Column\AbstractColumn;
+use Pentiminax\UX\DataTables\Contracts\DataProviderInterface;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
+use Pentiminax\UX\DataTables\Model\Filters;
 use ReflectionClass;
 use SolidWorx\Platform\DataGridBundle\Attribute\GridOptions;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
+use SolidWorx\Platform\DataGridBundle\DataProvider\KeysetCursor;
+use SolidWorx\Platform\DataGridBundle\DataProvider\KeysetDataProviderFactory;
 use function iterator_to_array;
 use function sprintf;
 
@@ -39,14 +43,24 @@ use function sprintf;
  * applies to the columns this class builds; a grid that overrides
  * configureColumns() without calling the parent sets `orderable()` on its own
  * columns.
+ *
+ * `#[GridOptions(keyset: [...])]` pages the grid by keyset through
+ * {@see KeysetDataProviderFactory}; createDataProvider() builds that provider.
  */
 abstract class AbstractDataGrid extends AbstractDataTable
 {
     private ?DoctrineColumnFactory $columnFactory = null;
 
+    private ?KeysetDataProviderFactory $keysetDataProviderFactory = null;
+
     final public function setColumnFactory(DoctrineColumnFactory $columnFactory): void
     {
         $this->columnFactory = $columnFactory;
+    }
+
+    final public function setKeysetDataProviderFactory(KeysetDataProviderFactory $keysetDataProviderFactory): void
+    {
+        $this->keysetDataProviderFactory = $keysetDataProviderFactory;
     }
 
     /**
@@ -70,6 +84,44 @@ abstract class AbstractDataGrid extends AbstractDataTable
         }
 
         return $columns;
+    }
+
+    /**
+     * A keyset grid reads its rows through the platform's keyset provider; any other grid keeps
+     * upstream's offset-paged Doctrine provider.
+     */
+    #[Override]
+    protected function createDataProvider(): ?DataProviderInterface
+    {
+        $keyset = GridOptions::of(static::class)->keyset;
+
+        if ($keyset === null) {
+            return parent::createDataProvider();
+        }
+
+        $entityClass = $this->resolveEntityClass() ?? throw new LogicException(sprintf('The keyset grid "%s" needs #[AsDataTable] to name the entity it pages.', static::class));
+
+        $factory = $this->keysetDataProviderFactory ?? throw new LogicException(sprintf(
+            'The keyset data provider factory was never injected into "%s". Grids must be registered as services so that the container can call setKeysetDataProviderFactory().',
+            static::class,
+        ));
+
+        $filters = $this->configureFilters(new Filters());
+
+        return $factory->create(
+            entityClass: $entityClass,
+            keyset: $keyset,
+            rowMapper: $this->createRowMapper(),
+            customizeQueryBuilder: $this->customizeQueryBuilder(...),
+            columns: $this->getResolvedColumns(),
+            // Filters declared through #[DataTableFilter] are not visible from here. Leaving them
+            // out makes the provider refuse a request that sets one, rather than ignore it.
+            filters: $filters->isEmpty() ? null : $filters,
+            searchStrategies: $this->createSearchStrategyRegistry(),
+            predicateBuilder: $this->createSearchPredicateBuilder(),
+            cursor: KeysetCursor::fromRequest($this->getHttpRequest()),
+            pageProjector: $this->projectPage(...),
+        );
     }
 
     /**

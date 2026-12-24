@@ -17,6 +17,7 @@ use Pentiminax\UX\DataTables\PentiminaxDataTablesBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
+use SolidWorx\Platform\DataGridBundle\DataProvider\KeysetDataProviderFactory;
 use SolidWorx\Platform\DataGridBundle\DependencyInjection\SolidWorxPlatformDataGridExtension;
 use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
 use Symfony\Component\DependencyInjection\ChildDefinition;
@@ -103,16 +104,22 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
         $definition = $instanceOf[AbstractDataGrid::class];
         $this->assertInstanceOf(ChildDefinition::class, $definition);
 
-        $calls = $definition->getMethodCalls();
-        $this->assertCount(1, $calls);
-        $this->assertIsArray($calls[0]);
+        $calls = [];
 
-        [$method, $arguments] = $calls[0];
-        $this->assertSame('setColumnFactory', $method);
-        $this->assertIsArray($arguments);
-        $this->assertCount(1, $arguments);
-        $this->assertInstanceOf(Reference::class, $arguments[0]);
-        $this->assertSame(DoctrineColumnFactory::class, (string) $arguments[0]);
+        foreach ($definition->getMethodCalls() as $call) {
+            $this->assertIsArray($call);
+            [$method, $arguments] = $call;
+            $this->assertIsString($method);
+            $this->assertIsArray($arguments);
+            $this->assertCount(1, $arguments);
+            $this->assertInstanceOf(Reference::class, $arguments[0]);
+            $calls[$method] = (string) $arguments[0];
+        }
+
+        $this->assertSame([
+            'setColumnFactory' => DoctrineColumnFactory::class,
+            'setKeysetDataProviderFactory' => KeysetDataProviderFactory::class,
+        ], $calls);
     }
 
     /**

@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\DataGridBundle\DependencyInjection;
 use Override;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
 use SolidWorx\Platform\DataGridBundle\Config\DataGridConfiguration;
+use SolidWorx\Platform\DataGridBundle\DataProvider\KeysetDataProviderFactory;
 use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
@@ -61,7 +62,8 @@ final class SolidWorxPlatformDataGridExtension extends Extension implements Prep
 
         // Setter injection, so a grid subclass keeps a zero-argument constructor.
         $container->registerForAutoconfiguration(AbstractDataGrid::class)
-            ->addMethodCall('setColumnFactory', [new Reference(DoctrineColumnFactory::class)]);
+            ->addMethodCall('setColumnFactory', [new Reference(DoctrineColumnFactory::class)])
+            ->addMethodCall('setKeysetDataProviderFactory', [new Reference(KeysetDataProviderFactory::class)]);
     }
 
     #[Override]

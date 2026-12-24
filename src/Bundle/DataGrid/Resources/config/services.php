@@ -27,7 +27,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services
         ->load(SolidWorxPlatformDataGridBundle::NAMESPACE . '\\', dirname(__DIR__, 2))
-        ->exclude(dirname(__DIR__, 2) . '/{Column/IconColumn.php,Config,DependencyInjection,Exception,Resources,templates}');
+        ->exclude(dirname(__DIR__, 2) . '/{Attribute,Column/IconColumn.php,Config,DataProvider/KeysetCursor.php,DataProvider/KeysetDataProvider.php,DependencyInjection,Exception,Resources,templates}');
 
     // The locator argument is supplied by DataGridRegistryPass at compile time,
     // so there is nothing for the autowirer to resolve here.

@@ -23,6 +23,7 @@ use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\GridUser;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\AdminClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\SortableClientDataGrid;
+use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\VisitDataGrid;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -187,6 +188,7 @@ final class DataGridTestKernel extends Kernel
         $services->set(ClientDataGrid::class);
         $services->set(AdminClientDataGrid::class);
         $services->set(SortableClientDataGrid::class);
+        $services->set(VisitDataGrid::class);
         $services->set(RenderGridController::class)->public()->tag('controller.service_arguments');
     }
 
