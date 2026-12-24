@@ -195,6 +195,17 @@ Tabler alerts and modals — see [Alert](./alert.md) and [Modal](./modal.md) for
 
 ---
 
+## Feedback: `Ui:Toast`, `Ui:ConfirmDialog`, `Ui:EmptyState`, `Ui:Skeleton:*`
+
+- [Toast](./toast.md): short messages in a corner, with an optional Undo that works for a limited
+  time. Flash messages can be shown as toasts with the `flashes` layout option.
+- [Confirm dialog](./confirm-dialog.md): `data-controller="confirm"` asks before a button, link or
+  form goes ahead, optionally making the user type a name first.
+- [Empty state and skeletons](./empty-state.md): what a list shows when it has nothing in it, and
+  placeholders while it loads.
+
+---
+
 ## A caveat about what a slot can see
 
 A component slot compiles to a Twig `embed`, and the component being rendered becomes the one in

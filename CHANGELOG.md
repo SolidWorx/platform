@@ -42,6 +42,24 @@
   with its own `permission()`. `IconColumn` renders Tabler icons; row actions are upstream's
   `configureActions()`. The frontend loads `@pentiminax/ux-datatables` from npm, lazily. See the
   Data grids docs.
+
+- `<twig:Ui:EmptyState>` for a list or page with nothing in it yet (icon, title, text and up to two
+  actions, or an `actions` block), and `<twig:Ui:Skeleton:Table>` / `<twig:Ui:Skeleton:Card>` loading
+  placeholders.
+
+- `<twig:Ui:Toast>` and `<twig:Ui:ToastContainer>`: success, info, warning and error toasts that close
+  after a delay, in polite and assertive live regions. An optional action, such as Undo, posts a form
+  with a CSRF token or dispatches a window event (for a Live Component action), and only works within
+  its time window. The base layout renders a container on every page, and any script can show a toast
+  with a `toast:show` window event. The `flashes` layout option (`ui.layout.flashes: toast`, or
+  `ui_layout(flashes: 'toast')`) shows flash messages as toasts instead of alerts; the default stays
+  `alert`.
+
+- `data-controller="confirm"` asks before a button, link or form goes ahead, in the new
+  `<twig:Ui:ConfirmDialog>` the base layout renders on every page: title, message, confirm label,
+  `danger` or `primary` variant, and an optional typed confirmation that keeps the confirm button
+  disabled until the text matches. The member list uses it instead of the browser's `confirm()`.
+
 - `platform.doctrine.types.utc_date_class` picks the class the UTC date type hydrates, such as
   `Carbon\CarbonImmutable` (default `DateTimeImmutable`), and `PlatformConfigBuilder::utcDateClass()`
   sets it.
@@ -135,6 +153,11 @@
 
 ### Changed
 
+- The translation key `text_editor.undo` is now `action.undo`, shared by the text editor and toasts.
+  An application that overrides it in its own translation files renames the key.
+- The base layout renders `<twig:Ui:ToastContainer>` and `<twig:Ui:ConfirmDialog>` after the `body`
+  block, in the new `toasts` and `confirm_dialog` blocks. A `Ui:Modal` title now carries the
+  `<id>-title` id the modal's `aria-labelledby` points at.
 - `UserTenantInterface` gains `getRole()`, `setRole()`, `getDeactivatedAt()`, `isActive()`,
   `deactivate()` and `reactivate()`, and `UserTenant::__construct()` an optional `$role`. A custom
   implementation that extends the `UserTenant` model needs nothing but the migration. See

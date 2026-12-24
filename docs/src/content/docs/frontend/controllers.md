@@ -348,3 +348,41 @@ Two details of that table are worth the words:
 | `next` | Advances one step, stopping at the last. |
 | `previous` | Goes back one step, stopping at the first. |
 | `download` | Writes `codes` to a text file and hands it to the browser. |
+
+---
+
+## toast and toast-container
+
+**Files:** `controllers/toast_controller.js`, `controllers/toast_container_controller.js`
+
+Behind [`Ui:Toast` and `Ui:ToastContainer`](./components/toast.md). `toast` closes a toast after its
+delay (pausing while it is hovered or focused) and keeps its action to its time window.
+`toast-container` moves server-rendered toasts into its live regions and shows a toast for every
+`toast:show` event on `window`.
+
+| Value (`toast`) | Type | Default | Description |
+|-----------------|------|---------|-------------|
+| `delay` | `Number` | `5000` | Milliseconds until the toast closes; `0` keeps it open. |
+| `window` | `Number` | `0` | Milliseconds the action works for, from the moment the toast is shown. |
+| `event` | `String` | `''` | Event dispatched on `window` by a button action. |
+| `detail` | `Object` | `{}` | That event's `detail`. |
+
+Events on the toast: `toast:action`, `toast:expired`, `toast:closed`.
+
+---
+
+## confirm and confirm-dialog
+
+**Files:** `controllers/confirm_controller.js`, `controllers/confirm_dialog_controller.js`
+
+Behind the [confirm dialog](./components/confirm-dialog.md). `confirm` guards the element it is on
+(the submit of a form, the click of anything else) and replays it once the user confirms;
+`confirm-dialog` drives `Ui:ConfirmDialog` from the `confirm-dialog:open` window event.
+
+| Value (`confirm`) | Type | Default | Description |
+|-------------------|------|---------|-------------|
+| `title` | `String` | `''` | The question; the dialog's translated default without one. |
+| `message` | `String` | `''` | A sentence under it. |
+| `confirmLabel` | `String` | `''` | The confirm button's text. |
+| `variant` | `String` | `'danger'` | `danger` or `primary`. |
+| `text` | `String` | `''` | Text the user must type, exactly, before confirming. |
