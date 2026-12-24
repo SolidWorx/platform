@@ -44,6 +44,7 @@
         "datatables.net-buttons": "^4.1.2",
         "datatables.net-buttons-bs5": "^4.1.2",
         "datatables.net-columncontrol-bs5": "^2.1.3",
+        "datatables.net-keytable-bs5": "^3.1.2",
         "datatables.net-responsive-bs5": "^4.1.1",
         "datatables.net-select-bs5": "^4.1.1",
         "postcss": "^8.4.0",
@@ -579,6 +580,10 @@
     "datatables.net-columncontrol": ["datatables.net-columncontrol@2.1.3", "", { "dependencies": { "datatables.net": "^3.1" } }, "sha512-0dqu/txUr5YF8wu7sSPFdUKz9t1IluEAqlhVmJlTfb6MXaNybgzVyIOdvP1l4PALocBLuUDFfCwwop7TcVZamg=="],
 
     "datatables.net-columncontrol-bs5": ["datatables.net-columncontrol-bs5@2.1.3", "", { "dependencies": { "datatables.net-bs5": "^3.1", "datatables.net-columncontrol": "2.1.3" } }, "sha512-uRTDGPvBQ3XszfUtKWZHFfXXxu6KbLN7ukfylUijfRdUWtJmfe4Dza6ofAm9G6v0Kfz19cZGKdwMeMl6Zqmxtw=="],
+
+    "datatables.net-keytable": ["datatables.net-keytable@3.1.2", "", { "dependencies": { "datatables.net": "^3.1" } }, "sha512-719kll6rN4xRP8xNOgfT6YeSD/D1RQbvPUCcwQhx0avvcYnFwIh+cOEw1bXdcMMMJRNkH1tvznU34R15mqqHhg=="],
+
+    "datatables.net-keytable-bs5": ["datatables.net-keytable-bs5@3.1.2", "", { "dependencies": { "datatables.net-bs5": "^3.1", "datatables.net-keytable": "3.1.2" } }, "sha512-KBOgfOYgvvTrgRJRvEycQUbuHoCYA2gJ3JV90puJy0QBF+73eIodqPUWihY0iWkXG45nWl6Tc4hx2IiL0YGZvw=="],
 
     "datatables.net-responsive": ["datatables.net-responsive@4.1.1", "", { "dependencies": { "datatables.net": "^3.1" } }, "sha512-FTo6k/Ov9ULpprImyupEB/3qr4W+7Ia14l1+dfk9voG4X0J6YaNrxftvumzZamZYcs9PZKDV1LXpDUBT8jnmYQ=="],
 

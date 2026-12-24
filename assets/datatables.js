@@ -9,6 +9,7 @@ packageLoaders
     .register('dataTables', () => import('datatables.net-bs5'), 'bs5')
     .register('buttons', () => import('datatables.net-buttons-bs5'), 'bs5')
     .register('columnControl', () => import('datatables.net-columncontrol-bs5'), 'bs5')
+    .register('keyTable', () => import('datatables.net-keytable-bs5'), 'bs5')
     .register('responsive', () => import('datatables.net-responsive-bs5'), 'bs5')
     .register('select', () => import('datatables.net-select-bs5'), 'bs5')
     // Tabler bundles Bootstrap and exports its components, Modal included.

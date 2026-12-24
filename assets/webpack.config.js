@@ -68,6 +68,7 @@ Encore
                         /^--bs-/,
                         // DataTables and ux-datatables, whose scripts read and set them too.
                         /^--dt-/,
+                        /^--dtkt-/,
                         /^--fc-/,
                         /^--gl-/,
                         /^--litepicker-/,
