@@ -23,7 +23,7 @@ use Symfony\Component\Routing\RouteCollection;
  * The data grid's own routes, next to upstream's `/datatables/ajax/*`. The platform kernel imports
  * it when the grid is on; an endpoint only exists while its feature is.
  */
-#[AutoconfigureTag('routing.route_loader')]
+#[AutoconfigureTag(name: 'routing.route_loader')]
 final readonly class DataGridRouteLoader
 {
     public function __construct(

@@ -45,7 +45,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
     $services->set(CappedBulkActionController::class)
         ->decorate('datatables.controller.ajax_bulk')
-        ->tag('controller.service_arguments')
-        ->public();
+        ->tag('controller.service_arguments');
 
 };

@@ -119,7 +119,7 @@ final readonly class KeysetDataProviderFactory
             configureBaseQueryBuilder: $customizeQueryBuilder,
             cursor: $cursor,
             pageProjector: $pageProjector,
-            configuredFilters: $filters !== null && ! $filters->isEmpty(),
+            configuredFilters: $filters instanceof Filters && ! $filters->isEmpty(),
         );
     }
 }

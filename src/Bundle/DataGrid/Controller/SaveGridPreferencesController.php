@@ -72,7 +72,7 @@ final readonly class SaveGridPreferencesController
 
         $token = $request->headers->get(self::CSRF_HEADER);
 
-        if ($this->csrfTokenManager === null || $token === null || ! $this->csrfTokenManager->isTokenValid(new CsrfToken(self::CSRF_TOKEN_ID, $token))) {
+        if (! $this->csrfTokenManager instanceof CsrfTokenManagerInterface || $token === null || ! $this->csrfTokenManager->isTokenValid(new CsrfToken(self::CSRF_TOKEN_ID, $token))) {
             return $this->error('The CSRF token is invalid.', Response::HTTP_FORBIDDEN);
         }
 

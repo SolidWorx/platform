@@ -107,8 +107,8 @@ final readonly class KeysetDataProvider implements DataProviderInterface, Identi
 
         // DataTables' "show all" length has no pages to walk.
         $length = $request->length > 0 ? $request->length : null;
-        $cursor = $length !== null && $this->cursor !== null && count($this->cursor->values) === count($this->keys) ? $this->cursor : null;
-        $backward = $cursor !== null && $cursor->backward;
+        $cursor = $length !== null && $this->cursor instanceof KeysetCursor && count($this->cursor->values) === count($this->keys) ? $this->cursor : null;
+        $backward = $cursor instanceof KeysetCursor && $cursor->backward;
 
         $rows = $this->keyRows($qb, $cursor, $backward, $length);
         $hasMore = $length !== null && count($rows) > $length;
@@ -125,7 +125,7 @@ final readonly class KeysetDataProvider implements DataProviderInterface, Identi
         $last = $rows === [] ? null : $rows[count($rows) - 1];
 
         $next = $backward ? $last : ($hasMore ? $last : null);
-        $previous = $backward ? ($hasMore ? $first : null) : ($cursor !== null ? $first : null);
+        $previous = $backward ? ($hasMore ? $first : null) : ($cursor instanceof KeysetCursor ? $first : null);
 
         $contexts = $this->project($this->loadEntities($rows));
 
@@ -188,7 +188,7 @@ final readonly class KeysetDataProvider implements DataProviderInterface, Identi
             ->select(...array_map(static fn (string $field, int $index): string => sprintf('%s.%s AS ux_keyset_%d', self::ALIAS, $field, $index), $fields, array_keys($fields)))
             ->distinct()
             ->resetDQLPart('orderBy')
-            ->setFirstResult(null)
+            ->setFirstResult(firstResult: null)
             ->setMaxResults($length === null ? null : $length + 1);
 
         foreach ($fields as $index => $field) {
@@ -196,7 +196,7 @@ final readonly class KeysetDataProvider implements DataProviderInterface, Identi
             $keyQb->addOrderBy('ux_keyset_' . $index, $ascending ? 'ASC' : 'DESC');
         }
 
-        if ($cursor !== null) {
+        if ($cursor instanceof KeysetCursor) {
             $after = $keyQb->expr()->orX();
 
             foreach ($fields as $index => $field) {
@@ -287,7 +287,7 @@ final readonly class KeysetDataProvider implements DataProviderInterface, Identi
      */
     private function project(array $entities): array
     {
-        $projected = $this->pageProjector === null ? null : ($this->pageProjector)($entities);
+        $projected = $this->pageProjector instanceof Closure ? ($this->pageProjector)($entities) : null;
 
         if ($projected === null) {
             return $entities;
@@ -313,8 +313,8 @@ final readonly class KeysetDataProvider implements DataProviderInterface, Identi
         $result = (clone $qb)
             ->select(sprintf('COUNT(DISTINCT %s.%s)', self::ALIAS, $this->identifier))
             ->resetDQLPart('orderBy')
-            ->setFirstResult(null)
-            ->setMaxResults(null)
+            ->setFirstResult(firstResult: null)
+            ->setMaxResults(maxResults: null)
             ->getQuery()
             ->getSingleScalarResult();
 

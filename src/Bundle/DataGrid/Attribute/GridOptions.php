@@ -37,7 +37,7 @@ use function strtolower;
  *   other keys keep a stable order. A keyset grid has a fixed order: no column is sortable.
  * - `maxSelection` replaces `datagrid.bulk.max_selection` for this grid's bulk actions.
  */
-#[Attribute(Attribute::TARGET_CLASS)]
+#[Attribute(flags: Attribute::TARGET_CLASS)]
 final readonly class GridOptions
 {
     /**

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\DataGridBundle\Preferences;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\ObjectManager;
 use LogicException;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Model\UserPreferencesAwareInterface;
@@ -85,7 +86,7 @@ final readonly class UserGridPreferenceStorage implements GridPreferenceStorageI
         // A user the firewall refreshed is managed; one it is not is left for the app to persist.
         $manager = $this->registry->getManagerForClass($user::class);
 
-        if ($manager !== null && $manager->contains($user)) {
+        if ($manager instanceof ObjectManager && $manager->contains($user)) {
             $manager->flush();
         }
     }

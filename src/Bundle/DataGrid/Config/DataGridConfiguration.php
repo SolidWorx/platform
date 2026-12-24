@@ -110,7 +110,7 @@ final class DataGridConfiguration implements PlatformConfigurationInterface
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->booleanNode('enabled')
-                            ->info('Save each user\'s column visibility and row density per grid, in the user\'s preferences; adds POST /datagrid/preferences/{grid}')
+                            ->info("Save each user's column visibility and row density per grid, in the user's preferences; adds POST /datagrid/preferences/{grid}")
                             ->defaultFalse()
                         ->end()
                     ->end()
