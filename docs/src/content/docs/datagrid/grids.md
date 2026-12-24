@@ -77,6 +77,8 @@ calling the same method itself.
 | Responsive extension | `datagrid.responsive` |
 | Column control (order and search in the header) | `datagrid.column_control` |
 | Server-side CSV and XLSX export buttons | `datagrid.export` |
+| Column chooser button (`colvis`) | `datagrid.column_chooser` |
+| KeyTable cell navigation | `datagrid.keyboard` |
 
 The first four are written into the `data_tables` bundle configuration. The
 others are applied by `DataGridDefaultsConfigurator`, an upstream
@@ -94,6 +96,75 @@ public function configureDataTable(DataTable $table): DataTable
         ->permission('ROLE_ADMIN');
 }
 ```
+
+## Grid options
+
+`#[GridOptions]` sits next to `#[AsDataTable]` and sets what the platform adds
+to one grid:
+
+```php
+use Pentiminax\UX\DataTables\Attribute\AsDataTable;
+use SolidWorx\Platform\DataGridBundle\Attribute\GridOptions;
+use SolidWorx\Platform\DataGridBundle\Grid\AbstractDataGrid;
+
+#[AsDataTable(Client::class)]
+#[GridOptions(sortable: ['companyName', 'createdAt'], maxSelection: 1000)]
+final class ClientDataGrid extends AbstractDataGrid
+{
+}
+```
+
+| Option | Effect |
+|--------|--------|
+| `sortable: list<string>` | Only these columns can be sorted. Every other column the grid builds is made unsortable, and a request that orders by one is ignored on the server. Without it, every column keeps its own `orderable()` setting (the Doctrine columns are all sortable). |
+| `keyset: array<string, 'asc'\|'desc'>` | Page the grid by keyset instead of by offset; see below. |
+| `maxSelection: int` | The most rows one bulk action may change on this grid, replacing `datagrid.bulk.max_selection`. |
+
+`sortable` applies to the columns `AbstractDataGrid` builds: the Doctrine
+columns and `#[DataTableColumn]` attributes. A `configureColumns()` that
+returns its own columns without calling the parent sets `orderable()` on them
+itself. The list only ever takes sorting away: a column that is not
+`orderable()` stays unsortable even when it is listed.
+
+### Keyset pagination
+
+Offset paging (`LIMIT 25 OFFSET 5000`) makes the database walk every skipped
+row, and a row inserted meanwhile shifts every later page by one. A grid over
+a large, growing table, such as sessions or events, can page by keyset
+instead: each page continues after the last row of the previous one.
+
+```php
+#[AsDataTable(Session::class)]
+#[GridOptions(keyset: ['startedAt' => 'desc'])]
+final class SessionDataGrid extends AbstractDataGrid
+{
+}
+```
+
+The grid then reads `WHERE (started_at, id) < (:last_started_at, :last_id)
+ORDER BY started_at DESC, id DESC`:
+
+- The entity's identifier is added as the last key when you do not list it, so
+  rows that start at the same moment keep a stable order and none repeats or
+  goes missing between pages. List it yourself only as the last key.
+- Every key must be a non-nullable column of the entity, and the identifier a
+  single column. Index the keys together (`(started_at, id)`) for the query to
+  be fast.
+- The order is fixed: no column is sortable, and the grid shows previous and
+  next buttons instead of page numbers and the "Showing 1 to 25 of N" line.
+  The page length menu, search, column control, SearchBuilder and the filters
+  of `configureFilters()` work as usual. Filters declared only with
+  `#[DataTableFilter]` are refused (HTTP 400) rather than ignored; declare them
+  in `configureFilters()`.
+- `customizeQueryBuilder()` still scopes the rows, but a `GROUP BY` cannot be
+  paged by keyset.
+- Selecting every matching row and exporting work as on any other grid.
+
+The browser sends the cursor back as `keyset[cursor]` and
+`keyset[direction]` (`next` or `prev`) on the data request, and the response
+carries the neighbouring cursors under `summaries._keyset`. A cursor holds the
+key values of a row; it is not signed, because it can only move the page
+within the rows the grid's query already allows.
 
 ## Hooks you can override
 
@@ -120,6 +191,9 @@ depends on the request in `permission()` or `customizeQueryBuilder()`.
   the columns read, without an N+1.
 - `mapRow(mixed $row): array` changes the row sent to the browser. Call
   `parent::mapRow($row)` to keep the mapped columns.
+- `createDataProvider(): ?DataProviderInterface` replaces where the rows come
+  from. `AbstractDataGrid` uses it to build the keyset provider; call the
+  parent unless you replace the provider entirely.
 
 ## Rendering the same grid twice
 

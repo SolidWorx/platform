@@ -116,7 +116,7 @@ refuse to boot without config of their own (the Licensing bundle fails on a miss
 Delete the recipe files for the bundles you removed: `config/packages/scheb_2fa.yaml`,
 `config/routes/scheb_2fa.yaml` (it adds `/2fa` routes with no controller behind them),
 `config/packages/reset_password.yaml` and `config/routes/data_tables.yaml` (the kernel imports the
-data grid's Ajax routes itself when the grid is on).
+data grid's Ajax and preferences routes itself when the grid is on).
 
 ### platform.yaml
 

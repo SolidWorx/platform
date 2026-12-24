@@ -57,6 +57,26 @@ see.
   `X-CSRF-Token` header. CSRF proves the request came from your page; it says
   nothing about who may do what, which is what the checks above are for.
 
+## Bulk selections
+
+A bulk action changes at most `datagrid.bulk.max_selection` rows (default
+5000), or the grid's `#[GridOptions(maxSelection: ...)]`. The platform checks
+it on the server before upstream runs the action, and refuses a larger
+selection with HTTP 422 and a message the bulk bar shows; it never acts on part
+of a selection. For "select all matching", the count is the number of rows the
+displayed search and filters match, before the rows the user unchecked
+afterwards are taken off, so narrow the search or filters to get under the
+cap. The count is only taken for a user who may see the grid.
+
+## Saved preferences
+
+`POST /datagrid/preferences/{grid}` (with `datagrid.preferences.enabled`) only
+writes the signed-in user's own preferences, and only for a grid name the
+registry knows. It needs the `datagrid_preferences` CSRF token in the
+`X-CSRF-Token` header and a JSON body, which a form on another site cannot
+send, and it validates every value: column names, `true`/`false`, and
+`comfortable` or `compact`. Nothing it stores reaches another user.
+
 ## Tenant isolation
 
 With multi-tenancy on, the platform enables its Doctrine `TenantFilter` for
@@ -66,6 +86,9 @@ rows, the counts, the export, the row scope check and the "select all
 matching" of a bulk action only see the current tenant's rows of every entity
 implementing `TenantAwareInterface`. Nothing in the grid needs to filter by
 tenant itself.
+
+A keyset grid (`#[GridOptions(keyset: ...)]`) reads its pages, counts and
+cursors through the same entity manager, so the filter applies to it too.
 
 The filter does not cover a grid that reads rows another way: an
 `ArrayDataProvider`, a custom provider, inline `rows`, or native SQL. Scope

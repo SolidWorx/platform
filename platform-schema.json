@@ -1814,6 +1814,13 @@
                 ],
                 "responsive": true,
                 "column_control": true,
+                "column_chooser": true,
+                "keyboard": true,
+                "card_layout": true,
+                "density": "comfortable",
+                "preferences": {
+                    "enabled": false
+                },
                 "table_class": "table table-vcenter card-table",
                 "security": {
                     "default_permission": "IS_AUTHENTICATED_FULLY"
@@ -1824,6 +1831,9 @@
                         "csv",
                         "xlsx"
                     ]
+                },
+                "bulk": {
+                    "max_selection": 5000
                 }
             },
             "type": "object",
@@ -1880,6 +1890,68 @@
                         "string"
                     ],
                     "pattern": "^%[^%\\s]+%$"
+                },
+                "column_chooser": {
+                    "description": "Add a button that shows and hides columns",
+                    "default": true,
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
+                    "pattern": "^%[^%\\s]+%$"
+                },
+                "keyboard": {
+                    "description": "Move between cells with the arrow keys, and select rows with the space bar",
+                    "default": true,
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
+                    "pattern": "^%[^%\\s]+%$"
+                },
+                "card_layout": {
+                    "description": "Below 576px, show each row as a card of label and value pairs instead of collapsing its columns",
+                    "default": true,
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
+                    "pattern": "^%[^%\\s]+%$"
+                },
+                "density": {
+                    "description": "Row density a grid starts with; a user can switch it when preferences are enabled",
+                    "default": "comfortable",
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "enum": [
+                                "comfortable",
+                                "compact"
+                            ]
+                        },
+                        {
+                            "type": "string",
+                            "pattern": "^%[^%\\s]+%$"
+                        }
+                    ]
+                },
+                "preferences": {
+                    "default": {
+                        "enabled": false
+                    },
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "description": "Save each user's column visibility and row density per grid, in the user's preferences; adds POST /datagrid/preferences/{grid}",
+                            "default": false,
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
+                        }
+                    },
+                    "additionalProperties": false
                 },
                 "table_class": {
                     "description": "CSS classes applied to the rendered table element",
@@ -1941,6 +2013,24 @@
                                     }
                                 ]
                             }
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "bulk": {
+                    "default": {
+                        "max_selection": 5000
+                    },
+                    "type": "object",
+                    "properties": {
+                        "max_selection": {
+                            "description": "Most rows one bulk action may change; a larger selection is refused. A grid overrides it with #[GridOptions(maxSelection: ...)]",
+                            "default": 5000,
+                            "type": [
+                                "integer",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         }
                     },
                     "additionalProperties": false

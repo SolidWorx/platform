@@ -43,6 +43,19 @@
   `configureActions()`. The frontend loads `@pentiminax/ux-datatables` from npm, lazily. See the
   Data grids docs.
 
+- Data grid sorting, paging, selection and preferences. `#[GridOptions(sortable: [...])]` limits
+  sorting to the listed columns, and the server ignores an order on any other.
+  `#[GridOptions(keyset: ['startedAt' => 'desc'])]` pages a grid by keyset, with the identifier as
+  the tie-breaker, previous and next buttons, and the tenant filter applied as on any grid.
+  `datagrid.bulk.max_selection` (default 5000), or `#[GridOptions(maxSelection: ...)]`, refuses a
+  bulk action over more rows, "select all matching" included, with a translated message.
+  `datagrid.preferences.enabled` (off by default) saves each user's column visibility and row
+  density per grid in their preferences, through `POST /datagrid/preferences/{grid}` (CSRF token
+  and JSON body required), and shows a density switch. Every grid also gets a column chooser
+  (`datagrid.column_chooser`), KeyTable keyboard navigation with space-bar row selection
+  (`datagrid.keyboard`), a starting `datagrid.density`, and rows shown as label and value cards
+  below 576px (`datagrid.card_layout`). The bulk action bar follows Tabler's spacing and RTL.
+
 - `<twig:Ui:EmptyState>` for a list or page with nothing in it yet (icon, title, text and up to two
   actions, or an `actions` block), and `<twig:Ui:Skeleton:Table>` / `<twig:Ui:Skeleton:Card>` loading
   placeholders.
