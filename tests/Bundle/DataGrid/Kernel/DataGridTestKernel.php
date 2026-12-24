@@ -21,6 +21,7 @@ use SolidWorx\Platform\DataGridBundle\SolidWorxPlatformDataGridBundle;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\GridUser;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\AdminClientDataGrid;
+use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ArchivableClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\SortableClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\VisitDataGrid;
@@ -28,14 +29,18 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\UX\Icons\UXIconsBundle;
 use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
+use Webmozart\Assert\Assert;
 use function md5;
 use function serialize;
 use function sys_get_temp_dir;
@@ -128,12 +133,30 @@ final class DataGridTestKernel extends Kernel
         return sys_get_temp_dir() . self::TMP_DIR . '/project';
     }
 
+    /**
+     * Hands out a CSRF token from the browser's own session, as a rendered page would.
+     */
+    public function csrfToken(string $id): Response
+    {
+        $container = $this->getContainer()->get('test.service_container');
+        Assert::isInstanceOf($container, ContainerInterface::class);
+
+        $tokenManager = $container->get('security.csrf.token_manager');
+        Assert::isInstanceOf($tokenManager, CsrfTokenManagerInterface::class);
+
+        return new Response($tokenManager->getToken($id)->getValue());
+    }
+
     protected function configureContainer(ContainerConfigurator $container): void
     {
         $container->extension('framework', [
             'secret' => 'datagrid-kernel-test',
             'test' => true,
             'http_method_override' => false,
+            'csrf_protection' => true,
+            'translator' => [
+                'fallbacks' => ['en'],
+            ],
             'session' => [
                 'storage_factory_id' => 'session.storage.factory.mock_file',
             ],
@@ -187,6 +210,7 @@ final class DataGridTestKernel extends Kernel
         $services->defaults()->autowire()->autoconfigure();
         $services->set(ClientDataGrid::class);
         $services->set(AdminClientDataGrid::class);
+        $services->set(ArchivableClientDataGrid::class);
         $services->set(SortableClientDataGrid::class);
         $services->set(VisitDataGrid::class);
         $services->set(RenderGridController::class)->public()->tag('controller.service_arguments');
@@ -196,5 +220,6 @@ final class DataGridTestKernel extends Kernel
     {
         $routes->import('datatables.route_loader::loadRoutes', 'service');
         $routes->add('render_grid', '/grid/{name}')->controller(RenderGridController::class);
+        $routes->add('test_csrf', '/_test/csrf/{id}')->controller('kernel::csrfToken');
     }
 }

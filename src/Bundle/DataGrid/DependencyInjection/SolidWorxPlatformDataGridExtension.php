@@ -59,6 +59,7 @@ final class SolidWorxPlatformDataGridExtension extends Extension implements Prep
         $container->setParameter('solidworx_platform_datagrid.security.default_permission', $config['security']['default_permission']);
         $container->setParameter('solidworx_platform_datagrid.export.enabled', $config['export']['enabled']);
         $container->setParameter('solidworx_platform_datagrid.export.formats', $config['export']['formats']);
+        $container->setParameter('solidworx_platform_datagrid.bulk.max_selection', $config['bulk']['max_selection']);
 
         // Setter injection, so a grid subclass keeps a zero-argument constructor.
         $container->registerForAutoconfiguration(AbstractDataGrid::class)

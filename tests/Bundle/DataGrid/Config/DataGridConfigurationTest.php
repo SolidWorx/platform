@@ -60,6 +60,18 @@ final class DataGridConfigurationTest extends TestCase
         $this->assertSame('IS_AUTHENTICATED_FULLY', $config['security']['default_permission']);
         $this->assertTrue($config['export']['enabled']);
         $this->assertSame(['csv', 'xlsx'], $config['export']['formats']);
+        $this->assertSame(5000, $config['bulk']['max_selection']);
+    }
+
+    public function testTheBulkSelectionCapMustBePositive(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([
+            'bulk' => [
+                'max_selection' => 0,
+            ],
+        ]);
     }
 
     public function testValuesCanBeOverridden(): void

@@ -1,0 +1,3 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count% linhas estão selecionadas, mas uma ação em massa pode alterar no máximo %max% por vez. Reduza a seleção e tente novamente."

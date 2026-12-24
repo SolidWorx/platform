@@ -32,6 +32,7 @@ use function var_export;
  *     table_class: string,
  *     security: array{default_permission: string},
  *     export: array{enabled: bool, formats: list<'csv'|'xlsx'>},
+ *     bulk: array{max_selection: int},
  * }
  */
 final class DataGridConfiguration implements PlatformConfigurationInterface
@@ -109,6 +110,16 @@ final class DataGridConfiguration implements PlatformConfigurationInterface
                             ->info('Export formats offered')
                             ->enumPrototype()->values(['csv', 'xlsx'])->end()
                             ->defaultValue(['csv', 'xlsx'])
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('bulk')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('max_selection')
+                            ->info('Most rows one bulk action may change; a larger selection is refused. A grid overrides it with #[GridOptions(maxSelection: ...)]')
+                            ->min(1)
+                            ->defaultValue(5000)
                         ->end()
                     ->end()
                 ->end()

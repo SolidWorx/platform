@@ -1,0 +1,3 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count% satır seçildi, ancak toplu işlem tek seferde en fazla %max% satırı değiştirebilir. Seçimi daraltıp tekrar deneyin."

@@ -48,6 +48,8 @@ final class DataGridConfigBuilder
      */
     private ?array $exportFormats = null;
 
+    private ?int $maxBulkSelection = null;
+
     private function __construct()
     {
     }
@@ -116,6 +118,18 @@ final class DataGridConfigBuilder
     }
 
     /**
+     * The most rows one bulk action may change; a larger selection is refused.
+     */
+    public function maxBulkSelection(int $rows): self
+    {
+        Assert::greaterThan($rows, 0);
+
+        $this->maxBulkSelection = $rows;
+
+        return $this;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function build(): array
@@ -147,6 +161,12 @@ final class DataGridConfigBuilder
         if ($this->exportFormats !== null) {
             $config['export'] = [
                 'formats' => $this->exportFormats,
+            ];
+        }
+
+        if ($this->maxBulkSelection !== null) {
+            $config['bulk'] = [
+                'max_selection' => $this->maxBulkSelection,
             ];
         }
 

@@ -40,6 +40,7 @@ final class SolidWorxPlatformDataGridExtensionTest extends TestCase
         $this->assertTrue($container->getParameter('solidworx_platform_datagrid.column_control'));
         $this->assertTrue($container->getParameter('solidworx_platform_datagrid.export.enabled'));
         $this->assertSame(['csv', 'xlsx'], $container->getParameter('solidworx_platform_datagrid.export.formats'));
+        $this->assertSame(5000, $container->getParameter('solidworx_platform_datagrid.bulk.max_selection'));
     }
 
     public function testRawSectionOverridesDefaults(): void

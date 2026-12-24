@@ -1,0 +1,3 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count% baris dipilih, tetapi tindakan massal hanya dapat mengubah paling banyak %max% sekaligus. Persempit pilihan lalu coba lagi."

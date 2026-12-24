@@ -1,0 +1,3 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count% 行が選択されていますが、一括操作で一度に変更できるのは最大 %max% 行です。選択範囲を絞り込んでから、もう一度お試しください。"

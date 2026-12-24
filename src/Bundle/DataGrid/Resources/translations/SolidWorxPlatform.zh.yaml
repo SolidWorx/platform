@@ -1,0 +1,3 @@
+datagrid:
+    bulk:
+        selection_too_large: "已选择 %count% 行，但批量操作一次最多只能更改 %max% 行。请缩小选择范围后重试。"

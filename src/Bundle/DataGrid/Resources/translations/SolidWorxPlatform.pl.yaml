@@ -1,0 +1,3 @@
+datagrid:
+    bulk:
+        selection_too_large: "Zaznaczone wiersze: %count%. Działanie zbiorcze może zmienić naraz najwyżej %max%. Zawęź zaznaczenie i spróbuj ponownie."
