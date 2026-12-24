@@ -1,10 +1,32 @@
-// DataTables' own Bootstrap 5 theme, plus the extensions the platform enables.
-// The bundle's JS never imports these itself under Encore, because its
-// autoimport map only applies to the Stimulus bridge.
+@use '@tabler/core/scss/config' as *;
+
+// DataTables' own Bootstrap 5 theme, the extensions datatables.js registers, and
+// ux-datatables' styles for its filter and bulk action bars. Neither package
+// imports its CSS under Encore: ux-datatables' autoimport map only applies to
+// an application's own controllers.json.
 @import 'datatables.net-bs5/css/dataTables.bootstrap5.min.css';
 @import 'datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css';
 @import 'datatables.net-columncontrol-bs5/css/columnControl.bootstrap5.min.css';
 @import 'datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css';
+@import 'datatables.net-select-bs5/css/select.bootstrap5.min.css';
+@import '@pentiminax/ux-datatables/dist/styles/datatables-base-style.css';
+
+// ux-datatables draws its filter and bulk action bars from these tokens. Point
+// them at Tabler's, which already follow the light and dark theme.
+:root {
+    --dt-filters-accent: var(--tblr-primary);
+    --dt-filters-accent-contrast: var(--tblr-primary-fg);
+    --dt-filters-danger: var(--tblr-danger);
+    --dt-filters-surface: var(--tblr-bg-surface);
+    --dt-filters-surface-muted: var(--tblr-bg-surface-secondary);
+    --dt-filters-border: var(--tblr-border-color);
+    --dt-filters-text: var(--tblr-body-color);
+    --dt-filters-text-muted: var(--tblr-secondary);
+    --dt-filters-shadow: var(--tblr-box-shadow-lg);
+    --dt-filters-radius: var(--tblr-border-radius-lg);
+    --dt-filters-radius-control: var(--tblr-border-radius);
+    --dt-filters-radius-toggle: var(--tblr-border-radius);
+}
 
 // Tabler draws table chrome with its own borders and spacing. DataTables' bs5
 // theme adds a second set, so the two together double every rule.
@@ -25,7 +47,7 @@ div.dt-container {
     // Tabler's .card-table already bleeds the table to the card edges; the
     // wrapper's padding would undo that.
     .row {
-        --#{$prefix}gutter-x: 0;
+        --tblr-gutter-x: 0;
         align-items: center;
         margin: 0;
     }
@@ -44,7 +66,7 @@ div.dt-container {
     // `.form-select`/`.form-control` rules already handle.
 
     .dt-info {
-        color: var(--#{$prefix}secondary);
+        color: var(--tblr-secondary);
         font-size: $font-size-sm;
         padding: $card-spacer-y $card-spacer-x;
     }
@@ -72,13 +94,8 @@ table.dataTable thead > tr > th.dt-orderable-asc,
 table.dataTable thead > tr > th.dt-orderable-desc {
     .dt-column-order::before,
     .dt-column-order::after {
-        color: var(--#{$prefix}secondary);
+        color: var(--tblr-secondary);
         opacity: 1;
     }
 }
 
-// Row action buttons sit flush right and must not wrap onto a second line.
-// .btn-list is the platform's own class (src/Bundle/DataGrid/templates/columns/actions.html.twig).
-table.dataTable td .btn-list {
-    margin: 0;
-}
