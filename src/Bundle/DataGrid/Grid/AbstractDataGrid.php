@@ -16,8 +16,10 @@ namespace SolidWorx\Platform\DataGridBundle\Grid;
 use LogicException;
 use Override;
 use Pentiminax\UX\DataTables\Attribute\AsDataTable;
+use Pentiminax\UX\DataTables\Column\AbstractColumn;
 use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use ReflectionClass;
+use SolidWorx\Platform\DataGridBundle\Attribute\GridOptions;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
 use function iterator_to_array;
 use function sprintf;
@@ -32,6 +34,11 @@ use function sprintf;
  *
  * The platform's table defaults come from {@see DataGridDefaultsConfigurator},
  * which applies them to every table, so they need no hook here.
+ *
+ * `#[GridOptions(sortable: [...])]` limits sorting to the listed columns. It
+ * applies to the columns this class builds; a grid that overrides
+ * configureColumns() without calling the parent sets `orderable()` on its own
+ * columns.
  */
 abstract class AbstractDataGrid extends AbstractDataTable
 {
@@ -42,15 +49,34 @@ abstract class AbstractDataGrid extends AbstractDataTable
         $this->columnFactory = $columnFactory;
     }
 
+    /**
+     * @return list<AbstractColumn>
+     */
     #[Override]
     public function configureColumns(): iterable
     {
         $columns = iterator_to_array(parent::configureColumns(), preserve_keys: false);
 
-        if ($columns !== []) {
-            return $columns;
+        if ($columns === []) {
+            $columns = $this->createDoctrineColumns();
         }
 
+        $options = GridOptions::of(static::class);
+
+        foreach ($columns as $column) {
+            // Upstream drops an order on a column that is not orderable before it reaches the
+            // query, so this is what keeps a crafted request from sorting by another column.
+            $column->orderable($options->allowsSorting($column->getName(), $column->isOrderable()));
+        }
+
+        return $columns;
+    }
+
+    /**
+     * @return list<AbstractColumn>
+     */
+    private function createDoctrineColumns(): array
+    {
         $entityClass = $this->resolveEntityClass();
 
         if ($entityClass === null) {

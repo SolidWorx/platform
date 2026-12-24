@@ -19,8 +19,10 @@ use Override;
 use Pentiminax\UX\DataTables\PentiminaxDataTablesBundle;
 use SolidWorx\Platform\DataGridBundle\SolidWorxPlatformDataGridBundle;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
+use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\GridUser;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\AdminClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
+use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\SortableClientDataGrid;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -139,17 +141,9 @@ final class DataGridTestKernel extends Kernel
         $container->extension('security', [
             'providers' => [
                 'users' => [
-                    'memory' => [
-                        'users' => [
-                            'user' => [
-                                'password' => 'secret',
-                                'roles' => ['ROLE_USER'],
-                            ],
-                            'admin' => [
-                                'password' => 'secret',
-                                'roles' => ['ROLE_ADMIN'],
-                            ],
-                        ],
+                    'entity' => [
+                        'class' => GridUser::class,
+                        'property' => 'username',
                     ],
                 ],
             ],
@@ -192,6 +186,7 @@ final class DataGridTestKernel extends Kernel
         $services->defaults()->autowire()->autoconfigure();
         $services->set(ClientDataGrid::class);
         $services->set(AdminClientDataGrid::class);
+        $services->set(SortableClientDataGrid::class);
         $services->set(RenderGridController::class)->public()->tag('controller.service_arguments');
     }
 

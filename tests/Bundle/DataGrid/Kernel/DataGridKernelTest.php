@@ -13,28 +13,18 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\DataGrid\Kernel;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
 use Override;
-use Pentiminax\UX\DataTables\Ajax\AjaxDataTableRegistry;
+use Pentiminax\UX\DataTables\Model\AbstractDataTable;
 use Pentiminax\UX\DataTables\Twig\DataTablesExtension;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
-use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\AdminClientDataGrid;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Grid\ClientDataGrid;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Core\User\UserProviderInterface;
-use function assert;
 use function html_entity_decode;
 use function http_build_query;
-use function is_string;
 use function json_decode;
-use function sys_get_temp_dir;
 
 /**
  * Renders grids and calls their Ajax data route through a real kernel, so the platform defaults,
@@ -42,36 +32,14 @@ use function sys_get_temp_dir;
  */
 #[CoversNothing]
 #[RequiresPhpExtension('pdo_sqlite')]
-final class DataGridKernelTest extends TestCase
+final class DataGridKernelTest extends DataGridKernelTestCase
 {
-    private DataGridTestKernel $kernel;
-
-    private KernelBrowser $client;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
-    {
-        // Compile once; every test boots the cached container.
-        new Filesystem()->remove(sys_get_temp_dir() . DataGridTestKernel::TMP_DIR);
-    }
-
     #[Override]
     protected function setUp(): void
     {
-        $this->kernel = new DataGridTestKernel();
-        $this->kernel->boot();
+        parent::setUp();
 
-        $client = $this->kernel->getContainer()->get('test.client');
-        $this->assertInstanceOf(KernelBrowser::class, $client);
-        // One kernel for the whole test, so the in-memory database survives between requests.
-        $client->disableReboot();
-        $this->client = $client;
-
-        $entityManager = $this->kernel->getContainer()->get('doctrine.orm.entity_manager');
-        $this->assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
-
-        $entityManager->getConnection()->insert('Client', [
+        $this->entityManager->getConnection()->insert('Client', [
             'id' => 1,
             'companyName' => 'Acme',
             'notes' => '',
@@ -81,12 +49,6 @@ final class DataGridKernelTest extends TestCase
             'createdAt' => '2026-01-01 00:00:00',
             'internalToken' => 'hidden',
         ]);
-    }
-
-    #[Override]
-    protected function tearDown(): void
-    {
-        $this->kernel->shutdown();
     }
 
     public function testAGridRendersWithThePlatformDefaults(): void
@@ -168,18 +130,6 @@ final class DataGridKernelTest extends TestCase
     }
 
     /**
-     * The user as the provider loads it: the firewall refreshes the user on every request and logs
-     * out one that differs from what the provider returns.
-     */
-    private function logIn(string $username): void
-    {
-        $provider = $this->testContainer()->get('security.user.provider.concrete.users');
-        $this->assertInstanceOf(UserProviderInterface::class, $provider);
-
-        $this->client->loginUser($provider->loadUserByIdentifier($username));
-    }
-
-    /**
      * @return array<string, mixed>
      */
     private function renderGrid(string $name): array
@@ -200,29 +150,15 @@ final class DataGridKernelTest extends TestCase
     }
 
     /**
-     * @param class-string $grid
+     * @param class-string<AbstractDataTable> $grid
      */
     private function requestData(string $grid): void
     {
-        $registry = $this->testContainer()->get('datatables.ajax.registry');
-        $this->assertInstanceOf(AjaxDataTableRegistry::class, $registry);
-
-        $token = $registry->getToken($grid);
-        assert(is_string($token));
-
         $this->client->request('GET', '/datatables/ajax/data?' . http_build_query([
-            'table' => $token,
+            'table' => $this->tokenFor($grid),
             'draw' => 1,
             'start' => 0,
             'length' => 10,
         ]));
-    }
-
-    private function testContainer(): ContainerInterface
-    {
-        $container = $this->kernel->getContainer()->get('test.service_container');
-        $this->assertInstanceOf(ContainerInterface::class, $container);
-
-        return $container;
     }
 }
