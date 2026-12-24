@@ -140,3 +140,106 @@
         <textarea {{ block('widget_attributes') }} {{ stimulus_target(editor_controller, 'input') }}>{{ value }}</textarea>
     </div>
 {%- endblock text_editor_widget %}
+
+{##
+    The date, time and date range pickers. Each is a real text input that works without JavaScript;
+    the `date-picker` controller reveals the button that opens the popup: a dialog holding a calendar
+    grid for dates and ranges, a list of times for times. `date_picker` holds the controller's
+    values (patterns, names, week start, today) and `presets` the range presets, already resolved.
+##}
+{% block date_picker_widget -%}
+    {%- set picker_controller = '@solidworx/platform/date-picker' -%}
+    {%- set attr = attr|merge(stimulus_target(picker_controller, 'input').toArray()) -%}
+    <div class="swp-date-picker" {{ stimulus_controller(picker_controller, date_picker) }}>
+        <div class="input-group">
+            {{- block('form_widget_simple') -}}
+            {%- with {picker_label: 'date_picker.choose_date'|trans({}, 'SolidWorxPlatform'), picker_icon: 'tabler:calendar', picker_popup: 'dialog'} -%}
+                {{- block('date_picker_toggle') -}}
+            {%- endwith -%}
+        </div>
+        {%- with {picker_label: 'date_picker.choose_date'|trans({}, 'SolidWorxPlatform')} -%}
+            {{- block('date_picker_calendar') -}}
+        {%- endwith -%}
+    </div>
+{%- endblock date_picker_widget %}
+
+{% block date_range_picker_widget -%}
+    {%- set picker_controller = '@solidworx/platform/date-picker' -%}
+    {%- set attr = attr|merge({class: ('swp-date-picker ' ~ attr.class|default(''))|trim}) -%}
+    <div {{ block('widget_container_attributes') }} {{ stimulus_controller(picker_controller, date_picker) }}>
+        <div class="input-group">
+            {{- form_widget(form.start, {attr: form.start.vars.attr|merge({'aria-label': form.start.vars.label|trans})|merge(stimulus_target(picker_controller, 'input').toArray())}) -}}
+            <span class="input-group-text" aria-hidden="true">&ndash;</span>
+            {{- form_widget(form.end, {attr: form.end.vars.attr|merge({'aria-label': form.end.vars.label|trans})|merge(stimulus_target(picker_controller, 'end').toArray())}) -}}
+            {%- with {picker_label: 'date_picker.choose_dates'|trans({}, 'SolidWorxPlatform'), picker_icon: 'tabler:calendar', picker_popup: 'dialog'} -%}
+                {{- block('date_picker_toggle') -}}
+            {%- endwith -%}
+        </div>
+        {%- with {picker_label: 'date_picker.choose_dates'|trans({}, 'SolidWorxPlatform')} -%}
+            {{- block('date_picker_calendar') -}}
+        {%- endwith -%}
+    </div>
+{%- endblock date_range_picker_widget %}
+
+{% block time_picker_widget -%}
+    {%- set picker_controller = '@solidworx/platform/date-picker' -%}
+    {%- set attr = attr|merge(stimulus_target(picker_controller, 'input').toArray()) -%}
+    <div class="swp-date-picker" {{ stimulus_controller(picker_controller, date_picker) }}>
+        <div class="input-group">
+            {{- block('form_widget_simple') -}}
+            {%- with {picker_label: 'date_picker.choose_time'|trans({}, 'SolidWorxPlatform'), picker_icon: 'tabler:clock', picker_popup: 'listbox'} -%}
+                {{- block('date_picker_toggle') -}}
+            {%- endwith -%}
+        </div>
+        <div class="dropdown-menu swp-date-picker__popup swp-date-picker__times" role="listbox" id="{{ id }}_times"
+            aria-label="{{ 'date_picker.choose_time'|trans({}, 'SolidWorxPlatform') }}"
+            {{ stimulus_target(picker_controller, 'popup') }}
+        ></div>
+    </div>
+{%- endblock time_picker_widget %}
+
+{#- The button that opens a picker's popup; hidden until the controller connects. -#}
+{% block date_picker_toggle -%}
+    <button type="button" class="btn btn-icon" hidden aria-haspopup="{{ picker_popup }}" aria-expanded="false"
+        aria-label="{{ picker_label }}" title="{{ picker_label }}"
+        {{ stimulus_target(picker_controller, 'toggle') }}
+        {{ stimulus_action(picker_controller, 'toggle') }}
+    >{{ ux_icon(picker_icon, {class: 'icon'}) }}</button>
+{%- endblock date_picker_toggle %}
+
+{#- The calendar popup of the date and range pickers; the controller fills in the heading and the days. -#}
+{% block date_picker_calendar -%}
+    <div class="dropdown-menu swp-date-picker__popup" role="dialog" aria-label="{{ picker_label }}"
+        {{ stimulus_target(picker_controller, 'popup') }}
+        {{ stimulus_action(picker_controller, 'popupKeydown', 'keydown') }}
+    >
+        {%- if presets|default([]) is not empty -%}
+            <div class="list-group list-group-flush swp-date-picker__presets" role="group" aria-label="{{ 'date_picker.presets'|trans({}, 'SolidWorxPlatform') }}">
+                {%- for preset in presets -%}
+                    <button type="button" class="list-group-item list-group-item-action" data-start="{{ preset.start }}" data-end="{{ preset.end }}"
+                        {{ stimulus_target(picker_controller, 'preset') }}
+                        {{ stimulus_action(picker_controller, 'applyPreset') }}
+                    >{{ preset.label|trans }}</button>
+                {%- endfor -%}
+            </div>
+        {%- endif -%}
+        <div class="swp-date-picker__calendar">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-ghost-secondary btn-icon"
+                    aria-label="{{ 'date_picker.previous_month'|trans({}, 'SolidWorxPlatform') }}"
+                    {{ stimulus_action(picker_controller, 'previousMonth') }}
+                >{{ ux_icon('tabler:chevron-left', {class: 'icon swp-icon-directional'}) }}</button>
+                <div class="fw-medium" id="{{ id }}_calendar_heading" aria-live="polite" {{ stimulus_target(picker_controller, 'heading') }}></div>
+                <button type="button" class="btn btn-sm btn-ghost-secondary btn-icon"
+                    aria-label="{{ 'date_picker.next_month'|trans({}, 'SolidWorxPlatform') }}"
+                    {{ stimulus_action(picker_controller, 'nextMonth') }}
+                >{{ ux_icon('tabler:chevron-right', {class: 'icon swp-icon-directional'}) }}</button>
+            </div>
+            <table class="swp-date-picker__grid" role="grid" aria-labelledby="{{ id }}_calendar_heading" {{ stimulus_target(picker_controller, 'grid') }}></table>
+            <div class="d-flex justify-content-between gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-ghost-primary" {{ stimulus_action(picker_controller, 'goToToday') }}>{{ 'date_picker.today'|trans({}, 'SolidWorxPlatform') }}</button>
+                <button type="button" class="btn btn-sm btn-ghost-secondary" {{ stimulus_action(picker_controller, 'close') }}>{{ 'action.close'|trans({}, 'SolidWorxPlatform') }}</button>
+            </div>
+        </div>
+    </div>
+{%- endblock date_picker_calendar %}

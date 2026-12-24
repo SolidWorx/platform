@@ -2,6 +2,10 @@
 # platform strings outside `SolidWorxPlatform`. The prefix keeps them apart from the application's.
 
 solidworx_platform:
+    date_picker:
+        invalid_date: Please enter a valid date.
+        invalid_range: Please enter a start and an end date, with the end on or after the start.
+        invalid_time: Please enter a valid time.
     email:
         disposable: Disposable or temporary email addresses are not allowed. Please use a permanent email address.
         invalid: 'The email {{ value }} is not a valid email address.'

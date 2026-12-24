@@ -15,6 +15,8 @@
 );
 
 @use '@tabler/core/scss/vendor/tom-select';
+@use 'autocomplete';
 @use 'styles';
 @use 'text-editor';
+@use 'date-picker';
 @use 'settings-nav';
