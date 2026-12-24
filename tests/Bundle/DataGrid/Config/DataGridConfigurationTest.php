@@ -51,7 +51,7 @@ final class DataGridConfigurationTest extends TestCase
     {
         $config = $this->process([]);
 
-        $this->assertTrue($config['enabled']);
+        $this->assertFalse($config['enabled']);
         $this->assertSame(25, $config['page_length']);
         $this->assertSame([10, 25, 50, 100], $config['length_menu']);
         $this->assertTrue($config['responsive']);
@@ -65,7 +65,7 @@ final class DataGridConfigurationTest extends TestCase
     public function testValuesCanBeOverridden(): void
     {
         $config = $this->process([
-            'enabled' => false,
+            'enabled' => true,
             'page_length' => 50,
             'length_menu' => [50, 100],
             'table_class' => 'table',
@@ -77,7 +77,7 @@ final class DataGridConfigurationTest extends TestCase
             ],
         ]);
 
-        $this->assertFalse($config['enabled']);
+        $this->assertTrue($config['enabled']);
         $this->assertSame(50, $config['page_length']);
         $this->assertSame([50, 100], $config['length_menu']);
         $this->assertSame('table', $config['table_class']);

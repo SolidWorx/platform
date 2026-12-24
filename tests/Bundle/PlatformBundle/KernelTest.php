@@ -200,13 +200,13 @@ final class KernelTest extends TestCase
      */
     public static function dataGridEnabledProvider(): iterable
     {
-        yield 'section absent' => [[], true];
+        yield 'section absent' => [[], false];
         yield 'section not an array' => [[
             'datagrid' => 'oops',
-        ], true];
+        ], false];
         yield 'enabled absent' => [[
             'datagrid' => [],
-        ], true];
+        ], false];
         yield 'enabled true' => [[
             'datagrid' => [
                 'enabled' => true,
@@ -232,6 +232,11 @@ final class KernelTest extends TestCase
                 'enabled' => 1,
             ],
         ], true];
+        yield 'enabled unrecognised string' => [[
+            'datagrid' => [
+                'enabled' => 'maybe',
+            ],
+        ], false];
     }
 
     /**

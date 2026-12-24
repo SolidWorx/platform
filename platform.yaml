@@ -79,14 +79,14 @@ platform:
 #     footer: true
 
 # datagrid:
-#   enabled: true
+#   enabled: false
 #   page_length: 25
 #   length_menu: [10, 25, 50, 100]
 #   responsive: true
 #   column_control: true
 #   table_class: 'table table-vcenter card-table'
 #   security:
-#     ajax_access: 'IS_AUTHENTICATED_FULLY'
+#     default_permission: 'IS_AUTHENTICATED_FULLY'
 #   export:
 #     enabled: true
 #     formats: [csv, xlsx]

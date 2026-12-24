@@ -236,14 +236,12 @@ abstract class Kernel extends BaseKernel
     {
         $dataGridConfig = $this->rawConfig['datagrid'] ?? [];
         if (! is_array($dataGridConfig)) {
-            return true;
+            return false;
         }
 
-        // Unlike two-factor (default off, so a type mismatch safely degrades to off), the grid
-        // defaults on: a strict `=== true` would silently disable it for `"true"`, `1`, or an
-        // unresolved `%env(...)%`. Coerce recognisable boolean-ish scalars and fall back to
-        // enabled for anything else, since that is the safe direction for a default-on feature.
-        return filter_var($dataGridConfig['enabled'] ?? true, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? true;
+        // Coerce boolean-ish scalars, so `"true"`, `1` or a resolved `%env(...)%` turn the grid
+        // on. Anything unrecognisable keeps it off, the default.
+        return filter_var($dataGridConfig['enabled'] ?? false, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? false;
     }
 
     private function processPlatformConfig(): void
