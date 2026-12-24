@@ -77,8 +77,10 @@ final readonly class DateInputPattern
     {
         preg_match_all('/[yMd]/', (string) preg_replace_callback('/([yMd])\1+/', static fn (array $run): string => $run[1], $this->pattern), $fields);
 
-        /** @var list<'y'|'M'|'d'> */
-        return $fields[0];
+        /** @var list<'y'|'M'|'d'> $order */
+        $order = $fields[0];
+
+        return $order;
     }
 
     public function format(DateTimeInterface $date): string
