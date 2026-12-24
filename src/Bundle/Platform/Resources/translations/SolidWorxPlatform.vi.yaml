@@ -4,6 +4,7 @@ action:
     change_password: Đổi mật khẩu
     close: Đóng
     configure: Cấu hình
+    confirm: Xác nhận
     continue: Tiếp tục
     copy: Sao chép
     disable: Tắt

@@ -4,6 +4,7 @@ action:
     change_password: Şifreyi değiştir
     close: Kapat
     configure: Yapılandır
+    confirm: Onayla
     continue: Devam et
     copy: Kopyala
     disable: Devre dışı bırak

@@ -3,6 +3,11 @@
 card:
     progress: '%progress%% Complete'
 
+confirm_dialog:
+    # %text% is shown in bold: the text the user has to type to confirm.
+    title: Are you sure?
+    type_to_confirm: Type %text% to confirm
+
 layout:
     page_header: Page header
     toggle_navigation: Toggle navigation

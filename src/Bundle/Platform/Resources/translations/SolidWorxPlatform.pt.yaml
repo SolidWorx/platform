@@ -4,6 +4,7 @@ action:
     change_password: Alterar senha
     close: Fechar
     configure: Configurar
+    confirm: Confirmar
     continue: Continuar
     copy: Copiar
     disable: Desativar

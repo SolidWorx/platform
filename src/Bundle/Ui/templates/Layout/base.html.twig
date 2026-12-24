@@ -114,6 +114,9 @@
 {## The toast stack, after the page so it renders the flash messages the page left (`flashes: 'toast'`),
     and so a `toast:show` event works on every page. ##}
 {% block toasts %}<twig:Ui:ToastContainer :flashes="layout.flashes == 'toast'" />{% endblock %}
+
+{## The dialog behind every `data-controller="confirm"` on the page. ##}
+{% block confirm_dialog %}<twig:Ui:ConfirmDialog />{% endblock %}
 </body>
 
 </html>

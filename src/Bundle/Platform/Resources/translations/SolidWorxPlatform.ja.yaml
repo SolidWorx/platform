@@ -4,6 +4,7 @@ action:
     change_password: パスワードを変更
     close: 閉じる
     configure: 設定
+    confirm: 確認
     continue: 続行
     copy: コピー
     disable: 無効にする

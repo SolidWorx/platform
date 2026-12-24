@@ -4,6 +4,7 @@ action:
     change_password: 更改密码
     close: 关闭
     configure: 配置
+    confirm: 确认
     continue: 继续
     copy: 复制
     disable: 停用

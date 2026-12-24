@@ -4,6 +4,7 @@ action:
     change_password: 비밀번호 변경
     close: 닫기
     configure: 설정
+    confirm: 확인
     continue: 계속
     copy: 복사
     disable: 사용 중지

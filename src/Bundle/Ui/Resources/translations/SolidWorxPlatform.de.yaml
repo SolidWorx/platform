@@ -1,6 +1,10 @@
 card:
     progress: '%progress% % abgeschlossen'
 
+confirm_dialog:
+    title: Sind Sie sicher?
+    type_to_confirm: Geben Sie zur Bestätigung %text% ein
+
 layout:
     page_header: Seitenkopf
     toggle_navigation: Navigation ein- oder ausblenden

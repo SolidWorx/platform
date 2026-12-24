@@ -4,6 +4,7 @@ action:
     change_password: Змінити пароль
     close: Закрити
     configure: Налаштувати
+    confirm: Підтвердити
     continue: Продовжити
     copy: Копіювати
     disable: Вимкнути

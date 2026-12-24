@@ -1,6 +1,10 @@
 card:
     progress: '%progress%% voltooid'
 
+confirm_dialog:
+    title: Weet je het zeker?
+    type_to_confirm: Typ %text% om te bevestigen
+
 layout:
     page_header: Paginakop
     toggle_navigation: Navigatie in- of uitklappen

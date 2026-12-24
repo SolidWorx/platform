@@ -1,6 +1,10 @@
 card:
     progress: '%progress%% selesai'
 
+confirm_dialog:
+    title: Apakah Anda yakin?
+    type_to_confirm: Ketik %text% untuk mengonfirmasi
+
 layout:
     page_header: Header halaman
     toggle_navigation: Buka atau tutup navigasi

@@ -4,6 +4,7 @@ action:
     change_password: تغيير كلمة المرور
     close: إغلاق
     configure: ضبط
+    confirm: تأكيد
     continue: متابعة
     copy: نسخ
     disable: تعطيل

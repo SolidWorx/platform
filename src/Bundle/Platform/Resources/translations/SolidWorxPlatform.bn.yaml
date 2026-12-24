@@ -4,6 +4,7 @@ action:
     change_password: পাসওয়ার্ড পরিবর্তন করুন
     close: বন্ধ করুন
     configure: কনফিগার করুন
+    confirm: নিশ্চিত করুন
     continue: চালিয়ে যান
     copy: কপি করুন
     disable: বন্ধ করুন

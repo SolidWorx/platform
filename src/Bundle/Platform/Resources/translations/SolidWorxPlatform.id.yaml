@@ -4,6 +4,7 @@ action:
     change_password: Ubah kata sandi
     close: Tutup
     configure: Konfigurasikan
+    confirm: Konfirmasi
     continue: Lanjutkan
     copy: Salin
     disable: Nonaktifkan

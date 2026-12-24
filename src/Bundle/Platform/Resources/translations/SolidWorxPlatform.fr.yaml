@@ -4,6 +4,7 @@ action:
     change_password: Modifier le mot de passe
     close: Fermer
     configure: Configurer
+    confirm: Confirmer
     continue: Continuer
     copy: Copier
     disable: Désactiver

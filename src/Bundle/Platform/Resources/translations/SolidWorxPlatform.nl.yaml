@@ -4,6 +4,7 @@ action:
     change_password: Wachtwoord wijzigen
     close: Sluiten
     configure: Configureren
+    confirm: Bevestigen
     continue: Doorgaan
     copy: Kopiëren
     disable: Uitschakelen
