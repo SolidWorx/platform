@@ -24,6 +24,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\UTCDateTypePass;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\UTCDateTimeType;
@@ -38,11 +39,16 @@ use function sys_get_temp_dir;
 
 /**
  * Stores and reads back an instant through a real kernel while PHP's default timezone is not UTC.
+ *
+ * Booting the platform bundle replaces date types in DBAL's global type registry. Each test runs
+ * in its own process so that does not reach other tests: on PostgreSQL, a `timestamp` column is
+ * read back as datetime_immutable, so a leaked UTC type makes plain datetime columns look changed.
  */
 #[CoversClass(UTCDateTimeType::class)]
 #[CoversClass(UTCDateTypePass::class)]
 #[CoversClass(SolidWorxPlatformBundle::class)]
 #[RequiresPhpExtension('pdo_sqlite')]
+#[RunTestsInSeparateProcesses]
 final class UTCDateTimeTypeKernelTest extends TestCase
 {
     private const array CARBON_TYPES = [
