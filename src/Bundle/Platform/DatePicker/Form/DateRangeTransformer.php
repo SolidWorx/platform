@@ -64,8 +64,8 @@ final readonly class DateRangeTransformer implements DataTransformerInterface
             throw new TransformationFailedException('Expected an array.');
         }
 
-        $start = $value['start'] ?? null;
-        $end = $value['end'] ?? null;
+        $start = $value['start'];
+        $end = $value['end'];
 
         if ($start === null && $end === null) {
             return null;
