@@ -351,3 +351,16 @@ date_picker:
         this_week: Цей тиждень
         this_year: Цей рік
         yesterday: Учора
+
+trash:
+    action:
+        purge: "Видалити назавжди"
+    column:
+        deleted_at: "Видалено"
+        deleted_by: "Хто видалив"
+    confirm:
+        purge: "Цей елемент буде видалено назавжди, відновити його буде неможливо. Продовжити?"
+    empty: "Кошик порожній."
+    flash:
+        purged: "Елемент видалено назавжди."
+        restored: "Елемент відновлено."

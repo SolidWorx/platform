@@ -1,0 +1,69 @@
+{##
+    The trash: the soft-deleted items of every registered type, with who deleted them and when.
+
+        <twig:Platform:Trash />
+        <twig:Platform:Trash type="app_entity_client" />
+
+    Each type is a card. Restore and delete-permanently show only when the voter attribute of the type
+    allows it for that item. Nothing renders for a type the signed-in user may neither restore nor purge.
+##}
+{% for group in groups %}
+    {% set type = group.type %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                {{ ux_icon(type.icon, {class: 'icon me-2'}) }}{{ type.label|trans }}
+            </h3>
+        </div>
+
+        {% if group.rows is empty %}
+            <div class="card-body text-secondary">{{ 'trash.empty'|trans({}, 'SolidWorxPlatform') }}</div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'members.column.name'|trans({}, 'SolidWorxPlatform') }}</th>
+                            <th>{{ 'trash.column.deleted_at'|trans({}, 'SolidWorxPlatform') }}</th>
+                            <th>{{ 'trash.column.deleted_by'|trans({}, 'SolidWorxPlatform') }}</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in group.rows %}
+                            <tr>
+                                <td>{{ row.name is not empty ? row.name : row.id }}</td>
+                                <td>{{ row.item.deletedAt|user_datetime }}</td>
+                                <td>{{ row.item.deletedBy ?? '—' }}</td>
+                                <td>
+                                    {% if row.canRestore or row.canPurge %}
+                                        <div class="btn-list flex-nowrap">
+                                            {% if row.canRestore %}
+                                                <form method="post" action="{{ path('solidworx_platform_trash_restore', {type: group.key, id: row.id}) }}">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <input type="hidden" name="_redirect" value="{{ app.request.requestUri }}" />
+                                                    <button type="submit" class="btn btn-sm">
+                                                        {{ ux_icon('tabler:restore', {class: 'icon'}) }}{{ 'licensing.addons.restore.submit'|trans({}, 'SolidWorxPlatform') }}
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            {% if row.canPurge %}
+                                                <form method="post" action="{{ path('solidworx_platform_trash_purge', {type: group.key, id: row.id}) }}" onsubmit="return confirm('{{ 'trash.confirm.purge'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
+                                                    <input type="hidden" name="_redirect" value="{{ app.request.requestUri }}" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        {{ ux_icon('tabler:trash-x', {class: 'icon'}) }}{{ 'trash.action.purge'|trans({}, 'SolidWorxPlatform') }}
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endfor %}

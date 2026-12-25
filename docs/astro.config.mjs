@@ -45,6 +45,7 @@ export default defineConfig({
                         { label: 'Members and invitations', slug: 'multi-tenancy/members' },
                     ],
                 },
+                { label: 'Soft delete and trash', slug: 'soft-delete' },
                 {
                     label: 'Notifications',
                     items: [{ label: 'Overview', slug: 'notifications' }],

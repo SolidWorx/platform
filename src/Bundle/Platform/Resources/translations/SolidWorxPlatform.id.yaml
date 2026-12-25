@@ -350,3 +350,16 @@ date_picker:
         this_week: Minggu ini
         this_year: Tahun ini
         yesterday: Kemarin
+
+trash:
+    action:
+        purge: "Hapus permanen"
+    column:
+        deleted_at: "Dihapus pada"
+        deleted_by: "Dihapus oleh"
+    confirm:
+        purge: "Item ini akan dihapus secara permanen dan tidak dapat dipulihkan. Lanjutkan?"
+    empty: "Tempat sampah kosong."
+    flash:
+        purged: "Item telah dihapus secara permanen."
+        restored: "Item telah dipulihkan."

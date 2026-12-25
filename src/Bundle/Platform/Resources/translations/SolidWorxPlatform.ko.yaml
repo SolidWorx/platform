@@ -350,3 +350,16 @@ date_picker:
         this_week: 이번 주
         this_year: 올해
         yesterday: 어제
+
+trash:
+    action:
+        purge: "영구 삭제"
+    column:
+        deleted_at: "삭제일"
+        deleted_by: "삭제한 사람"
+    confirm:
+        purge: "이 항목은 영구적으로 삭제되며 복원할 수 없습니다. 계속하시겠습니까?"
+    empty: "휴지통이 비어 있습니다."
+    flash:
+        purged: "항목을 영구 삭제했습니다."
+        restored: "항목을 복원했습니다."

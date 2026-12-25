@@ -351,3 +351,16 @@ date_picker:
         this_week: Deze week
         this_year: Dit jaar
         yesterday: Gisteren
+
+trash:
+    action:
+        purge: "Definitief verwijderen"
+    column:
+        deleted_at: "Verwijderd op"
+        deleted_by: "Verwijderd door"
+    confirm:
+        purge: "Dit item wordt definitief verwijderd en kan niet worden hersteld. Doorgaan?"
+    empty: "De prullenbak is leeg."
+    flash:
+        purged: "Het item is definitief verwijderd."
+        restored: "Het item is hersteld."

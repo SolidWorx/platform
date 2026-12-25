@@ -351,3 +351,16 @@ date_picker:
         this_week: Эта неделя
         this_year: Этот год
         yesterday: Вчера
+
+trash:
+    action:
+        purge: "Удалить навсегда"
+    column:
+        deleted_at: "Удалено"
+        deleted_by: "Кем удалено"
+    confirm:
+        purge: "Этот элемент будет удалён навсегда, восстановить его будет нельзя. Продолжить?"
+    empty: "Корзина пуста."
+    flash:
+        purged: "Элемент удалён навсегда."
+        restored: "Элемент восстановлен."

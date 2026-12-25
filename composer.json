@@ -14,6 +14,7 @@
         "doctrine/orm": "^2.15 || ^3.6",
         "dragonmantank/cron-expression": "^3.6",
         "endroid/qr-code": "^6.0",
+        "gedmo/doctrine-extensions": "^3.22",
         "knplabs/knp-menu-bundle": "^3.6",
         "league/commonmark": "^2.10",
         "league/uri": "^7.8",

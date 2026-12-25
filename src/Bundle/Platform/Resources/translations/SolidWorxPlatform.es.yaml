@@ -351,3 +351,16 @@ date_picker:
         this_week: Esta semana
         this_year: Este año
         yesterday: Ayer
+
+trash:
+    action:
+        purge: "Eliminar definitivamente"
+    column:
+        deleted_at: "Eliminado el"
+        deleted_by: "Eliminado por"
+    confirm:
+        purge: "Este elemento se eliminará definitivamente y no se podrá restaurar. ¿Continuar?"
+    empty: "La papelera está vacía."
+    flash:
+        purged: "El elemento se ha eliminado definitivamente."
+        restored: "El elemento se ha restaurado."

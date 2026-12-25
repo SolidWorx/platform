@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\DependencyInjection;
 
 use DateTimeImmutable;
+use Gedmo\SoftDeleteable\Filter\SoftDeleteableFilter;
 use Knp\Menu\Provider\MenuProviderInterface;
 use LogicException;
 use Override;
@@ -80,6 +81,7 @@ use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
+use SolidWorx\Platform\PlatformBundle\SoftDelete\SoftDeletableInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\DefaultInvitedUserFactory;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationMailer;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
@@ -157,6 +159,10 @@ use function interface_exists;
  *   templates: array{edit: string}
  * }
  *
+ * @phpstan-type SoftDeleteConfig array{
+ *   retention_days: int
+ * }
+ *
  * @phpstan-type EmailVerificationConfig array{
  *   enabled: bool,
  *   lifetime: int,
@@ -190,6 +196,7 @@ use function interface_exists;
  *   models: array{user: string},
  *   profile: ProfileConfig,
  *   preferences: PreferencesConfig,
+ *   soft_delete: SoftDeleteConfig,
  *   kms: array{enabled: bool|null, dsn: string, key_id: string, allow_local_key_in_prod: bool},
  *   multi_tenancy: MultiTenancyConfig
  * }
@@ -325,6 +332,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $this->loadProfile($container, $config['profile']);
 
         $this->loadPreferences($container, $config['preferences']);
+
+        $this->loadSoftDelete($container, $config['soft_delete']);
 
         $container->setParameter('solidworx_platform.security.two_factor.enabled', $config['security']['two_factor']['enabled']);
 
@@ -530,6 +539,14 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
     }
 
     /**
+     * @param SoftDeleteConfig $config
+     */
+    private function loadSoftDelete(ContainerBuilder $container, array $config): void
+    {
+        $container->setParameter('solidworx_platform.soft_delete.retention_days', $config['retention_days']);
+    }
+
+    /**
      * @param MultiTenancyConfig $config
      */
     private function loadMultiTenancy(ContainerBuilder $container, array $config): void
@@ -611,6 +628,13 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         if ($container->hasExtension('doctrine')) {
             $orm = [
+                // Gedmo's filter hides soft-deleted rows of SoftDeletableInterface entities; other entities are untouched.
+                'filters' => [
+                    SoftDeletableInterface::FILTER => [
+                        'class' => SoftDeleteableFilter::class,
+                        'enabled' => true,
+                    ],
+                ],
                 'mappings' => [
                     'Platform' => [
                         'is_bundle' => false,
@@ -660,11 +684,9 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                     'alias' => 'PlatformEntity',
                 ];
 
-                $orm['filters'] = [
-                    TenantFilter::NAME => [
-                        'class' => TenantFilter::class,
-                        'enabled' => false,
-                    ],
+                $orm['filters'][TenantFilter::NAME] = [
+                    'class' => TenantFilter::class,
+                    'enabled' => false,
                 ];
             }
 

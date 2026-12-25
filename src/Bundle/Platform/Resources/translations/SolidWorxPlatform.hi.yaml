@@ -350,3 +350,16 @@ date_picker:
         this_week: इस हफ़्ते
         this_year: इस साल
         yesterday: कल
+
+trash:
+    action:
+        purge: "स्थायी रूप से हटाएं"
+    column:
+        deleted_at: "हटाया गया"
+        deleted_by: "हटाने वाला"
+    confirm:
+        purge: "यह आइटम स्थायी रूप से हटा दिया जाएगा और पुनर्स्थापित नहीं किया जा सकेगा। जारी रखें?"
+    empty: "ट्रैश खाली है।"
+    flash:
+        purged: "आइटम स्थायी रूप से हटा दिया गया।"
+        restored: "आइटम पुनर्स्थापित कर दिया गया।"

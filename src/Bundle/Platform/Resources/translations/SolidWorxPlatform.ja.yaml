@@ -350,3 +350,16 @@ date_picker:
         this_week: 今週
         this_year: 今年
         yesterday: 昨日
+
+trash:
+    action:
+        purge: "完全に削除"
+    column:
+        deleted_at: "削除日時"
+        deleted_by: "削除したユーザー"
+    confirm:
+        purge: "この項目は完全に削除され、元に戻せません。続行しますか？"
+    empty: "ゴミ箱は空です。"
+    flash:
+        purged: "項目を完全に削除しました。"
+        restored: "項目を元に戻しました。"

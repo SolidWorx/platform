@@ -351,3 +351,16 @@ date_picker:
         this_week: 本周
         this_year: 今年
         yesterday: 昨天
+
+trash:
+    action:
+        purge: "永久删除"
+    column:
+        deleted_at: "删除时间"
+        deleted_by: "删除者"
+    confirm:
+        purge: "此项目将被永久删除，无法恢复。要继续吗？"
+    empty: "回收站是空的。"
+    flash:
+        purged: "项目已永久删除。"
+        restored: "项目已恢复。"

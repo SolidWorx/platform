@@ -351,3 +351,16 @@ date_picker:
         this_week: Bu hafta
         this_year: Bu yıl
         yesterday: Dün
+
+trash:
+    action:
+        purge: "Kalıcı olarak sil"
+    column:
+        deleted_at: "Silinme tarihi"
+        deleted_by: "Silen kişi"
+    confirm:
+        purge: "Bu öğe kalıcı olarak silinecek ve geri yüklenemeyecek. Devam edilsin mi?"
+    empty: "Çöp kutusu boş."
+    flash:
+        purged: "Öğe kalıcı olarak silindi."
+        restored: "Öğe geri yüklendi."

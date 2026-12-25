@@ -351,3 +351,16 @@ date_picker:
         this_week: Tuần này
         this_year: Năm nay
         yesterday: Hôm qua
+
+trash:
+    action:
+        purge: "Xóa vĩnh viễn"
+    column:
+        deleted_at: "Ngày xóa"
+        deleted_by: "Người xóa"
+    confirm:
+        purge: "Mục này sẽ bị xóa vĩnh viễn và không thể khôi phục. Tiếp tục?"
+    empty: "Thùng rác trống."
+    flash:
+        purged: "Đã xóa vĩnh viễn mục."
+        restored: "Đã khôi phục mục."

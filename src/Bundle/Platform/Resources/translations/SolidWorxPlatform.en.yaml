@@ -356,3 +356,16 @@ date_picker:
         this_week: This week
         this_year: This year
         yesterday: Yesterday
+
+trash:
+    action:
+        purge: "Delete permanently"
+    column:
+        deleted_at: "Deleted"
+        deleted_by: "Deleted by"
+    confirm:
+        purge: "This item will be deleted permanently and cannot be restored. Continue?"
+    empty: "Nothing in the trash."
+    flash:
+        purged: "The item was deleted permanently."
+        restored: "The item was restored."
