@@ -174,7 +174,7 @@ final class AcceptInvitation extends BaseController
                 ], Response::HTTP_FORBIDDEN);
             }
 
-            $this->security->login($user, firewallName: $this->firewall);
+            $this->security->login($user, 'form_login', $this->firewall);
 
             return $this->joined($invitation);
         }
