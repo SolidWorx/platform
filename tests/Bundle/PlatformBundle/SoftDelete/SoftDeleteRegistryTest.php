@@ -63,7 +63,7 @@ final class SoftDeleteRegistryTest extends TestCase
     public function testTheAttributeOnAClassThatIsNotSoftDeletableThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('does not implement');
+        $this->expectExceptionMessageIsOrContains('does not implement');
 
         $this->registry([NotSoftDeletableTrashable::class])->all();
     }
