@@ -23,6 +23,17 @@
   the parent value is sent to the endpoint, which filters on it (`filter_by_parent` for anything but a
   plain field or association). Drawn by the new `autocomplete` Stimulus controller, mounted next to UX
   Autocomplete's. See the Grouped autocomplete docs.
+- Soft delete and a trash. An entity using `SoftDeletableInterface` and `SoftDeletableTrait` is
+  soft-deleted by `remove()` (`deleted_at`, `deleted_by`), hidden by a Doctrine filter that works
+  with the tenant filter, and restored with `restore()`. `EntityRepository` gains `withTrashed()`,
+  `onlyTrashed()`, `restore()` and `forceRemove()`. The `#[Trashable]` attribute on an entity registers it
+  for the `<twig:Platform:Trash />` component (restore and delete permanently, each checked by a
+  voter) and for `platform:trash:purge`, which deletes items older than their retention
+  (default 30 days) per tenant and has `--dry-run`. `EntitySoftDeletedEvent`, `EntityRestoredEvent`
+  and `EntityPurgedEvent` announce what happened. The soft delete itself is Gedmo's SoftDeleteable
+  and Blameable (`gedmo/doctrine-extensions` is now a requirement), registered by the platform for
+  every `SoftDeletableInterface` entity.
+
 - `platform.doctrine.types.utc_date_class` picks the class the UTC date type hydrates, such as
   `Carbon\CarbonImmutable` (default `DateTimeImmutable`), and `PlatformConfigBuilder::utcDateClass()`
   sets it.

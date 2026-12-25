@@ -276,6 +276,7 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                 ->end()
                 ->append($this->profileNode())
                 ->append($this->preferencesNode())
+                ->append($this->softDeleteNode())
                 ->arrayNode('kms')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -582,6 +583,32 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                             ->info('The template rendering the preferences form.')
                         ->end()
                     ->end()
+                ->end()
+            ->end();
+        // @formatter:on
+
+        return $node;
+    }
+
+    /**
+     * The `platform.soft_delete` section: the trash and the purge command.
+     *
+     * Soft deletion itself needs no configuration: an entity that implements SoftDeletableInterface
+     * is soft-deleted and hidden from queries. The Trashable attribute lists it in the trash; this section sets the default retention.
+     */
+    private function softDeleteNode(): ArrayNodeDefinition
+    {
+        $node = new ArrayNodeDefinition('soft_delete');
+
+        // @formatter:off
+        $node
+            ->info('Soft delete and the trash: how long items stay in the trash.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->integerNode('retention_days')
+                    ->defaultValue(30)
+                    ->min(0)
+                    ->info('Days an item stays in the trash before platform:trash:purge deletes it for good. A type can set its own with the Trashable attribute.')
                 ->end()
             ->end();
         // @formatter:on

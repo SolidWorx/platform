@@ -351,3 +351,16 @@ date_picker:
         this_week: هذا الأسبوع
         this_year: هذا العام
         yesterday: أمس
+
+trash:
+    action:
+        purge: "حذف نهائي"
+    column:
+        deleted_at: "تاريخ الحذف"
+        deleted_by: "حُذف بواسطة"
+    confirm:
+        purge: "سيتم حذف هذا العنصر نهائيًا ولا يمكن استعادته. هل تريد المتابعة؟"
+    empty: "سلة المحذوفات فارغة."
+    flash:
+        purged: "تم حذف العنصر نهائيًا."
+        restored: "تمت استعادة العنصر."

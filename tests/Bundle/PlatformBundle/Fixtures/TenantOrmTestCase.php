@@ -27,8 +27,11 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\ResolveTargetEntityListener;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
+use Gedmo\SoftDeleteable\Filter\SoftDeleteableFilter;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\DeletedByListener;
+use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\SoftDeletableMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
@@ -37,7 +40,12 @@ use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
+use SolidWorx\Platform\PlatformBundle\SoftDelete\SecurityActorProvider;
+use SolidWorx\Platform\PlatformBundle\SoftDelete\SoftDeletableInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Uid\Ulid;
 use Throwable;
 use function getenv;
@@ -54,6 +62,34 @@ use function str_contains;
  */
 abstract class TenantOrmTestCase extends TestCase
 {
+    private ?EntityManagerInterface $entityManager = null;
+
+    /**
+     * Adds Gedmo's soft delete and blameable listeners, as the bundle registers them. They must come before
+     * any listener of the test that reacts to what they did, so call this first when building the manager.
+     * Does nothing when they are there already.
+     */
+    protected function addSoftDeleteListeners(EventManager $eventManager, ?Security $security = null, ?ClockInterface $clock = null): void
+    {
+        foreach ($eventManager->getAllListeners() as $listeners) {
+            foreach ($listeners as $listener) {
+                if ($listener instanceof SoftDeletableMetadataListener) {
+                    return;
+                }
+            }
+        }
+
+        $security ??= self::createStub(Security::class);
+        $registry = self::createStub(ManagerRegistry::class);
+        $registry->method('getManagerForClass')->willReturnCallback(fn (): ?EntityManagerInterface => $this->entityManager);
+
+        $softDelete = new SoftDeletableMetadataListener($clock ?? new MockClock());
+        $deletedBy = new DeletedByListener(new SecurityActorProvider($security, $registry));
+
+        $eventManager->addEventListener([Events::loadClassMetadata, Events::onFlush, Events::postFlush], $softDelete);
+        $eventManager->addEventListener([Events::loadClassMetadata, Events::onFlush, Events::prePersist, 'postSoftDelete'], $deletedBy);
+    }
+
     protected function createTenantEntityManager(?EventManager $eventManager = null, ?TenantMetadataListener $metadataListener = null): EntityManagerInterface
     {
         if (! Type::hasType(UlidType::NAME)) {
@@ -61,6 +97,7 @@ abstract class TenantOrmTestCase extends TestCase
         }
 
         $eventManager ??= new EventManager();
+        $this->addSoftDeleteListeners($eventManager);
 
         $resolver = new ResolveTargetEntityListener();
         $resolver->addResolveTargetEntity(TenantInterface::class, Tenant::class, []);
@@ -72,6 +109,7 @@ abstract class TenantOrmTestCase extends TestCase
         $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/Entity', __DIR__ . '/../../../../src/Bundle/Platform/Entity'], true);
         $config->enableNativeLazyObjects(true);
         $config->addFilter(TenantFilter::NAME, TenantFilter::class);
+        $config->addFilter(SoftDeletableInterface::FILTER, SoftDeleteableFilter::class);
 
         $url = getenv('PLATFORM_TEST_DATABASE_URL');
         $params = is_string($url) && $url !== '' ? new DsnParser([
@@ -92,6 +130,10 @@ abstract class TenantOrmTestCase extends TestCase
             $metadata->setIdGeneratorType(ClassMetadata::GENERATOR_TYPE_NONE);
             $metadata->setIdGenerator(new AssignedGenerator());
         }
+
+        // On by default in an application: the bundle registers the filter enabled.
+        $entityManager->getFilters()->enable(SoftDeletableInterface::FILTER);
+        $this->entityManager = $entityManager;
 
         $schemaTool = new SchemaTool($entityManager);
         $classes = $entityManager->getMetadataFactory()->getAllMetadata();

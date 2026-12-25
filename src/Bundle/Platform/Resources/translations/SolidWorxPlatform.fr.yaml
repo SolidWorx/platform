@@ -351,3 +351,16 @@ date_picker:
         this_week: Cette semaine
         this_year: Cette année
         yesterday: Hier
+
+trash:
+    action:
+        purge: "Supprimer définitivement"
+    column:
+        deleted_at: "Supprimé le"
+        deleted_by: "Supprimé par"
+    confirm:
+        purge: "Cet élément sera supprimé définitivement et ne pourra pas être restauré. Continuer ?"
+    empty: "La corbeille est vide."
+    flash:
+        purged: "L’élément a été supprimé définitivement."
+        restored: "L’élément a été restauré."

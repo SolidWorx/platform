@@ -351,3 +351,16 @@ date_picker:
         this_week: 本週
         this_year: 今年
         yesterday: 昨天
+
+trash:
+    action:
+        purge: "永久刪除"
+    column:
+        deleted_at: "刪除時間"
+        deleted_by: "刪除者"
+    confirm:
+        purge: "此項目將被永久刪除，無法還原。要繼續嗎？"
+    empty: "資源回收筒是空的。"
+    flash:
+        purged: "項目已永久刪除。"
+        restored: "項目已還原。"
