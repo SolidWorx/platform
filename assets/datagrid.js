@@ -98,7 +98,11 @@ export function applyDensity(wrapper, density) {
  * same; a new search, filter or page length starts again from the first page.
  */
 function requestSignature(data) {
-    const { draw, start, keyset, ...rest } = data ?? {};
+    const rest = { ...data };
+
+    delete rest.draw;
+    delete rest.start;
+    delete rest.keyset;
 
     return JSON.stringify(rest);
 }

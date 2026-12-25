@@ -4,6 +4,7 @@
 // ux-datatables' styles for its filter and bulk action bars. Neither package
 // imports its CSS under Encore: ux-datatables' autoimport map only applies to
 // an application's own controllers.json.
+// stylelint-disable import-notation
 @import 'datatables.net-bs5/css/dataTables.bootstrap5.min.css';
 @import 'datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css';
 @import 'datatables.net-columncontrol-bs5/css/columnControl.bootstrap5.min.css';
@@ -11,6 +12,7 @@
 @import 'datatables.net-keytable-bs5/css/keyTable.bootstrap5.min.css';
 @import 'datatables.net-select-bs5/css/select.bootstrap5.min.css';
 @import '@pentiminax/ux-datatables/dist/styles/datatables-base-style.css';
+// stylelint-enable import-notation
 
 // ux-datatables draws its filter and bulk action bars from these tokens. Point
 // them at Tabler's, which already follow the light and dark theme.
@@ -28,14 +30,15 @@
     --dt-filters-radius-control: var(--tblr-border-radius);
     --dt-filters-radius-toggle: var(--tblr-border-radius);
 
-    // KeyTable outlines the focused cell.
+    // KeyTable outlines the focused cell. The names are KeyTable's own.
+    // stylelint-disable custom-property-pattern
     --dtkt-focus_outline-color: var(--tblr-primary);
     --dtkt-focus_outline-color-selected: var(--tblr-primary);
+    // stylelint-enable custom-property-pattern
 }
 
 // Tabler draws table chrome with its own borders and spacing. DataTables' bs5
 // theme adds a second set, so the two together double every rule.
-//
 // Installed datatables.net is 3.0.3; the bs5 integration's own default
 // classes (node_modules/datatables.net-bs5/js/dataTables.bootstrap5.js)
 // name the outer wrapper `dt-container dt-bootstrap5`. `dataTables_wrapper`
@@ -53,6 +56,7 @@ div.dt-container {
     // wrapper's padding would undo that.
     .row {
         --tblr-gutter-x: 0;
+
         align-items: center;
         margin: 0;
     }
@@ -87,7 +91,6 @@ div.dt-container {
 
 // Sort indicators: Tabler's tables use a muted chevron rather than the theme's
 // default arrows.
-//
 // The vendor CSS never tag-qualifies this class (every occurrence in
 // dataTables.bootstrap5.min.css is bare `.dt-column-order`), and the element
 // DataTables actually creates is a <div>
@@ -95,6 +98,8 @@ div.dt-container {
 // `Dom.c('div').classAdd('dt-column-order')`), not a <span>. Matching the
 // vendor's own bare convention here, rather than hardcoding `div.`, so this
 // keeps matching if their markup ever changes.
+// `dataTable` is the class DataTables puts on the table.
+// stylelint-disable selector-class-pattern
 table.dataTable thead > tr > th.dt-orderable-asc,
 table.dataTable thead > tr > th.dt-orderable-desc {
     .dt-column-order::before,
@@ -103,6 +108,7 @@ table.dataTable thead > tr > th.dt-orderable-desc {
         opacity: 1;
     }
 }
+// stylelint-enable selector-class-pattern
 
 
 // ux-datatables' bulk action bar: the band above the table lines up with the
@@ -114,6 +120,7 @@ div.dt-container {
         font-size: $font-size-sm;
     }
 
+    // stylelint-disable-next-line selector-class-pattern -- ux-datatables' class.
     .dt-bulk-summary__count {
         font-weight: var(--tblr-font-weight-medium);
     }
@@ -153,6 +160,7 @@ div.dt-container {
 // Card layout below 576px: Responsive lists every column that does not fit
 // under its row, so each row and its list read as one card of label and value
 // pairs. The frontend adds the class when it builds the table on a small screen.
+// stylelint-disable-next-line selector-class-pattern -- DataTables' class.
 .swp-datagrid-cards table.dataTable {
     > tbody > tr:not(.child) > td {
         border-bottom-width: 0;
