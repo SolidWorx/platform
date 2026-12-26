@@ -17,6 +17,7 @@ use EmailChecker\Adapter\FileAdapter;
 use EmailChecker\Constraints\NotThrowawayEmailValidator;
 use EmailChecker\EmailChecker;
 use Monolog\Processor\ProcessorInterface;
+use SolidWorx\Platform\DataGridBundle\Config\DataGridConfiguration;
 use SolidWorx\Platform\PlatformBundle\Build\StaticBuilder;
 use SolidWorx\Platform\PlatformBundle\Command\BuildCommand;
 use SolidWorx\Platform\PlatformBundle\Command\UpdateDisposableDomainsCommand;
@@ -59,6 +60,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services
         ->load(SolidWorxPlatformBundle::NAMESPACE . '\\', dirname(__DIR__, 2))
         ->exclude($exclude);
+
+    // The data grid is off by default, so its bundle is usually not registered. Its section is
+    // still described here, so the schema offers `datagrid.enabled` to turn it on.
+    $services->set(DataGridConfiguration::class);
 
     $services->set(Login::class)
         ->tag('controller.service_arguments');

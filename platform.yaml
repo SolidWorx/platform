@@ -77,3 +77,25 @@ platform:
 #     sidebar_expand: lg
 #     page_header: true
 #     footer: true
+#     flashes: alert
+
+# datagrid:
+#   enabled: false
+#   page_length: 25
+#   length_menu: [10, 25, 50, 100]
+#   responsive: true
+#   column_control: true
+#   column_chooser: true
+#   keyboard: true
+#   card_layout: true
+#   density: comfortable
+#   preferences:
+#     enabled: false
+#   table_class: 'table table-vcenter card-table'
+#   security:
+#     default_permission: 'IS_AUTHENTICATED_FULLY'
+#   export:
+#     enabled: true
+#     formats: [csv, xlsx]
+#   bulk:
+#     max_selection: 5000

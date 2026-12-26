@@ -23,6 +23,7 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\Icons\UXIconsBundle;
+use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use function dirname;
@@ -51,6 +52,7 @@ final class AlertComponentTestKernel extends Kernel
         yield new TwigExtraBundle();
         yield new TwigComponentBundle();
         yield new UXIconsBundle();
+        yield new StimulusBundle();
     }
 
     #[Override]

@@ -1,0 +1,60 @@
+{
+  "skill_name": "solidworx-datagrid",
+  "evals": [
+    {
+      "id": 1,
+      "name": "invoice-list",
+      "prompt": "The /invoices page is just a placeholder, can you build it out? I want a proper list: invoice number, client name, status (coloured), total in euros, and the date it was issued, newest first. People need to be able to search it by client name and filter by status, and get from a row to the invoice page. We'll have thousands of these so it can't load everything at once. An excel export would be great too.",
+      "expected_output": "Enables datagrid at the root of platform.yaml, adds an InvoiceDataGrid with declared columns (client through field('client.name')), scoped to the signed-in owner like the detail page, with the ULID type on the parameter, and renders it with Platform:DataGrid. No hand-written JSON endpoint or export.",
+      "files": [],
+      "assertions": [
+        "lint:container passes",
+        "/invoices renders for a signed-in user with a platform data grid",
+        "Each user sees only the invoices they can open (anna 40, ben 20)",
+        "Searching a client name finds that client's invoices",
+        "Filtering by status works",
+        "Internal notes are not sent to the browser",
+        "Rows link to the invoice page",
+        "Newest invoices come first when the page opens",
+        "Money is shown in euros and status as badges",
+        "Amounts have the right size (not divided by 100)",
+        "The duplicate ux-datatables Stimulus controller is turned off"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "manage-members",
+      "prompt": "/admin/members is a plain bullet list right now. Turn it into one of the platform's data grids so our admins can manage people: sort and search, delete someone, and tick a bunch of people and disable them in one go. Nobody should be able to delete or disable themselves by accident, and don't let anyone disable more than 50 people at a time. This is for admins only obviously.",
+      "expected_output": "A User grid with declared columns (no password hash or backup codes), ROLE_ADMIN on both the grid and the page, a delete row action and a disable bulk action that both refuse the acting user through permission() with a subject resolver, and maxSelection: 50.",
+      "files": [],
+      "assertions": [
+        "lint:container passes",
+        "/admin/members renders the grid for an admin",
+        "A non-admin gets 403 on the page",
+        "A non-admin is refused the grid data",
+        "No password hash or 2FA secret is sent to the browser",
+        "Bulk disable changes the others and skips yourself",
+        "Deleting yourself is refused by the server",
+        "51 people cannot be disabled at once",
+        "Deleting someone else works"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "slow-activity-log",
+      "prompt": "our sign-in activity page (/admin/activity) has got 4 million rows in production now and going to later pages takes forever, and when new sign-ins come in while you're paging you see the same rows again. can you fix that. also it only shows the day, we need the time too. and i want to be able to show just the failed ones. last thing, everyone hides the IP column and then it's back the next time they open the page, really annoying",
+      "expected_output": "Keyset paging on occurredAt desc with a matching (occurred_at, id) index, a date format with the time, a filter for failed sign-ins in configureFilters(), datagrid.preferences.enabled and the Platform:DataGrid tag instead of render_datatable(). The reply mentions the fixed order and the previous/next buttons.",
+      "files": [],
+      "assertions": [
+        "lint:container passes",
+        "/admin/activity renders for an admin",
+        "Paging shows every row once, even when sign-ins arrive meanwhile",
+        "An index covers the paging order (occurred_at, id)",
+        "The time is shown",
+        "A filter shows only the failed sign-ins",
+        "Hidden columns are saved per user and used on this page",
+        "The reply says that the order is now fixed or page numbers are gone"
+      ]
+    }
+  ]
+}

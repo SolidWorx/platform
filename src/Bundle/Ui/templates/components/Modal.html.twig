@@ -35,7 +35,7 @@
 {% set headerBlock = '' %}
 {% if title is not empty %}
     {% set headerBlock %}
-        <h5 class="modal-title">{{ title|trans }}</h5>
+        <h5 class="modal-title" id="{{ id }}-title">{{ title|trans }}</h5>
         {% if closeable %}
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.close'|trans({}, 'SolidWorxPlatform') }}"></button>
         {% endif %}

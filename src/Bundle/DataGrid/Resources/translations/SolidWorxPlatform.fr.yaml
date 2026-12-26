@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count% lignes sont sélectionnées, mais une action groupée ne peut en modifier que %max% à la fois. Réduisez la sélection et réessayez."
+    column_chooser: "Colonnes"
+    density:
+        comfortable: "Confortable"
+        compact: "Compacte"
+        label: "Densité des lignes"
+    pager:
+        label: "Pages"

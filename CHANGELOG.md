@@ -33,6 +33,46 @@
   and `EntityPurgedEvent` announce what happened. The soft delete itself is Gedmo's SoftDeleteable
   and Blameable (`gedmo/doctrine-extensions` is now a requirement), registered by the platform for
   every `SoftDeletableInterface` entity.
+- Data grids, built on `pentiminax/ux-datatables` 2.1 and off until `datagrid.enabled: true`. A
+  grid extends `AbstractDataGrid` with `#[AsDataTable(Entity::class)]` and renders with
+  `<twig:Platform:DataGrid name="…" />`; its columns come from `#[DataTableColumn]` or, failing
+  that, the entity's Doctrine mapping, where a field named like a secret (`password`, `apiKey`,
+  `backupCodes`, …) gets no column. Every table gets the Bootstrap 5 style, the configured page
+  length and table class, responsive and column control, server-side CSV and XLSX export, and
+  `datagrid.security.default_permission` (default `IS_AUTHENTICATED_FULLY`), which a table replaces
+  with its own `permission()`. `IconColumn` renders Tabler icons; row actions are upstream's
+  `configureActions()`. The frontend loads `@pentiminax/ux-datatables` from npm, lazily. See the
+  Data grids docs.
+
+- Data grid sorting, paging, selection and preferences. `#[GridOptions(sortable: [...])]` limits
+  sorting to the listed columns, and the server ignores an order on any other.
+  `#[GridOptions(keyset: ['startedAt' => 'desc'])]` pages a grid by keyset, with the identifier as
+  the tie-breaker, previous and next buttons, and the tenant filter applied as on any grid.
+  `datagrid.bulk.max_selection` (default 5000), or `#[GridOptions(maxSelection: ...)]`, refuses a
+  bulk action over more rows, "select all matching" included, with a translated message.
+  `datagrid.preferences.enabled` (off by default) saves each user's column visibility and row
+  density per grid in their preferences, through `POST /datagrid/preferences/{grid}` (CSRF token
+  and JSON body required), and shows a density switch. Every grid also gets a column chooser
+  (`datagrid.column_chooser`), KeyTable keyboard navigation with space-bar row selection
+  (`datagrid.keyboard`), a starting `datagrid.density`, and rows shown as label and value cards
+  below 576px (`datagrid.card_layout`). The bulk action bar follows Tabler's spacing and RTL.
+
+- `<twig:Ui:EmptyState>` for a list or page with nothing in it yet (icon, title, text and up to two
+  actions, or an `actions` block), and `<twig:Ui:Skeleton:Table>` / `<twig:Ui:Skeleton:Card>` loading
+  placeholders.
+
+- `<twig:Ui:Toast>` and `<twig:Ui:ToastContainer>`: success, info, warning and error toasts that close
+  after a delay, in polite and assertive live regions. An optional action, such as Undo, posts a form
+  with a CSRF token or dispatches a window event (for a Live Component action), and only works within
+  its time window. The base layout renders a container on every page, and any script can show a toast
+  with a `toast:show` window event. The `flashes` layout option (`ui.layout.flashes: toast`, or
+  `ui_layout(flashes: 'toast')`) shows flash messages as toasts instead of alerts; the default stays
+  `alert`.
+
+- `data-controller="confirm"` asks before a button, link or form goes ahead, in the new
+  `<twig:Ui:ConfirmDialog>` the base layout renders on every page: title, message, confirm label,
+  `danger` or `primary` variant, and an optional typed confirmation that keeps the confirm button
+  disabled until the text matches. The member list uses it instead of the browser's `confirm()`.
 
 - `platform.doctrine.types.utc_date_class` picks the class the UTC date type hydrates, such as
   `Carbon\CarbonImmutable` (default `DateTimeImmutable`), and `PlatformConfigBuilder::utcDateClass()`
@@ -127,6 +167,11 @@
 
 ### Changed
 
+- The translation key `text_editor.undo` is now `action.undo`, shared by the text editor and toasts.
+  An application that overrides it in its own translation files renames the key.
+- The base layout renders `<twig:Ui:ToastContainer>` and `<twig:Ui:ConfirmDialog>` after the `body`
+  block, in the new `toasts` and `confirm_dialog` blocks. A `Ui:Modal` title now carries the
+  `<id>-title` id the modal's `aria-labelledby` points at.
 - `UserTenantInterface` gains `getRole()`, `setRole()`, `getDeactivatedAt()`, `isActive()`,
   `deactivate()` and `reactivate()`, and `UserTenant::__construct()` an optional `$role`. A custom
   implementation that extends the `UserTenant` model needs nothing but the migration. See

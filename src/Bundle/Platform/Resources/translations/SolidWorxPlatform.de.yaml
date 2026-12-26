@@ -4,6 +4,7 @@ action:
     change_password: Passwort ändern
     close: Schließen
     configure: Konfigurieren
+    confirm: Bestätigen
     continue: Weiter
     copy: Kopieren
     disable: Deaktivieren
@@ -15,6 +16,7 @@ action:
     save_changes: Änderungen speichern
     set_up: Einrichten
     sign_in: Anmelden
+    undo: Rückgängig
     view_all: Alle anzeigen
 
 status:
@@ -334,7 +336,6 @@ text_editor:
     ordered_list: Nummerierte Liste
     redo: Wiederholen
     strike: Durchgestrichen
-    undo: Rückgängig
 
 date_picker:
     choose_date: Datum auswählen

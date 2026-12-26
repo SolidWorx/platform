@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "Вибрано рядків: %count%, але масова дія може змінити щонайбільше %max% за раз. Звузьте вибір і спробуйте ще раз."
+    column_chooser: "Стовпці"
+    density:
+        comfortable: "Вільна"
+        compact: "Компактна"
+        label: "Щільність рядків"
+    pager:
+        label: "Сторінки"

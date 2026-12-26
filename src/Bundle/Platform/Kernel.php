@@ -13,11 +13,15 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle;
 
+use const FILTER_NULL_ON_FAILURE;
+use const FILTER_VALIDATE_BOOL;
 use const GLOB_BRACE;
 use const PATHINFO_EXTENSION;
 use Override;
 use RuntimeException;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
+use SolidWorx\Platform\DataGridBundle\Routing\DataGridRouteLoader;
+use SolidWorx\Platform\DataGridBundle\SolidWorxPlatformDataGridBundle;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigSectionInterface;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -37,6 +41,7 @@ use SymfonyCasts\Bundle\VerifyEmail\SymfonyCastsVerifyEmailBundle;
 use function array_key_exists;
 use function defined;
 use function file_exists;
+use function filter_var;
 use function glob;
 use function implode;
 use function is_array;
@@ -116,6 +121,10 @@ abstract class Kernel extends BaseKernel
 
         if ($this->isSecurityFeatureEnabled('two_factor', default: false)) {
             $bundles[] = SchebTwoFactorBundle::class;
+        }
+
+        if ($this->isDataGridEnabled()) {
+            $bundles[] = SolidWorxPlatformDataGridBundle::class;
         }
 
         $bundles[] = SolidWorxPlatformBundle::class;
@@ -198,6 +207,11 @@ abstract class Kernel extends BaseKernel
         $this->configureRoutesTrait($routes);
 
         $routes->import('.', '_solidworx_platform_auth_routes');
+
+        if ($this->isDataGridEnabled()) {
+            $routes->import('datatables.route_loader::loadRoutes', 'service');
+            $routes->import(DataGridRouteLoader::class . '::loadRoutes', 'service');
+        }
     }
 
     private function isSecurityFeatureEnabled(string $feature, bool $default): bool
@@ -218,6 +232,18 @@ abstract class Kernel extends BaseKernel
         }
 
         return ($config['enabled'] ?? $default) === true;
+    }
+
+    private function isDataGridEnabled(): bool
+    {
+        $dataGridConfig = $this->rawConfig['datagrid'] ?? [];
+        if (! is_array($dataGridConfig)) {
+            return false;
+        }
+
+        // Coerce boolean-ish scalars, so `"true"`, `1` or a resolved `%env(...)%` turn the grid
+        // on. Anything unrecognisable keeps it off, the default.
+        return filter_var($dataGridConfig['enabled'] ?? false, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? false;
     }
 
     private function processPlatformConfig(): void

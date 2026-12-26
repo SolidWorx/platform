@@ -61,6 +61,7 @@ final readonly class LayoutRuntime implements RuntimeExtensionInterface
         ?string $sidebarExpand = null,
         ?bool $pageHeader = null,
         ?bool $footer = null,
+        ?string $flashes = null,
         ?bool $centered = null,
     ): array {
         // For options where null is a real value, "omitted" is the UNSET sentinel; everywhere else
@@ -85,6 +86,7 @@ final readonly class LayoutRuntime implements RuntimeExtensionInterface
             LayoutOption::SidebarExpand->value => $sidebarExpand,
             LayoutOption::PageHeader->value => $pageHeader,
             LayoutOption::Footer->value => $footer,
+            LayoutOption::Flashes->value => $flashes,
             LayoutOption::Centered->value => $centered,
         ];
 

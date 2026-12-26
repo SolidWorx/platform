@@ -1,0 +1,91 @@
+{##
+    A short message in a corner of the page that goes away by itself. Render it inside a
+    `Ui:ToastContainer` (the base layout has one), or from JavaScript with a `toast:show` window event.
+
+        <twig:Ui:Toast type="success" message="{{ 'invoice.deleted'|trans }}" />
+
+    An action button, such as Undo, works only for `actionWindow` milliseconds (the `delay` by default);
+    after that the button is removed and never fires. With `actionUrl` the button posts a form to that URL,
+    with `actionToken` as its `_token` field; with `actionEvent` it dispatches that event on `window`, with
+    `actionDetail` as the event detail:
+
+        <twig:Ui:Toast
+            type="success"
+            message="{{ 'invoice.deleted'|trans }}"
+            actionUrl="{{ path('app_invoice_restore', {id: invoice.id}) }}"
+            actionToken="{{ csrf_token('restore-invoice') }}"
+            :actionWindow="10000"
+        />
+
+    The server must still refuse an undo that arrives after its window: the browser clock is not proof.
+##}
+{% props
+    type = 'info',
+    title = '',
+    message = '',
+    delay = 5000,
+    closeable = true,
+    actionLabel = 'action.undo'|trans({}, 'SolidWorxPlatform'),
+    actionUrl = '',
+    actionToken = '',
+    actionEvent = '',
+    actionDetail = {},
+    actionWindow = null,
+    template = false,
+%}
+
+{% set variants = {
+    success: {color: 'success', icon: 'tabler:circle-check', role: 'status'},
+    info: {color: 'info', icon: 'tabler:info-circle', role: 'status'},
+    warning: {color: 'warning', icon: 'tabler:alert-triangle', role: 'status'},
+    error: {color: 'danger', icon: 'tabler:alert-circle', role: 'alert'},
+} %}
+{% set variant = variants[type == 'danger' ? 'error' : type]|default(variants.info) %}
+
+{# In template mode the toast is a blank copy that toast-container fills in from JavaScript. #}
+{% set has_action = template or actionUrl is not empty or actionEvent is not empty %}
+{% set action_window = actionWindow ?? (delay > 0 ? delay : 10000) %}
+
+<div {{ attributes.defaults({class: 'toast show'}) }}
+    role="{{ variant.role }}"
+    aria-atomic="true"
+    data-controller="toast"
+    data-toast-delay-value="{{ delay }}"
+    {% if has_action %}
+        data-toast-window-value="{{ action_window }}"
+        {% if actionEvent is not empty %}data-toast-event-value="{{ actionEvent }}"{% endif %}
+        {% if actionDetail is not empty %}data-toast-detail-value="{{ actionDetail|json_encode }}"{% endif %}
+    {% endif %}
+    data-action="mouseenter->toast#pause mouseleave->toast#resume focusin->toast#pause focusout->toast#resume"
+>
+    <div class="d-flex align-items-start">
+        <div class="toast-body d-flex align-items-start gap-2 flex-fill">
+            <span class="text-{{ variant.color }}" aria-hidden="true">{{ ux_icon(variant.icon, {class: 'icon'}) }}</span>
+            <div class="flex-fill">
+                {% if title is not empty or template %}
+                    <div class="fw-bold" data-toast-target="title"{% if title is empty %} hidden{% endif %}>{{ title }}</div>
+                {% endif %}
+                <div data-toast-target="message">{% block content %}{{ message }}{% endblock %}</div>
+
+                {% if has_action %}
+                    <div class="mt-2" data-toast-target="action">
+                        {% if actionUrl is not empty %}
+                            <form method="post" action="{{ actionUrl }}" data-action="submit->toast#act">
+                                {% if actionToken is not empty %}
+                                    <input type="hidden" data-controller="csrf-protection" name="_token" value="{{ actionToken }}">
+                                {% endif %}
+                                <button type="submit" class="btn btn-sm">{{ actionLabel }}</button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-sm" data-action="toast#act" data-toast-target="actionButton">{{ actionLabel }}</button>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if closeable %}
+            <button type="button" class="btn-close m-2" data-action="toast#close" aria-label="{{ 'action.close'|trans({}, 'SolidWorxPlatform') }}"></button>
+        {% endif %}
+    </div>
+</div>

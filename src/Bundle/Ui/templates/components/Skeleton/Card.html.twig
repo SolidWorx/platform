@@ -1,0 +1,37 @@
+{##
+    A card-shaped loading placeholder: a title bar, a few lines of text and, optionally, a button.
+
+        <div class="row row-cards">
+            {% for i in 1..3 %}
+                <div class="col-md-4"><twig:Ui:Skeleton:Card :lines="3" :action="true" /></div>
+            {% endfor %}
+        </div>
+
+    Screen readers hear "Loading..." once instead of the empty bars.
+##}
+{% props
+    lines = 3,
+    title = true,
+    action = false,
+    animation = 'glow',
+%}
+
+{% set widths = ['col-12', 'col-10', 'col-11', 'col-8'] %}
+{% set effect = animation == 'wave' ? 'placeholder-wave' : 'placeholder-glow' %}
+
+<div {{ attributes.defaults({class: 'card'}) }} role="status" aria-busy="true">
+    <span class="visually-hidden">{{ 'loading.text'|trans({}, 'SolidWorxPlatform') }}</span>
+    <div class="card-body {{ effect }}" aria-hidden="true">
+        {% if title %}
+            <div class="placeholder col-9 mb-3"></div>
+        {% endif %}
+        {% for line in 1..lines %}
+            <div class="placeholder placeholder-xs {{ loop.last and lines > 1 ? 'col-6' : widths[(line - 1) % widths|length] }}"></div>
+        {% endfor %}
+        {% if action %}
+            <div class="mt-3">
+                <span class="btn btn-primary disabled placeholder col-4"></span>
+            </div>
+        {% endif %}
+    </div>
+</div>

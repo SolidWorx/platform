@@ -1,6 +1,10 @@
 card:
     progress: 'Hoàn thành %progress%%'
 
+confirm_dialog:
+    title: Bạn có chắc chắn không?
+    type_to_confirm: Nhập %text% để xác nhận
+
 layout:
     page_header: Phần đầu trang
     toggle_navigation: Ẩn hoặc hiện menu điều hướng

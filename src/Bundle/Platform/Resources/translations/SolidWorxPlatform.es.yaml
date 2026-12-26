@@ -4,6 +4,7 @@ action:
     change_password: Cambiar contraseña
     close: Cerrar
     configure: Configurar
+    confirm: Confirmar
     continue: Continuar
     copy: Copiar
     disable: Desactivar
@@ -15,6 +16,7 @@ action:
     save_changes: Guardar cambios
     set_up: Configurar
     sign_in: Iniciar sesión
+    undo: Deshacer
     view_all: Ver todas
 
 status:
@@ -334,7 +336,6 @@ text_editor:
     ordered_list: Lista numerada
     redo: Rehacer
     strike: Tachado
-    undo: Deshacer
 
 date_picker:
     choose_date: Elegir una fecha

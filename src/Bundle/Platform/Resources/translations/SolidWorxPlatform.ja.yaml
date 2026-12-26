@@ -4,6 +4,7 @@ action:
     change_password: パスワードを変更
     close: 閉じる
     configure: 設定
+    confirm: 確認
     continue: 続行
     copy: コピー
     disable: 無効にする
@@ -15,6 +16,7 @@ action:
     save_changes: 変更を保存
     set_up: セットアップ
     sign_in: ログイン
+    undo: 元に戻す
     view_all: すべて表示
 
 status:
@@ -333,7 +335,6 @@ text_editor:
     ordered_list: 番号付きリスト
     redo: やり直す
     strike: 取り消し線
-    undo: 元に戻す
 
 date_picker:
     choose_date: 日付を選択

@@ -66,6 +66,9 @@ Encore
                         // writes Tabler's own name and overwrites it.
                         /^--tblr-/,
                         /^--bs-/,
+                        // DataTables and ux-datatables, whose scripts read and set them too.
+                        /^--dt-/,
+                        /^--dtkt-/,
                         /^--fc-/,
                         /^--gl-/,
                         /^--litepicker-/,

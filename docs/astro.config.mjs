@@ -73,8 +73,21 @@ export default defineConfig({
                                 { label: 'Alert', slug: 'frontend/components/alert' },
                                 { label: 'Card', slug: 'frontend/components/card' },
                                 { label: 'Modal', slug: 'frontend/components/modal' },
+                                { label: 'Confirm dialog', slug: 'frontend/components/confirm-dialog' },
+                                { label: 'Toast', slug: 'frontend/components/toast' },
+                                { label: 'Empty state & skeletons', slug: 'frontend/components/empty-state' },
                             ],
                         },
+                    ],
+                },
+                {
+                    label: 'Data grids',
+                    items: [
+                        { label: 'Overview', slug: 'datagrid' },
+                        'datagrid/grids',
+                        'datagrid/columns',
+                        'datagrid/security',
+                        'datagrid/customization',
                     ],
                 },
                 {

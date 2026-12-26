@@ -1,0 +1,25 @@
+{#
+    The platform's grid controller (assets/datagrid.js) finds this wrapper from the table, reads
+    `data-datagrid-options`, and drives the density switch and the keyset pager rendered here.
+#}
+{%- set density = this.density -%}
+<div class="{{ html_classes('swp-datagrid', {'swp-datagrid-compact': density == 'compact'}) }}" data-datagrid-options="{{ this.options|json_encode }}" data-datagrid-column-chooser-label="{{ 'datagrid.column_chooser'|trans({}, 'SolidWorxPlatform') }}">
+    {%- if this.densityToggle %}
+        <div class="swp-datagrid-toolbar">
+            <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'datagrid.density.label'|trans({}, 'SolidWorxPlatform') }}">
+                {%- for option in ['comfortable', 'compact'] %}
+                    <button type="button" class="{{ html_classes('btn', {'active': option == density}) }}" aria-pressed="{{ option == density ? 'true' : 'false' }}" data-datagrid-density="{{ option }}">{{ ('datagrid.density.' ~ option)|trans({}, 'SolidWorxPlatform') }}</button>
+                {%- endfor %}
+            </div>
+        </div>
+    {%- endif %}
+    {{ render_datatable(this.grid, this.tableAttributes) }}
+    {%- if this.keyset %}
+        <nav class="swp-datagrid-pager" aria-label="{{ 'datagrid.pager.label'|trans({}, 'SolidWorxPlatform') }}" data-datagrid-pager hidden>
+            <ul class="pagination">
+                <li class="page-item"><button type="button" class="page-link" data-datagrid-page="prev" disabled>{{ 'action.previous'|trans({}, 'SolidWorxPlatform') }}</button></li>
+                <li class="page-item"><button type="button" class="page-link" data-datagrid-page="next" disabled>{{ 'action.next'|trans({}, 'SolidWorxPlatform') }}</button></li>
+            </ul>
+        </nav>
+    {%- endif %}
+</div>

@@ -1,6 +1,10 @@
 card:
     progress: '%progress%% 완료'
 
+confirm_dialog:
+    title: 계속하시겠습니까?
+    type_to_confirm: '확인하려면 다음을 입력하세요: %text%'
+
 layout:
     page_header: 페이지 헤더
     toggle_navigation: 탐색 메뉴 열기/닫기

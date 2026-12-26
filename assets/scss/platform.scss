@@ -1,6 +1,5 @@
 // Tabler is configured through the Sass module system (`@use ... with`). Setting a
 // variable before the `@use` has no effect — every override belongs in the block below.
-//
 // Custom properties are written unprefixed by Tabler's sources and gain their `--tblr-`
 // prefix from PostCSS at build time; see `enablePostCssLoader()` in webpack.config.js.
 @use '@tabler/core/scss/tabler' with (
@@ -13,10 +12,10 @@
     $nav-link-font-size: 1.2rem,
     $enable-deprecation-messages: false
 );
-
 @use '@tabler/core/scss/vendor/tom-select';
 @use 'autocomplete';
 @use 'styles';
+@use 'datagrid';
 @use 'text-editor';
 @use 'date-picker';
 @use 'settings-nav';

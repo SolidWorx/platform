@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "Sono selezionate %count% righe, ma un'azione di gruppo può modificarne al massimo %max% alla volta. Riduci la selezione e riprova."
+    column_chooser: "Colonne"
+    density:
+        comfortable: "Comoda"
+        compact: "Compatta"
+        label: "Densità delle righe"
+    pager:
+        label: "Pagine"

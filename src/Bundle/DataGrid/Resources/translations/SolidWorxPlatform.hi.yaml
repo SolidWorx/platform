@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count% पंक्तियाँ चुनी गई हैं, लेकिन एक बल्क कार्रवाई एक बार में अधिकतम %max% बदल सकती है। चयन कम करें और फिर से कोशिश करें।"
+    column_chooser: "कॉलम"
+    density:
+        comfortable: "आरामदायक"
+        compact: "सघन"
+        label: "पंक्ति घनत्व"
+    pager:
+        label: "पेज"

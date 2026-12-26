@@ -20,6 +20,8 @@
         "league/uri": "^7.8",
         "mattketmo/email-checker": "^3.0",
         "nesbot/carbon": "^3.9",
+        "openspout/openspout": "^5.1",
+        "pentiminax/ux-datatables": "^2.1",
         "scheb/2fa-backup-code": "^8.0",
         "scheb/2fa-bundle": "^8.0",
         "scheb/2fa-email": "^8.0",
@@ -29,6 +31,7 @@
         "symfony/console": "^8.1",
         "symfony/dependency-injection": "^8.1",
         "symfony/event-dispatcher": "^8.1",
+        "symfony/expression-language": "^8.1",
         "symfony/filesystem": "^8.1",
         "symfony/form": "^8.1",
         "symfony/framework-bundle": "^8.1",
@@ -96,6 +99,7 @@
     "autoload": {
         "psr-4": {
             "SolidWorx\\Platform\\Component\\": "src/Component",
+            "SolidWorx\\Platform\\DataGridBundle\\": "src/Bundle/DataGrid",
             "SolidWorx\\Platform\\LicensingBundle\\": "src/Bundle/Licensing",
             "SolidWorx\\Platform\\NotificationBundle\\": "src/Bundle/Notification",
             "SolidWorx\\Platform\\PlatformBundle\\": "src/Bundle/Platform",

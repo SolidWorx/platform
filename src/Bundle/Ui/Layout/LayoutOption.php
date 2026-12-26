@@ -60,6 +60,8 @@ enum LayoutOption: string
 
     case Footer = 'footer';
 
+    case Flashes = 'flashes';
+
     case Centered = 'centered';
 
     /**
@@ -72,6 +74,7 @@ enum LayoutOption: string
             self::NavbarExpand => 'md',
             self::SidebarExpand => 'lg',
             self::SidebarPosition => 'start',
+            self::Flashes => 'alert',
             self::Navbar, self::Sidebar, self::PageHeader, self::Footer => true,
             self::Fluid, self::Boxed, self::NavbarSticky, self::NavbarOverlap,
             self::SidebarTransparent, self::Centered => false,
@@ -90,6 +93,7 @@ enum LayoutOption: string
             self::Theme, self::NavbarTheme, self::SidebarTheme => [null, 'light', 'dark'],
             self::NavbarExpand, self::SidebarExpand => ['sm', 'md', 'lg', 'xl'],
             self::SidebarPosition => ['start', 'end'],
+            self::Flashes => ['alert', 'toast'],
             default => null,
         };
     }
@@ -130,6 +134,7 @@ enum LayoutOption: string
             self::SidebarExpand => 'Breakpoint at which the sidebar expands',
             self::PageHeader => 'Render the page header',
             self::Footer => 'Render the page footer',
+            self::Flashes => 'Show flash messages as alerts above the content, or as toasts',
             self::Centered => 'Centre the content in a narrow column (clean layout only)',
         };
     }

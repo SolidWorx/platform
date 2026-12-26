@@ -8,6 +8,7 @@ action:
     change_password: Change password
     close: Close
     configure: Configure
+    confirm: Confirm
     continue: Continue
     copy: Copy
     disable: Disable
@@ -19,6 +20,7 @@ action:
     save_changes: Save changes
     set_up: Set up
     sign_in: Sign in
+    undo: Undo
     view_all: View all
 
 status:
@@ -339,7 +341,6 @@ text_editor:
     ordered_list: Numbered list
     redo: Redo
     strike: Strikethrough
-    undo: Undo
 
 date_picker:
     choose_date: Choose a date

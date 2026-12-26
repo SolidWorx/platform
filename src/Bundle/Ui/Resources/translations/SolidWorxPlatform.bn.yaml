@@ -1,6 +1,10 @@
 card:
     progress: '%progress%% সম্পন্ন'
 
+confirm_dialog:
+    title: আপনি কি নিশ্চিত?
+    type_to_confirm: নিশ্চিত করতে %text% লিখুন
+
 layout:
     page_header: পৃষ্ঠার হেডার
     toggle_navigation: নেভিগেশন দেখান বা লুকান

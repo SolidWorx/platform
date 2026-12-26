@@ -11,6 +11,9 @@
     "controllers",
     "core.ts",
     "core.d.ts",
+    "datagrid.js",
+    "datatables.js",
+    "datatables_bootstrap_modal.js",
     "scss",
     "webpack.config.js"
   ],
@@ -20,7 +23,8 @@
   "scripts": {
     "build": "encore production --config webpack.config.standalone.js",
     "dev": "encore dev --config webpack.config.standalone.js",
-    "watch": "encore dev --watch --config webpack.config.standalone.js"
+    "watch": "encore dev --watch --config webpack.config.standalone.js",
+    "test": "bun test"
   },
   "symfony": {
     "controllers": {
@@ -83,6 +87,30 @@
         "webpackMode": "lazy",
         "fetch": "lazy",
         "enabled": true
+      },
+      "toast": {
+        "main": "controllers/toast_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "toast-container": {
+        "main": "controllers/toast_container_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "confirm": {
+        "main": "controllers/confirm_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "confirm-dialog": {
+        "main": "controllers/confirm_dialog_controller.js",
+        "webpackMode": "lazy",
+        "fetch": "lazy",
+        "enabled": true
       }
     },
     "importmap": {
@@ -115,13 +143,22 @@
     "postcss-loader": "^8.1.0",
     "postcss-prefix-custom-properties": "^0.1.0",
     "postcss-rtlcss": "^6.1.0",
-    "tom-select": "^2.6.2"
+    "tom-select": "^2.6.2",
+    "@pentiminax/ux-datatables": "^2.1.0",
+    "datatables.net-bs5": "^3.1.3",
+    "datatables.net-buttons": "^4.1.2",
+    "datatables.net-buttons-bs5": "^4.1.2",
+    "datatables.net-columncontrol-bs5": "^2.1.3",
+    "datatables.net-keytable-bs5": "^3.1.2",
+    "datatables.net-responsive-bs5": "^4.1.1",
+    "datatables.net-select-bs5": "^4.1.1"
   },
   "devDependencies": {
     "@babel/core": "^8.0.5",
     "@babel/preset-env": "^8.0.7",
-    "eslint-webpack-plugin": "^5.0.2",
+    "@happy-dom/global-registrator": "^21.0.4",
     "core-js": "^3.46.0",
+    "eslint-webpack-plugin": "^5.0.2",
     "jquery": "^3.7.1",
     "regenerator-runtime": "^0.14.1",
     "sass": "^1.93.0",

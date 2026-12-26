@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "Hay %count% filas seleccionadas, pero una acción masiva puede cambiar como máximo %max% a la vez. Reduzca la selección e inténtelo de nuevo."
+    column_chooser: "Columnas"
+    density:
+        comfortable: "Cómoda"
+        compact: "Compacta"
+        label: "Densidad de filas"
+    pager:
+        label: "Páginas"

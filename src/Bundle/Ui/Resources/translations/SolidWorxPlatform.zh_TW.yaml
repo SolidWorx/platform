@@ -1,6 +1,10 @@
 card:
     progress: 已完成 %progress%%
 
+confirm_dialog:
+    title: 確定要繼續嗎？
+    type_to_confirm: 輸入 %text% 以確認
+
 layout:
     page_header: 頁首
     toggle_navigation: 切換導覽選單

@@ -91,7 +91,7 @@
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-end">
                                             {% if row.canTransferOwnership %}
-                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_transfer', {id: membership.id}) }}" onsubmit="return confirm('{{ 'members.confirm.transfer'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_transfer', {id: membership.id}) }}" data-controller="confirm" data-confirm-title-value="{{ 'members.confirm.transfer'|trans({}, 'SolidWorxPlatform') }}" data-confirm-confirm-label-value="{{ 'members.action.transfer'|trans({}, 'SolidWorxPlatform') }}" data-confirm-variant-value="primary">
                                                     <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
                                                     <button type="submit" class="dropdown-item">{{ 'members.action.transfer'|trans({}, 'SolidWorxPlatform') }}</button>
                                                 </form>
@@ -112,13 +112,13 @@
                                                 {{ include(template, {membership: membership, row: row, manager: isManager}) }}
                                             {% endfor %}
                                             {% if row.canRemove %}
-                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_remove', {id: membership.id}) }}" onsubmit="return confirm('{{ 'members.confirm.remove'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_remove', {id: membership.id}) }}" data-controller="confirm" data-confirm-title-value="{{ 'members.confirm.remove'|trans({}, 'SolidWorxPlatform') }}" data-confirm-confirm-label-value="{{ 'members.action.remove'|trans({}, 'SolidWorxPlatform') }}" data-confirm-variant-value="danger">
                                                     <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
                                                     <button type="submit" class="dropdown-item text-danger">{{ 'members.action.remove'|trans({}, 'SolidWorxPlatform') }}</button>
                                                 </form>
                                             {% endif %}
                                             {% if row.canLeave %}
-                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_leave') }}" onsubmit="return confirm('{{ 'members.confirm.leave'|trans({}, 'SolidWorxPlatform')|e('js') }}')">
+                                                <form method="post" action="{{ path('solidworx_platform_tenant_member_leave') }}" data-controller="confirm" data-confirm-title-value="{{ 'members.confirm.leave'|trans({}, 'SolidWorxPlatform') }}" data-confirm-confirm-label-value="{{ 'members.action.leave'|trans({}, 'SolidWorxPlatform') }}" data-confirm-variant-value="danger">
                                                     <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}" />
                                                     <button type="submit" class="dropdown-item text-danger">{{ 'members.action.leave'|trans({}, 'SolidWorxPlatform') }}</button>
                                                 </form>

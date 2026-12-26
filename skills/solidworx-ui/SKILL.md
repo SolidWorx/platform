@@ -1,6 +1,6 @@
 ---
 name: solidworx-ui
-description: Builds the screens of a Symfony app that runs on SolidWorx Platform with the platform's Tabler UI - new pages on the ui_layout_app / ui_layout_condensed / ui_layout_clean layouts, page titles and header actions, sidebar, navbar, user dropdown and profile-section menu entries with #[MenuBuilder], Ui:Card, Ui:SettingRow, Ui:AuthCard, Ui:Alert and Ui:Modal components, flash messages, the form theme, date pickers, grouped autocomplete, logo, app name and brand colours (--tblr-* tokens), the ui section of platform.yaml, and the app's own SCSS and Stimulus controllers. Use it whenever someone wants to add or restyle a page, dashboard, settings page or menu item, change the look (logo, colours, dark navbar, fluid width), add a modal or card, write a Stimulus controller, or asks why a menu entry, icon, form style or brand change does not show. Do not use it to install the platform or set up the frontend build for the first time (use solidworx-install), nor for 2FA, login or access rules (solidworx-security).
+description: Builds the screens of a Symfony app that runs on SolidWorx Platform with the platform's Tabler UI - new pages on the ui_layout_app / ui_layout_condensed / ui_layout_clean layouts, page titles and header actions, sidebar, navbar, user dropdown and profile-section menu entries with #[MenuBuilder], Ui:Card, Ui:SettingRow, Ui:AuthCard, Ui:Alert, Ui:Modal and Ui:Toast components, confirm dialogs, empty states, flash messages, the form theme, date pickers, grouped autocomplete, logo, app name and brand colours (--tblr-* tokens), the ui section of platform.yaml, and the app's own SCSS and Stimulus controllers. Use it whenever someone wants to add or restyle a page, dashboard, settings page or menu item, change the look, add a modal or card, write a Stimulus controller, or asks why a menu entry, icon, form style or brand change does not show. Do not use it to install the platform or set up the frontend build for the first time (use solidworx-install), nor for 2FA, login or access rules (solidworx-security).
 license: MIT
 compatibility: solidworx/platform 0.5+, PHP 8.4+, Symfony 8.1+, Twig 3.13+, symfony/ux-twig-component, symfony/ux-icons, Webpack Encore with bun, npm or yarn.
 ---
@@ -99,7 +99,8 @@ layout swap later reaches every page:
   `PUBLIC_ACCESS` (that is `solidworx-security` territory).
 
 **Flash messages** are rendered by every layout above `content`. Use the labels `success`, `error`
-(or `danger`), `warning` and `info`; any other label renders as info.
+(or `danger`), `warning` and `info`; any other label renders as info. To show them as toasts instead,
+set `ui.layout.flashes: toast` in `platform.yaml` (or `ui_layout(flashes: 'toast')` on one page).
 
 ```php
 $this->addFlash('success', 'Invoice sent.');
@@ -142,7 +143,7 @@ ui:
 If the user says "everywhere", "all pages" or "the whole app", it goes in `ui.layout`, not in each
 template. The options are `theme`, `fluid`, `boxed`, `navbar`, `navbar_theme`, `navbar_sticky`,
 `navbar_overlap`, `navbar_expand`, `sidebar`, `sidebar_theme`, `sidebar_position`,
-`sidebar_transparent`, `sidebar_expand`, `page_header`, `footer`; plus template-only `container` and
+`sidebar_transparent`, `sidebar_expand`, `page_header`, `footer`, `flashes`; plus template-only `container` and
 `centered`. Values and effects: [references/layouts.md](references/layouts.md).
 
 ## 4. Navigation
@@ -240,6 +241,10 @@ Anonymous Twig components under `Ui:`. Extra attributes and `class` pass through
 | `<twig:Ui:AuthCard title description>` | Any signed-out screen. Slots: `content`, `footer`, `aside` |
 | `<twig:Ui:Alert type title icon :dismissible>` | Inline notices (not flash messages; those are automatic) |
 | `<twig:Ui:Modal id title size :centered>` | Dialogs. Slots: `body`, `header`, `footer`. Open with `data-bs-toggle="modal" data-bs-target="#id"` |
+| `<twig:Ui:EmptyState icon title text primaryLabel primaryUrl>` | A list or page with nothing in it yet. Slot `actions` for non-link buttons |
+| `<twig:Ui:Skeleton:Table :rows :cols>`, `<twig:Ui:Skeleton:Card :lines>` | Loading placeholders |
+| `<twig:Ui:Toast type message actionUrl actionEvent :actionWindow>` | A toast, with an Undo that works only within its window. The base layout already renders the container |
+| `data-controller="confirm"` + `data-confirm-*-value` | "Are you sure?" before a button, link or form; `text` value for typed confirmation. Never `onsubmit="return confirm(…)"` |
 
 Props and examples: [references/components.md](references/components.md). Boolean and numeric props
 need the `:` prefix (`:dismissible="true"`, `:progress="75"`); without it they arrive as strings.
@@ -321,7 +326,9 @@ option (`ui.layout.theme: dark`), not hand-written colour overrides.
 
 **Check the shipped controllers first.** These are already registered on every page:
 `clipboard` (copy to clipboard), `checkbox-select-all`, `password-visibility`, `modal`, `loading`
-(spinner overlay), `country-select`, `text-editor`, `date-picker`, `autocomplete`, `csrf-protection`. Copy-to-clipboard, for
+(spinner overlay), `country-select`, `text-editor`, `date-picker`, `autocomplete`, `csrf-protection`,
+`confirm` (confirm dialog), `toast` and `toast-container` (show one from JS with a `toast:show` window
+event). Copy-to-clipboard, for
 example, needs no new code:
 
 ```twig

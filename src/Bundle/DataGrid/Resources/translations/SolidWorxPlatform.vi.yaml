@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "Đã chọn %count% hàng, nhưng một thao tác hàng loạt chỉ có thể thay đổi tối đa %max% hàng mỗi lần. Hãy thu hẹp lựa chọn rồi thử lại."
+    column_chooser: "Cột"
+    density:
+        comfortable: "Thoáng"
+        compact: "Gọn"
+        label: "Mật độ hàng"
+    pager:
+        label: "Trang"

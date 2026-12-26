@@ -4,6 +4,7 @@ action:
     change_password: Đổi mật khẩu
     close: Đóng
     configure: Cấu hình
+    confirm: Xác nhận
     continue: Tiếp tục
     copy: Sao chép
     disable: Tắt
@@ -15,6 +16,7 @@ action:
     save_changes: Lưu thay đổi
     set_up: Thiết lập
     sign_in: Đăng nhập
+    undo: Hoàn tác
     view_all: Xem tất cả
 
 status:
@@ -334,7 +336,6 @@ text_editor:
     ordered_list: Danh sách đánh số
     redo: Làm lại
     strike: Gạch ngang chữ
-    undo: Hoàn tác
 
 date_picker:
     choose_date: Chọn ngày

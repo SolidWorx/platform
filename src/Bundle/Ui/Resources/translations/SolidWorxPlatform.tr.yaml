@@ -1,6 +1,10 @@
 card:
     progress: '%%progress% tamamlandı'
 
+confirm_dialog:
+    title: Emin misiniz?
+    type_to_confirm: Onaylamak için %text% yazın
+
 layout:
     page_header: Sayfa üst bilgisi
     toggle_navigation: Gezinme menüsünü aç/kapat

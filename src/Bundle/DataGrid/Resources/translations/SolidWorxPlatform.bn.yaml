@@ -1,0 +1,10 @@
+datagrid:
+    bulk:
+        selection_too_large: "%count%টি সারি নির্বাচিত হয়েছে, কিন্তু একটি বাল্ক অ্যাকশন একবারে সর্বোচ্চ %max%টি পরিবর্তন করতে পারে। নির্বাচন কমিয়ে আবার চেষ্টা করুন।"
+    column_chooser: "কলাম"
+    density:
+        comfortable: "আরামদায়ক"
+        compact: "সংক্ষিপ্ত"
+        label: "সারির ঘনত্ব"
+    pager:
+        label: "পৃষ্ঠাগুলি"

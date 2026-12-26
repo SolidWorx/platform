@@ -112,6 +112,72 @@ Props: `id` (random if omitted; set it to open the modal by selector), `title`, 
 `show` (open on page load). Slots: `content`/`body`, `header`, `footer`, `full_content`. Close from JS
 with `document.dispatchEvent(new CustomEvent('modal:close'))`.
 
+## Ui:EmptyState and skeletons
+
+```twig
+<twig:Ui:EmptyState
+    icon="tabler:file-invoice"
+    title="{{ 'No invoices yet'|trans }}"
+    text="{{ 'Create your first invoice to get paid.'|trans }}"
+    primaryLabel="{{ 'New invoice'|trans }}"
+    primaryUrl="{{ path('app_invoice_new') }}"
+/>
+```
+
+Props: `icon`, `title`, `text`, `primaryLabel`/`primaryUrl`/`primaryIcon`, `secondaryLabel`/
+`secondaryUrl`/`secondaryIcon` (an action shows when both label and URL are set). Slots: `content`,
+`actions` (replaces the links: a form button, a `live#action` button). In a card, use the `body` slot.
+
+Loading placeholders: `<twig:Ui:Skeleton:Table :rows="5" :cols="4" />` (`header`, `animation`
+`glow`/`wave`) and `<twig:Ui:Skeleton:Card :lines="3" :action="true" />` (`title`, `animation`).
+
+## Ui:Toast
+
+The base layout renders `<twig:Ui:ToastContainer>` on every page. Flash messages become toasts with
+`ui.layout.flashes: toast` in `platform.yaml` (default `alert`). A toast with Undo:
+
+```twig
+<twig:Ui:Toast
+    type="success"
+    message="{{ 'Invoice deleted'|trans }}"
+    actionUrl="{{ path('app_invoice_restore', {id: invoice.id}) }}"
+    actionToken="{{ csrf_token('restore-invoice') }}"
+    :actionWindow="10000"
+/>
+```
+
+Props: `type` (`success` `info` `warning` `error`), `title`, `message` (or the default slot), `delay`
+(ms, `0` stays open), `closeable`, `actionLabel` (default "Undo"), `actionUrl` + `actionToken` (POST
+form) or `actionEvent` + `actionDetail` (window event; a Live Component listens with
+`data-action="invoice:restore@window->live#action"`), `actionWindow` (ms, default the delay). After
+the window the action is removed; the server must still reject a late undo. To render toasts from a
+page, override the base layout's `toasts` block and put them inside the container.
+
+From JavaScript, with text the template translated:
+
+```js
+window.dispatchEvent(new CustomEvent('toast:show', { detail: {
+    type: 'success', message: this.savedValue, action: { event: 'invoice:restore', detail: { id: 42 } },
+} }));
+```
+
+## Confirm dialog
+
+```twig
+<form method="post" action="{{ path('app_invoice_delete', {id: invoice.id}) }}"
+      data-controller="confirm"
+      data-confirm-title-value="{{ 'Delete this invoice?'|trans }}"
+      data-confirm-message-value="{{ 'This cannot be undone.'|trans }}"
+      data-confirm-confirm-label-value="{{ 'Delete'|trans }}"
+      data-confirm-variant-value="danger">…</form>
+```
+
+On a form it guards the submit, on a button or link the click (it runs before `live#action` on the
+same element). Values: `title`, `message`, `confirm-label`, `variant` (`danger`/`primary`), `text`
+(the user must type it exactly before confirming). The dialog (`<twig:Ui:ConfirmDialog />`) is in the
+base layout; an app that replaces the base template (`ui.templates.base`) renders it, and
+`<twig:Ui:ToastContainer :flashes="layout.flashes == 'toast'" />`, once at the end of `<body>`.
+
 ## Others
 
 - `<twig:Ui:PasswordField>`: wraps a bare password `<input>` that is not part of a Symfony form; the

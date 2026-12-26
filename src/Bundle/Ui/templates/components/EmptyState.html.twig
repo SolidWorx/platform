@@ -1,0 +1,68 @@
+{##
+    What a list, table or page shows when it has nothing to show yet: Tabler's `empty` block with an icon,
+    a title, a line of text and up to two actions.
+
+        <twig:Ui:EmptyState
+            icon="tabler:file-invoice"
+            title="{{ 'invoice.empty.title'|trans }}"
+            text="{{ 'invoice.empty.text'|trans }}"
+            primaryLabel="{{ 'invoice.create'|trans }}"
+            primaryUrl="{{ path('app_invoice_new') }}"
+        />
+
+    For anything other than two links (a form button, a Live Component action), fill the `actions` block.
+##}
+{% props
+    icon = '',
+    title = '',
+    text = '',
+    primaryLabel = '',
+    primaryUrl = '',
+    primaryIcon = '',
+    secondaryLabel = '',
+    secondaryUrl = '',
+    secondaryIcon = '',
+%}
+
+{% set has_primary = primaryLabel is not empty and primaryUrl is not empty %}
+{% set has_secondary = secondaryLabel is not empty and secondaryUrl is not empty %}
+
+<div {{ attributes.defaults({class: 'empty'}) }}>
+    {% if icon is not empty %}
+        <div class="empty-icon" aria-hidden="true">
+            {{ ux_icon(icon, {class: 'icon'}) }}
+        </div>
+    {% endif %}
+
+    {% if title is not empty %}
+        <p class="empty-title">{{ title }}</p>
+    {% endif %}
+
+    {% if text is not empty %}
+        <p class="empty-subtitle text-secondary">{{ text }}</p>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% set actions %}{% block actions %}{% endblock %}{% endset %}
+    {% if actions|trim is not empty or has_primary or has_secondary %}
+        <div class="empty-action d-flex flex-wrap justify-content-center gap-2">
+            {% if actions|trim is not empty %}
+                {{ actions }}
+            {% else %}
+                {% if has_primary %}
+                    <a href="{{ primaryUrl }}" class="btn btn-primary">
+                        {% if primaryIcon is not empty %}{{ ux_icon(primaryIcon, {class: 'icon', 'aria-hidden': 'true'}) }}{% endif %}
+                        {{ primaryLabel }}
+                    </a>
+                {% endif %}
+                {% if has_secondary %}
+                    <a href="{{ secondaryUrl }}" class="btn">
+                        {% if secondaryIcon is not empty %}{{ ux_icon(secondaryIcon, {class: 'icon', 'aria-hidden': 'true'}) }}{% endif %}
+                        {{ secondaryLabel }}
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

@@ -129,7 +129,8 @@ final class NotificationLayoutTest extends KernelTestCase
 
         self::assertCount(1, $crawler->filter('header.navbar [data-controller="notification"]'), 'The bell is always there for a signed-in user.');
         self::assertCount(0, $crawler->filter('[data-notification-target="badge"]'));
-        self::assertCount(0, $crawler->filter('.alert-danger, .toast'));
+        // The notice card's toast; the base layout's own toast stack only holds blank blueprints.
+        self::assertCount(0, $crawler->filter('.alert-danger, [data-controller="notification"] .toast'));
     }
 
     public function testAnonymousPagesHaveNoNotificationMarkup(): void

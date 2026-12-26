@@ -26,6 +26,7 @@ value outside the allowed set fails loudly and lists the valid ones.
 | `sidebar_expand` | `sm` `md` `lg` `xl` | `lg` | Breakpoint where the sidebar expands |
 | `page_header` | bool | `true` | Page header on or off |
 | `footer` | bool | `true` | Footer on or off |
+| `flashes` | `alert` / `toast` | `alert` | Flash messages as alerts above `content`, or as toasts in a corner |
 | `centered` | bool | `false` | Narrow centred column; `clean` layout only. Page only |
 
 Tabler demo equivalents: vertical = `ui_layout_app` + `navbar: false`; condensed =

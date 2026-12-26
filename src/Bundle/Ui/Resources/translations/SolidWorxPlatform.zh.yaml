@@ -1,6 +1,10 @@
 card:
     progress: '已完成 %progress%%'
 
+confirm_dialog:
+    title: 确定要继续吗？
+    type_to_confirm: 输入 %text% 以确认
+
 layout:
     page_header: 页眉
     toggle_navigation: 展开或收起导航

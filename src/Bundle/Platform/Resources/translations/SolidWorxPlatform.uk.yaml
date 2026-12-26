@@ -4,6 +4,7 @@ action:
     change_password: Змінити пароль
     close: Закрити
     configure: Налаштувати
+    confirm: Підтвердити
     continue: Продовжити
     copy: Копіювати
     disable: Вимкнути
@@ -15,6 +16,7 @@ action:
     save_changes: Зберегти зміни
     set_up: Налаштувати
     sign_in: Увійти
+    undo: Скасувати
     view_all: Показати всі
 
 status:
@@ -334,7 +336,6 @@ text_editor:
     ordered_list: Нумерований список
     redo: Повторити
     strike: Закреслений
-    undo: Скасувати
 
 date_picker:
     choose_date: Вибрати дату

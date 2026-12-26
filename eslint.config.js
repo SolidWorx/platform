@@ -16,6 +16,16 @@ export default [
         },
     },
     {
+        // Controller tests run under `bun test` with a happy-dom window.
+        files: ['assets/tests/**/*.js'],
+        ...js.configs.recommended,
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            globals: { ...globals.browser, ...globals.node },
+        },
+    },
+    {
         // Build configuration runs under Node.
         files: ['assets/webpack.config*.js', 'eslint.config.js', 'docs/astro.config.mjs', 'docs/src/plugins/**/*.mjs'],
         ...js.configs.recommended,

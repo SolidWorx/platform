@@ -4,6 +4,7 @@ action:
     change_password: পাসওয়ার্ড পরিবর্তন করুন
     close: বন্ধ করুন
     configure: কনফিগার করুন
+    confirm: নিশ্চিত করুন
     continue: চালিয়ে যান
     copy: কপি করুন
     disable: বন্ধ করুন
@@ -15,6 +16,7 @@ action:
     save_changes: পরিবর্তন সেভ করুন
     set_up: সেট আপ করুন
     sign_in: সাইন ইন করুন
+    undo: আগের অবস্থায় ফেরান
     view_all: সব দেখুন
 
 status:
@@ -334,7 +336,6 @@ text_editor:
     ordered_list: নম্বরযুক্ত তালিকা
     redo: আবার করুন
     strike: স্ট্রাইকথ্রু
-    undo: আগের অবস্থায় ফেরান
 
 date_picker:
     choose_date: তারিখ বেছে নিন

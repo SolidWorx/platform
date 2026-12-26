@@ -1,6 +1,10 @@
 card:
     progress: '%progress%% 完了'
 
+confirm_dialog:
+    title: よろしいですか？
+    type_to_confirm: 確認のため「%text%」と入力してください
+
 layout:
     page_header: ページ ヘッダー
     toggle_navigation: ナビゲーションの表示を切り替え

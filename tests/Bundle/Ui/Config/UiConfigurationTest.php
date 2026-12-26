@@ -137,6 +137,7 @@ final class UiConfigurationTest extends TestCase
             'sidebar_expand' => 'lg',
             'page_header' => true,
             'footer' => true,
+            'flashes' => 'alert',
         ], $result['layout']);
     }
 
