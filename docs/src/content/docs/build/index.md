@@ -122,7 +122,7 @@ platform:
 ```
 
 This is an upstream bug in a script the platform keeps byte-identical on purpose (see
-[`src/Bundle/Platform/Resources/build/UPSTREAM.md`](../../src/Bundle/Platform/Resources/build/UPSTREAM.md)),
+[`src/Bundle/Platform/Resources/build/UPSTREAM.md`](../../../../../src/Bundle/Platform/Resources/build/UPSTREAM.md)),
 so it is not patched here — and it is not worked around by writing files into your project either.
 If the ~70-extension default is too broad for a lean binary, don't rely on it: set an explicit
 `php.extensions` list, or trim the default down with `php.remove`. Whichever of the three you set,

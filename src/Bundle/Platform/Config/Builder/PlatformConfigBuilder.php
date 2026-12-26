@@ -40,6 +40,7 @@ final class PlatformConfigBuilder
     private ?SecurityConfigBuilder $security = null;
 
     private ?ProfileConfigBuilder $profile = null;
+
     private ?BuildConfigBuilder $buildConfig = null;
 
     private ?bool $enableUtcDate = null;
