@@ -26,6 +26,7 @@ use Pentiminax\UX\DataTables\Column\PropertyNameHumanizer;
 use Pentiminax\UX\DataTables\Column\TextColumn;
 use ReflectionNamedType;
 use Stringable;
+use function preg_match;
 use function ucfirst;
 
 /**
@@ -34,9 +35,14 @@ use function ucfirst;
  * Upstream auto-detects columns only from #[DataTableColumn] attributes or
  * from API Platform metadata, so a plain Doctrine entity would otherwise render
  * no columns at all.
+ *
+ * Fields whose name says they hold a secret get no column: every column's value is sent to the
+ * browser and exported. A grid that needs one declares it in configureColumns().
  */
 final readonly class DoctrineColumnFactory
 {
+    private const string SECRET_FIELD = '/password|passphrase|passcode|secret|token|credential|(api|private)_?key|(backup|recovery|auth)_?code/i';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -55,6 +61,10 @@ final readonly class DoctrineColumnFactory
         $columns = [];
 
         foreach ($metadata->getFieldNames() as $fieldName) {
+            if (preg_match(self::SECRET_FIELD, $fieldName) === 1) {
+                continue;
+            }
+
             if (! $this->isReadable($metadata, $fieldName)) {
                 continue;
             }
@@ -100,7 +110,8 @@ final readonly class DoctrineColumnFactory
         return match ($metadata->getTypeOfField($fieldName)) {
             Types::BOOLEAN => BooleanColumn::new($fieldName, $title),
             Types::INTEGER, Types::SMALLINT, Types::BIGINT, Types::FLOAT => NumberColumn::new($fieldName, $title),
-            Types::DECIMAL => MoneyColumn::new($fieldName, $title),
+            // Upstream assumes an integer number of cents; a decimal holds whole units.
+            Types::DECIMAL => MoneyColumn::new($fieldName, $title)->storedAsCents(storedAsCents: false),
             default => $this->holdsADate($metadata, $fieldName)
                 ? DateColumn::new($fieldName, $title)
                 : TextColumn::new($fieldName, $title),

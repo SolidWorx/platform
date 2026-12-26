@@ -215,6 +215,18 @@ describe('keyset pager', () => {
         expect(second.keyset).toEqual({ cursor: 'n1', direction: 'next' });
     });
 
+    test('the first click pages on when the pager missed the first request', () => {
+        const { pager } = setUp();
+
+        pager.update({ summaries: { _keyset: { next: 'n1', prev: null } } });
+        pager.go('next');
+
+        const second = { draw: 2, start: 0, length: 25, search: { value: '' } };
+        pager.prepare(second);
+
+        expect(second.keyset).toEqual({ cursor: 'n1', direction: 'next' });
+    });
+
     test('a new search starts again from the first page', () => {
         const { pager } = setUp();
 

@@ -145,7 +145,9 @@ export class KeysetPager {
     prepare(data) {
         const signature = requestSignature(data);
 
-        if (this.#requested !== null && signature !== this.#signature) {
+        // The table sends its first request before the pager is attached, so there may be no
+        // earlier signature to compare with. The cursor then belongs to that first page.
+        if (this.#signature !== null && signature !== this.#signature) {
             this.#requested = null;
         }
 

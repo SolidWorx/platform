@@ -39,7 +39,7 @@ Each mapped field becomes a column, chosen by its Doctrine type:
 |---------------|--------|
 | `boolean` | `BooleanColumn` |
 | `integer`, `smallint`, `bigint`, `float` | `NumberColumn` |
-| `decimal` | `MoneyColumn` |
+| `decimal` | `MoneyColumn`, read as whole units (`storedAsCents(false)`) and shown in euros |
 | any type whose property holds a `DateTimeInterface` | `DateColumn` |
 | anything else (`string`, `text`, `json`, …) | `TextColumn` |
 
@@ -49,6 +49,11 @@ date types, and the platform's UTC date type, all become date columns.
 - **A field with no public reader is skipped.** Values are read through the
   property accessor, so a field without a public `get<Field>()`,
   `is<Field>()`, `has<Field>()` or property would be `null` on every row.
+- **A field named like a secret is skipped**: a name containing `password`,
+  `secret`, `token`, `credential`, `apiKey`, `backupCode` and the like. A
+  column's value is sent to the browser and exported, even when the column is
+  hidden. The rule only knows names, so declare the columns yourself for an
+  entity that holds anything not every user of the grid may read.
 - **A to-many association is skipped.** A collection cannot be ordered or
   searched in one SQL statement.
 - **A to-one association is skipped unless its target implements `Stringable`.**
@@ -69,6 +74,7 @@ use Override;
 use Pentiminax\UX\DataTables\Enum\Icon;
 use Pentiminax\UX\DataTables\Model\Action;
 use Pentiminax\UX\DataTables\Model\Actions;
+use Pentiminax\UX\DataTables\Security\Permission;
 
 #[Override]
 public function configureActions(Actions $actions): Actions
@@ -80,7 +86,44 @@ public function configureActions(Actions $actions): Actions
         ->add(Action::delete('Delete', 'btn btn-sm btn-ghost-danger')
             // The label of the confirm button in the confirmation dialog.
             ->askConfirmation('Delete')
-            ->permission('ROLE_ADMIN'));
+            ->permission(Permission::DT_DELETE_ROW, static fn (Client $client): Client => $client));
+}
+```
+
+`Action::delete()` and `Action::edit()` answer 403 for everyone until a voter
+grants `Permission::DT_DELETE_ROW` or `Permission::DT_EDIT_ROW` on the entity.
+Upstream checks that attribute on the server whatever the action's own
+`permission()` says; passing the same attribute to `permission()`, as above,
+also hides the button on the rows it would refuse.
+
+```php
+use App\Entity\Client;
+use Override;
+use Pentiminax\UX\DataTables\Security\Permission;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+final class ClientRowVoter extends Voter
+{
+    public function __construct(
+        private readonly AccessDecisionManagerInterface $decisions,
+    ) {
+    }
+
+    #[Override]
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return $subject instanceof Client
+            && in_array($attribute, [Permission::DT_EDIT_ROW, Permission::DT_DELETE_ROW], true);
+    }
+
+    #[Override]
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        return $this->decisions->decide($token, ['ROLE_ADMIN']);
+    }
 }
 ```
 

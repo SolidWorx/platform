@@ -32,7 +32,7 @@ for bin in symfony composer bun; do
 done
 
 echo "==> Creating the Symfony skeleton"
-symfony new "$APP_DIR" --version=next --no-git
+symfony new "$APP_DIR" --version=8.2 --no-git
 cd "$APP_DIR"
 [[ -f "$PLATFORM_PATH/.php-version" ]] && cp "$PLATFORM_PATH/.php-version" .php-version
 
@@ -258,8 +258,9 @@ $file = "config/bundles.php";
 $bundles = file_get_contents($file);
 
 // The kernel registers SchebTwoFactorBundle and SymfonyCastsVerifyEmailBundle when platform.yaml
-// enables them, and the SaaS bundle has required config of its own — none belong here by default.
-$bundles = preg_replace("/^.*(SchebTwoFactorBundle|SymfonyCastsVerifyEmailBundle|SolidWorxPlatformSaasBundle).*\n/m", "", $bundles);
+// enables them, and the SaaS and Licensing bundles have required config of their own — none belong
+// here by default.
+$bundles = preg_replace("/^.*(SchebTwoFactorBundle|SymfonyCastsVerifyEmailBundle|SolidWorxPlatformSaasBundle|SolidWorxPlatformLicensingBundle).*\n/m", "", $bundles);
 
 if (!str_contains($bundles, "SolidWorxPlatformUiBundle")) {
     $bundles = preg_replace("/\];\s*$/", "    SolidWorx\\Platform\\UiBundle\\SolidWorxPlatformUiBundle::class => [\"all\" => true],\n];\n", $bundles);

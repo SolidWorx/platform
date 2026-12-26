@@ -26,7 +26,9 @@ use Pentiminax\UX\DataTables\Contracts\ColumnInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\DataGridBundle\Column\DoctrineColumnFactory;
+use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Account;
 use SolidWorx\Platform\Tests\Bundle\DataGrid\Fixtures\Entity\Client;
+use function array_keys;
 
 #[CoversClass(DoctrineColumnFactory::class)]
 final class DoctrineColumnFactoryTest extends TestCase
@@ -58,6 +60,21 @@ final class DoctrineColumnFactoryTest extends TestCase
         $this->assertInstanceOf(NumberColumn::class, $columns['seatCount']);
         $this->assertInstanceOf(MoneyColumn::class, $columns['monthlyFee']);
         $this->assertInstanceOf(DateColumn::class, $columns['createdAt']);
+    }
+
+    public function testDecimalIsNotReadAsCents(): void
+    {
+        $columns = $this->indexByName($this->factory->createForEntity(Client::class));
+
+        $this->assertInstanceOf(MoneyColumn::class, $columns['monthlyFee']);
+        $this->assertFalse($columns['monthlyFee']->getCustomOption(MoneyColumn::OPTION_STORED_AS_CENTS));
+    }
+
+    public function testSecretFieldsAreSkipped(): void
+    {
+        $columns = $this->indexByName($this->factory->createForEntity(Account::class));
+
+        $this->assertSame(['id', 'email'], array_keys($columns));
     }
 
     public function testHumanisesTitles(): void

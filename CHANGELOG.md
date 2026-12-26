@@ -36,7 +36,8 @@
 - Data grids, built on `pentiminax/ux-datatables` 2.1 and off until `datagrid.enabled: true`. A
   grid extends `AbstractDataGrid` with `#[AsDataTable(Entity::class)]` and renders with
   `<twig:Platform:DataGrid name="…" />`; its columns come from `#[DataTableColumn]` or, failing
-  that, the entity's Doctrine mapping. Every table gets the Bootstrap 5 style, the configured page
+  that, the entity's Doctrine mapping, where a field named like a secret (`password`, `apiKey`,
+  `backupCodes`, …) gets no column. Every table gets the Bootstrap 5 style, the configured page
   length and table class, responsive and column control, server-side CSV and XLSX export, and
   `datagrid.security.default_permission` (default `IS_AUTHENTICATED_FULLY`), which a table replaces
   with its own `permission()`. `IconColumn` renders Tabler icons; row actions are upstream's
