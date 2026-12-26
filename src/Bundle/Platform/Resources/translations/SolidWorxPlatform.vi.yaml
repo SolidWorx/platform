@@ -231,6 +231,10 @@ invitation:
         revoked: 'Lời mời này đã bị thu hồi.'
         used: 'Lời mời này đã được sử dụng.'
         wrong_email: 'Lời mời này được gửi đến một địa chỉ email khác.'
+    expired_email:
+        intro: 'Lời mời bạn gửi cho %email% để tham gia %tenant% đã hết hạn trước khi được chấp nhận.'
+        invite_again: 'Mời lại'
+        subject: 'Lời mời %email% tham gia %tenant% đã hết hạn'
     flash:
         joined: 'Bạn đã tham gia %tenant%.'
     page:

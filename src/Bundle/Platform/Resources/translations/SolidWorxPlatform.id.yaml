@@ -231,6 +231,10 @@ invitation:
         revoked: 'Undangan ini telah dibatalkan.'
         used: 'Undangan ini sudah pernah digunakan.'
         wrong_email: 'Undangan ini dikirim ke alamat email lain.'
+    expired_email:
+        intro: 'Undangan Anda kepada %email% untuk bergabung dengan %tenant% kedaluwarsa sebelum diterima.'
+        invite_again: 'Undang lagi'
+        subject: 'Undangan untuk %email% agar bergabung dengan %tenant% sudah kedaluwarsa'
     flash:
         joined: 'Anda telah bergabung dengan %tenant%.'
     page:

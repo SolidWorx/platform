@@ -21,6 +21,7 @@ use Override;
 use ReflectionMethod;
 use Reflector;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
+use SolidWorx\Platform\PlatformBundle\Command\ExpireInvitationsCommand;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfiguration;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditPreferences;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendTwoFactorCode;
@@ -83,6 +84,7 @@ use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
 use SolidWorx\Platform\PlatformBundle\SoftDelete\SoftDeletableInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\DefaultInvitedUserFactory;
+use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationExpirer;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationMailer;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationTokens;
@@ -137,7 +139,7 @@ use function interface_exists;
  *   require_tenant: bool,
  *   default_route: string|null,
  *   roles: list<string>,
- *   invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}},
+ *   invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}},
  *   onboarding: array{enabled: bool, form_type: class-string},
  *   models: array{tenant: class-string, user_tenant: class-string},
  *   tenant_column: array{name: string, nullable: bool},
@@ -244,6 +246,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         MemberManager::class,
         MemberSeats::class,
         InvitationManager::class,
+        InvitationExpirer::class,
+        ExpireInvitationsCommand::class,
         InvitationMailer::class,
         InvitationTokens::class,
         DefaultInvitedUserFactory::class,
@@ -567,6 +571,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.multi_tenancy.invitations.firewall', $config['invitations']['firewall']);
         $container->setParameter('solidworx_platform.multi_tenancy.invitations.email.template', $config['invitations']['email']['template']);
         $container->setParameter('solidworx_platform.multi_tenancy.invitations.email.subject', $config['invitations']['email']['subject']);
+        $container->setParameter('solidworx_platform.multi_tenancy.invitations.expired_email.enabled', $config['invitations']['expired_email']['enabled']);
+        $container->setParameter('solidworx_platform.multi_tenancy.invitations.expired_email.template', $config['invitations']['expired_email']['template']);
         $container->setParameter('solidworx_platform.multi_tenancy.onboarding.enabled', $config['onboarding']['enabled']);
         $container->setParameter('solidworx_platform.multi_tenancy.onboarding.form_type', $config['onboarding']['form_type']);
 
@@ -611,12 +617,18 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             $container->removeDefinition(RouteTenantResolver::class);
         }
 
-        // The Messenger integration is optional: only register the middleware when the component is
-        // installed. Add it to your bus middleware to propagate the tenant across the bus.
+        // The Messenger integration is optional: only register the middleware, and the schedule that
+        // needs Messenger to run, when the component is installed. Add it to your bus middleware to propagate the tenant across the bus.
         if (interface_exists(MiddlewareInterface::class)) {
             $container->register(TenantMiddleware::class, TenantMiddleware::class)
                 ->setAutowired(autowired: true)
                 ->setAutoconfigured(autoconfigured: true);
+
+            $container->getDefinition(ExpireInvitationsCommand::class)->addTag('scheduler.task', [
+                'trigger' => 'cron',
+                'expression' => '#daily',
+                'schedule' => 'invitation_expiry',
+            ]);
         }
     }
 

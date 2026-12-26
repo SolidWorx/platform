@@ -231,6 +231,10 @@ invitation:
         revoked: Bu davet geri çekildi.
         used: Bu davet daha önce kullanıldı.
         wrong_email: Bu davet başka bir e-posta adresine gönderilmiş.
+    expired_email:
+        intro: '%email% adresine gönderdiğiniz %tenant% çalışma alanına katılma davetinin süresi, kabul edilmeden doldu.'
+        invite_again: Yeniden davet et
+        subject: '%email% için %tenant% davetinin süresi doldu'
     flash:
         joined: '%tenant% çalışma alanına katıldınız.'
     page:

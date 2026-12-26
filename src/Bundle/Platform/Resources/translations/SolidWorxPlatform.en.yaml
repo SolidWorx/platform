@@ -236,6 +236,10 @@ invitation:
         revoked: This invitation was withdrawn.
         used: This invitation was used already.
         wrong_email: This invitation was sent to another email address.
+    expired_email:
+        intro: 'Your invitation for %email% to join %tenant% expired before it was accepted.'
+        invite_again: Invite them again
+        subject: 'The invitation for %email% to join %tenant% has expired'
     flash:
         joined: 'You joined %tenant%.'
     page:

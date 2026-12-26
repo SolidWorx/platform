@@ -1,0 +1,12 @@
+{##
+    Tells the person who sent an invitation that it expired. Replace it with
+    `platform.multi_tenancy.invitations.expired_email.template`.
+
+    Context: `invitation`, `tenant`, `inviter` and `membersUrl`, the page to invite them again on.
+##}
+{# `auto`: right-to-left when the text is, e.g. in Arabic. #}
+<div dir="auto">
+    <p>{{ 'invitation.expired_email.intro'|trans({'%email%': invitation.email, '%tenant%': tenant.name}, 'SolidWorxPlatform') }}</p>
+
+    <p><a href="{{ membersUrl }}">{{ 'invitation.expired_email.invite_again'|trans({}, 'SolidWorxPlatform') }}</a></p>
+</div>

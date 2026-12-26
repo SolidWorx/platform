@@ -99,6 +99,58 @@ class InvitationRepository extends EntityRepository
         return $result instanceof Invitation ? $result : null;
     }
 
+    /**
+     * The invitations of every tenant that ran out unanswered and are not marked as expired yet,
+     * oldest first.
+     *
+     * @return list<Invitation>
+     */
+    public function findNewlyExpired(DateTimeImmutable $now): array
+    {
+        /** @var list<Invitation> $invitations */
+        $invitations = $this->createQueryBuilder('i')
+            ->where('i.acceptedAt IS NULL')
+            ->andWhere('i.revokedAt IS NULL')
+            ->andWhere('i.expiredAt IS NULL')
+            ->andWhere('i.expiresAt <= :now')
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->orderBy('i.expiresAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $invitations;
+    }
+
+    /**
+     * Marks the invitation as expired, and says whether this call did it.
+     *
+     * One conditional update, so two workers cannot both do it, and one that was accepted, revoked or
+     * sent again since it was read is left alone.
+     */
+    public function markExpired(Invitation $invitation, DateTimeImmutable $now): bool
+    {
+        $marked = $this->getEntityManager()->createQueryBuilder()
+            ->update(Invitation::class, 'i')
+            ->set('i.expiredAt', ':now')
+            ->where('i.id = :id')
+            ->andWhere('i.acceptedAt IS NULL')
+            ->andWhere('i.revokedAt IS NULL')
+            ->andWhere('i.expiredAt IS NULL')
+            ->andWhere('i.expiresAt <= :now')
+            ->setParameter('id', $invitation->getId(), UlidType::NAME)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->execute();
+
+        if ($marked !== 1) {
+            return false;
+        }
+
+        $this->getEntityManager()->refresh($invitation);
+
+        return true;
+    }
+
     private function pendingQuery(TenantInterface | Ulid $tenant, ?DateTimeImmutable $now): QueryBuilder
     {
         $tenantId = $tenant instanceof TenantInterface ? $tenant->getId() : $tenant;

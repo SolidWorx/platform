@@ -231,6 +231,10 @@ invitation:
         revoked: '이 초대는 철회되었습니다.'
         used: '이 초대는 이미 사용되었습니다.'
         wrong_email: '이 초대는 다른 이메일 주소로 발송되었습니다.'
+    expired_email:
+        intro: '%email%님에게 보낸 %tenant% 초대가 수락되기 전에 만료되었습니다.'
+        invite_again: '다시 초대하기'
+        subject: '%email%님에게 보낸 %tenant% 초대가 만료되었습니다'
     flash:
         joined: '%tenant%에 참여했습니다.'
     page:

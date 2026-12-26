@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\DependencyInjection;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use SolidWorx\Platform\PlatformBundle\Command\ExpireInvitationsCommand;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfiguration;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditPreferences;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckResetPasswordEmail;
@@ -107,6 +108,23 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         self::assertFalse($container->hasDefinition(ResetPassword::class));
         self::assertFalse($container->hasDefinition(ResetPasswordMailer::class));
         self::assertFalse($container->hasDefinition(ResetPasswordRequestRepository::class));
+    }
+
+    public function testExpiringInvitationsIsScheduledDailyWithMultiTenancyOnly(): void
+    {
+        self::assertFalse($this->load([])->hasDefinition(ExpireInvitationsCommand::class));
+
+        $container = $this->load([
+            'multi_tenancy' => [
+                'enabled' => true,
+            ],
+        ]);
+
+        self::assertSame([[
+            'trigger' => 'cron',
+            'expression' => '#daily',
+            'schedule' => 'invitation_expiry',
+        ]], $container->getDefinition(ExpireInvitationsCommand::class)->getTag('scheduler.task'));
     }
 
     public function testPreferencesAreOffByDefaultButTheDefaultsAreAlwaysAvailable(): void

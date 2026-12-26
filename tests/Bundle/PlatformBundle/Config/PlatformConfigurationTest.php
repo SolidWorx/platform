@@ -269,6 +269,7 @@ final class PlatformConfigurationTest extends TestCase
         self::assertSame(['owner', 'admin', 'member'], $result['multi_tenancy']['roles']);
         self::assertSame(604800, $result['multi_tenancy']['invitations']['lifetime']);
         self::assertSame('main', $result['multi_tenancy']['invitations']['firewall']);
+        self::assertTrue($result['multi_tenancy']['invitations']['expired_email']['enabled']);
     }
 
     public function testTheTenantRolesAreTheAppsOwnOrderedList(): void
@@ -526,11 +527,11 @@ final class PlatformConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}}
+     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}}
      */
     private function process(array $config): array
     {
-        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}}}} */
+        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }
