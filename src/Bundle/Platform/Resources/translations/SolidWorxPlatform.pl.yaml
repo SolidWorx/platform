@@ -122,6 +122,7 @@ profile:
     section: Konto
     update: Edytuj profil
     email_help: Tego adresu używasz też do logowania.
+    current_password_help: Potrzebne tylko do zmiany adresu e-mail.
     details:
         title: Dane osobowe
         subtitle: Imię i nazwisko oraz dane kontaktowe

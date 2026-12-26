@@ -122,6 +122,7 @@ profile:
     section: Tài khoản
     update: Cập nhật hồ sơ
     email_help: Đây cũng là địa chỉ bạn dùng để đăng nhập.
+    current_password_help: Chỉ cần khi bạn thay đổi địa chỉ email.
     details:
         title: Thông tin cá nhân
         subtitle: Tên và thông tin liên hệ của bạn

@@ -122,6 +122,7 @@ profile:
     section: Conta
     update: Atualizar perfil
     email_help: Este também é o endereço que você usa para entrar.
+    current_password_help: Necessária apenas para alterar seu endereço de e-mail.
     details:
         title: Dados pessoais
         subtitle: Seu nome e suas informações de contato

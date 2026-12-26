@@ -127,6 +127,7 @@ profile:
     section: Account
     update: Update profile
     email_help: This is also the address you sign in with.
+    current_password_help: Only needed to change your email address.
     details:
         title: Personal details
         subtitle: Your name and contact information

@@ -20,11 +20,18 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Sequentially;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * The form behind "Edit profile", covering the fields every platform user has.
@@ -61,6 +68,11 @@ use Symfony\Component\Translation\TranslatableMessage;
 final class ProfileType extends AbstractType
 {
     /**
+     * The field holding the password the user is signing in with today, needed to change the email address.
+     */
+    public const string CURRENT_PASSWORD = 'currentPassword';
+
+    /**
      * @param class-string $userClass The class configured under `platform.models.user`
      */
     public function __construct(
@@ -72,6 +84,9 @@ final class ProfileType extends AbstractType
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // Read now: submitting the form writes the new address onto this same object.
+        $user = $builder->getData();
+
         $builder
             ->add('firstName', TextType::class, [
                 'label' => new TranslatableMessage('field.first_name', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
@@ -94,6 +109,18 @@ final class ProfileType extends AbstractType
                 'help' => new TranslatableMessage('profile.email_help', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
                 'attr' => [
                     'autocomplete' => 'email',
+                ],
+            ])
+            ->add(self::CURRENT_PASSWORD, PasswordType::class, [
+                'label' => new TranslatableMessage('field.current_password', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
+                'mapped' => false,
+                'required' => false,
+                'help' => new TranslatableMessage('profile.current_password_help', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN),
+                'attr' => [
+                    'autocomplete' => 'current-password',
+                ],
+                'constraints' => [
+                    new Callback($this->requireForEmailChange(...), payload: $user instanceof UserInterface ? $user->getEmail() : null),
                 ],
             ])
             ->add('mobile', TelType::class, [
@@ -122,5 +149,23 @@ final class ProfileType extends AbstractType
                 ),
             ],
         ]);
+    }
+
+    /**
+     * The email address is the sign-in identifier and where password resets go, so a session alone is not
+     * enough to change it. The other fields can be saved without the password.
+     */
+    private function requireForEmailChange(mixed $password, ExecutionContextInterface $context, mixed $currentEmail): void
+    {
+        $field = $context->getObject();
+
+        if ($field instanceof FormInterface && $currentEmail !== null && $field->getParent()?->get('email')->getData() === $currentEmail) {
+            return;
+        }
+
+        $context->getValidator()->inContext($context)->validate($password, new Sequentially([
+            new NotBlank(),
+            new UserPassword(message: 'solidworx_platform.password.current_invalid'),
+        ]));
     }
 }

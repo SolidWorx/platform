@@ -122,6 +122,7 @@ profile:
     section: खाता
     update: प्रोफ़ाइल अपडेट करें
     email_help: साइन इन करने के लिए भी इसी पते का इस्तेमाल होता है।
+    current_password_help: केवल ईमेल पता बदलने के लिए ज़रूरी है।
     details:
         title: निजी विवरण
         subtitle: आपका नाम और संपर्क जानकारी

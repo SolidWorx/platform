@@ -122,6 +122,7 @@ profile:
     section: 账号
     update: 更新个人资料
     email_help: 这也是您登录时使用的邮箱地址。
+    current_password_help: 仅在更改邮箱地址时需要。
     details:
         title: 个人详细信息
         subtitle: 您的姓名和联系信息

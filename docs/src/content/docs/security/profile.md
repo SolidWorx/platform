@@ -101,7 +101,7 @@ path. Extend the shipped layout to keep the navigation and change only what diff
 
 - first name,
 - last name,
-- email address (which is also the sign-in identifier),
+- email address (which is also the sign-in identifier, so changing it asks for the current password),
 - mobile number.
 
 The password is deliberately not part of that form. It has its own page, which asks for the
@@ -124,6 +124,7 @@ On top of that:
 | Mass assignment | The form type is the boundary: `roles`, `enabled`, `verified` and `password` are not fields, so a crafted request body cannot set them |
 | Cross-site request forgery | Both forms are Symfony forms, so they carry (and check) a CSRF token |
 | Password changes from a stolen session | The current password is required, checked with `UserPassword` against the authenticated user |
+| Email changes from a stolen session | `ProfileType` requires the current password when the email address changes, checked the same way |
 | A leaked session cookie | The session id is rotated after a successful password change, which invalidates the old one |
 | Plain-text passwords | The change-password form is unmapped; the controller hashes the new password and only the hash reaches the entity |
 | Taking somebody else's email | `ProfileType` carries a `UniqueEntity` constraint on `email`, so a taken address is a validation error on the field rather than a unique-index violation at flush |
@@ -244,7 +245,8 @@ platform:
 
 The type is built with the signed-in user as its data, so it only has to set `data_class` to your
 user class. Carry the `UniqueEntity` constraint over from `ProfileType` — it is what stops one
-user from taking another's email address — and keep roles, the enabled flag and the password out
+user from taking another's email address — along with a current-password field checked with
+`UserPassword`, so a session alone cannot change the address. Keep roles, the enabled flag and the password out
 of it.
 
 ---

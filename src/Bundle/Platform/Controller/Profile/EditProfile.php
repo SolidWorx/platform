@@ -104,6 +104,12 @@ final class EditProfile extends BaseController
             return $response->withFlash(Flash::Info, $this->translator->trans('profile.flash.updated_verification_sent', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         }
 
+        if ($form->isSubmitted()) {
+            // The form has written the rejected values onto the signed-in user. Left there, a new email address
+            // ends up in the session, no longer matches the database, and signs the user out.
+            $this->entityManager->refresh($user);
+        }
+
         return $this->render(
             $this->template,
             [

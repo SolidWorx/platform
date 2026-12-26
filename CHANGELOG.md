@@ -172,6 +172,10 @@
 
 ### Fixed
 
+- The edit-profile page asks for the current password when the email address changes, like the
+  change-password page does. The other fields save without it. An application with its own
+  `platform.profile.form_type` has to add the check itself. See UPGRADE.md.
+- A rejected email change on the edit-profile page no longer signs the user out.
 - With `platform.doctrine.types.enable_utc_date` on, an application mapping of `datetime_immutable`
   or `datetimetz_immutable` in `doctrine.dbal.types` no longer replaces the platform's UTC type.
   DoctrineBundle registered those mappings after the bundle booted, so a mapping such as Carbon's
