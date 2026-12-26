@@ -57,7 +57,7 @@
         "symfony/yaml": "^8.1",
         "symfonycasts/reset-password-bundle": "^1.25",
         "symfonycasts/verify-email-bundle": "^1.18",
-        "twig/extra-bundle": "^3.21",
+        "twig/extra-bundle": "^3.29",
         "twig/html-extra": "^3.24",
         "twig/markdown-extra": "^3.31",
         "twig/twig": "^3.13",
