@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SolidWorx\Platform\PlatformBundle\Build\BuildOptions;
@@ -349,10 +350,9 @@ final class StaticBuilderTest extends TestCase
         $this->builder()->validate(BuildOptions::fromConfig($config, 'v2.4.0', []));
     }
 
+    #[DoesNotPerformAssertions]
     public function testValidatePassesForSafeValues(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->builder()->validate($this->options());
     }
 

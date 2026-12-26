@@ -355,7 +355,14 @@ final class SolidWorxPlatformExtensionTest extends TestCase
      */
     public function testTheContainerCompilesWithMultiTenancyDisabled(): void
     {
-        $container = $this->load([]);
+        // KMS needs KeyManagementBundle, which this bare container does not have.
+        $container = $this->load([
+            'kms' => [
+                'enabled' => false,
+            ],
+        ]);
+        // Set by FrameworkBundle in a real application.
+        $container->setParameter('router.request_context.base_url', '');
 
         // SecurityBundle is what normally keeps a voter alive, by collecting every
         // `security.voter`-tagged service into the access decision manager. Nothing in this bare
