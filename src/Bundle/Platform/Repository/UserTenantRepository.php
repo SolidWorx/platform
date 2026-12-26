@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Repository;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
@@ -192,5 +193,32 @@ class UserTenantRepository extends EntityRepository
             ->setParameter('userId', $user->getId(), UlidType::NAME)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * Runs `$callback` in a transaction that holds a lock on the tenant, so that two requests cannot
+     * both count the members, find one seat free, and both take it.
+     *
+     * Anything that counts seats before it adds a member or an invitation does both in here. The lock
+     * comes first: on MySQL a query before it would fix what the transaction sees, and the count would
+     * miss what the request holding the lock just added.
+     *
+     * Not `wrapInTransaction()`, which closes the entity manager when a rule refuses the change.
+     *
+     * @template T
+     *
+     * @param callable(): T $callback
+     *
+     * @return T
+     */
+    public function withLockOn(TenantInterface $tenant, callable $callback): mixed
+    {
+        $entityManager = $this->getEntityManager();
+
+        return $entityManager->getConnection()->transactional(static function () use ($entityManager, $tenant, $callback): mixed {
+            $entityManager->lock($tenant, LockMode::PESSIMISTIC_WRITE);
+
+            return $callback();
+        });
     }
 }

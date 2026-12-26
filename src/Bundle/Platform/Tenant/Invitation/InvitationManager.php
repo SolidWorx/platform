@@ -88,14 +88,18 @@ final readonly class InvitationManager
 
         $this->assertMayInvite($tenant, $inviter, $role);
 
-        $this->assertMayOpen($tenant, $email);
-
         ['token' => $token, 'hash' => $hash] = $this->tokens->generate();
 
-        $invitation = new Invitation($tenant, $email, $role, $hash, $inviter, $this->expiry());
+        $invitation = $this->userTenantRepository->withLockOn($tenant, function () use ($tenant, $email, $role, $hash, $inviter): Invitation {
+            $this->assertMayOpen($tenant, $email);
 
-        $this->entityManager->persist($invitation);
-        $this->entityManager->flush();
+            $invitation = new Invitation($tenant, $email, $role, $hash, $inviter, $this->expiry());
+
+            $this->entityManager->persist($invitation);
+            $this->entityManager->flush();
+
+            return $invitation;
+        });
 
         $this->send($invitation, $token, resent: false);
 
@@ -116,15 +120,17 @@ final readonly class InvitationManager
             throw new MemberException('Only an open invitation can be sent again.', 'members.error.invitation_closed');
         }
 
-        // It gave up its seat when it expired, and the person may have joined or been invited since.
-        if ($invitation->isExpired()) {
-            $this->assertMayOpen($invitation->getTenant(), $invitation->getEmail());
-        }
-
         ['token' => $token, 'hash' => $hash] = $this->tokens->generate();
 
-        $invitation->renew($hash, $this->expiry());
-        $this->entityManager->flush();
+        $this->userTenantRepository->withLockOn($invitation->getTenant(), function () use ($invitation, $hash): void {
+            // It gave up its seat when it expired, and the person may have joined or been invited since.
+            if ($invitation->isExpired()) {
+                $this->assertMayOpen($invitation->getTenant(), $invitation->getEmail());
+            }
+
+            $invitation->renew($hash, $this->expiry());
+            $this->entityManager->flush();
+        });
 
         $this->send($invitation, $token, resent: true);
     }
@@ -204,6 +210,21 @@ final readonly class InvitationManager
      */
     public function accept(Invitation $invitation, UserInterface $user, bool $newUser = false): UserTenantInterface
     {
+        $membership = $this->userTenantRepository->withLockOn($invitation->getTenant(), fn (): UserTenantInterface => $this->join($invitation, $user));
+
+        $this->eventDispatcher->dispatch(new InvitationAcceptedEvent($invitation, $membership, $newUser));
+
+        return $membership;
+    }
+
+    /**
+     * @throws MemberException
+     */
+    private function join(Invitation $invitation, UserInterface $user): UserTenantInterface
+    {
+        // It may have been used or revoked while this request waited for the lock.
+        $this->entityManager->refresh($invitation);
+
         if (! $invitation->isPending()) {
             throw new MemberException('The invitation can no longer be accepted.', 'invitation.error.invalid');
         }
@@ -226,8 +247,6 @@ final readonly class InvitationManager
 
         $invitation->markAccepted();
         $this->entityManager->flush();
-
-        $this->eventDispatcher->dispatch(new InvitationAcceptedEvent($invitation, $membership, $newUser));
 
         return $membership;
     }

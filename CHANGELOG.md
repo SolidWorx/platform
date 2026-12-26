@@ -63,6 +63,9 @@
   dispatches `InvitationExpiredEvent` and emails the person who sent the invitation. Turn the email
   off or replace it with `platform.multi_tenancy.invitations.expired_email`. Needs a migration for
   the `expired_at` column.
+- Inviting, sending an expired invitation again, accepting one and reactivating a member lock the
+  tenant while they count the seats, so two requests at once cannot both take the last one.
+  `UserTenantRepository::withLockOn()` gives your own code the same lock.
 - Shared tooling for applications: importable Rector, ECS, PHPStan, ESLint, Stylelint and CaptainHook
   configs in `src/Tools/config/`, and reusable GitHub workflows (`app-quality`, `app-lint`,
   `app-frontend`, `app-tests`). See the Shared tooling docs.

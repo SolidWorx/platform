@@ -119,10 +119,12 @@ final readonly class MemberManager
             return;
         }
 
-        $this->seats->assertFree($membership->getTenant());
+        $this->userTenantRepository->withLockOn($membership->getTenant(), function () use ($membership): void {
+            $this->seats->assertFree($membership->getTenant());
 
-        $membership->reactivate();
-        $this->entityManager->flush();
+            $membership->reactivate();
+            $this->entityManager->flush();
+        });
     }
 
     /**
