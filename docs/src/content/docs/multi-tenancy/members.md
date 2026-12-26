@@ -207,11 +207,47 @@ cannot use an invitation to come back; reactivate them instead.
 The sign-up is the stock one. To run your own (extra fields, a verification step), alias your own
 `InvitedUserFactory` (the stock one needs a user class that extends the platform's `User` model).
 
+### Expiry
+
+A link stops working, and its seat is free, the moment its time is up. Nothing has to run for that.
+`platform:invitations:expire` does the rest, once per invitation, in every tenant:
+
+- it sets `expiredAt` on the `Invitation`. The row stays, so the invitation can still be sent again,
+  which clears it;
+- it dispatches an `InvitationExpiredEvent`;
+- it emails the person who sent the invitation, with a link to the members page.
+
+With `symfony/messenger` installed the command is scheduled daily, in the `invitation_expiry`
+schedule. Run a worker for it:
+
+```bash
+php bin/console messenger:consume scheduler_invitation_expiry
+```
+
+Without Messenger, run `php bin/console platform:invitations:expire` from cron.
+
+The email is not sent when the inviter's account is gone or can no longer invite in the workspace,
+when the person joined or was invited again since, or when the invitation expired more than 7 days
+ago, so the first run says nothing about old ones. To replace the email, or turn it off:
+
+```yaml
+platform:
+    multi_tenancy:
+        invitations:
+            expired_email:
+                enabled: true
+                template: 'email/invitation_expired.html.twig'   # invitation, tenant, inviter, membersUrl
+```
+
+A worker has no request to take a host from: set `platform.security.base_url` (or
+`framework.router.default_uri`), or the link in the email points at `localhost`.
+
 ### Events
 
 | Event | When |
 | --- | --- |
 | `InvitationSentEvent` | An invitation email was sent, new or resent (`isResent()`). |
+| `InvitationExpiredEvent` | An invitation nobody accepted was marked as expired; its tenant is in scope. |
 | `InvitationAcceptedEvent` | An invitation was accepted; has the membership and `isNewUser()`. |
 | `MemberRoleChangedEvent` | A role changed, including both sides of an ownership transfer. |
 | `MemberDeactivatedEvent` | A member was deactivated. |

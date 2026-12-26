@@ -231,6 +231,10 @@ invitation:
         revoked: 'この招待は取り消されました。'
         used: 'この招待はすでに使用されています。'
         wrong_email: 'この招待は別のメールアドレス宛てに送信されました。'
+    expired_email:
+        intro: '%email%さんに送信した%tenant%への招待は、承諾されないまま有効期限が切れました。'
+        invite_again: 'もう一度招待する'
+        subject: '%email%さん宛ての%tenant%への招待の有効期限が切れました'
     flash:
         joined: '%tenant%に参加しました。'
     page:

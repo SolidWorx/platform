@@ -197,8 +197,8 @@ Do not add a `role` column to your own membership entity for this any more: exte
 `<twig:Platform:Tenant:Members />` puts the same list on a page of yours: change role, deactivate,
 reactivate, remove, make owner, leave, and for admins and above invite, resend and revoke. Do not
 build these. Add a column or a row action with a `MembersTableEvent` listener, react with
-`InvitationSentEvent`, `InvitationAcceptedEvent`, `MemberRoleChangedEvent`, `MemberDeactivatedEvent` and
-`MemberRemovedEvent`. From your own code (an API, a console command) go through `MemberManager`
+`InvitationSentEvent`, `InvitationExpiredEvent`, `InvitationAcceptedEvent`, `MemberRoleChangedEvent`,
+`MemberDeactivatedEvent` and `MemberRemovedEvent`. From your own code (an API, a console command) go through `MemberManager`
 (`changeRole`, `deactivate`, `remove`, `leave`, `transferOwnership`) and `InvitationManager`
 (`invite`, `resend`, `revoke`): they keep the rules (the last owner stays, admins cannot touch owners)
 and check the acting user's role in that tenant. Do not write `UserTenant` rows by hand to add a person

@@ -231,6 +231,10 @@ invitation:
         revoked: Deze uitnodiging is ingetrokken.
         used: Deze uitnodiging is al gebruikt.
         wrong_email: Deze uitnodiging is naar een ander e-mailadres gestuurd.
+    expired_email:
+        intro: 'Je uitnodiging aan %email% voor %tenant% is verlopen voordat deze werd geaccepteerd.'
+        invite_again: Opnieuw uitnodigen
+        subject: 'De uitnodiging aan %email% voor %tenant% is verlopen'
     flash:
         joined: 'Je bent lid geworden van %tenant%.'
     page:

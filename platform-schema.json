@@ -661,6 +661,10 @@
                             "email": {
                                 "template": "@SolidWorxPlatform/Invitation/email.html.twig",
                                 "subject": null
+                            },
+                            "expired_email": {
+                                "enabled": true,
+                                "template": "@SolidWorxPlatform/Invitation/expired.html.twig"
                             }
                         },
                         "models": {
@@ -771,6 +775,10 @@
                                 "email": {
                                     "template": "@SolidWorxPlatform/Invitation/email.html.twig",
                                     "subject": null
+                                },
+                                "expired_email": {
+                                    "enabled": true,
+                                    "template": "@SolidWorxPlatform/Invitation/expired.html.twig"
                                 }
                             },
                             "type": "object",
@@ -808,6 +816,31 @@
                                                 "string",
                                                 "null"
                                             ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "expired_email": {
+                                    "description": "The email that tells the person who sent an invitation that nobody accepted it in time.",
+                                    "default": {
+                                        "enabled": true,
+                                        "template": "@SolidWorxPlatform/Invitation/expired.html.twig"
+                                    },
+                                    "type": "object",
+                                    "properties": {
+                                        "enabled": {
+                                            "description": "Send it. Invitations are marked as expired either way.",
+                                            "default": true,
+                                            "type": [
+                                                "boolean",
+                                                "string"
+                                            ],
+                                            "pattern": "^%[^%\\s]+%$"
+                                        },
+                                        "template": {
+                                            "description": "The template of the email. Receives invitation, tenant, inviter and membersUrl.",
+                                            "default": "@SolidWorxPlatform/Invitation/expired.html.twig",
+                                            "type": "string"
                                         }
                                     },
                                     "additionalProperties": false

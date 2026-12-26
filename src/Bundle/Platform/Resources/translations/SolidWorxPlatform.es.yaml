@@ -231,6 +231,10 @@ invitation:
         revoked: 'Esta invitación se ha retirado.'
         used: 'Esta invitación ya se ha utilizado.'
         wrong_email: 'Esta invitación se envió a otra dirección de correo electrónico.'
+    expired_email:
+        intro: 'Su invitación a %email% para unirse a %tenant% ha caducado sin que se aceptara.'
+        invite_again: 'Volver a invitar'
+        subject: 'La invitación enviada a %email% para unirse a %tenant% ha caducado'
     flash:
         joined: 'Se ha unido a %tenant%.'
     page:

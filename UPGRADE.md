@@ -117,6 +117,14 @@ It makes the earliest member of each workspace that has no owner its owner. Ever
 - A remember-me session is now put in a workspace, as a fully signed-in one is. The workspace picker
   asks for `IS_AUTHENTICATED_REMEMBERED` instead of `IS_AUTHENTICATED_FULLY`.
 
+### Invitations are marked as expired
+
+`platform_tenant_invitation` gains a nullable `expired_at` column. Generate a migration if you already
+have the table. With Messenger installed, `platform:invitations:expire` is in the `invitation_expiry`
+schedule: consume `scheduler_invitation_expiry` in a worker (`messenger:consume --all` includes it).
+Without Messenger, run the command daily from cron. It emails the person who sent the invitation; set
+`platform.multi_tenancy.invitations.expired_email.enabled: false` to stop that.
+
 ### New user and tenant columns for timezone, locale and preferences
 
 The mapped `User` gains `timezone`, `locale` and `preferences` columns, and the mapped `Tenant`

@@ -56,6 +56,12 @@ class Invitation
     #[ORM\Column(name: 'revoked_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $revokedAt = null;
 
+    /**
+     * When the expiry was handled, not when the link stopped working: that is `expiresAt`.
+     */
+    #[ORM\Column(name: 'expired_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $expiredAt = null;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: TenantInterface::class)]
         #[ORM\JoinColumn(name: 'tenant_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
@@ -134,6 +140,15 @@ class Invitation
         return $this->revokedAt;
     }
 
+    /**
+     * When the invitation was marked as expired by `platform:invitations:expire`. Null for one that
+     * expired since the last run, so ask {@see self::isExpired()} whether it still works.
+     */
+    public function getExpiredAt(): ?DateTimeImmutable
+    {
+        return $this->expiredAt;
+    }
+
     public function isAccepted(): bool
     {
         return $this->acceptedAt instanceof DateTimeImmutable;
@@ -164,6 +179,7 @@ class Invitation
     {
         $this->tokenHash = $tokenHash;
         $this->expiresAt = $expiresAt;
+        $this->expiredAt = null;
     }
 
     public function markAccepted(): void

@@ -231,6 +231,10 @@ invitation:
         revoked: Este convite foi cancelado.
         used: Este convite já foi usado.
         wrong_email: Este convite foi enviado para outro endereço de e-mail.
+    expired_email:
+        intro: 'Seu convite a %email% para participar de %tenant% expirou antes de ser aceito.'
+        invite_again: Convidar novamente
+        subject: 'O convite enviado a %email% para participar de %tenant% expirou'
     flash:
         joined: 'Você entrou em %tenant%.'
     page:

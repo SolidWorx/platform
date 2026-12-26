@@ -58,6 +58,11 @@
   role and the roles list must start with it.
   The schema changes (generate a migration, and run `UserTenantRoleBackfill::sql()` so existing
   workspaces get an owner). See the Members, roles and invitations docs.
+- Invitations nobody accepted are marked as expired. `platform:invitations:expire`, scheduled daily
+  (`invitation_expiry`) when Messenger is installed, sets the new `Invitation::getExpiredAt()`,
+  dispatches `InvitationExpiredEvent` and emails the person who sent the invitation. Turn the email
+  off or replace it with `platform.multi_tenancy.invitations.expired_email`. Needs a migration for
+  the `expired_at` column.
 - Shared tooling for applications: importable Rector, ECS, PHPStan, ESLint, Stylelint and CaptainHook
   configs in `src/Tools/config/`, and reusable GitHub workflows (`app-quality`, `app-lint`,
   `app-frontend`, `app-tests`). See the Shared tooling docs.

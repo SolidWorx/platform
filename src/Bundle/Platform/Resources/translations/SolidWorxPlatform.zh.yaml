@@ -231,6 +231,10 @@ invitation:
         revoked: '此邀请已被撤销。'
         used: '此邀请已被使用。'
         wrong_email: '此邀请发送到了另一个邮箱地址。'
+    expired_email:
+        intro: '您邀请 %email% 加入 %tenant% 的邀请在被接受之前已过期。'
+        invite_again: '重新邀请'
+        subject: '%email% 加入 %tenant% 的邀请已过期'
     flash:
         joined: '您已加入 %tenant%。'
     page:

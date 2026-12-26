@@ -231,6 +231,10 @@ invitation:
         revoked: To zaproszenie zostało wycofane.
         used: To zaproszenie zostało już wykorzystane.
         wrong_email: To zaproszenie wysłano na inny adres e-mail.
+    expired_email:
+        intro: 'Twoje zaproszenie dla %email% do dołączenia do %tenant% wygasło, zanim zostało przyjęte.'
+        invite_again: Zaproś ponownie
+        subject: 'Zaproszenie dla %email% do %tenant% wygasło'
     flash:
         joined: 'Dołączono do %tenant%.'
     page:

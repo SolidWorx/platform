@@ -231,6 +231,10 @@ invitation:
         revoked: 'تم سحب هذه الدعوة.'
         used: 'تم استخدام هذه الدعوة من قبل.'
         wrong_email: 'أُرسلت هذه الدعوة إلى عنوان بريد إلكتروني آخر.'
+    expired_email:
+        intro: 'انتهت صلاحية دعوتك إلى %email% للانضمام إلى %tenant% قبل قبولها.'
+        invite_again: 'إرسال دعوة جديدة'
+        subject: 'انتهت صلاحية دعوة %email% للانضمام إلى %tenant%'
     flash:
         joined: 'لقد انضممت إلى %tenant%.'
     page:
