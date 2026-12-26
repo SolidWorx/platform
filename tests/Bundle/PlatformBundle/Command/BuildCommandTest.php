@@ -45,8 +45,9 @@ final class BuildCommandTest extends TestCase
         $this->filesystem->dumpFile($this->dir . '/src/App.php', '<?php');
         $this->filesystem->dumpFile(
             $this->dir . '/source/build-static.sh',
-            "#!/bin/bash\ndefaultExtensions=\"bcmath,intl\"\n",
+            "#!/bin/bash\n",
         );
+        $this->filesystem->dumpFile($this->dir . '/source/craft.yml', "extensions: \"bcmath,intl\"\n");
         $this->filesystem->dumpFile($this->dir . '/source/app.go', 'package main');
     }
 
@@ -201,7 +202,7 @@ final class BuildCommandTest extends TestCase
         self::assertStringContainsString('Go build log (xcaddy shim)', $output);
         self::assertStringContainsString('undefined reference to main.appName', $output);
         self::assertStringContainsString(
-            $this->dir . '/work/frankenphp/dist/static-php-cli/log/go-build.log',
+            $this->dir . '/work/frankenphp/dist/log/go-build.log',
             $output,
         );
     }
@@ -262,8 +263,6 @@ final class BuildCommandTest extends TestCase
         $this->filesystem->dumpFile(
             $this->dir . '/source/build-static.sh',
             "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n"
             . "rawOs=\$(uname -s | tr '[:upper:]' '[:lower:]')\n"
             . "os=\"\${rawOs}\"\n"
             . "if [ \"\${os}\" = \"darwin\" ]; then os=\"mac\"; fi\n"
@@ -273,8 +272,8 @@ final class BuildCommandTest extends TestCase
             . "    x86_64|amd64) spcArch=\"x86_64\" ;;\n"
             . "    *) spcArch=\"\${arch}\" ;;\n"
             . "esac\n"
-            . "mkdir -p \"dist/static-php-cli/pkgroot/\${spcArch}-\${rawOs}/go-xcaddy/bin\"\n"
-            . "touch \"dist/static-php-cli/pkgroot/\${spcArch}-\${rawOs}/go-xcaddy/bin/xcaddy\"\n"
+            . "mkdir -p \"dist/pkgroot/\${spcArch}-\${rawOs}/go-xcaddy/bin\"\n"
+            . "touch \"dist/pkgroot/\${spcArch}-\${rawOs}/go-xcaddy/bin/xcaddy\"\n"
             . "mkdir -p dist\n"
             . "printf '#!/bin/bash\\necho \"{$reportedVersion}\"\\n' > \"dist/frankenphp-\${os}-\${arch}\"\n"
             . "chmod +x \"dist/frankenphp-\${os}-\${arch}\"\n",
@@ -292,15 +291,13 @@ final class BuildCommandTest extends TestCase
         $this->filesystem->dumpFile($this->dir . '/source/xcaddy', "#!/usr/bin/env bash\necho stub\n");
 
         $goBuildLogStep = $withGoBuildLog
-            ? "mkdir -p dist/static-php-cli/log\n"
-            . "echo 'go build failed: undefined reference to main.appName' > dist/static-php-cli/log/go-build.log\n"
+            ? "mkdir -p dist/log\n"
+            . "echo 'go build failed: undefined reference to main.appName' > dist/log/go-build.log\n"
             : '';
 
         $this->filesystem->dumpFile(
             $this->dir . '/source/build-static.sh',
             "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n"
             . "rawOs=\$(uname -s | tr '[:upper:]' '[:lower:]')\n"
             . "arch=\$(uname -m)\n"
             . "case \"\${arch}\" in\n"
@@ -308,7 +305,7 @@ final class BuildCommandTest extends TestCase
             . "    x86_64|amd64) spcArch=\"x86_64\" ;;\n"
             . "    *) spcArch=\"\${arch}\" ;;\n"
             . "esac\n"
-            . "marker=\"dist/static-php-cli/pkgroot/\${spcArch}-\${rawOs}/go-xcaddy/bin/xcaddy\"\n"
+            . "marker=\"dist/pkgroot/\${spcArch}-\${rawOs}/go-xcaddy/bin/xcaddy\"\n"
             . "if [ ! -f \"\${marker}\" ]; then\n"
             . "    mkdir -p \"\$(dirname \"\${marker}\")\"\n"
             . "    touch \"\${marker}\"\n"

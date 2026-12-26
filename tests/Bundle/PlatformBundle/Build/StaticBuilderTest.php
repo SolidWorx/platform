@@ -49,7 +49,11 @@ final class StaticBuilderTest extends TestCase
         $this->filesystem->dumpFile($this->sourceDir . '/internal/serverconfig/server_name.go', 'package serverconfig');
         $this->filesystem->dumpFile(
             $this->sourceDir . '/build-static.sh',
-            "#!/bin/bash\ndefaultExtensions=\"bcmath,intl,ssh2\"\ndefaultExtensionLibs=\"brotli\"\n",
+            "#!/bin/bash\n",
+        );
+        $this->filesystem->dumpFile(
+            $this->sourceDir . '/craft.yml',
+            "extensions: \"bcmath,intl,ssh2\"\nbuild-options:\n  with-config-file-path: \"/etc/frankenphp\"\ndownload-options:\n  retry: 5\n",
         );
         // The real vendored Resources/build directory (Task 5) ships this alongside
         // build-static.sh; stage() chmods it unconditionally, so the fixture needs one too.
@@ -96,17 +100,17 @@ final class StaticBuilderTest extends TestCase
         self::assertStringContainsString('changed', (string) file_get_contents($path . '/app.go'));
     }
 
-    public function testDefaultExtensionsAreParsedFromTheScript(): void
+    public function testDefaultExtensionsAreParsedFromCraftYml(): void
     {
         self::assertSame(['bcmath', 'intl', 'ssh2'], $this->builder()->defaultExtensions());
     }
 
-    public function testEnvironmentExportsAnEmptyExtensionsValueWhenTheScriptShouldDecide(): void
+    public function testEnvironmentExportsTheDefaultExtensionsWhenNoneAreConfigured(): void
     {
         $environment = $this->builder()->environment($this->options(), $this->dir . '/embed');
 
         self::assertArrayHasKey('PHP_EXTENSIONS', $environment);
-        self::assertSame('', $environment['PHP_EXTENSIONS']);
+        self::assertSame('bcmath,intl,ssh2', $environment['PHP_EXTENSIONS']);
         self::assertSame('8.5', $environment['PHP_VERSION']);
         self::assertSame('libavif', $environment['PHP_EXTENSION_LIBS']);
         self::assertSame('v2.4.0', $environment['FRANKENPHP_VERSION']);
@@ -114,8 +118,8 @@ final class StaticBuilderTest extends TestCase
 
     public function testEnvironmentPointsEmbedAtTheGivenBoundedDirectoryRatherThanTheProject(): void
     {
-        // EMBED must never be the project directory itself (Task 3): build-static.sh appends
-        // --with-frankenphp-app=${EMBED} to SPC_OPT_BUILD_ARGS unconditionally, so static-php-cli
+        // EMBED must never be the project directory itself (Task 3): build-static.sh writes
+        // it to craft.yml as with-frankenphp-app unconditionally, so static-php-cli
         // would otherwise be handed the project's own multi-gigabyte work_dir to traverse.
         $embedDir = $this->dir . '/embed';
 
@@ -139,7 +143,7 @@ final class StaticBuilderTest extends TestCase
         self::assertArrayHasKey('PHP_VERSION', $environment);
         self::assertSame('', $environment['PHP_VERSION']);
         self::assertArrayHasKey('PHP_EXTENSIONS', $environment);
-        self::assertSame('', $environment['PHP_EXTENSIONS']);
+        self::assertSame('bcmath,intl,ssh2', $environment['PHP_EXTENSIONS']);
     }
 
     public function testEnvironmentResolvesExtensionsWhenTheyAreCustomised(): void
@@ -167,6 +171,36 @@ final class StaticBuilderTest extends TestCase
         self::assertSame($this->dir . '/work/frankenphp', $environment['PLATFORM_APP_SOURCE_DIR']);
     }
 
+    public function testStageFillsInCraftYml(): void
+    {
+        putenv('PREFER_BINARY');
+        $craft = (string) file_get_contents($this->builder()->stage($this->options()) . '/craft.yml');
+
+        self::assertStringContainsString('with-config-file-path: "/etc/acme"', $craft);
+        self::assertStringNotContainsString('prefer-binary', $craft);
+
+        putenv('PREFER_BINARY=1');
+
+        try {
+            $craft = (string) file_get_contents($this->builder()->stage($this->options()) . '/craft.yml');
+        } finally {
+            putenv('PREFER_BINARY');
+        }
+
+        self::assertStringContainsString("download-options:\n  prefer-binary: true\n  retry: 5", $craft);
+    }
+
+    public function testVendoredCraftYmlHasEverythingTheBuilderRewrites(): void
+    {
+        // Fails when a re-sync renames something the builder silently depends on.
+        $source = dirname(__DIR__, 4) . '/src/Bundle/Platform/Resources/build';
+        $craft = (string) file_get_contents($source . '/craft.yml');
+
+        self::assertContains('pdo_mysql', new StaticBuilder($this->filesystem, $source)->defaultExtensions());
+        self::assertStringContainsString('"/etc/frankenphp"', $craft);
+        self::assertStringContainsString("download-options:\n", $craft);
+    }
+
     public function testHostPlatformUsesTheScriptsNaming(): void
     {
         $platform = $this->builder()->hostPlatform();
@@ -188,6 +222,9 @@ final class StaticBuilderTest extends TestCase
         // A stale dist/ from a previous run, the way a warm work directory would have one.
         $this->filesystem->mkdir($staged . '/dist');
         $this->filesystem->dumpFile($staged . '/dist/marker.txt', 'stale build output');
+        // Go leaves its module cache read-only, directories included.
+        $this->filesystem->dumpFile($staged . '/dist/pkgroot/mod/README.txt', 'read-only');
+        $this->filesystem->chmod($staged . '/dist/pkgroot/mod', 0o555);
 
         // A stand-in for the real build-static.sh: instant, and it lets the test observe whether
         // CLEAN reached it by leaving a file behind if it did. It never installs a real xcaddy,
@@ -196,8 +233,6 @@ final class StaticBuilderTest extends TestCase
         $this->filesystem->dumpFile(
             $this->sourceDir . '/build-static.sh',
             "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl,ssh2\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n"
             . "if [ -n \"\${CLEAN:-}\" ]; then\n"
             . "    mkdir -p dist\n"
             . "    touch dist/CLEAN_WAS_SET\n"
@@ -362,7 +397,7 @@ final class StaticBuilderTest extends TestCase
         // checkout, leaving these three behind in Resources/build.
         $this->filesystem->dumpFile($this->sourceDir . '/app.tar.gz', 'stale-archive-bytes');
         $this->filesystem->dumpFile($this->sourceDir . '/app_checksum.txt', 'stale-checksum');
-        $this->filesystem->dumpFile($this->sourceDir . '/dist/static-php-cli/marker.txt', 'stale build tree');
+        $this->filesystem->dumpFile($this->sourceDir . '/dist/source/marker.txt', 'stale build tree');
 
         $target = $this->builder()->stage($this->options());
 
@@ -375,10 +410,10 @@ final class StaticBuilderTest extends TestCase
 
         self::assertSame('fresh-archive-bytes', file_get_contents($target . '/app.tar.gz'));
         self::assertSame('fresh-checksum', file_get_contents($target . '/app_checksum.txt'));
-        self::assertFileDoesNotExist($target . '/dist/static-php-cli/marker.txt');
+        self::assertFileDoesNotExist($target . '/dist/source/marker.txt');
     }
 
-    public function testBuildNeutralisesTheInheritedCiVariable(): void
+    public function testBuildNeutralisesTheInheritedOutputDirVariable(): void
     {
         $builder = $this->builder();
         $options = $this->options();
@@ -386,20 +421,18 @@ final class StaticBuilderTest extends TestCase
 
         $this->writeStubArchive($staged);
 
-        // build-static.sh:212-215 removes ./downloads and ./source when CI is set — this stand-in
-        // instead leaves a marker so the test can observe whether CI reached it.
+        // build-static.sh writes the binary to OUTPUT_DIR when it is set, where build() would never
+        // look — this stand-in leaves a marker so the test can observe whether it got through.
         $this->filesystem->dumpFile(
             $this->sourceDir . '/build-static.sh',
             "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl,ssh2\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n"
-            . "if [ -n \"\${CI:-}\" ]; then\n"
+            . "if [ -n \"\${OUTPUT_DIR:-}\" ]; then\n"
             . "    mkdir -p dist\n"
-            . "    touch dist/CI_WAS_SET\n"
+            . "    touch dist/OUTPUT_DIR_WAS_SET\n"
             . "fi\n",
         );
 
-        putenv('CI=true');
+        putenv('OUTPUT_DIR=/elsewhere');
 
         try {
             $builder->build($options, static function (string $output): void {
@@ -407,10 +440,10 @@ final class StaticBuilderTest extends TestCase
         } catch (RuntimeException) {
             // Expected — the fixture never installs a real xcaddy.
         } finally {
-            putenv('CI');
+            putenv('OUTPUT_DIR');
         }
 
-        self::assertFileDoesNotExist($staged . '/dist/CI_WAS_SET', 'the inherited CI variable reached build-static.sh');
+        self::assertFileDoesNotExist($staged . '/dist/OUTPUT_DIR_WAS_SET', 'the inherited OUTPUT_DIR reached build-static.sh');
     }
 
     public function testBuildWritesTheFailingStepsLogAndNamesItInTheException(): void
@@ -424,8 +457,6 @@ final class StaticBuilderTest extends TestCase
         $this->filesystem->dumpFile(
             $this->sourceDir . '/build-static.sh',
             "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl,ssh2\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n"
             . "echo 'about to install xcaddy'\n"
             . "echo 'still nothing here' >&2\n",
         );
@@ -458,8 +489,6 @@ final class StaticBuilderTest extends TestCase
         $this->filesystem->dumpFile(
             $this->sourceDir . '/build-static.sh',
             "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl,ssh2\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n"
             . "echo 'this build never wrote the stale line'\n",
         );
 
@@ -486,7 +515,7 @@ final class StaticBuilderTest extends TestCase
         // be readable against a later, unrelated failure (the same stale-artefact hazard the step
         // logs already guard against).
         $this->filesystem->dumpFile(
-            $staged . '/dist/static-php-cli/log/go-build.log',
+            $staged . '/dist/log/go-build.log',
             'output from a previous successful build',
         );
 
@@ -494,9 +523,7 @@ final class StaticBuilderTest extends TestCase
 
         $this->filesystem->dumpFile(
             $this->sourceDir . '/build-static.sh',
-            "#!/bin/bash\n"
-            . "defaultExtensions=\"bcmath,intl,ssh2\"\n"
-            . "defaultExtensionLibs=\"brotli\"\n",
+            "#!/bin/bash\n",
         );
 
         try {
@@ -506,13 +533,13 @@ final class StaticBuilderTest extends TestCase
             // Expected — the fixture never installs a real xcaddy.
         }
 
-        self::assertFileDoesNotExist($staged . '/dist/static-php-cli/log/go-build.log');
+        self::assertFileDoesNotExist($staged . '/dist/log/go-build.log');
     }
 
     public function testGoBuildLogPathPointsAtWhereTheShimTeesItsOutput(): void
     {
         self::assertSame(
-            $this->dir . '/work/frankenphp/dist/static-php-cli/log/go-build.log',
+            $this->dir . '/work/frankenphp/dist/log/go-build.log',
             $this->builder()->goBuildLogPath($this->options()),
         );
     }

@@ -1,0 +1,3 @@
+#!/bin/sh
+# static-php-cli relies on BSD xargs skipping empty input; GNU xargs runs the command once.
+exec /usr/bin/xargs "$@"

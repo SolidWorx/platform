@@ -60,7 +60,7 @@ final class BuildOptionsTest extends TestCase
         self::assertSame('8.5', $options->phpVersion);
     }
 
-    public function testExtensionsStayEmptyWhenNothingIsConfigured(): void
+    public function testExtensionsFallBackToTheDefaultsWhenNothingIsConfigured(): void
     {
         $config = $this->config();
         $config['php']['extensions'] = [];
@@ -69,7 +69,7 @@ final class BuildOptionsTest extends TestCase
 
         $options = BuildOptions::fromConfig($config, 'v1', []);
 
-        self::assertSame([], $options->resolveExtensions(['bcmath', 'ssh2']));
+        self::assertSame(['bcmath', 'ssh2'], $options->resolveExtensions(['bcmath', 'ssh2']));
     }
 
     public function testAddAndRemoveApplyToTheScriptDefaultsWhenNoExplicitListIsGiven(): void

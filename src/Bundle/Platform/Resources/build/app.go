@@ -6,6 +6,7 @@ import (
 	"compress/gzip"
 	"context"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -13,6 +14,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
@@ -28,6 +31,7 @@ import (
 	"github.com/luno/jettison/log"
 	"github.com/luno/lu"
 	"github.com/luno/lu/process"
+	"go.uber.org/zap"
 
 	"github.com/spf13/cobra"
 
@@ -50,6 +54,7 @@ var (
 	envPrefix           = "PLATFORM"
 	installCheckCommand = ""
 	bootCommands        = ""
+	version             = "dev"
 )
 
 // env reads one of the application's own environment variables, e.g. env("PORT") reads
@@ -67,6 +72,9 @@ var embeddedApp []byte
 
 //go:embed app_checksum.txt
 var embeddedAppChecksum []byte
+
+//go:embed Caddyfile
+var defaultCaddyfile []byte
 
 type runningProcess struct {
 	cmd    *exec.Cmd
@@ -133,6 +141,13 @@ func initializeApp() error {
 	appPath, err := extractEmbeddedApp(appDir)
 	if err != nil {
 		return fmt.Errorf("failed to extract application: %w", err)
+	}
+
+	// Applications may ship their own Caddyfile; the bundled one covers those that do not.
+	if _, err := os.Stat(filepath.Join(appPath, "Caddyfile")); errors.Is(err, os.ErrNotExist) {
+		if err := os.WriteFile(filepath.Join(appPath, "Caddyfile"), defaultCaddyfile, 0o644); err != nil {
+			return fmt.Errorf("cannot write the default Caddyfile: %w", err)
+		}
 	}
 
 	if err := os.Chdir(appPath); err != nil {
@@ -217,6 +232,7 @@ func setupCommands() {
 			// Set log format early (before any logging)
 			if logFormat != "" {
 				must(os.Setenv(envPrefix+"_LOG_FORMAT", logFormat))
+				must(os.Setenv("APP_LOG_FORMAT", logFormat)) // read by the bundled Caddyfile
 			}
 
 			caddyLogInfo := `
@@ -361,8 +377,9 @@ func setupCommands() {
 				// (via the FRANKENPHP_WORKER server variable) since symfony/runtime 7.4,
 				// so no APP_RUNTIME override is needed.
 
-				// FrankenPHP worker syntax: worker <script> <num_threads>
-				frankenphpConfig := fmt.Sprintf("worker %s %d", workerScript, workerThreads)
+				// FrankenPHP worker syntax: worker <script> <num_threads>. Quoted, because the path
+				// contains the application name, which may have spaces in it.
+				frankenphpConfig := fmt.Sprintf("worker \"%s\" %d", workerScript, workerThreads)
 				must(os.Setenv("FRANKENPHP_CONFIG", frankenphpConfig))
 
 				log.Info(nil, fmt.Sprintf("FrankenPHP worker mode enabled with %d threads", workerThreads))
@@ -495,7 +512,7 @@ func setupCommands() {
 						if command == "" {
 							continue
 						}
-						if err := runConsoleCommand(command); err != nil {
+						if err := runConsoleCommand(strings.Fields(command)...); err != nil {
 							log.Error(ctx, errors.Join(fmt.Errorf("failed to run boot command %q", command), err))
 						}
 					}
@@ -620,6 +637,7 @@ func setupCommands() {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if logFormat != "" {
 				must(os.Setenv(envPrefix+"_LOG_FORMAT", logFormat))
+				must(os.Setenv("APP_LOG_FORMAT", logFormat)) // read by the bundled Caddyfile
 			}
 
 			caddyLogInfo := `
@@ -719,14 +737,18 @@ func setupCommands() {
 	workerCmd.PersistentFlags().StringVar(&logFormat, "log-format", "console", "Log output format: 'json' for structured JSON logs, or 'console' (default) for human-readable output")
 
 	rootCmd.AddCommand(&cobra.Command{
-		Use:                "version",
-		Short:              "Display application version",
-		DisableFlagParsing: true,
-		RunE:               runCaddyCommand("version"),
+		Use:   "version",
+		Short: "Display application version",
+		Run: func(cmd *cobra.Command, args []string) {
+			fmt.Printf("%s %s\n", appName, version)
+			fmt.Printf("PHP %s, FrankenPHP %s, Caddy %s, %s %s/%s\n",
+				frankenphp.Version().Version, moduleVersion("github.com/dunglas/frankenphp"),
+				moduleVersion("github.com/caddyserver/caddy/v2"), runtime.Version(), runtime.GOOS, runtime.GOARCH)
+		},
 	})
 	rootCmd.AddCommand(&cobra.Command{
 		Use:                "build-info",
-		Short:              "Display application version",
+		Short:              "Display build information and module versions",
 		DisableFlagParsing: true,
 		RunE:               runCaddyCommand("build-info"),
 	})
@@ -735,8 +757,10 @@ func setupCommands() {
 		Short:              "Run the embedded console commands",
 		DisableFlagParsing: true,
 		Run: func(cmd *cobra.Command, args []string) {
-			appPath := os.Getenv("APP_PATH")
-			frankenphp.ExecuteScriptCLI(appPath+"/bin/console", append([]string{"console"}, args...))
+			script := os.Getenv("APP_PATH") + "/bin/console"
+			// FrankenPHP parses argv like php-cli does: argv[0] is the binary and the first
+			// non-flag argument is the script.
+			os.Exit(frankenphp.ExecuteScriptCLI(script, append([]string{os.Args[0], script}, args...)))
 		},
 	})
 }
@@ -793,6 +817,19 @@ func extractEmbeddedApp(appDir string) (string, error) {
 		}
 	}
 	return appPath, nil
+}
+
+// moduleVersion returns the version of a dependency compiled into the binary.
+func moduleVersion(path string) string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, dep := range info.Deps {
+			if dep.Path == path {
+				return dep.Version
+			}
+		}
+	}
+
+	return "unknown"
 }
 
 func runCaddyCommand(command ...string) func(cmd *cobra.Command, args []string) error {
@@ -858,10 +895,42 @@ func (p *runningProcess) runInternalCommand(args ...string) error {
 	return p.cmd.Wait()
 }
 
+// monologRecord is a line written by Monolog's JSON formatter.
+type monologRecord struct {
+	Message   string         `json:"message"`
+	LevelName string         `json:"level_name"`
+	Channel   string         `json:"channel"`
+	Context   map[string]any `json:"context"`
+}
+
+// tee forwards a child process's output to the Caddy log, keeping the level of Monolog JSON lines.
 func tee(r io.ReadCloser) {
 	sc := bufio.NewScanner(r)
+	sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	for sc.Scan() {
-		caddy.Log().Info(sc.Text())
+		line := sc.Text()
+
+		var rec monologRecord
+		if json.Unmarshal([]byte(line), &rec) != nil || rec.LevelName == "" {
+			caddy.Log().Info(line)
+			continue
+		}
+
+		fields := []zap.Field{zap.String("channel", rec.Channel)}
+		if len(rec.Context) > 0 {
+			fields = append(fields, zap.Any("context", rec.Context))
+		}
+
+		switch rec.LevelName {
+		case "DEBUG":
+			caddy.Log().Debug(rec.Message, fields...)
+		case "INFO", "NOTICE":
+			caddy.Log().Info(rec.Message, fields...)
+		case "WARNING":
+			caddy.Log().Warn(rec.Message, fields...)
+		default:
+			caddy.Log().Error(rec.Message, fields...)
+		}
 	}
 }
 
@@ -884,7 +953,7 @@ func isAppInstalled() bool {
 		return true
 	}
 
-	return runConsoleCommand(installCheckCommand) == nil
+	return runConsoleCommand(strings.Fields(installCheckCommand)...) == nil
 }
 
 func must(err error) {

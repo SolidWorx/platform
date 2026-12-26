@@ -1,0 +1,18 @@
+#!/bin/sh
+# Xcode 27's ar writes an empty archive when one of its inputs is itself a .a (libtool passes
+# libssl.a/libcrypto.a when linking libngtcp2_crypto_ossl.a), so curl then fails to link. Drop
+# nested .a inputs on create, which is what static-php-cli's own `ar d` step is after anyway.
+case "$1" in
+*[rq]*)
+	# the first .a is the archive itself, any later .a is a nested input
+	archive=
+	for m; do
+		shift
+		case "$m" in
+		*.a) [ -n "$archive" ] && continue; archive="$m" ;;
+		esac
+		set -- "$@" "$m"
+	done
+	;;
+esac
+exec /usr/bin/ar "$@"

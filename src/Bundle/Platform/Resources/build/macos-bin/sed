@@ -1,0 +1,3 @@
+#!/bin/sh
+# static-php-cli runs BSD-only `sed -i ""`, which a Homebrew GNU sed reads as a script.
+exec /usr/bin/sed "$@"
