@@ -122,6 +122,7 @@ profile:
     section: Akun
     update: Perbarui profil
     email_help: Alamat ini juga Anda gunakan untuk masuk.
+    current_password_help: Hanya diperlukan untuk mengubah alamat email Anda.
     details:
         title: Data pribadi
         subtitle: Nama dan informasi kontak Anda

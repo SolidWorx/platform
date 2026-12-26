@@ -122,6 +122,7 @@ profile:
     section: 帳號
     update: 更新個人資料
     email_help: 這也是您登入時使用的電子郵件地址。
+    current_password_help: 僅在變更電子郵件地址時需要。
     details:
         title: 基本資料
         subtitle: 您的姓名和聯絡資訊

@@ -122,6 +122,7 @@ profile:
     section: Hesap
     update: Profili güncelle
     email_help: Oturum açarken de bu adresi kullanırsınız.
+    current_password_help: Yalnızca e-posta adresinizi değiştirmek için gerekir.
     details:
         title: Kişisel bilgiler
         subtitle: Adınız ve iletişim bilgileriniz

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Changing the email address needs the current password
+
+`ProfileType` has a new unmapped field, `currentPassword`. It is only checked when the submitted email
+address differs from the current one.
+
+- **Your own `platform.profile.form_type`** does not get the check. Add a password field with a
+  `UserPassword` constraint to it.
+- **Tests and scripts** that change the address through `/profile/edit` have to send
+  `profile[currentPassword]`.
+- **Users without a password they know**, such as those who only sign in through a provider, set one
+  through password reset before they can change their address.
+
 ### The UTC date type wins over `doctrine.dbal.types`
 
 With `platform.doctrine.types.enable_utc_date` on (the default), the platform now replaces your own

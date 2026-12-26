@@ -122,6 +122,7 @@ profile:
     section: アカウント
     update: プロフィールを更新
     email_help: このメールアドレスはログインにも使用します。
+    current_password_help: メールアドレスを変更する場合のみ必要です。
     details:
         title: 個人情報
         subtitle: 名前と連絡先

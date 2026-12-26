@@ -32,6 +32,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -43,6 +44,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 use function array_map;
 
 #[CoversClass(EditProfile::class)]
@@ -93,7 +96,29 @@ final class EditProfileTest extends TestCase
         $this->assertSame('someone-else@example.com', $this->user->getEmail());
     }
 
+    /**
+     * The token would otherwise carry the rejected address into the session and sign the user out.
+     */
+    public function testARejectedSubmissionIsUndoneOnTheSignedInUser(): void
+    {
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->once())->method('refresh')->with($this->user);
+        $entityManager->expects($this->never())->method('flush');
+
+        $response = $this->respond('someone-else@example.com', valid: false, entityManager: $entityManager);
+
+        $this->assertSame(422, $response->getStatusCode());
+    }
+
     private function submit(string $email, bool $withVerifier = true): RedirectResponse
+    {
+        $response = $this->respond($email, $withVerifier);
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+
+        return $response;
+    }
+
+    private function respond(string $email, bool $withVerifier = true, bool $valid = true, ?EntityManagerInterface $entityManager = null): Response
     {
         $user = $this->user;
 
@@ -104,7 +129,7 @@ final class EditProfileTest extends TestCase
             return $form;
         });
         $form->method('isSubmitted')->willReturn(true);
-        $form->method('isValid')->willReturn(true);
+        $form->method('isValid')->willReturn($valid);
 
         $formFactory = self::createStub(FormFactoryInterface::class);
         $formFactory->method('create')->willReturn($form);
@@ -119,9 +144,12 @@ final class EditProfileTest extends TestCase
         $container->set('form.factory', $formFactory);
         $container->set('router', $router);
         $container->set('security.token_storage', $tokenStorage);
+        $container->set('twig', new Environment(new ArrayLoader([
+            'edit.html.twig' => '',
+        ])));
 
         $controller = new EditProfile(
-            self::createStub(EntityManagerInterface::class),
+            $entityManager ?? self::createStub(EntityManagerInterface::class),
             PlatformTranslator::create(),
             'edit.html.twig',
             FormType::class,
@@ -129,10 +157,7 @@ final class EditProfileTest extends TestCase
         );
         $controller->setContainer($container);
 
-        $response = $controller(Request::create('/profile/edit', 'POST'));
-        $this->assertInstanceOf(RedirectResponse::class, $response);
-
-        return $response;
+        return $controller(Request::create('/profile/edit', 'POST'));
     }
 
     private function verifier(): EmailVerifier

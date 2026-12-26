@@ -122,6 +122,7 @@ profile:
     section: Account
     update: Profiel bewerken
     email_help: Met dit adres log je ook in.
+    current_password_help: Alleen nodig als je je e-mailadres wijzigt.
     details:
         title: Persoonlijke gegevens
         subtitle: Je naam en contactgegevens

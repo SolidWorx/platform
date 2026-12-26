@@ -122,6 +122,7 @@ profile:
     section: الحساب
     update: تعديل الملف الشخصي
     email_help: يُستخدم هذا العنوان أيضًا لتسجيل الدخول.
+    current_password_help: مطلوبة فقط لتغيير عنوان بريدك الإلكتروني.
     details:
         title: البيانات الشخصية
         subtitle: اسمك ومعلومات الاتصال بك
