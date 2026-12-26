@@ -85,10 +85,11 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
       # The tenant filter compares ULIDs as each database stores them, so it is checked on each.
+      # The seat lock needs a database with row locks.
       - name: Run tenancy ORM tests
         env:
           PLATFORM_TEST_DATABASE_URL: ${{ matrix.url }}
-        run: vendor/bin/phpunit tests/Bundle/PlatformBundle/Doctrine tests/Bundle/PlatformBundle/Repository/TenantFilterAwareTraitTest.php tests/Bundle/PlatformBundle/Tenant/TenantManagerTest.php
+        run: vendor/bin/phpunit tests/Bundle/PlatformBundle/Doctrine tests/Bundle/PlatformBundle/Repository/TenantFilterAwareTraitTest.php tests/Bundle/PlatformBundle/Tenant/TenantManagerTest.php tests/Bundle/PlatformBundle/Tenant/Member/SeatLockTest.php
 
   kms:
     name: Unit ( Symfony 8.2 beta + KMS )

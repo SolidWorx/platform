@@ -288,6 +288,16 @@ default gate never refuses. With [Subscriptions](../saas/plan-features.md), give
 feature. A deactivated member, and a revoked or expired invitation, frees its seat. An accepted
 invitation passes its seat to the new member.
 
+The count and the change happen in one transaction that holds a lock on the tenant, so two requests at
+once cannot both take the last seat. Use the same lock when your own code counts members and then adds
+one:
+
+```php
+$userTenantRepository->withLockOn($tenant, function () use ($user, $tenant): void {
+    // count, then persist and flush the new membership
+});
+```
+
 ## The members page
 
 `/tenant/members` (route `solidworx_platform_tenant_members`) shows the whole page. Put the same

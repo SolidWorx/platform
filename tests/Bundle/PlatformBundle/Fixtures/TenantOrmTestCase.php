@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures;
 
 use Doctrine\Common\EventManager;
+use Doctrine\DBAL\Configuration;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Tools\DsnParser;
@@ -90,6 +92,23 @@ abstract class TenantOrmTestCase extends TestCase
         $eventManager->addEventListener([Events::loadClassMetadata, Events::onFlush, Events::prePersist, 'postSoftDelete'], $deletedBy);
     }
 
+    /**
+     * A new connection to the test database. In memory on SQLite, so there each one is a database of its own.
+     */
+    protected function openConnection(?Configuration $config = null): Connection
+    {
+        $url = getenv('PLATFORM_TEST_DATABASE_URL');
+        $params = is_string($url) && $url !== '' ? new DsnParser([
+            'mysql' => 'pdo_mysql',
+            'postgresql' => 'pdo_pgsql',
+        ])->parse($url) : [
+            'driver' => 'pdo_sqlite',
+            'memory' => true,
+        ];
+
+        return DriverManager::getConnection($params, $config);
+    }
+
     protected function createTenantEntityManager(?EventManager $eventManager = null, ?TenantMetadataListener $metadataListener = null): EntityManagerInterface
     {
         if (! Type::hasType(UlidType::NAME)) {
@@ -111,16 +130,7 @@ abstract class TenantOrmTestCase extends TestCase
         $config->addFilter(TenantFilter::NAME, TenantFilter::class);
         $config->addFilter(SoftDeletableInterface::FILTER, SoftDeleteableFilter::class);
 
-        $url = getenv('PLATFORM_TEST_DATABASE_URL');
-        $params = is_string($url) && $url !== '' ? new DsnParser([
-            'mysql' => 'pdo_mysql',
-            'postgresql' => 'pdo_pgsql',
-        ])->parse($url) : [
-            'driver' => 'pdo_sqlite',
-            'memory' => true,
-        ];
-
-        $connection = DriverManager::getConnection($params, $config);
+        $connection = $this->openConnection($config);
 
         $entityManager = new EntityManager($connection, $config, $eventManager);
 
