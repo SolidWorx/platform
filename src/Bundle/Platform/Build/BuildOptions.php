@@ -98,24 +98,19 @@ final readonly class BuildOptions
     }
 
     /**
-     * The extension set to compile, or an empty list meaning "let build-static.sh derive it from
-     * composer.json".
+     * The extension set to compile: the application's own list if it configured one, otherwise the
+     * defaults shipped in craft.yml, with `add` and `remove` applied on top.
      *
-     * Deriving from composer.json happens inside build-static.sh, which only does so when
-     * PHP_EXTENSIONS is unset — there is no hook to post-process that set. So the moment an
-     * application adds or removes anything, the base switches to an explicit list: its own if it
-     * configured one, otherwise the defaults shipped in build-static.sh.
+     * Never empty on purpose. Left to itself, build-static.sh compiles only the `ext-*` requirements
+     * it finds in composer.json and composer.lock, which leaves out everything Composer packages
+     * merely use when present — OPcache, OpenSSL and mbstring among them.
      *
-     * @param list<string> $defaultExtensions The `defaultExtensions` list parsed out of build-static.sh.
+     * @param list<string> $defaultExtensions The `extensions` list parsed out of craft.yml.
      *
      * @return list<string>
      */
     public function resolveExtensions(array $defaultExtensions): array
     {
-        if ($this->explicitExtensions === [] && $this->addExtensions === [] && $this->removeExtensions === []) {
-            return [];
-        }
-
         $base = $this->explicitExtensions === [] ? $defaultExtensions : $this->explicitExtensions;
 
         $resolved = array_values(array_diff($base, $this->removeExtensions));

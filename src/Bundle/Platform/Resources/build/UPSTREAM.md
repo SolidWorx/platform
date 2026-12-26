@@ -1,44 +1,46 @@
 # Upstream sources
 
-`build-static.sh` is a **verbatim copy** from [dunglas/frankenphp](https://github.com/dunglas/frankenphp).
-Never edit it: any change we need goes into `xcaddy` (which impersonates xcaddy during the build) or
-into the PHP command that drives the script.
+`build-static.sh` and `craft.yml` are **verbatim copies** from
+[dunglas/frankenphp](https://github.com/dunglas/frankenphp). Never edit them: any change we need goes
+into `xcaddy` (which impersonates xcaddy during the build), `macos-bin/` (tool wrappers put first on
+`PATH` on macOS) or `StaticBuilder`, which also fills in the staged copy of `craft.yml`.
 
-- Synced from: `dunglas/frankenphp` — record the tag or commit here when syncing
-- Synced on: 2026-09-16
+- Synced from: `dunglas/frankenphp` `v1.14.3`
+- Synced on: 2026-12-26
+
+The script uses static-php-cli **v3** (`spc craft`), which it downloads as a nightly binary.
 
 ## Re-syncing
 
+Use a release tag, and move the Go modules to the same version in the same commit:
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dunglas/frankenphp/main/build-static.sh \
-  -o src/Bundle/Platform/Resources/build/build-static.sh
-chmod +x src/Bundle/Platform/Resources/build/build-static.sh
-git diff src/Bundle/Platform/Resources/build/build-static.sh
+cd src/Bundle/Platform/Resources/build
+VERSION=v1.14.3
+for file in build-static.sh craft.yml; do
+  curl -fsSL "https://raw.githubusercontent.com/dunglas/frankenphp/${VERSION}/${file}" -o "${file}"
+done
+go get "github.com/dunglas/frankenphp@${VERSION}" "github.com/dunglas/frankenphp/caddy@${VERSION}"
+go mod tidy
+git diff .
 ```
 
-Read the diff before committing. Two things in it affect us: the `defaultExtensions` list (parsed by
-`StaticBuilder` when an application configures `php.add` or `php.remove`) and the name of the binary
-the script leaves in `dist/` (consumed when the build is finalised).
+Read the diff before committing. What affects us:
 
-## Known upstream bug: the composer.json extension gate is unreachable
+- `craft.yml`: the `extensions:` line (parsed by `StaticBuilder` for the default
+  extension set), `/etc/frankenphp` and `download-options:` (both rewritten when staging).
+- `build-static.sh`: the name of the binary it leaves in `dist/`, and the layout of `dist/` itself
+  (`pkgroot/`, `buildroot/`, `source/`).
+- `app.go`: `frankenphp.ExecuteScriptCLI()` has changed how it reads its arguments before.
 
-`build-static.sh` (around line 154) is meant to derive the extension set from the app's own
-`composer.json` when `PHP_EXTENSIONS` is unset, by checking:
+Then run a real `platform:build`; the test suite only runs stand-in scripts.
 
-```sh
-if [ -n "${EMBED}" ] && [ -f "${EMBED}/composer.json" ] && [ -f "${EMBED}/composer.lock" ] && [ -f "${EMBED}/vendor/installed.json" ]; then
-```
+## Workarounds to drop when upstream fixes them
 
-`${EMBED}/vendor/installed.json` never exists: Composer 2 writes that file to
-`vendor/composer/installed.json`, one directory level different. The condition is therefore always
-false, and an unset `PHP_EXTENSIONS` always falls through to the script's own `defaultExtensions`
-list instead — see `docs/build/index.md`'s "How PHP extensions are decided" section for how the
-platform documents that in the meantime.
+- `macos-bin/ar` and `macos-bin/xargs`: static-php-cli's ngtcp2 build with Xcode 27's `ar` and GNU xargs.
+- `-framework Kerberos` in `StaticBuilder`: until static-php-cli ships
+  [#1241](https://github.com/crazywhalecc/static-php-cli/pull/1241).
+- `-fno-lto` in `StaticBuilder`: until static-php-cli builds ICU without LTO on macOS.
 
-This is upstream's bug, not ours — `Preflight::hasDevDependencies()` in this codebase reads the
-*correct* path (`vendor/composer/installed.json`), which is how the discrepancy was noticed. Do
-not patch `build-static.sh` to fix it (see the rule at the top of this file); if a future re-sync
-picks up a fix for the path, `BuildOptions::resolveExtensions()`'s empty-list signal (`[]` means
-"let the script decide") already does the right thing with no change needed here — only the docs
-above and the `info()` text on `platform.build.php.extensions`/`add`/`remove` in
-`PlatformConfiguration` would need updating back.
+`app.go`, `xcaddy` and these workarounds started in SolidInvoice's `frankenphp/` directory, so look
+there too when a build breaks after a sync.

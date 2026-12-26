@@ -19,11 +19,10 @@ The command needs these tools on `PATH`:
 | `go` | compiling and linking the final binary |
 | `composer` | already required to build the application itself |
 | `curl` | |
-| `jq` | |
 | `tar` | archiving the application |
 | `bash` | running the vendored build script |
 
-Everything deeper than that — autoconf, bison, cmake, and the rest of what compiling PHP from source needs — is installed automatically by static-php-cli's own `doctor --auto-fix`, so there's no second list of build dependencies to keep in sync here.
+Everything deeper than that — autoconf, bison, cmake, and the rest of what compiling PHP from source needs — is installed automatically by static-php-cli's own `doctor`, so there's no second list of build dependencies to keep in sync here.
 
 The **first** build downloads and compiles a static PHP runtime from source, which takes roughly **30–60 minutes**. Every build after that reuses `work_dir` (see [Configuration reference](#configuration-reference) below) and only rebuilds what changed, usually in minutes. That persistence is the entire point of `work_dir` — don't delete it between builds unless you deliberately want to pay the cold-start cost again.
 
@@ -56,7 +55,7 @@ All build options live under `platform.build` in `platform.yaml`:
 | `default_port` | `'8080'` | Port used when none is given |
 | `output_dir` | `%kernel.project_dir%/build` | Where the finished binary is written |
 | `work_dir` | `%kernel.project_dir%/var/build` | Persistent build cache |
-| `php.version` | `null` | PHP version to compile; `null` resolves the latest |
+| `php.version` | `null` | PHP version to compile; `null` uses the version the vendored `craft.yml` pins (currently 8.6) |
 | `php.extensions` | `[]` | Explicit extension list — see [How PHP extensions are decided](#how-php-extensions-are-decided) |
 | `php.add` | `[]` | Extensions appended to the resolved set |
 | `php.remove` | `[]` | Extensions subtracted from the resolved set |
@@ -84,8 +83,12 @@ platform:
       install_check: 'app:installed'
       on_boot:
         - 'cache:clear'
-        - 'doctrine:migrations:migrate --no-interaction'
+        - 'doctrine:migrations:migrate --allow-no-migration'
 ```
+
+Boot commands run in order before the server and the workers start, each followed by
+`--no-interaction --no-ansi`. Arguments are split on spaces, so an argument cannot contain one. A
+failing command is logged and startup continues.
 
 A few things about `exclude` that are easy to get wrong:
 
@@ -107,31 +110,14 @@ source.
 
 ### How PHP extensions are decided
 
-`build-static.sh` has code that is *meant* to derive the extension set from your application's
-`composer.json` when `php.extensions`, `php.add` and `php.remove` are all left empty. In practice
-that path never runs: the script's own gate checks for `${EMBED}/vendor/installed.json`, but
-Composer 2 writes that file to `vendor/composer/installed.json` — one directory level different.
-The condition is therefore always false, and leaving `php` empty (or omitting it entirely) always
-falls through to the script's own vendored `defaultExtensions` list instead — around 70
-extensions, from `amqp` to `zstd`:
-
-```yaml
-platform:
-  build:
-    php: {} # or omit the key entirely — always resolves to build-static.sh's own ~70-extension list
-```
-
-This is an upstream bug in a script the platform keeps byte-identical on purpose (see
-[`src/Bundle/Platform/Resources/build/UPSTREAM.md`](../../../../../src/Bundle/Platform/Resources/build/UPSTREAM.md)),
-so it is not patched here — and it is not worked around by writing files into your project either.
-If the ~70-extension default is too broad for a lean binary, don't rely on it: set an explicit
-`php.extensions` list, or trim the default down with `php.remove`. Whichever of the three you set,
-the base becomes your own `php.extensions` list if you gave one, otherwise the same vendored
-`defaultExtensions` list, with `php.add` and `php.remove` applied on top. Two examples:
+The base is your own `php.extensions` list if you gave one, otherwise the list of around 70
+extensions in the vendored `craft.yml`, from `amqp` to `zstd`. `php.add` and `php.remove` are applied
+on top. Your `composer.json` is not consulted: it rarely mentions extensions that packages only use
+when they are present, such as OPcache, OpenSSL and mbstring.
 
 ```yaml
 # Compile only these four extensions — nothing from composer.json, nothing from
-# build-static.sh's own defaults.
+# craft.yml's own list.
 platform:
   build:
     php:
@@ -139,8 +125,8 @@ platform:
 ```
 
 ```yaml
-# extensions is left empty, so the base is build-static.sh's defaultExtensions list
-# (NOT composer.json) — with mongodb added and imagick dropped.
+# extensions is left empty, so the base is craft.yml's extensions list —
+# with mongodb added and imagick dropped.
 platform:
   build:
     php:
@@ -168,6 +154,17 @@ work around it before building.
 
 ---
 
+## The web server configuration
+
+Put a `Caddyfile` in your project root to configure the server yourself. Without one, the binary
+uses the platform's default: security headers, long-lived caching for files with a content hash in
+their name, the real client IP behind Cloudflare or another trusted proxy, compression, and a
+`/health` endpoint. In your own file, point the server at your application with
+`root "{$APP_PATH}/public"`. Keep the quotes: the path contains `name`, which may have spaces. PHP reads extra settings from `/etc/<binary_name>/php.ini` and
+`/etc/<binary_name>/php.d/`, or from a `php.ini` in your project root.
+
+---
+
 ## Command options
 
 ```
@@ -180,20 +177,28 @@ php bin/console platform:build [options]
 | `-o, --output=DIR` | Overrides `output_dir` for this run. |
 | `--php-version=VERSION` | Overrides `php.version` for this run. |
 | `--clean` | Wipes the build's own staged cache before building — see below. |
-| `--skip-checks` | Skips the *application* sanity checks described in [What ends up in the binary](#what-ends-up-in-the-binary). The tool checks (git, go, composer, curl, jq, tar, bash) always run regardless. |
+| `--skip-checks` | Skips the *application* sanity checks described in [What ends up in the binary](#what-ends-up-in-the-binary). The tool checks (git, go, composer, curl, tar, bash) always run regardless. |
 | `--dry-run` | Runs the checks and builds the application archive for real, then reports what *would* be built — without compiling. |
 
 There is no `--version` option. Symfony's console `Application` reserves `--version`/`-V`
 globally for its own use, and a command cannot register a conflicting option under that name —
 hence `--app-version`.
 
-**What `--clean` actually does:** it deletes the build's own staged directory under `work_dir` —
-the compiled PHP, the downloaded static-php-cli sources, everything — forcing the next build to
-start cold (another 30–60 minutes). It deliberately does **not** run `build-static.sh`'s own
-accompanying `go clean -cache`: upstream's `CLEAN` variable wipes the **machine-wide** Go build
-cache shared by every Go project on the box, and this command has no business doing that to a
-developer's machine. If you're comparing this against `build-static.sh` directly, expect `--clean`
-to be narrower than upstream's `CLEAN=1`.
+**What `--clean` actually does:** it deletes the build's own staged `dist/` directory under
+`work_dir` — the compiled PHP, the downloaded sources and the static-php-cli binary — forcing the
+next build to start cold (another 30–60 minutes).
+
+### Environment variables
+
+These are read from the environment of the command:
+
+| Variable | Purpose |
+|---|---|
+| `PREFER_BINARY=1` | Download pre-built libraries where static-php-cli has them, for a much faster first build |
+| `COMPRESS=1` | Pack the Linux binary with UPX |
+| `DEBUG_SYMBOLS=1` | Keep debug symbols |
+| `LIBC=gnu` | Linux only: link against the system glibc instead of building a fully static musl binary |
+| `GITHUB_TOKEN` | Avoids GitHub's rate limit while downloading sources, which matters in CI |
 
 ---
 
@@ -217,7 +222,7 @@ php bin/console platform:build
 ```
 
 `--skip-checks` skips only these three application checks — the tool checks the command itself
-needs (git, go, composer, curl, jq, tar, bash) always run.
+needs (git, go, composer, curl, tar, bash) always run.
 
 ---
 
@@ -246,10 +251,10 @@ needs (git, go, composer, curl, jq, tar, bash) always run.
 
 ---
 
-## Re-syncing `build-static.sh`
+## Re-syncing with FrankenPHP
 
-`build-static.sh` is a vendored, verbatim copy of upstream's script — nothing platform-specific
-belongs in it. Anything this platform needs lives in the `xcaddy` shim or in the environment
-variables the command sets around the script instead. See
+`build-static.sh` and `craft.yml` are vendored, verbatim copies of upstream's files — nothing
+platform-specific belongs in them. Anything this platform needs lives in the `xcaddy` shim, in
+`macos-bin/`, or in what the command sets around the script. See
 [`src/Bundle/Platform/Resources/build/UPSTREAM.md`](../../../../../src/Bundle/Platform/Resources/build/UPSTREAM.md)
-for how to re-sync it and what to check in the diff.
+for how to re-sync them and what to check in the diff.

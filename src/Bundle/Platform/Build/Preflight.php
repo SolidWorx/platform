@@ -46,7 +46,6 @@ final readonly class Preflight
         'go' => 'macOS: brew install go · Debian/Ubuntu: apt-get install golang · Fedora: dnf install golang',
         'composer' => 'macOS: brew install composer · other: https://getcomposer.org/download/',
         'curl' => 'macOS: preinstalled · Debian/Ubuntu: apt-get install curl · Fedora: dnf install curl',
-        'jq' => 'macOS: brew install jq · Debian/Ubuntu: apt-get install jq · Fedora: dnf install jq',
         'tar' => 'macOS: preinstalled · Debian/Ubuntu: apt-get install tar · Fedora: dnf install tar',
         'bash' => 'macOS: preinstalled · Debian/Ubuntu: apt-get install bash · Fedora: dnf install bash',
     ];

@@ -46,12 +46,12 @@ final class PreflightTest extends TestCase
 
     public function testReportsEveryMissingTool(): void
     {
-        $problems = (new Preflight($this->finderMissing('go', 'jq')))->run($this->dir, skipAppChecks: true);
+        $problems = (new Preflight($this->finderMissing('go', 'curl')))->run($this->dir, skipAppChecks: true);
 
         $titles = array_map(static fn (Problem $problem): string => $problem->title, $problems);
 
         self::assertContains('go is not installed', $titles);
-        self::assertContains('jq is not installed', $titles);
+        self::assertContains('curl is not installed', $titles);
         self::assertCount(2, $problems);
     }
 
@@ -136,13 +136,13 @@ final class PreflightTest extends TestCase
     public function testToolVersionsReducesMultiLineOutputToFirstLine(): void
     {
         $versions = (new Preflight($this->finderWithPaths([
-            'jq' => $this->stubScript(<<<'SCRIPT'
-                echo "jq-1.7.1"
+            'curl' => $this->stubScript(<<<'SCRIPT'
+                echo "curl 8.7.1"
                 echo "some second line the caller should never see"
                 SCRIPT),
         ])))->toolVersions();
 
-        self::assertSame('jq-1.7.1', $versions['jq']);
+        self::assertSame('curl 8.7.1', $versions['curl']);
     }
 
     public function testToolVersionsUsesVersionSubcommandForGo(): void

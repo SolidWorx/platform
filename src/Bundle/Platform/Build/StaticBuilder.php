@@ -24,13 +24,17 @@ use function array_values;
 use function explode;
 use function file_get_contents;
 use function file_put_contents;
+use function getenv;
 use function hash_file;
 use function implode;
+use function in_array;
+use function is_dir;
 use function is_file;
 use function php_uname;
 use function preg_match;
 use function sprintf;
 use function str_contains;
+use function str_replace;
 use function strtolower;
 use function trim;
 
@@ -46,7 +50,7 @@ final readonly class StaticBuilder
      * Where static-php-cli installs the xcaddy it downloads, relative to the staged directory. The
      * shim is copied over this path so the script's own call reaches our build instead.
      */
-    private const string XCADDY_PATH = 'dist/static-php-cli/pkgroot/%s-%s/go-xcaddy/bin/xcaddy';
+    private const string XCADDY_PATH = 'dist/pkgroot/%s-%s/go-xcaddy/bin/xcaddy';
 
     /**
      * Characters that break out of the single quotes the `xcaddy` shim wraps each of these values
@@ -104,6 +108,12 @@ final readonly class StaticBuilder
         $this->filesystem->chmod($target . '/build-static.sh', 0o755);
         $this->filesystem->chmod($target . '/xcaddy', 0o755);
 
+        if (is_dir($target . '/macos-bin')) {
+            $this->filesystem->chmod(new Finder()->files()->in($target . '/macos-bin'), 0o755);
+        }
+
+        $this->filesystem->dumpFile($target . '/craft.yml', $this->craftFile($options));
+
         return $target;
     }
 
@@ -132,21 +142,19 @@ final readonly class StaticBuilder
      */
     public function goBuildLogPath(BuildOptions $options): string
     {
-        return $this->stagedDir($options) . '/dist/static-php-cli/log/go-build.log';
+        return $this->stagedDir($options) . '/dist/log/go-build.log';
     }
 
     /**
-     * The extension set build-static.sh falls back to, read from the script itself so it stays
-     * correct across upstream syncs.
+     * The extension set craft.yml pins, read from the file itself so it stays correct across
+     * upstream syncs.
      *
      * @return list<string>
      */
     public function defaultExtensions(): array
     {
-        $script = file_get_contents($this->sourceDir . '/build-static.sh');
-
-        if ($script === false || preg_match('/^defaultExtensions="([^"]+)"/m', $script, $matches) !== 1) {
-            throw new RuntimeException('Could not read the default extension list from build-static.sh.');
+        if (preg_match('/^extensions: "([^"]+)"/m', $this->readCraftFile(), $matches) !== 1) {
+            throw new RuntimeException('Could not read the default extension list from craft.yml.');
         }
 
         return array_values(array_filter(explode(',', $matches[1]), static fn (string $e): bool => $e !== ''));
@@ -161,9 +169,8 @@ final readonly class StaticBuilder
 
         $environment = [
             // EMBED must be a bounded directory, never the project directory itself:
-            // build-static.sh appends `--with-frankenphp-app=${EMBED}` to SPC_OPT_BUILD_ARGS
-            // unconditionally (it is not conditional on xcaddy being the real binary), so
-            // static-php-cli receives and walks this path regardless of the shim replacing xcaddy.
+            // build-static.sh writes it to craft.yml as `with-frankenphp-app` whether or not xcaddy is
+            // the real binary, so static-php-cli receives and walks this path regardless of the shim replacing xcaddy.
             // The project directory contains work_dir — itself multi-gigabyte once PHP is compiled
             // — so pointing EMBED at it risked spc traversing its own buildroot. $embedDir is a
             // throwaway extraction of the just-built archive under work_dir instead: bounded,
@@ -175,7 +182,7 @@ final readonly class StaticBuilder
             // The zstd extension probes for apc_serializer.h via phpincludedir, which a static build
             // with an empty prefix leaves unset. Pointing it at the PHP source tree satisfies the
             // check without patching static-php-cli.
-            'phpincludedir' => $this->stagedDir($options) . '/dist/static-php-cli/source/php-src',
+            'phpincludedir' => $this->stagedDir($options) . '/dist/source/php-src',
             'PLATFORM_APP_SOURCE_DIR' => $this->stagedDir($options),
             'PLATFORM_APP_NAME' => $options->appName,
             'PLATFORM_APP_DESCRIPTION' => $options->description,
@@ -196,6 +203,20 @@ final readonly class StaticBuilder
 
         $extensions = $options->resolveExtensions($this->defaultExtensions());
         $environment['PHP_EXTENSIONS'] = implode(',', $extensions);
+
+        if ($this->hostPlatform()['os'] === 'mac') {
+            // Workarounds for static-php-cli on macOS; each file in macos-bin says what it is for.
+            $tools = $this->stagedDir($options) . '/macos-bin';
+            $environment['PATH'] = $tools . ':' . getenv('PATH');
+            $environment['AR'] = $tools . '/ar';
+            // Without it, PHP's configure probes cannot resolve krb5's Kerberos framework symbols:
+            // https://github.com/crazywhalecc/static-php-cli/pull/1241
+            $environment['SPC_CMD_VAR_PHP_MAKE_EXTRA_LDFLAGS'] = '-framework Kerberos';
+            // ICU's own macOS release flags include -flto, and Go refuses to link the LLVM bitcode that
+            // produces ("unrecognized binary format"). ICU appends these after its own flags.
+            $environment['CFLAGS'] = '-O2 -fno-lto';
+            $environment['CXXFLAGS'] = '-O2 -fno-lto';
+        }
 
         return $environment;
     }
@@ -264,19 +285,17 @@ final readonly class StaticBuilder
         $environment = $this->environment($options, $embedDir);
 
         if ($clean) {
-            // Owned here rather than delegated to the script. build-static.sh's own CLEAN handling
-            // (`rm -Rf dist/` + `go clean -cache`) runs on every invocation, but this method may
-            // call the script twice on a cold cache: the first run installs the real xcaddy and
-            // compiles PHP, then it gets overwritten with our shim below. Exporting CLEAN would
-            // make the *second* run wipe dist/ again, destroying the shim and the freshly compiled
-            // PHP right before the link step, reinstalling the real xcaddy, and building stock
-            // upstream FrankenPHP instead of the application — with no error, since the binary
-            // still ends up at the expected path. Removing the staged dist/ directory once, here,
-            // before either run happens, produces a genuinely cold cache without that self-sabotage.
+            // Owned here rather than delegated to the script's own CLEAN handling, which wipes dist/ on
+            // every invocation. This method may call the script twice on a cold cache: the first run
+            // installs the real xcaddy and compiles PHP, then our shim replaces that xcaddy. With CLEAN
+            // exported, the second run would wipe both and build stock FrankenPHP instead of the
+            // application — with no error, since the binary still ends up at the expected path.
             //
-            // go clean -cache is deliberately NOT reproduced: it wipes the machine-wide Go build
-            // cache shared by every Go project on the machine, which this command has no business
-            // doing to a developer's machine.
+            // Go marks its module cache, which lives in here too, read-only.
+            if (is_dir($staged . '/dist')) {
+                new Process(['chmod', '-R', 'u+w', $staged . '/dist'], timeout: null)->run();
+            }
+
             $this->filesystem->remove($staged . '/dist');
         }
 
@@ -302,9 +321,13 @@ final readonly class StaticBuilder
 
         $binary = sprintf('%s/dist/frankenphp-%s-%s', $staged, $platform['os'], $platform['arch']);
 
-        // The script skips the link step when its output already exists, which would silently hand
-        // back the previous build.
-        $this->filesystem->remove($binary);
+        // static-php-cli skips the frankenphp target when its output already exists, which would
+        // silently hand back the previous build — or, after a bootstrap run, stock FrankenPHP.
+        $this->filesystem->remove([
+            $binary,
+            $staged . '/dist/buildroot/bin/frankenphp',
+            $staged . '/dist/buildroot/lib/frankenphp',
+        ]);
 
         $this->run($staged, $environment, $onOutput, allowFailure: false, step: 'build', logDir: $logDir);
 
@@ -346,6 +369,33 @@ final readonly class StaticBuilder
     }
 
     /**
+     * The vendored craft.yml with the values build-static.sh has no variable for filled in.
+     */
+    private function craftFile(BuildOptions $options): string
+    {
+        $craft = str_replace('/etc/frankenphp', '/etc/' . $options->binaryName, $this->readCraftFile());
+
+        // Pre-built libraries make a cold build much faster, at the price of trusting upstream's
+        // builds, so it is opt-in — through the same variable SolidInvoice's CI uses.
+        if (! in_array(getenv('PREFER_BINARY'), [false, '', '0'], strict: true)) {
+            return str_replace("download-options:\n", "download-options:\n  prefer-binary: true\n", $craft);
+        }
+
+        return $craft;
+    }
+
+    private function readCraftFile(): string
+    {
+        $craft = file_get_contents($this->sourceDir . '/craft.yml');
+
+        if ($craft === false) {
+            throw new RuntimeException('Could not read craft.yml.');
+        }
+
+        return $craft;
+    }
+
+    /**
      * static-php-cli names its package root with aarch64/x86_64 rather than the raw uname value.
      */
     private function spcArch(string $arch): string
@@ -366,13 +416,8 @@ final readonly class StaticBuilder
         // RELEASE is unset explicitly: upstream uses it to upload to dunglas/frankenphp.
         $environment['RELEASE'] = '';
 
-        // CI is unset explicitly too: when set, build-static.sh:212-215 removes ./downloads and
-        // ./source after a run. Our own cold-cache path runs the script twice on purpose (see
-        // build()'s doc comment) and needs both directories to survive between the two runs —
-        // phpincludedir above also points into source. Upstream's cleanup assumes a single run;
-        // left inherited from a real CI environment (our own documented CI usage sets one), the
-        // second run would fail. RELEASE is neutralised the same way, for the same reason.
-        $environment['CI'] = '';
+        // The binary is looked for in the staged dist/ directory, so an inherited OUTPUT_DIR must not move it.
+        $environment['OUTPUT_DIR'] = '';
 
         $logPath = $logDir . '/' . $step . '.log';
 
