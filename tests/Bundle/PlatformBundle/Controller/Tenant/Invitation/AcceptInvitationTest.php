@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Tenant\Invitation;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\NullLogger;
@@ -49,12 +50,14 @@ use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantPermissions;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Mailer\MailerInterface;
@@ -62,6 +65,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use function is_string;
 
 #[CoversClass(AcceptInvitation::class)]
@@ -107,10 +112,7 @@ final class AcceptInvitationTest extends TenantOrmTestCase
         $em->detach($invited);
         $em->flush();
 
-        $registry = $this->createRegistry($em);
-        $memberships = new UserTenantRepository($registry);
-        $invitationRepository = new InvitationRepository($registry);
-        $roles = new TenantRoles();
+        $memberships = new UserTenantRepository($this->createRegistry($em));
         $translator = PlatformTranslator::create();
 
         $token = '';
@@ -121,20 +123,7 @@ final class AcceptInvitationTest extends TenantOrmTestCase
             return '/invitation/' . $token;
         });
 
-        $manager = new InvitationManager(
-            $em,
-            $invitationRepository,
-            $memberships,
-            $roles,
-            TenantPermissions::checker($memberships, $roles),
-            new InvitationTokens('secret'),
-            new InvitationMailer(self::createStub(MailerInterface::class), $translator, new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack(), '', debug: true), $urls, 'email.html.twig', emailSubject: null),
-            new MemberSeats($memberships, $invitationRepository, new NoopFeatureGate()),
-            new EventDispatcher(),
-            new NullLogger(),
-            UserTenant::class,
-            604800,
-        );
+        $manager = $this->manager($em, $urls);
         $manager->invite($tenant, 'new@example.com', 'member', $owner);
 
         $userFactory = self::createStub(InvitedUserFactory::class);
@@ -182,6 +171,72 @@ final class AcceptInvitationTest extends TenantOrmTestCase
         $this->assertSame('/', $response->getTargetUrl());
         $this->assertTrue($memberships->hasAccess($invited, $tenant));
         $this->assertEquals($tenant->getId(), $sessionStorage->getTenantId());
+    }
+
+    /**
+     * The page is public, so a password without its second factor reaches it with a user in the token.
+     */
+    public function testALoginAwaitingItsSecondFactorCannotJoin(): void
+    {
+        $em = $this->createTenantEntityManager();
+        $tenant = $this->persistTenant($em, 'Acme');
+        $user = $this->persistUser($em, 'ada@example.com');
+        ['token' => $token, 'hash' => $hash] = new InvitationTokens('secret')->generate();
+        $em->persist(new Invitation($tenant, 'ada@example.com', 'member', $hash, $user, new DatePoint('+1 day')));
+        $em->flush();
+
+        $tokenStorage = new TokenStorage();
+        $tokenStorage->setToken(new UsernamePasswordToken($user, 'main'));
+
+        $container = new Container();
+        $container->set('security.token_storage', $tokenStorage);
+
+        $security = self::createStub(Security::class);
+        $security->method('isGranted')->willReturn(false);
+
+        $urls = self::createStub(UrlGeneratorInterface::class);
+        $sessionStorage = new TenantSessionStorage(new RequestStack(), '_tenant_id');
+
+        $controller = new AcceptInvitation(
+            $this->manager($em, $urls),
+            self::createStub(InvitedUserFactory::class),
+            $em,
+            self::createStub(UserPasswordHasherInterface::class),
+            $security,
+            $sessionStorage,
+            new TenantRedirector($sessionStorage, $urls, defaultRoute: null),
+            PlatformTranslator::create(),
+            'invitation.html.twig',
+            'main',
+        );
+        $controller->setContainer($container);
+
+        $exception = self::assertThrows(AccessDeniedException::class, static fn (): Response => $controller(Request::create('/invitation/' . $token), $token));
+
+        $this->assertSame('The sign-in is not complete.', $exception->getMessage());
+    }
+
+    private function manager(EntityManagerInterface $em, UrlGeneratorInterface $urls): InvitationManager
+    {
+        $registry = $this->createRegistry($em);
+        $memberships = new UserTenantRepository($registry);
+        $invitationRepository = new InvitationRepository($registry);
+        $roles = new TenantRoles();
+
+        return new InvitationManager(
+            $em,
+            $invitationRepository,
+            $memberships,
+            $roles,
+            TenantPermissions::checker($memberships, $roles),
+            new InvitationTokens('secret'),
+            new InvitationMailer(self::createStub(MailerInterface::class), PlatformTranslator::create(), new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack(), '', debug: true), $urls, 'email.html.twig', emailSubject: null),
+            new MemberSeats($memberships, $invitationRepository, new NoopFeatureGate()),
+            new EventDispatcher(),
+            new NullLogger(),
+            UserTenant::class,
+            604800,
+        );
     }
 
     /**

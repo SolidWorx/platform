@@ -18,14 +18,17 @@ use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
+use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Security\Event\UnverifiedAccountRecoveredEvent;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -54,6 +57,7 @@ final class ResetPassword extends BaseController
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly PasswordPolicyInterface $passwordPolicy,
         private readonly TranslatorInterface $translator,
+        private readonly EventDispatcherInterface $eventDispatcher,
         #[Autowire(param: 'solidworx_platform.security.reset_password.templates.reset')]
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.security.reset_password.firewall')]
@@ -101,6 +105,15 @@ final class ResetPassword extends BaseController
             // Opening the link proved the user reads mail at this address.
             if (! $user->isVerified()) {
                 $user->setVerified(verified: true);
+
+                // Whoever registered the address may not be its owner. Two-factor authentication stays on:
+                // a reset link must not be a way around it.
+                if ($user instanceof User) {
+                    $user->setGoogleId(googleId: null);
+                    $user->setMobile(mobile: null);
+                }
+
+                $this->eventDispatcher->dispatch(new UnverifiedAccountRecoveredEvent($user));
             }
 
             $this->entityManager->flush();

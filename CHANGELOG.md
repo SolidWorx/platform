@@ -172,6 +172,14 @@
 
 ### Fixed
 
+- The actions of the two-factor component need a full sign-in, like the page around it.
+- An invitation can only be accepted once sign-in is complete, including two-factor authentication.
+- Changing the email address invalidates the password reset links sent to the old one.
+- `User::setEmail()` marks the account as unverified when the address changes, also while email
+  verification is off. See UPGRADE.md.
+- Resetting the password of an account whose address was never verified removes its Google link and mobile
+  number, and dispatches `UnverifiedAccountRecoveredEvent` so an application can remove its own
+  credentials. See UPGRADE.md.
 - The edit-profile page asks for the current password when the email address changes, like the
   change-password page does. The other fields save without it. An application with its own
   `platform.profile.form_type` has to add the check itself. See UPGRADE.md.

@@ -22,6 +22,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckRes
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\SolidWorxPlatformExtension;
+use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\ResetLinkRemovalListener;
 use SolidWorx\Platform\PlatformBundle\Localization\UserClock;
 use SolidWorx\Platform\PlatformBundle\Localization\UserLocaleListener;
 use SolidWorx\Platform\PlatformBundle\Menu\PreferencesMenuBuilder;
@@ -109,6 +110,7 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         self::assertFalse($container->hasDefinition(ResetPassword::class));
         self::assertFalse($container->hasDefinition(ResetPasswordMailer::class));
         self::assertFalse($container->hasDefinition(ResetPasswordRequestRepository::class));
+        self::assertFalse($container->hasDefinition(ResetLinkRemovalListener::class));
     }
 
     public function testExpiringInvitationsIsScheduledDailyWithMultiTenancyOnly(): void
@@ -185,6 +187,7 @@ final class SolidWorxPlatformExtensionTest extends TestCase
 
         self::assertTrue($container->hasDefinition(ResetPassword::class));
         self::assertTrue($container->getDefinition(ResetPasswordMailer::class)->isAutowired());
+        self::assertTrue($container->hasDefinition(ResetLinkRemovalListener::class));
         self::assertEquals(
             new Reference('limiter.solidworx_platform_reset_password'),
             $container->getDefinition(RequestResetPassword::class)->getArgument('$limiter'),

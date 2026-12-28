@@ -76,6 +76,7 @@ What the user gets:
 - `/profile/two-factor`, where each signed-in user turns their own factors on and off, sees and
   regenerates backup codes and forgets trusted devices. It appears in the profile navigation by
   itself. To put the same controls on another page, render `<twig:Platform:Security:TwoFactor />`.
+  Its actions need `IS_AUTHENTICATED_FULLY`, so require that on the page too.
 - 2FA is per user and off until the user enables a factor. Nothing changes for existing users until
   they do.
 

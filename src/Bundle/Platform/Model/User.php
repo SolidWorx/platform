@@ -28,6 +28,7 @@ use function array_search;
 use function array_unique;
 use function array_values;
 use function in_array;
+use function strcasecmp;
 use function strtoupper;
 
 // #[UniqueEntity(fields: ['email'], message: 'This email is already in use. Do you want to log in instead?')]
@@ -207,8 +208,15 @@ abstract class User implements UserInterface, UserPreferencesAwareInterface
         return $this;
     }
 
+    /**
+     * A new address has not been proven to belong to the user, so it is no longer verified.
+     */
     public function setEmail(string $email): static
     {
+        if ($this->email !== '' && strcasecmp($this->email, $email) !== 0) {
+            $this->verified = false;
+        }
+
         $this->email = $email;
 
         return $this;
