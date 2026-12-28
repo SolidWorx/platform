@@ -211,9 +211,7 @@ final class AcceptInvitationTest extends TenantOrmTestCase
         );
         $controller->setContainer($container);
 
-        $exception = self::assertThrows(AccessDeniedException::class, static fn (): Response => $controller(Request::create('/invitation/' . $token), $token));
-
-        $this->assertSame('The sign-in is not complete.', $exception->getMessage());
+        self::assertThrows(AccessDeniedException::class, static fn (): Response => $controller(Request::create('/invitation/' . $token), $token));
     }
 
     private function manager(EntityManagerInterface $em, UrlGeneratorInterface $urls): InvitationManager

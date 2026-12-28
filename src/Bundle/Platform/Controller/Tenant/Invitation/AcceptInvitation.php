@@ -96,8 +96,9 @@ final class AcceptInvitation extends BaseController
 
         if ($user instanceof UserInterface) {
             // The page is public, so a login still waiting for its second factor gets here too.
+            // Refusing it sends them to the two-factor page.
             if (! $this->security->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
-                throw $this->createAccessDeniedException('The sign-in is not complete.');
+                throw $this->createAccessDeniedException();
             }
 
             return $this->signedIn($request, $invitation, $user);
