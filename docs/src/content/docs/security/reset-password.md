@@ -139,6 +139,8 @@ repository of your own is never replaced.
    - every outstanding link of the user is invalidated;
    - the email address is marked **verified**, since opening the link proves the user
      reads mail there;
+   - if the address was not verified before, the account's Google link and mobile number are
+     removed (see [Accounts that were never verified](#accounts-that-were-never-verified));
    - the user is sent to the login page with a success message.
 
 The user is **not** signed in automatically. They sign in through the login form, so
@@ -146,6 +148,36 @@ two-factor authentication still applies.
 
 Changing the password also ends the user's other sessions and remember-me cookies. Symfony
 notices the password hash changed when it refreshes the user.
+
+A link only works while the account keeps the email address it was sent to. Changing the
+address invalidates every outstanding link of the user.
+
+### Accounts that were never verified
+
+Someone else may have registered an address before its owner resets the password. So when the
+address was not verified yet, the platform removes the Google link and the mobile number, and
+dispatches `UnverifiedAccountRecoveredEvent`. Listen to it to remove what your application keeps
+for the user that still opens the account or receives its data, such as API tokens:
+
+```php
+use SolidWorx\Platform\PlatformBundle\Security\Event\UnverifiedAccountRecoveredEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final readonly class RemoveApiTokens
+{
+    public function __construct(private ApiTokenRepository $tokens)
+    {
+    }
+
+    public function __invoke(UnverifiedAccountRecoveredEvent $event): void
+    {
+        $this->tokens->removeAllForUser($event->getUser());
+    }
+}
+```
+
+Two-factor authentication stays on, because a reset link must not be a way around it.
 
 ### What the user sees when something goes wrong
 

@@ -132,8 +132,9 @@ On top of that:
 Two things the platform deliberately leaves to the application, because they are policy rather
 than mechanism:
 
-- **Verifying a changed email address.** Changing the address changes the sign-in identifier
-  immediately. Add a confirmation flow if your application needs one.
+- **Confirming a new email address before it is used.** Changing the address changes the sign-in
+  identifier immediately. The account becomes unverified, whether or not email verification is on, and
+  open password reset links stop working. Add a confirmation flow if your application needs one.
 - **Signing other devices out.** The session that made the change is rotated; other sessions and
   remember-me cookies are untouched.
 

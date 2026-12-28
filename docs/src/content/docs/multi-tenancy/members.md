@@ -198,6 +198,7 @@ Accepting, on `/invitation/{token}`, which is public (the platform adds the acce
 | --- | --- |
 | Signed in as the invited address | A page with a button to join. Joining is a `POST`, so opening the link changes nothing. |
 | Signed in as someone else | Told so, with the way to sign out. Being signed in is never enough: the address must match. |
+| Signed in with a password, but not with the second factor yet | Sent to the two-factor page first. |
 | Signed out, and the address has an account | Sent to sign in, and brought back to the link. |
 | Signed out, and it has none | A minimal sign-up (name and password, held to the platform's password rules) that creates the account, joins, and signs in. The account is verified: they read the mail. |
 

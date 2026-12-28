@@ -18,19 +18,25 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubUserProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use function array_keys;
 use function restore_exception_handler;
+use function serialize;
 
 /**
  * Mounts the two-factor component for real and drives its live actions.
@@ -145,6 +151,30 @@ final class TwoFactorComponentTest extends KernelTestCase
 
         self::assertFalse($this->user->isEmailAuthEnabled());
         self::assertSame([], $this->user->getBackupCodes());
+    }
+
+    /**
+     * The page asks for a full sign-in, and the actions have to as well: a remember-me cookie alone
+     * must not turn the second factor off.
+     */
+    public function testARememberedSessionCannotTurnOffTheSecondFactor(): void
+    {
+        $this->user->enableEmailAuth(true);
+
+        $client = $this->service('test.client', KernelBrowser::class);
+        $session = $this->service('session.factory', SessionFactoryInterface::class)->createSession();
+        $session->set('_security_main', serialize(new RememberMeToken($this->user, 'main')));
+        $session->save();
+        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+
+        try {
+            $this->createLiveComponent('Platform:Security:TwoFactor', client: $client)->call('disableEmailAuth');
+            self::fail('The action needs a full sign-in.');
+        } catch (AccessDeniedException) {
+            // Refused, as it should be.
+        }
+
+        self::assertTrue($this->user->isEmailAuthEnabled());
     }
 
     private function live(): TestLiveComponent

@@ -14,6 +14,27 @@ address differs from the current one.
 - **Users without a password they know**, such as those who only sign in through a provider, set one
   through password reset before they can change their address.
 
+### A changed email address is no longer verified
+
+`User::setEmail()` now marks the account as unverified when the address changes, also while email
+verification is off. Changing only the case keeps it verified.
+
+- **Code that sets a trusted address** on an existing user, such as an admin page or an import, has to
+  call `setVerified(true)` after `setEmail()`.
+- **A user class that does not extend the platform's `User`** has to do the same in its own setter.
+
+### Resetting the password of an unverified account
+
+A password reset that verifies the address for the first time now removes the account's Google link and
+mobile number. Listen to `UnverifiedAccountRecoveredEvent` to remove the API tokens and other
+credentials your application keeps. Your own subclass or factory of the `ResetPassword` controller has
+to pass the new `$eventDispatcher` argument.
+
+### The two-factor component needs a full sign-in
+
+The actions of `<twig:Platform:Security:TwoFactor />` now need `IS_AUTHENTICATED_FULLY`, like
+`/profile/two-factor` does. If you render it on a page of your own, require the same there.
+
 ### The UTC date type wins over `doctrine.dbal.types`
 
 With `platform.doctrine.types.enable_utc_date` on (the default), the platform now replaces your own

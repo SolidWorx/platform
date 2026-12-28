@@ -18,10 +18,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
+use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Security\Event\UnverifiedAccountRecoveredEvent;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeResetPasswordHelper;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -34,6 +37,11 @@ final class ResetPasswordTest extends ResetPasswordTestCase
     private const string STRONG_PASSWORD = 'Correct-Horse-Battery-Staple-42'; // gitleaks:allow
 
     private int $flushes = 0;
+
+    /**
+     * @var list<UserInterface>
+     */
+    private array $recovered = [];
 
     /**
      * Kept out of the URL, so it cannot leak through the Referer header or the history.
@@ -118,6 +126,34 @@ final class ResetPasswordTest extends ResetPasswordTestCase
         self::assertTrue($this->user->isVerified());
     }
 
+    /**
+     * Someone else may have registered the address. A second factor stays, as a reset must not get around it.
+     */
+    public function testRecoveringAnUnverifiedAccountDropsWhatWasSetUpBefore(): void
+    {
+        $this->user->setGoogleId('google-id')->setMobile('+27820000000')->enableEmailAuth(true);
+        $this->openLink();
+
+        $this->submit(self::STRONG_PASSWORD);
+
+        self::assertNull($this->user->getGoogleId());
+        self::assertNull($this->user->getMobile());
+        self::assertTrue($this->user->isEmailAuthEnabled());
+        self::assertSame([$this->user], $this->recovered);
+    }
+
+    public function testResettingAVerifiedAccountKeepsEverything(): void
+    {
+        $this->user->setVerified(true)->setGoogleId('google-id')->setMobile('+27820000000');
+        $this->openLink();
+
+        $this->submit(self::STRONG_PASSWORD);
+
+        self::assertSame('google-id', $this->user->getGoogleId());
+        self::assertSame('+27820000000', $this->user->getMobile());
+        self::assertSame([], $this->recovered);
+    }
+
     public function testTheSpentTokenIsForgotten(): void
     {
         $this->openLink();
@@ -160,12 +196,18 @@ final class ResetPasswordTest extends ResetPasswordTestCase
             static fn (PasswordAuthenticatedUserInterface $user, string $plain): string => 'hashed:' . $plain,
         );
 
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(UnverifiedAccountRecoveredEvent::class, function (UnverifiedAccountRecoveredEvent $event): void {
+            $this->recovered[] = $event->getUser();
+        });
+
         $controller = new ResetPassword(
             $this->helper,
             $entityManager,
             $hasher,
             $this->service(PasswordPolicyInterface::class, PasswordPolicyInterface::class),
             PlatformTranslator::create(),
+            $dispatcher,
             '@SolidWorxPlatform/ResetPassword/reset.html.twig',
             'main',
         );

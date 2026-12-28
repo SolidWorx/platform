@@ -41,6 +41,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Tenant\SelectTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\TenantRedirector;
 use SolidWorx\Platform\PlatformBundle\DataCollector\TenantDataCollector;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\TwoFactorExtension;
+use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\ResetLinkRemovalListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantAwareListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantWriteGuardListener;
@@ -498,6 +499,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             $container->removeDefinition(CheckResetPasswordEmail::class);
             $container->removeDefinition(ResetPassword::class);
             $container->removeDefinition(ResetPasswordRequestRepository::class);
+            $container->removeDefinition(ResetLinkRemovalListener::class);
 
             return;
         }

@@ -88,11 +88,12 @@ final class EditProfileTest extends TestCase
         $this->assertCount(0, $this->sent);
     }
 
-    public function testWithVerificationTurnedOffAnEmailChangeIsSavedAsBefore(): void
+    public function testWithVerificationTurnedOffAChangedEmailIsUnverifiedWithoutALink(): void
     {
         $this->submit('someone-else@example.com', withVerifier: false);
 
-        $this->assertTrue($this->user->isVerified());
+        $this->assertFalse($this->user->isVerified());
+        $this->assertCount(0, $this->sent);
         $this->assertSame('someone-else@example.com', $this->user->getEmail());
     }
 
