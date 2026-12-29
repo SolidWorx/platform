@@ -15,18 +15,21 @@ namespace SolidWorx\Platform\PlatformBundle\Logger\Processor;
 
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
-use SolidWorx\Platform\PlatformBundle\Model\Tenant;
-use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Uid\Ulid;
 
+/**
+ * Adds the id of the current tenant to log records.
+ *
+ * It must not query: anything can log, including a query, a failed transaction, or a migration that
+ * runs before the tenants table has every mapped column.
+ */
 #[AutoconfigureTag(name: 'monolog.processor')]
 final readonly class TenantLoggingProcessor implements ProcessorInterface
 {
     public function __construct(
         private TenantContext $tenantContext,
-        private TenantRepository $tenantRepository,
     ) {
     }
 
@@ -35,14 +38,9 @@ final readonly class TenantLoggingProcessor implements ProcessorInterface
         $tenantId = $this->tenantContext->getTenantId();
 
         if ($tenantId instanceof Ulid) {
-            $tenant = $this->tenantRepository->find($tenantId);
-
-            if ($tenant instanceof Tenant) {
-                $record->extra['tenant'] = [
-                    'id' => $tenant->getId()->toHex(),
-                    'name' => $tenant->getName(),
-                ];
-            }
+            $record->extra['tenant'] = [
+                'id' => $tenantId->toHex(),
+            ];
         }
 
         return $record;

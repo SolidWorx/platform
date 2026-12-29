@@ -172,6 +172,9 @@
 
 ### Fixed
 
+- `TenantLoggingProcessor` no longer queries the database for every log record written inside a tenant.
+  Encrypting tenant data in a migration failed with "Unknown column" when the tenants table did not have
+  every mapped column yet. Log records now hold the tenant's `id` only, not its `name`.
 - The actions of the two-factor component need a full sign-in, like the page around it.
 - An invitation can only be accepted once sign-in is complete, including two-factor authentication.
 - Changing the email address invalidates the password reset links sent to the old one.
