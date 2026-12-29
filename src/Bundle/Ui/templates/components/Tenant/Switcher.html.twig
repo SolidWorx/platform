@@ -37,7 +37,7 @@
                         <span class="flex-fill">{{ tenant.name }}</span>
                         {# `current` is the very entry from `tenants` that is in scope, so identity is exact. #}
                         {% if current is same as(tenant) %}
-                            {{ ux_icon('tabler:check', {class: 'text-success ms-2'}) }}
+                            {{ ux_icon('tabler:check', {class: 'icon text-success ms-2'}) }}
                         {% endif %}
                     </button>
                 </form>

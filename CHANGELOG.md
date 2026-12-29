@@ -172,6 +172,8 @@
 
 ### Fixed
 
+- The check mark in the workspace switcher and the arrows on the workspace selection page have the same
+  size as other icons. They filled the free space in their row.
 - `TenantLoggingProcessor` no longer queries the database for every log record written inside a tenant.
   Encrypting tenant data in a migration failed with "Unknown column" when the tenants table did not have
   every mapped column yet. Log records now hold the tenant's `id` only, not its `name`.
