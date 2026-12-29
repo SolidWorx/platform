@@ -127,6 +127,7 @@ use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\KeyManagement\KeyManagementBundle;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Webmozart\Assert\Assert;
 use function interface_exists;
@@ -381,7 +382,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         if ($kmsEnabled && $this->keyManagementRegistered === false) {
             // Without the bundle there is no stored encrypter to guard or scope per tenant; refuse
             // loudly instead of failing later on a missing service, or silently encrypting nothing.
-            throw new LogicException('Encrypted columns are enabled, but KeyManagementBundle is not registered: require symfony/framework-bundle ^8.2 (which registers it) or register Symfony\Component\KeyManagement\KeyManagementBundle in your kernel, or set platform.kms.enabled: false.');
+            throw new LogicException('Encrypted columns are enabled, but KeyManagementBundle is not registered: require symfony/framework-bundle ^8.2 (which registers it) or register ' . KeyManagementBundle::class . ' in your kernel, or set platform.kms.enabled: false.');
         }
 
         if ($kmsEnabled) {
