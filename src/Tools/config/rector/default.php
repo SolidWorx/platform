@@ -27,7 +27,6 @@ return RectorConfig::configure()
     ->withImportNames()
     ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)
     ->withPhpVersion(PhpVersion::PHP_84)
-    ->withAttributesSets(symfony: true, doctrine: true, gedmo: true, phpunit: true)
     ->withPhpLevel(0)
     ->withEditorUrl('phpstorm://open?url=file://%%f&line=%%l')
     ->withPreparedSets(

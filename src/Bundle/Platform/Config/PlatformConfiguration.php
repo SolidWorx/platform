@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Config;
 
 use const SORT_REGULAR;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
@@ -255,7 +256,7 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                                 ->end()
                                 ->scalarNode('utc_date_class')
                                     ->defaultValue(DateTimeImmutable::class)
-                                    ->info('The class the UTC date type hydrates: DateTimeImmutable or a subclass, such as Carbon\CarbonImmutable.')
+                                    ->info('The class the UTC date type hydrates: DateTimeImmutable or a subclass, such as ' . CarbonImmutable::class . '.')
                                     ->validate()
                                         ->ifTrue(static fn (mixed $v): bool => ! is_string($v) || ! is_a($v, DateTimeImmutable::class, allow_string: true))
                                         ->thenInvalid(sprintf('The UTC date class must be %s or a subclass of it, got %%s', DateTimeImmutable::class))

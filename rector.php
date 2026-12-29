@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
+use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\Configuration\RectorConfigBuilder;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Symfony\Configs\Rector\Closure\ServiceSettersToSettersAutodiscoveryRector;
@@ -31,6 +32,10 @@ return $config
         // instantiateBundle() must return the HttpKernel BundleInterface the parent declares; the
         // DependencyInjection one it renames to is wider and fails on Symfony 8.2.
         RenameClassRector::class => [__DIR__ . '/src/Bundle/Platform/Kernel.php'],
+
+        // The HTTP client's exceptions hold the request in their stack trace, with the claim secret and
+        // license keys that LicensingClient marks as sensitive to keep them out of logs.
+        ThrowWithPreviousExceptionRector::class => [__DIR__ . '/src/Bundle/Licensing/Client/LicensingClient.php'],
 
         /**
          * In `Resources/config/services.php` this rule replaces explicit registrations for classes
