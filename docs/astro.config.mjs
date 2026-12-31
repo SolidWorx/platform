@@ -36,6 +36,7 @@ export default defineConfig({
                         'security/profile',
                         'security/access-decision',
                         { label: 'Encrypted columns', slug: 'encryption' },
+                        'security/headers',
                     ],
                 },
                 {

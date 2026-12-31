@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\DependencyInjection;
 
+use Nelmio\SecurityBundle\DependencyInjection\Configuration as NelmioConfiguration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Command\ExpireInvitationsCommand;
@@ -39,9 +40,12 @@ use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Reference;
+use function array_key_exists;
+use function is_array;
 
 #[CoversClass(SolidWorxPlatformExtension::class)]
 final class SolidWorxPlatformExtensionTest extends TestCase
@@ -286,14 +290,122 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         self::assertSame([], $container->getExtensionConfig('framework'));
     }
 
+    public function testInProdTheSecurityHeadersAreEnforcedAndHttpsIsForced(): void
+    {
+        $nelmio = $this->nelmio($this->prepend([], ['nelmio_security'], 'prod'));
+
+        self::assertNull(self::at($nelmio, 'csp', 'report'));
+        self::assertSame(["'self'"], self::at($nelmio, 'csp', 'enforce', 'script-src'));
+        self::assertSame(["'none'"], self::at($nelmio, 'csp', 'enforce', 'frame-ancestors'));
+        self::assertTrue(self::at($nelmio, 'forced_ssl', 'enabled'));
+        self::assertSame(31536000, self::at($nelmio, 'forced_ssl', 'hsts_max_age'));
+        self::assertTrue(self::at($nelmio, 'content_type', 'nosniff'));
+        self::assertTrue(self::at($nelmio, 'external_redirects', 'abort'));
+        self::assertSame([], self::at($nelmio, 'permissions_policy', 'policies', 'camera'));
+        self::assertSame('DENY', self::at($nelmio, 'clickjacking', 'paths', '^/.*', 'header'));
+    }
+
+    /**
+     * Dev servers and functional tests speak plain http and load assets from the Encore dev server:
+     * the policy only reports there.
+     */
+    public function testOutsideProdTheCspOnlyReportsAndHttpsIsNotForced(): void
+    {
+        $nelmio = $this->nelmio($this->prepend([], ['nelmio_security'], 'dev'));
+
+        self::assertNull(self::at($nelmio, 'csp', 'enforce'));
+        self::assertSame(["'self'"], self::at($nelmio, 'csp', 'report', 'script-src'));
+        self::assertFalse(self::at($nelmio, 'forced_ssl', 'enabled'));
+    }
+
+    public function testAnApplicationAddsToThePolicyAndCanSwitchFeaturesOff(): void
+    {
+        $container = $this->prepend([], ['nelmio_security'], 'prod');
+        $container->loadFromExtension('nelmio_security', [
+            'csp' => [
+                'enforce' => [
+                    'script-src' => ['https://cdn.example.com'],
+                ],
+            ],
+            'forced_ssl' => [
+                'enabled' => false,
+            ],
+        ]);
+
+        $nelmio = $this->nelmio($container);
+
+        self::assertSame(["'self'", 'https://cdn.example.com'], self::at($nelmio, 'csp', 'enforce', 'script-src'));
+        self::assertFalse(self::at($nelmio, 'forced_ssl', 'enabled'));
+    }
+
+    public function testABundleCanAllowRedirectsToAnExternalCheckout(): void
+    {
+        $container = $this->prepend([], ['nelmio_security'], 'prod');
+        SolidWorxPlatformExtension::allowExternalRedirects($container, ['lemonsqueezy.com']);
+
+        $nelmio = $this->nelmio($container);
+
+        self::assertSame(['lemonsqueezy.com'], self::at($nelmio, 'external_redirects', 'allow_list'));
+        self::assertEqualsCanonicalizing(
+            ["'self'", 'https://lemonsqueezy.com', 'https://*.lemonsqueezy.com'],
+            self::at($nelmio, 'csp', 'enforce', 'form-action'),
+        );
+    }
+
+    /**
+     * A bundle that passes the host per response only widens form-action, never the global
+     * redirect allow-list.
+     */
+    public function testABundleCanAllowFormPostsWithoutAllowingRedirects(): void
+    {
+        $container = $this->prepend([], ['nelmio_security'], 'dev');
+        SolidWorxPlatformExtension::allowFormPosts($container, ['lemonsqueezy.com']);
+
+        $nelmio = $this->nelmio($container);
+
+        self::assertSame([], self::at($nelmio, 'external_redirects', 'allow_list'));
+        self::assertEqualsCanonicalizing(
+            ["'self'", 'https://lemonsqueezy.com', 'https://*.lemonsqueezy.com'],
+            self::at($nelmio, 'csp', 'report', 'form-action'),
+        );
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function nelmio(ContainerBuilder $container): array
+    {
+        return new Processor()->processConfiguration(new NelmioConfiguration(), $container->getExtensionConfig('nelmio_security'));
+    }
+
+    /**
+     * The value at a path of the processed config, or null when the path does not exist.
+     *
+     * @param array<mixed> $config
+     */
+    private static function at(array $config, string ...$path): mixed
+    {
+        $value = $config;
+        foreach ($path as $key) {
+            if (! is_array($value) || ! array_key_exists($key, $value)) {
+                return null;
+            }
+
+            $value = $value[$key];
+        }
+
+        return $value;
+    }
+
     /**
      * @param array<string, mixed> $config
      * @param list<string> $extensions
      */
-    private function prepend(array $config, array $extensions): ContainerBuilder
+    private function prepend(array $config, array $extensions, string $environment = 'test'): ContainerBuilder
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.bundles_metadata', []);
+        $container->setParameter('kernel.environment', $environment);
 
         foreach ($extensions as $alias) {
             $container->registerExtension(new class($alias) extends Extension {

@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\SaasBundle\DependencyInjection;
 
 use Override;
 use RuntimeException;
+use SolidWorx\Platform\PlatformBundle\DependencyInjection\SolidWorxPlatformExtension;
 use SolidWorx\Platform\PlatformBundle\Feature\SubscribableInterface;
 use SolidWorx\Platform\SaasBundle\Config\SaasConfiguration;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
@@ -161,6 +162,9 @@ final class SolidWorxPlatformSaasExtension extends Extension implements PrependE
         if (is_array($rawTrial) && ($rawTrial['user_entity'] ?? null) !== null) {
             $resolveTargetEntities[TrialUserInterface::class] = TrialUserInterface::class;
         }
+
+        // Checkout and the customer portal live on lemonsqueezy.com.
+        SolidWorxPlatformExtension::allowExternalRedirects($container, ['lemonsqueezy.com']);
 
         $container->prependExtensionConfig(
             'doctrine',

@@ -16,16 +16,18 @@ namespace SolidWorx\Platform\LicensingBundle\DependencyInjection;
 use Override;
 use SolidWorx\Platform\LicensingBundle\Product;
 use SolidWorx\Platform\LicensingBundle\ProductRegistry;
+use SolidWorx\Platform\PlatformBundle\DependencyInjection\SolidWorxPlatformExtension;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Webmozart\Assert\Assert;
 use function array_keys;
 
-final class SolidWorxPlatformLicensingExtension extends Extension
+final class SolidWorxPlatformLicensingExtension extends Extension implements PrependExtensionInterface
 {
     /**
      * @param array<string, mixed> $rawSection The raw (unvalidated) `platform.licensing:` config section.
@@ -56,5 +58,13 @@ final class SolidWorxPlatformLicensingExtension extends Extension
         }
 
         $container->getDefinition(ProductRegistry::class)->setArgument('$products', $products);
+    }
+
+    #[Override]
+    public function prepend(ContainerBuilder $container): void
+    {
+        // The buy and manage buttons are forms that redirect to the provider, which the browser checks
+        // against CSP form-action. The redirect guard itself is passed per response (AddonsController).
+        SolidWorxPlatformExtension::allowFormPosts($container, ['lemonsqueezy.com']);
     }
 }

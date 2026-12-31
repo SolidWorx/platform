@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\Licensing\Controller;
 
 use const JSON_THROW_ON_ERROR;
+use Nelmio\SecurityBundle\ExternalRedirect\ExternalRedirectResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\LicensingBundle\Client\LicensingClient;
@@ -155,7 +156,9 @@ final class AddonsControllerTest extends TestCase
             'product' => 'pdt_yearly',
         ]), 'remove_branding');
 
-        self::assertInstanceOf(RedirectResponse::class, $response);
+        // The redirect guard allows exactly the host the licensing service returned.
+        self::assertInstanceOf(ExternalRedirectResponse::class, $response);
+        self::assertSame(['checkout.example.com'], $response->getAllowedHosts());
         self::assertSame('https://checkout.example.com/session/cks_1', $response->getTargetUrl());
         self::assertStringEndsWith('/v1/checkouts', $this->requests[0]['url']);
         self::assertSame('remove_branding', $this->requests[0]['body']['entitlement']);
@@ -400,6 +403,8 @@ final class AddonsControllerTest extends TestCase
         $response = $this->controller()->manage($this->post('/add-ons/manage'));
 
         self::assertSame('https://portal.example.com/x', self::target($response));
+        self::assertInstanceOf(ExternalRedirectResponse::class, $response);
+        self::assertSame(['portal.example.com'], $response->getAllowedHosts());
         self::assertSame(self::KEY, $this->requests[1]['body']['license_key']);
     }
 

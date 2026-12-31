@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle;
 
 use const GLOB_BRACE;
 use const PATHINFO_EXTENSION;
+use Nelmio\SecurityBundle\NelmioSecurityBundle;
 use Override;
 use RuntimeException;
 use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
@@ -118,6 +119,9 @@ abstract class Kernel extends BaseKernel
             $bundles[] = SchebTwoFactorBundle::class;
         }
 
+        // Security headers (CSP, HSTS, clickjacking, ...) every platform app sends; configured in
+        // SolidWorxPlatformExtension::prependNelmioSecurity().
+        $bundles[] = NelmioSecurityBundle::class;
         $bundles[] = SolidWorxPlatformBundle::class;
 
         // Symfony Flex adds a bundle to bundles.php when its recipe runs, even for a bundle that
