@@ -80,6 +80,7 @@ use SolidWorx\Platform\PlatformBundle\Routing\TenantRequestContextSynchronizer;
 use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\SendVerificationEmailListener;
+use SolidWorx\Platform\PlatformBundle\Security\EventListener\NoStoreListener;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\TenantDomainLoginListener;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
@@ -195,6 +196,7 @@ use function interface_exists;
  *   version: string,
  *   security: array{
  *     base_url: string|null,
+ *     no_store: bool,
  *     access_decision: array{strategies: array<string, string>},
  *     two_factor: array{enabled: bool, base_template: string|null},
  *     email_verification: EmailVerificationConfig,
@@ -353,6 +355,10 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         // for console commands. Either may be an %env()%, resolved when the service is first built, so
         // a value from the secrets vault or set after installation works.
         $container->setParameter('solidworx_platform.security.base_url', $config['security']['base_url'] ?? '%router.request_context.base_url%');
+
+        if (! $config['security']['no_store']) {
+            $container->removeDefinition(NoStoreListener::class);
+        }
 
         $this->loadProfile($container, $config['profile']);
 

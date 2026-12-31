@@ -51,6 +51,21 @@ when@prod:
             allow_list: ['^/health$']
 ```
 
+## Keeping signed-in pages out of the cache
+
+Browsers may keep a page and show it again with the back button, also after the user signed out. To
+send `Cache-Control: no-store` with every response to a signed-in user, error pages included:
+
+```yaml
+# platform.yaml
+platform:
+    security:
+        no_store: true
+```
+
+A response you mark as public yourself (`#[Cache(public: true)]`) keeps its own caching, so mark only
+responses that are the same for everyone. Signed-out pages and files the web server serves are not changed.
+
 ## Changing the defaults
 
 Configure `nelmio_security` as usual. Your config is merged on top of the platform's: a value you set
