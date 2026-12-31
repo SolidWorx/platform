@@ -286,6 +286,14 @@ final class PlatformConfigurationTest extends TestCase
         ];
 
         yield 'complete' => [$valid, null];
+        yield 'resolvers in another order' => [[
+            ...$valid,
+            'resolvers' => [
+                'route' => true,
+                'session' => false,
+                'domain' => false,
+            ],
+        ], null];
         yield 'another parameter' => [[
             ...$valid,
             'route_prefix' => '/w/{workspace}',
