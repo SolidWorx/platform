@@ -172,6 +172,9 @@
 
 ### Fixed
 
+- With multi-tenancy off, the `platform_tenant_invitation` table is no longer mapped. Its foreign key
+  pointed at the tenant table, which does not exist then, so `doctrine:schema:validate` reported an
+  invalid mapping and creating the schema failed on databases that check foreign keys.
 - The check mark in the workspace switcher and the arrows on the workspace selection page have the same
   size as other icons. They filled the free space in their row.
 - `TenantLoggingProcessor` no longer queries the database for every log record written inside a tenant.

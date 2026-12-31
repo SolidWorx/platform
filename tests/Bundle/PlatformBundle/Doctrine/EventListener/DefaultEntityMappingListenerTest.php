@@ -19,6 +19,7 @@ use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\DefaultEntityMappingListener;
+use SolidWorx\Platform\PlatformBundle\Entity\Invitation;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
@@ -102,6 +103,43 @@ final class DefaultEntityMappingListenerTest extends TestCase
         $this->listener(Tenant::class, UserTenant::class, User::class)->loadClassMetadata($this->event($metadata));
 
         $this->assertArrayHasKey('tenant', $metadata->associationMappings);
+    }
+
+    public function testSuppressesInvitationWhenMultiTenancyIsDisabled(): void
+    {
+        $metadata = $this->invitationMetadata();
+
+        new DefaultEntityMappingListener(false, Tenant::class, UserTenant::class, User::class)->loadClassMetadata(
+            $this->event($metadata),
+        );
+
+        $this->assertTrue($metadata->isMappedSuperclass);
+        $this->assertSame([], $metadata->associationMappings);
+    }
+
+    public function testKeepsInvitationWhenMultiTenancyIsEnabled(): void
+    {
+        $metadata = $this->invitationMetadata();
+
+        // Overriding the tenant must not affect it: the invitation then points at the app's tenant.
+        $this->listener(stdClass::class, stdClass::class, stdClass::class)->loadClassMetadata($this->event($metadata));
+
+        $this->assertFalse($metadata->isMappedSuperclass);
+        $this->assertArrayHasKey('tenant', $metadata->associationMappings);
+    }
+
+    /**
+     * @return ClassMetadata<object>
+     */
+    private function invitationMetadata(): ClassMetadata
+    {
+        $metadata = $this->metadataFor(Invitation::class);
+        $metadata->mapManyToOne([
+            'fieldName' => 'tenant',
+            'targetEntity' => Tenant::class,
+        ]);
+
+        return $metadata;
     }
 
     /**
