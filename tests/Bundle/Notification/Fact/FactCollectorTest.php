@@ -28,7 +28,9 @@ final class FactCollectorTest extends TestCase
     public function testDropsInvalidKeysAndValuesWithoutLoggingValues(): void
     {
         $logger = new class() extends AbstractLogger {
-            /** @var list<string> */
+            /**
+             * @var list<string>
+             */
             public array $messages = [];
 
             public function log(mixed $level, string | Stringable $message, array $context = []): void
