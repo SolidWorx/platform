@@ -348,6 +348,16 @@ final class PlatformConfigurationTest extends TestCase
         self::assertSame($config['route_prefix'], $result['multi_tenancy']['route_prefix']);
     }
 
+    public function testTheStricterWriteGuardChecksAreOffByDefault(): void
+    {
+        self::assertSame([
+            'check_user_access' => true,
+            'check_deletes' => false,
+            'check_relations' => false,
+            'require_tenant' => false,
+        ], $this->process([])['multi_tenancy']['write_guard']);
+    }
+
     public function testTenantRolesDefaultToOwnerAdminMember(): void
     {
         $result = $this->process([]);
@@ -652,11 +662,11 @@ final class PlatformConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{route_prefix: string|null, roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}}
+     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{write_guard: array<string, bool>, route_prefix: string|null, roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}}
      */
     private function process(array $config): array
     {
-        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{route_prefix: string|null, roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}} */
+        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{write_guard: array<string, bool>, route_prefix: string|null, roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }
