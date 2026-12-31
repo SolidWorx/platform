@@ -26,6 +26,7 @@
                             }
                         },
                         "base_url": null,
+                        "no_store": false,
                         "two_factor": {
                             "enabled": false,
                             "base_template": null
@@ -92,6 +93,15 @@
                                 "string",
                                 "null"
                             ]
+                        },
+                        "no_store": {
+                            "description": "Send \"Cache-Control: no-store\" with every response to a signed-in user, except one marked public.",
+                            "default": false,
+                            "type": [
+                                "boolean",
+                                "string"
+                            ],
+                            "pattern": "^%[^%\\s]+%$"
                         },
                         "two_factor": {
                             "default": {

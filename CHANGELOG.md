@@ -108,6 +108,8 @@
   HSTS with forced https, clickjacking protection, `nosniff`, a referrer policy, a Permissions
   Policy denying unused browser features, Cross-Origin-Opener-Policy, and blocked external
   redirects. Outside `prod` the CSP only reports and https is not forced. See UPGRADE.md.
+- `platform.security.no_store`: send `Cache-Control: no-store` with every response to a signed-in user, so
+  the back button shows nothing after signing out. Off by default.
 - `SolidWorxPlatformExtension::allowExternalRedirects()` and `allowFormPosts()` let a bundle allow
   an off-site provider. The Saas bundle allows `lemonsqueezy.com`. Licensing add-on checkout and portal
   redirects allow exactly the host the licensing service returns.

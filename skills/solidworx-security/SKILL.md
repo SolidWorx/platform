@@ -379,6 +379,9 @@ is report-only. Only scripts, styles, fonts, frames and `fetch` calls from the a
 allowed (images from any https host, inline style attributes too). When the user loads a CDN script,
 embeds a video, posts to a payment provider or redirects off-site:
 
+To keep signed-in pages out of the browser cache (nothing to see with the back button after signing out), set
+`platform.security.no_store: true` in `platform.yaml` instead of writing a response listener.
+
 ```yaml
 # config/packages/nelmio_security.yaml - lists add to the platform's, values replace them
 when@prod:
