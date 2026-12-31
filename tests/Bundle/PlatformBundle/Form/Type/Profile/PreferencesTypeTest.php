@@ -331,7 +331,7 @@ final class PreferencesTypeTest extends TypeTestCase
     {
         $registry = new PreferencesRegistry([
             new PlatformPreferences('24'),
-            new readonly class implements PreferenceProviderInterface {
+            new readonly class() implements PreferenceProviderInterface {
                 public function getPreferences(): iterable
                 {
                     yield PreferenceDefinition::bool('digest', 'Send me a weekly digest', true);

@@ -136,7 +136,7 @@ final class UserPreferencesTest extends TestCase
     {
         return new UserPreferences(new PreferencesRegistry([
             new PlatformPreferences('24'),
-            new readonly class implements PreferenceProviderInterface {
+            new readonly class() implements PreferenceProviderInterface {
                 public function getPreferences(): iterable
                 {
                     yield PreferenceDefinition::choice('landing_page', 'Opens on', [

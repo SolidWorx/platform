@@ -198,7 +198,7 @@ final class GroupedAutocompleteTypeExtension extends AbstractTypeExtension
         $inner = ChoiceCallable::from($preferred, $this->propertyAccessor);
         $offset = count($sections->choices());
 
-        return static function (mixed $choice, mixed $key = null, mixed $value = null) use ($sections, $inner, $offset): int|false {
+        return static function (mixed $choice, mixed $key = null, mixed $value = null) use ($sections, $inner, $offset): int | false {
             $position = $sections->positionOf($choice);
 
             if ($position !== false) {
