@@ -565,11 +565,17 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                         ->thenInvalid('"route_prefix" must start with "/", not end with one, and contain the "route_param" in braces, such as "/workspaces/{tenant}".')
                     ->end()
                     ->validate()
-                        ->ifTrue(static fn (array $config): bool => $config['route_prefix'] !== null && $config['resolvers'] !== [
-                            'domain' => false,
-                            'session' => false,
-                            'route' => true,
-                        ])
+                        ->ifTrue(static function (array $config): bool {
+                            $expected = [
+                                'route' => true,
+                                'session' => false,
+                                'domain' => false,
+                            ];
+
+                            // The keys come in the order the application wrote them.
+                            return $config['route_prefix'] !== null
+                                && (! is_array($config['resolvers']) || array_replace($expected, $config['resolvers']) !== $expected);
+                        })
                         ->thenInvalid('With "route_prefix" the URL alone names the tenant: set "resolvers.route" to true, and "resolvers.session" and "resolvers.domain" to false.')
                     ->end()
                     ->validate()
