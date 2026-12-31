@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\PlatformBundle\Doctrine\EventListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Doctrine\ORM\Events;
+use SolidWorx\Platform\PlatformBundle\Entity\Invitation;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
@@ -33,9 +34,10 @@ use function in_array;
  * so it produces no table and is not treated as an entity; the configured class (wired via
  * `resolve_target_entities`) takes over.
  *
- * With multi-tenancy off no tenant table exists, so the user-tenant mappings also lose their
- * associations: they would otherwise point at the demoted tenant, which Doctrine's schema
- * validator reports as an invalid mapping.
+ * With multi-tenancy off no tenant table exists, so {@see Invitation} is demoted too, and it and the
+ * user-tenant mappings lose their associations: they would otherwise point at the demoted tenant,
+ * which Doctrine's schema validator reports as an invalid mapping and whose missing table breaks the
+ * foreign key.
  */
 #[AsDoctrineListener(event: Events::loadClassMetadata)]
 final readonly class DefaultEntityMappingListener
@@ -57,11 +59,11 @@ final readonly class DefaultEntityMappingListener
         $metadata = $event->getClassMetadata();
         $name = $metadata->getName();
 
-        if (! $this->multiTenancyEnabled && in_array($name, [UserTenantModel::class, UserTenant::class], strict: true)) {
+        if (! $this->multiTenancyEnabled && in_array($name, [UserTenantModel::class, UserTenant::class, Invitation::class], strict: true)) {
             $metadata->associationMappings = [];
         }
 
-        if (! in_array($name, [Tenant::class, UserTenant::class, User::class], strict: true)) {
+        if (! in_array($name, [Tenant::class, UserTenant::class, Invitation::class, User::class], strict: true)) {
             return;
         }
 
