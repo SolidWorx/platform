@@ -31,6 +31,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
+use function array_any;
 use function in_array;
 
 /**
@@ -62,6 +63,8 @@ final readonly class TenantScopeGuardListener
         private TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform_ui.template.tenant_no_access')]
         private string $noAccessTemplate,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.route_prefix')]
+        private ?string $routePrefix = null,
     ) {
     }
 
@@ -77,7 +80,7 @@ final readonly class TenantScopeGuardListener
             return;
         }
 
-        if ($event->getAttributes(WithoutTenant::class) !== []) {
+        if (array_any($event->getAttributes(WithoutTenant::class), fn (WithoutTenant $exempt): bool => ! $exempt->onlyWithRoutePrefix || $this->routePrefix !== null)) {
             return;
         }
 

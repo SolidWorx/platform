@@ -30,4 +30,13 @@ use Attribute;
 #[Attribute(flags: Attribute::TARGET_CLASS | Attribute::TARGET_METHOD)]
 final readonly class WithoutTenant
 {
+    /**
+     * @param bool $onlyWithRoutePrefix Exempt the controller only while `platform.multi_tenancy.route_prefix`
+     *                                  is set. For a page about the user rather than a tenant, which has no
+     *                                  tenant in its URL, but keeps the one of the session where there is one.
+     */
+    public function __construct(
+        public bool $onlyWithRoutePrefix = false,
+    ) {
+    }
 }

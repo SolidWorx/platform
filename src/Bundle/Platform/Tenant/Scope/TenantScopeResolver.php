@@ -21,6 +21,7 @@ use SolidWorx\Platform\PlatformBundle\Tenant\TenantChoice;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantSessionStorage;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authorization\UserAuthorizationCheckerInterface;
 use function count;
 
@@ -34,6 +35,9 @@ use function count;
  * Auto-selection runs on every tenant-less request rather than only at login. It is self-healing —
  * a session whose tenant was dropped, a user narrowed down to a single tenant mid-session, and a
  * functional test booting straight into a controller all converge on the same correct state.
+ *
+ * With `platform.multi_tenancy.route_prefix` set nothing is auto-selected: the URL is the only place a
+ * tenant comes from, so the user is redirected to a URL that has one.
  */
 final readonly class TenantScopeResolver
 {
@@ -43,6 +47,8 @@ final readonly class TenantScopeResolver
         private TenantSessionStorage $sessionStorage,
         private UserTenantRepository $userTenantRepository,
         private UserAuthorizationCheckerInterface $authorizationChecker,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.route_prefix')]
+        private ?string $routePrefix = null,
     ) {
     }
 
@@ -56,7 +62,8 @@ final readonly class TenantScopeResolver
 
         return match (count($tenants)) {
             0 => $this->withoutTenants($user),
-            1 => $this->autoSelect($tenants[0], $user),
+            // With the tenant in the URL, a URL without one is never quietly given one, not even the only one.
+            1 => $this->routePrefix === null ? $this->autoSelect($tenants[0], $user) : TenantScopeOutcome::NeedsSelection,
             default => TenantScopeOutcome::NeedsSelection,
         };
     }

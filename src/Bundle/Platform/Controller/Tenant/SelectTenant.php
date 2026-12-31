@@ -33,6 +33,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Uid\Ulid;
+use function count;
 use function is_string;
 
 /**
@@ -58,6 +59,10 @@ final class SelectTenant extends BaseController
         private readonly TenantLock $tenantLock,
         #[Autowire(param: 'solidworx_platform_ui.template.tenant_select')]
         private readonly string $template,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.route_prefix')]
+        private readonly ?string $routePrefix = null,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.hide_from_non_members')]
+        private readonly bool $hideFromNonMembers = false,
     ) {
     }
 
@@ -78,8 +83,15 @@ final class SelectTenant extends BaseController
             return $this->select($request);
         }
 
+        $tenants = $this->userTenantRepository->findTenantsForUser($user);
+
+        // The scope guard enters an only workspace itself, except when the workspace is in the URL.
+        if ($this->routePrefix !== null && count($tenants) === 1) {
+            return $this->redirector->redirectAfterSelection($tenants[0]->id);
+        }
+
         return $this->render($this->template, [
-            'tenants' => $this->userTenantRepository->findTenantsForUser($user),
+            'tenants' => $tenants,
         ]);
     }
 
@@ -110,11 +122,15 @@ final class SelectTenant extends BaseController
                 throw $this->createNotFoundException();
             }
 
+            if ($this->hideFromNonMembers && ! $this->isGranted(TenantVoter::TENANT_ACCESS, $tenant)) {
+                throw $this->createNotFoundException();
+            }
+
             $this->denyAccessUnlessGranted(TenantVoter::TENANT_ACCESS, $tenant);
 
             $this->sessionStorage->setTenantId($tenant->getId());
 
-            return $this->redirector->redirectAfterSelection();
+            return $this->redirector->redirectAfterSelection($tenant->getId());
         } finally {
             $this->csrfTokenManager->removeToken(self::CSRF_TOKEN_ID);
         }

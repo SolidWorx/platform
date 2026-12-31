@@ -37,6 +37,7 @@ use SolidWorx\Platform\LicensingBundle\SubjectResolver;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\HttpFoundation\RedirectResponse as ExternalRedirect;
 use Symfony\Component\HttpFoundation\Request;
@@ -108,7 +109,9 @@ final class AddonsController extends BaseController
     ) {
     }
 
-    #[Route(path: '/add-ons', name: self::INDEX, methods: ['GET'])]
+    #[Route(path: '/add-ons', name: self::INDEX, options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['GET'])]
     public function index(): Response
     {
         $status = $this->entitlements->status();
@@ -152,7 +155,9 @@ final class AddonsController extends BaseController
         ]);
     }
 
-    #[Route(path: '/add-ons/{entitlement}/buy', name: 'solidworx_licensing_buy', methods: ['POST'])]
+    #[Route(path: '/add-ons/{entitlement}/buy', name: 'solidworx_licensing_buy', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['POST'])]
     public function buy(Request $request, string $entitlement): Response
     {
         if (! $this->validCsrf($request)) {
@@ -208,7 +213,9 @@ final class AddonsController extends BaseController
     /**
      * Arriving here proves nothing (SPEC.md): only a successful claim of a purchase we started stores a key.
      */
-    #[Route(path: '/add-ons/return', name: self::RETURN, methods: ['GET'])]
+    #[Route(path: '/add-ons/return', name: self::RETURN, options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['GET'])]
     public function return(Request $request): Response
     {
         $sessionId = $request->query->getString('licensing_session');
@@ -244,7 +251,9 @@ final class AddonsController extends BaseController
         ]);
     }
 
-    #[Route(path: '/add-ons/manage', name: 'solidworx_licensing_manage', methods: ['POST'])]
+    #[Route(path: '/add-ons/manage', name: 'solidworx_licensing_manage', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['POST'])]
     public function manage(Request $request): Response
     {
         if (! $this->validCsrf($request)) {
@@ -268,7 +277,9 @@ final class AddonsController extends BaseController
         }
     }
 
-    #[Route(path: '/add-ons/{keyPrefix}/remove', name: 'solidworx_licensing_remove', methods: ['POST'])]
+    #[Route(path: '/add-ons/{keyPrefix}/remove', name: 'solidworx_licensing_remove', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['POST'])]
     public function remove(Request $request, string $keyPrefix): RedirectResponse
     {
         if (! $this->validCsrf($request)) {
@@ -288,7 +299,9 @@ final class AddonsController extends BaseController
         return $this->back(Flash::Success, 'licensing.flash.removed');
     }
 
-    #[Route(path: '/add-ons/restore', name: 'solidworx_licensing_restore', methods: ['POST'])]
+    #[Route(path: '/add-ons/restore', name: 'solidworx_licensing_restore', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['POST'])]
     public function restore(Request $request): RedirectResponse
     {
         if (! $this->validCsrf($request)) {

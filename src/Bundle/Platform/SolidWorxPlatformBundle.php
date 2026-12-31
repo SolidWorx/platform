@@ -27,6 +27,7 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\ClearPlat
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\MenuCompilerPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\ResetPasswordRepositoryPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantEncryptionGuardPass;
+use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantUrlGeneratorPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TranslationFallbackPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\UTCDateTypePass;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\UTCDateTimeType;
@@ -86,6 +87,7 @@ final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSect
         $container->addCompilerPass(new AuthenticationCompilerPass());
         $container->addCompilerPass(new ResetPasswordRepositoryPass());
         $container->addCompilerPass(new TranslationFallbackPass());
+        $container->addCompilerPass(new TenantUrlGeneratorPass());
         // Before DoctrineBundle's RegisterDbalTypePass (priority -10) reads the configured types.
         $container->addCompilerPass(new UTCDateTypePass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 0);
         $container->addCompilerPass(new ClearPlatformConfigStatePass(), PassConfig::TYPE_AFTER_REMOVING);

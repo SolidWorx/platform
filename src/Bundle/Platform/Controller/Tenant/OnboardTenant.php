@@ -81,7 +81,7 @@ final class OnboardTenant extends BaseController
             if ($tenant instanceof TenantInterface) {
                 $this->onboarder->onboard($tenant, $user);
 
-                return $this->redirector->redirectAfterSelection();
+                return $this->redirector->redirectAfterSelection($tenant->getId());
             }
         }
 

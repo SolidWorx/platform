@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\PlatformBundle\Controller\Trash;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\SoftDelete\SoftDeletableInterface;
 use SolidWorx\Platform\PlatformBundle\SoftDelete\SoftDeletableType;
 use SolidWorx\Platform\PlatformBundle\SoftDelete\SoftDeleteRegistry;
@@ -60,6 +61,8 @@ final class ManageTrash extends BaseController
     #[Route(path: '/trash/{type}/{id}/restore', name: self::RESTORE_ROUTE, requirements: [
         'type' => self::TYPE_REQUIREMENT,
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function restore(Request $request, string $type, string $id): RedirectResponse
     {
@@ -75,6 +78,8 @@ final class ManageTrash extends BaseController
     #[Route(path: '/trash/{type}/{id}/purge', name: self::PURGE_ROUTE, requirements: [
         'type' => self::TYPE_REQUIREMENT,
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function purge(Request $request, string $type, string $id): RedirectResponse
     {
