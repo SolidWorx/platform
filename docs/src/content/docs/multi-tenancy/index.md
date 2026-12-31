@@ -43,7 +43,10 @@ platform:
             session: true                # resolve from the session (post-login default)
             route: false                 # resolve from a route parameter
         write_guard:
-            check_user_access: false     # also verify the user is a member on write
+            check_user_access: true      # also verify the user is a member on write
+            check_deletes: false         # also refuse to delete an entity of another tenant
+            check_relations: false       # also refuse a relation to an entity of another tenant
+            require_tenant: false        # refuse to save an entity without a tenant when none is in scope
 ```
 
 Enabling multi-tenancy maps two entities by default — `Tenant` (`platform_tenant`) and `UserTenant`
@@ -519,6 +522,29 @@ whose tenant differs from the one in scope, throwing `CrossTenantOperationExcept
 when no tenant is in scope (deliberate cross-tenant batch). With
 `write_guard.check_user_access: true`, it additionally verifies the current user is a member of the
 tenant being written to.
+
+Three more checks are off by default. Turn them on in a new application:
+
+```yaml
+platform:
+    multi_tenancy:
+        write_guard:
+            check_deletes: true
+            check_relations: true
+            require_tenant: true
+```
+
+- `check_deletes` also refuses to delete an entity of another tenant, including a soft delete.
+- `check_relations` also refuses to save an entity that points to a tenant-aware entity of another
+  tenant, for example because a form was sent with the id of someone else's record. It covers the owning
+  side of every to-one and to-many relation that changed. An entity that is not loaded is looked up with one
+  query for each class, however many relations there are. The inverse side needs no check of its own:
+  Doctrine saves a relation from the owning side only.
+- `require_tenant` refuses to save a tenant-aware entity that has no tenant while none is in scope, such as
+  in a command that forgot `TenantManager::runAs()`. Without it the row is saved with no tenant, and nobody
+  sees it again.
+
+The guard sees what goes through the entity manager. A DQL `UPDATE` or `DELETE`, and native SQL, do not.
 
 ## The tenant voters
 

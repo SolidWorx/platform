@@ -64,7 +64,9 @@ Everything else has a working default. The keys worth knowing:
 | `models.tenant` / `models.user_tenant` | platform entities | You need extra columns on the tenant or the membership (section 8). |
 | `resolvers.domain` / `session` / `route` | `true` / `true` / `false` | Turn `route` on to also read the tenant from a route parameter (`route_param`, default `tenant`). For URLs like `/{tenant}/invoices` prefer `route_prefix`. |
 | `route_prefix` | `null` | The tenant must be in every URL, so two tabs can be in two workspaces (section 6). |
-| `write_guard.check_user_access` | `false` | You also want writes rejected when the user is not a member of the row's tenant. |
+| `write_guard.check_user_access` | `true` | Rarely. It rejects writes when the signed-in user is not a member of the row's tenant. |
+| `write_guard.check_deletes` / `check_relations` | `false` | Turn both on in a new app: also refuse to delete another tenant's row, or to save a relation to one (a forged id in a form). |
+| `write_guard.require_tenant` | `false` | Turn on in a new app: a save outside any tenant fails instead of creating a row nobody can see. |
 
 Then create the tables and check the mapping:
 

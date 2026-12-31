@@ -11,6 +11,10 @@
   signed-in user on a URL without a tenant is redirected, also when they have only one. Give your own
   or a package's route the `tenant_prefix` option to serve it under the prefix too, and put
   `#[WithoutTenant(onlyWithRoutePrefix: true)]` on a page that needs no tenant only in this mode.
+- Three opt-in checks of the tenant write guard, under `platform.multi_tenancy.write_guard`:
+  `check_deletes` refuses to delete or soft-delete an entity of another tenant, `check_relations` refuses
+  to save a relation to an entity of another tenant, and `require_tenant` refuses to save a tenant-aware
+  entity without a tenant when none is in scope. Relations are looked up with one query for each class.
 - Date, time and date range pickers. `DatePickerType`, `TimePickerType` and `DateRangePickerType`
   are text inputs typed in the user's locale (`3/9/2026` in `en`, `09.03.2026` in `de`) and on their
   12 or 24 hour clock, with an accessible calendar or time list from the `date-picker` Stimulus

@@ -29,4 +29,20 @@ final class CrossTenantOperationException extends RuntimeException
             $entityClass,
         ));
     }
+
+    public static function forRelatedEntity(string $entityClass): self
+    {
+        return new self(sprintf(
+            'A cross-tenant write was blocked: a saved entity points to an entity "%s" that does not belong to the tenant currently in scope.',
+            $entityClass,
+        ));
+    }
+
+    public static function forEntityWithoutTenant(string $entityClass): self
+    {
+        return new self(sprintf(
+            'A write was blocked for entity "%s": it has no tenant, and no tenant is in scope. Save it inside TenantManager::runAs(), or set its tenant.',
+            $entityClass,
+        ));
+    }
 }

@@ -873,7 +873,10 @@
                             "route": false
                         },
                         "write_guard": {
-                            "check_user_access": true
+                            "check_user_access": true,
+                            "check_deletes": false,
+                            "check_relations": false,
+                            "require_tenant": false
                         }
                     },
                     "type": "object",
@@ -1133,13 +1136,43 @@
                         },
                         "write_guard": {
                             "default": {
-                                "check_user_access": true
+                                "check_user_access": true,
+                                "check_deletes": false,
+                                "check_relations": false,
+                                "require_tenant": false
                             },
                             "type": "object",
                             "properties": {
                                 "check_user_access": {
                                     "description": "Also verify the current user is a member of the tenant on write.",
                                     "default": true,
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
+                                },
+                                "check_deletes": {
+                                    "description": "Also refuse to delete an entity of another tenant.",
+                                    "default": false,
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
+                                },
+                                "check_relations": {
+                                    "description": "Also refuse to save a relation to an entity of another tenant.",
+                                    "default": false,
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
+                                },
+                                "require_tenant": {
+                                    "description": "Also refuse to save a tenant-aware entity without a tenant while no tenant is in scope.",
+                                    "default": false,
                                     "type": [
                                         "boolean",
                                         "string"
