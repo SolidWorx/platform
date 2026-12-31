@@ -24,6 +24,7 @@ use SolidWorx\Platform\PlatformBundle\Exception\MemberException;
 use SolidWorx\Platform\PlatformBundle\Model\TenantInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\InvitationManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
@@ -55,7 +56,9 @@ final class ManageInvitations extends BaseController
     ) {
     }
 
-    #[Route(path: '/tenant/invitations', name: 'solidworx_platform_tenant_invitation_invite', methods: ['POST'])]
+    #[Route(path: '/tenant/invitations', name: 'solidworx_platform_tenant_invitation_invite', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['POST'])]
     public function invite(Request $request): RedirectResponse
     {
         $tenant = $this->authorize($request);
@@ -74,6 +77,8 @@ final class ManageInvitations extends BaseController
 
     #[Route(path: '/tenant/invitations/{id}/resend', name: 'solidworx_platform_tenant_invitation_resend', requirements: [
         'id' => '[0-9A-Za-z-]+',
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function resend(Request $request, string $id): RedirectResponse
     {
@@ -84,6 +89,8 @@ final class ManageInvitations extends BaseController
 
     #[Route(path: '/tenant/invitations/{id}/revoke', name: 'solidworx_platform_tenant_invitation_revoke', requirements: [
         'id' => '[0-9A-Za-z-]+',
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function revoke(Request $request, string $id): RedirectResponse
     {

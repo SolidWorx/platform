@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Controller\Tenant\Members;
 
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -37,7 +38,9 @@ final class ShowMembers extends BaseController
     ) {
     }
 
-    #[Route(path: '/tenant/members', name: self::ROUTE_NAME, methods: ['GET'])]
+    #[Route(path: '/tenant/members', name: self::ROUTE_NAME, options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['GET'])]
     public function __invoke(): Response
     {
         $this->denyAccessUnlessGranted(TenantPermission::MEMBERS_VIEW);

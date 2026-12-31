@@ -20,6 +20,7 @@ use SolidWorx\Platform\PlatformBundle\Exception\MemberException;
 use SolidWorx\Platform\PlatformBundle\Model\UserTenantInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use SolidWorx\Platform\PlatformBundle\Tenant\Member\MemberManager;
 use SolidWorx\Platform\PlatformBundle\Tenant\Permission\TenantPermission;
@@ -59,6 +60,8 @@ final class ManageMember extends BaseController
 
     #[Route(path: '/tenant/members/{id}/role', name: 'solidworx_platform_tenant_member_role', requirements: [
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function changeRole(Request $request, string $id): RedirectResponse
     {
@@ -71,6 +74,8 @@ final class ManageMember extends BaseController
 
     #[Route(path: '/tenant/members/{id}/deactivate', name: 'solidworx_platform_tenant_member_deactivate', requirements: [
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function deactivate(Request $request, string $id): RedirectResponse
     {
@@ -81,6 +86,8 @@ final class ManageMember extends BaseController
 
     #[Route(path: '/tenant/members/{id}/reactivate', name: 'solidworx_platform_tenant_member_reactivate', requirements: [
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function reactivate(Request $request, string $id): RedirectResponse
     {
@@ -91,6 +98,8 @@ final class ManageMember extends BaseController
 
     #[Route(path: '/tenant/members/{id}/remove', name: 'solidworx_platform_tenant_member_remove', requirements: [
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function remove(Request $request, string $id): RedirectResponse
     {
@@ -101,6 +110,8 @@ final class ManageMember extends BaseController
 
     #[Route(path: '/tenant/members/{id}/transfer', name: 'solidworx_platform_tenant_member_transfer', requirements: [
         'id' => self::ID_REQUIREMENT,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function transferOwnership(Request $request, string $id): RedirectResponse
     {
@@ -112,7 +123,9 @@ final class ManageMember extends BaseController
     /**
      * A member leaves the tenant they are in. It cannot be done for someone else.
      */
-    #[Route(path: '/tenant/members/leave', name: 'solidworx_platform_tenant_member_leave', methods: ['POST'])]
+    #[Route(path: '/tenant/members/leave', name: 'solidworx_platform_tenant_member_leave', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['POST'])]
     public function leave(Request $request): RedirectResponse
     {
         $this->assertCsrf($request);

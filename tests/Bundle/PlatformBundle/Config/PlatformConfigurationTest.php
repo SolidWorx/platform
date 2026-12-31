@@ -262,6 +262,85 @@ final class PlatformConfigurationTest extends TestCase
         ]);
     }
 
+    public function testTheTenantIsNotKeptInTheUrlByDefault(): void
+    {
+        $result = $this->process([]);
+
+        self::assertNull($result['multi_tenancy']['route_prefix']);
+        self::assertFalse($result['multi_tenancy']['hide_from_non_members']);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string|null}>
+     */
+    public static function provideRoutePrefixes(): iterable
+    {
+        $valid = [
+            'route_prefix' => '/workspaces/{tenant}',
+            'default_route' => 'app_workspace',
+            'resolvers' => [
+                'domain' => false,
+                'session' => false,
+                'route' => true,
+            ],
+        ];
+
+        yield 'complete' => [$valid, null];
+        yield 'another parameter' => [[
+            ...$valid,
+            'route_prefix' => '/w/{workspace}',
+            'route_param' => 'workspace',
+        ], null];
+        yield 'without the parameter' => [[
+            ...$valid,
+            'route_prefix' => '/workspaces/{id}',
+        ], 'contain the "route_param"'];
+        yield 'relative' => [[
+            ...$valid,
+            'route_prefix' => 'workspaces/{tenant}',
+        ], 'must start with "/"'];
+        yield 'with a slash at the end' => [[
+            ...$valid,
+            'route_prefix' => '/workspaces/{tenant}/',
+        ], 'not end with one'];
+        yield 'with the session resolver' => [[
+            ...$valid,
+            'resolvers' => [
+                'domain' => false,
+                'route' => true,
+            ],
+        ], 'the URL alone names the tenant'];
+        yield 'without the route resolver' => [[
+            ...$valid,
+            'resolvers' => [
+                'domain' => false,
+                'session' => false,
+            ],
+        ], 'the URL alone names the tenant'];
+        yield 'without a page to land on' => [[
+            ...$valid,
+            'default_route' => null,
+        ], 'needs a "default_route"'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('provideRoutePrefixes')]
+    public function testTheRoutePrefixNeedsTheUrlToBeTheOnlySourceOfTheTenant(array $config, ?string $error): void
+    {
+        if ($error !== null) {
+            $this->expectException(InvalidConfigurationException::class);
+            $this->expectExceptionMessageIsOrContains($error);
+        }
+
+        $result = $this->process([
+            'multi_tenancy' => $config,
+        ]);
+
+        self::assertSame($config['route_prefix'], $result['multi_tenancy']['route_prefix']);
+    }
+
     public function testTenantRolesDefaultToOwnerAdminMember(): void
     {
         $result = $this->process([]);
@@ -566,11 +645,11 @@ final class PlatformConfigurationTest extends TestCase
     /**
      * @param array<string, mixed> $config
      *
-     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}}
+     * @return array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{route_prefix: string|null, hide_from_non_members: bool, roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}}
      */
     private function process(array $config): array
     {
-        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}} */
+        /** @var array{name: string, version: string, security: array{base_url: string|null, access_decision: array{strategies: array<string, string>}, two_factor: array{enabled: bool, base_template: string|null}, reset_password: array{enabled: bool, lifetime: int, throttle_limit: int, enable_garbage_collection: bool, firewall: string, rate_limit: array{enabled: bool, limit: int, interval: string}, templates: array<string, string>, email: array<string, string>}}, doctrine: array{types: array{enable_utc_date: bool, utc_date_class: string}}, models: array{user: string}, profile: ProfileConfig, preferences: PreferencesConfig, build: array{name: string|null, description: string, binary_name: string|null, env_prefix: string|null, default_port: string, output_dir: string, work_dir: string, php: array{version: string|null, extensions: list<string>, add: list<string>, remove: list<string>, extension_libs: list<string>}, exclude: list<string>, hooks: array{install_check: string|null, on_boot: list<string>}}, multi_tenancy: array{route_prefix: string|null, hide_from_non_members: bool, roles: list<string>, invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}}}} */
         return $this->processor->process($this->configuration->getTreeBuilder()->buildTree(), [$config]);
     }
 }

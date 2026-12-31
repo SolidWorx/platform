@@ -16,6 +16,7 @@ namespace SolidWorx\Platform\NotificationBundle\Controller;
 use DateTimeImmutable;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,7 +43,9 @@ final class HistoryController extends BaseController
     ) {
     }
 
-    #[Route(path: '/notifications', name: self::ROUTE_NAME, methods: ['GET'])]
+    #[Route(path: '/notifications', name: self::ROUTE_NAME, options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
         $user = $this->currentUser();

@@ -62,7 +62,9 @@ Everything else has a working default. The keys worth knowing:
 | `onboarding.enabled` | `true` | Users must not create workspaces themselves (invite-only, provisioned by staff). |
 | `onboarding.form_type` | platform form | The creation page needs a different form (section 6). |
 | `models.tenant` / `models.user_tenant` | platform entities | You need extra columns on the tenant or the membership (section 8). |
-| `resolvers.domain` / `session` / `route` | `true` / `true` / `false` | Turn `route` on for URLs like `/{tenant}/invoices` (route param name: `route_param`, default `tenant`). |
+| `resolvers.domain` / `session` / `route` | `true` / `true` / `false` | Turn `route` on to also read the tenant from a route parameter (`route_param`, default `tenant`). For URLs like `/{tenant}/invoices` prefer `route_prefix`. |
+| `route_prefix` | `null` | The tenant must be in every URL, so two tabs can be in two workspaces (section 6). |
+| `hide_from_non_members` | `false` | A tenant the user is not in must answer 404 instead of 403. |
 | `write_guard.check_user_access` | `false` | You also want writes rejected when the user is not a member of the row's tenant. |
 
 Then create the tables and check the mapping:
@@ -236,6 +238,24 @@ final class AccountController extends AbstractController { /* ... */ }
 ```
 
 JSON and XHR requests without a tenant get a 403 with a JSON body, not a redirect.
+
+**The tenant in the URL.** To let two tabs be in two workspaces, set all of these together (the
+container does not build otherwise):
+
+```yaml
+platform:
+    multi_tenancy:
+        route_prefix: '/workspaces/{tenant}'
+        default_route: app_workspace        # a route under the prefix
+        resolvers: { route: true, session: false, domain: false }
+```
+
+Put `/workspaces/{tenant}` in the path of the app's own workspace routes. Do not pass the tenant to
+`path()` or `redirectToRoute()` on a workspace page; the router fills it in. Pass it only where no tenant
+is in scope. Live Component, autocomplete and platform workspace URLs get the prefix by themselves; do
+not re-import their routes under it. Another package's routes need the option:
+`$routes->import(...)->options(['tenant_prefix' => true])`. A signed-in page without the parameter needs
+`#[WithoutTenant]`, or it redirects to `/tenant/select`, also for a user with one workspace.
 
 **Who may create a workspace.** Turn creation off for everyone with `onboarding.enabled: false`. To
 limit it (by plan, by count), add a voter for `TenantCreationVoter::TENANT_CREATE`. The platform

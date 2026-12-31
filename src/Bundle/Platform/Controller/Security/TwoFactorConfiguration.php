@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Controller\Security;
 
+use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -29,6 +30,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * half-way through the login challenge — the exact opposite of who this page is for.
  */
 #[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
+#[WithoutTenant(onlyWithRoutePrefix: true)]
 final class TwoFactorConfiguration extends AbstractController
 {
     /**

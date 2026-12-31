@@ -18,6 +18,7 @@ use SolidWorx\Platform\NotificationBundle\Entity\Notification;
 use SolidWorx\Platform\NotificationBundle\NotificationCenter;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\Tenant\TenantContext;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -49,6 +50,8 @@ final class DismissController extends BaseController
 
     #[Route(path: '/notifications/{id}/dismiss', name: self::ROUTE_NAME, requirements: [
         'id' => Requirement::ULID,
+    ], options: [
+        TenantRouteLoader::OPTION => true,
     ], methods: ['POST'])]
     public function __invoke(Request $request, Ulid $id): Response
     {

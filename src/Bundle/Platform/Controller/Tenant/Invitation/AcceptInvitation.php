@@ -196,7 +196,7 @@ final class AcceptInvitation extends BaseController
         // Lands in the workspace just joined rather than wherever the session was last.
         $this->sessionStorage->setTenantId($invitation->getTenant()->getId());
 
-        return new RedirectResponse($this->redirector->defaultPath())
+        return new RedirectResponse($this->redirector->defaultPath($invitation->getTenant()->getId()))
             ->withFlash(Flash::Success, $this->translator->trans('invitation.flash.joined', [
                 '%tenant%' => $invitation->getTenant()->getName(),
             ], SolidWorxPlatformBundle::TRANSLATION_DOMAIN));

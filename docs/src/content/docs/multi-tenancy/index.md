@@ -23,6 +23,8 @@ platform:
         validate_user_access: true       # deny entering a tenant the user is not a member of
         require_tenant: true             # always keep a tenant in scope for an authenticated user
         default_route: null              # where to land after selecting a tenant; null => "/"
+        route_prefix: null               # keep the tenant in the URL only, e.g. "/workspaces/{tenant}"
+        hide_from_non_members: false     # 404 instead of 403 for a tenant the user is not a member of
         roles: [owner, admin, member]    # roles of a membership, highest first
         invitations:
             lifetime: 604800             # seconds an invitation link works (7 days)
@@ -295,6 +297,61 @@ final class BillingController
 ```
 
 Forgetting it on such a page produces a redirect loop — loud and immediate rather than silent.
+
+## The tenant in the URL
+
+By default the session remembers the tenant, so a browser is in one tenant at a time: switching in
+one tab switches all of them. Set `route_prefix` to keep the tenant in the URL and nowhere else. Two
+tabs can then be in two workspaces, and a link always opens the workspace it was copied from.
+
+```yaml
+platform:
+    multi_tenancy:
+        enabled: true
+        route_prefix: '/workspaces/{tenant}'
+        default_route: app_workspace     # a page under the prefix
+        resolvers:
+            route: true
+            session: false
+            domain: false
+```
+
+The three resolver settings and `default_route` are required, and checked when the container is built.
+To call the parameter something else, set `route_param` as well.
+
+**Your own routes** have the parameter in their path:
+
+```php
+#[Route('/workspaces/{tenant}/invoices', name: 'app_invoices')]
+```
+
+You do not pass it when you link to them. The router fills in the tenant in scope, so
+`path('app_invoices')` is enough on a page of a workspace, and a link generated inside
+`TenantManager::runAs()` points into that tenant. Pass it on a page without a tenant, such as a list of
+workspaces: `path('app_invoices', {tenant: workspace.id})`.
+
+**Routes that are not yours** are served twice: as they were, and under the prefix. On a page of a
+workspace, links and requests use the second one. This covers the endpoints of Live Components and UX
+Autocomplete, and the platform's pages for members, invitations, the trash, notifications and add-ons.
+Give any other route the `tenant_prefix` option to include it, for example when you import the routes
+of a package:
+
+```php
+$routes->import('@AcmeReportsBundle/config/routes.php')->options(['tenant_prefix' => true]);
+```
+
+**A URL without a tenant** never gets one. A signed-in user is redirected to `/tenant/select`, which
+passes a user with one workspace straight on to `default_route`. A request that is not a page
+navigation gets the 403 described above. A tenant id that cannot be one is a 404.
+
+The profile pages are about the user, not a tenant, so they stay outside the prefix. Put
+`#[WithoutTenant(onlyWithRoutePrefix: true)]` on a page of your own like that if it also has to work in
+applications that keep the tenant in the session; otherwise `#[WithoutTenant]` is enough.
+
+## Hiding tenants from other users
+
+A user who opens a tenant they are not a member of gets a 403, which also tells them that the tenant
+exists. With `hide_from_non_members: true` they get a 404, the same as for a tenant that does not exist.
 
 ## The tenant-selection page
 

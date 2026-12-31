@@ -404,6 +404,14 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                             ->defaultNull()
                             ->info('Route to land on after selecting or creating a tenant, when no page was interrupted. Defaults to "/".')
                         ->end()
+                        ->scalarNode('route_prefix')
+                            ->defaultNull()
+                            ->info('Keep the tenant in the URL and nowhere else, for example "/workspaces/{tenant}". Live Component, autocomplete and platform workspace URLs are then served under this prefix. Needs the route resolver on, the session and domain resolvers off, and a default_route.')
+                        ->end()
+                        ->booleanNode('hide_from_non_members')
+                            ->defaultFalse()
+                            ->info('Answer 404 instead of 403 for a tenant the user is not a member of, so that nobody can find out which tenants exist.')
+                        ->end()
                         ->arrayNode('onboarding')
                             ->addDefaultsIfNotSet()
                             ->children()
@@ -552,11 +560,35 @@ final class PlatformConfiguration implements PlatformConfigurationInterface
                             ->end()
                         ->end()
                     ->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $config): bool => $config['route_prefix'] !== null && ! self::isTenantPrefix($config['route_prefix'], $config['route_param']))
+                        ->thenInvalid('"route_prefix" must start with "/", not end with one, and contain the "route_param" in braces, such as "/workspaces/{tenant}".')
+                    ->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $config): bool => $config['route_prefix'] !== null && $config['resolvers'] !== [
+                            'domain' => false,
+                            'session' => false,
+                            'route' => true,
+                        ])
+                        ->thenInvalid('With "route_prefix" the URL alone names the tenant: set "resolvers.route" to true, and "resolvers.session" and "resolvers.domain" to false.')
+                    ->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $config): bool => $config['route_prefix'] !== null && $config['default_route'] === null)
+                        ->thenInvalid('"route_prefix" needs a "default_route" that takes the tenant: the page of a workspace people land on.')
+                    ->end()
                 ->end()
             ->end();
         // @formatter:on
 
         return $treeBuilder;
+    }
+
+    private static function isTenantPrefix(mixed $prefix, mixed $param): bool
+    {
+        return is_string($prefix) && is_string($param)
+            && str_starts_with($prefix, '/')
+            && ! str_ends_with($prefix, '/')
+            && str_contains($prefix, '{' . $param . '}');
     }
 
     /**

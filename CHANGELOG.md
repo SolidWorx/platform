@@ -4,6 +4,15 @@
 
 ### Added
 
+- The tenant in the URL and nowhere else. `platform.multi_tenancy.route_prefix`, for example
+  `/workspaces/{tenant}`, serves Live Components, UX Autocomplete and the platform's workspace pages
+  (members, invitations, trash, notifications, add-ons) under that prefix, so two tabs can be in two
+  workspaces. Links need not name the tenant: the router fills it in from the tenant in scope. A
+  signed-in user on a URL without a tenant is redirected, also when they have only one. Give your own
+  or a package's route the `tenant_prefix` option to serve it under the prefix too, and put
+  `#[WithoutTenant(onlyWithRoutePrefix: true)]` on a page that needs no tenant only in this mode.
+- `platform.multi_tenancy.hide_from_non_members` answers 404 instead of 403 for a tenant the user is
+  not a member of, the same as for one that does not exist.
 - Date, time and date range pickers. `DatePickerType`, `TimePickerType` and `DateRangePickerType`
   are text inputs typed in the user's locale (`3/9/2026` in `en`, `09.03.2026` in `de`) and on their
   12 or 24 hour clock, with an accessible calendar or time list from the `date-picker` Stimulus

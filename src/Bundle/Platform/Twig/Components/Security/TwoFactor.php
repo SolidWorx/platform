@@ -22,6 +22,7 @@ use Override;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceTokenStorage;
+use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Contracts\Doctrine\Repository\UserRepository;
 use SolidWorx\Platform\PlatformBundle\Contracts\Security\TwoFactor\UserTwoFactorInterface;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\TwoFactorVerifyType;
@@ -46,6 +47,7 @@ use function is_string;
 
 // The actions have a URL of their own, which the check on the page around the component does not cover.
 #[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
+#[WithoutTenant(onlyWithRoutePrefix: true)]
 #[AsLiveComponent(name: 'Platform:Security:TwoFactor', template: '@SolidWorxPlatform/Components/Security/two_factor.html.twig')]
 final class TwoFactor extends AbstractController
 {

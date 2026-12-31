@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\Controller\Profile;
 
 use Doctrine\ORM\EntityManagerInterface;
+use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
@@ -47,6 +48,7 @@ use Webmozart\Assert\Assert;
  */
 #[Route(path: self::PATH, name: self::ROUTE_NAME, methods: ['GET', 'POST'])]
 #[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
+#[WithoutTenant(onlyWithRoutePrefix: true)]
 final class ChangePassword extends BaseController
 {
     /**

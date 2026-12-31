@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Controller\Profile;
 
+use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,6 +34,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 #[Route(path: self::PATH, name: self::ROUTE_NAME, methods: ['GET'])]
 #[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
+#[WithoutTenant(onlyWithRoutePrefix: true)]
 final class ShowProfile extends BaseController
 {
     /**

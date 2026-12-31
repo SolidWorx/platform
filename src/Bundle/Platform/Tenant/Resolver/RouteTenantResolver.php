@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Uid\Ulid;
 use function is_array;
 use function is_string;
@@ -35,6 +36,8 @@ final readonly class RouteTenantResolver implements TenantResolverInterface
     public function __construct(
         #[Autowire(param: 'solidworx_platform.multi_tenancy.route_param')]
         private string $routeParam,
+        #[Autowire(param: 'solidworx_platform.multi_tenancy.route_prefix')]
+        private ?string $routePrefix = null,
     ) {
     }
 
@@ -54,7 +57,12 @@ final readonly class RouteTenantResolver implements TenantResolverInterface
 
         try {
             return Ulid::fromString($value);
-        } catch (InvalidArgumentException) {
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            // The URL is the only place the tenant comes from, so there is no other resolver to ask.
+            if ($this->routePrefix !== null) {
+                throw new NotFoundHttpException(previous: $invalidArgumentException);
+            }
+
             return null;
         }
     }

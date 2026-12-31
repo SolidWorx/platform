@@ -76,6 +76,8 @@ use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRequestContextSynchronizer;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\SendVerificationEmailListener;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\TenantDomainLoginListener;
@@ -140,6 +142,8 @@ use function interface_exists;
  *   validate_user_access: bool,
  *   require_tenant: bool,
  *   default_route: string|null,
+ *   route_prefix: string|null,
+ *   hide_from_non_members: bool,
  *   roles: list<string>,
  *   invitations: array{lifetime: int, firewall: string, email: array{template: string, subject: string|null}, expired_email: array{enabled: bool, template: string}},
  *   onboarding: array{enabled: bool, form_type: class-string},
@@ -272,6 +276,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         ManageInvitations::class,
         AcceptInvitation::class,
         CurrentTenant::class,
+        TenantRouteLoader::class,
+        TenantRequestContextSynchronizer::class,
     ];
 
     /**
@@ -582,6 +588,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.multi_tenancy.write_guard.check_user_access', $config['write_guard']['check_user_access']);
         $container->setParameter('solidworx_platform.multi_tenancy.require_tenant', $config['require_tenant']);
         $container->setParameter('solidworx_platform.multi_tenancy.default_route', $config['default_route']);
+        $container->setParameter('solidworx_platform.multi_tenancy.route_prefix', $config['route_prefix']);
+        $container->setParameter('solidworx_platform.multi_tenancy.hide_from_non_members', $config['hide_from_non_members']);
         $container->setParameter('solidworx_platform.multi_tenancy.roles', $config['roles']);
         $container->setParameter('solidworx_platform.multi_tenancy.invitations.lifetime', $config['invitations']['lifetime']);
         $container->setParameter('solidworx_platform.multi_tenancy.invitations.firewall', $config['invitations']['firewall']);
@@ -631,6 +639,11 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         if (! $config['resolvers']['route']) {
             $container->removeDefinition(RouteTenantResolver::class);
+        }
+
+        if ($config['route_prefix'] === null) {
+            $container->removeDefinition(TenantRouteLoader::class);
+            $container->removeDefinition(TenantRequestContextSynchronizer::class);
         }
 
         // The Messenger integration is optional: only register the middleware, and the schedule that
