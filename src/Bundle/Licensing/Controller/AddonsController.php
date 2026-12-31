@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\LicensingBundle\Controller;
 
+use Nelmio\SecurityBundle\ExternalRedirect\ExternalRedirectResponse;
 use NumberFormatter;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,6 @@ use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
-use Symfony\Component\HttpFoundation\RedirectResponse as ExternalRedirect;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Intl\Currencies;
@@ -202,7 +202,7 @@ final class AddonsController extends BaseController
             return $this->storeFailed($throwable, $returnTo);
         }
 
-        return new ExternalRedirect($checkout->checkoutUrl);
+        return $this->offSite($checkout->checkoutUrl);
     }
 
     /**
@@ -262,7 +262,7 @@ final class AddonsController extends BaseController
         }
 
         try {
-            return new ExternalRedirect($this->client->portalUrl(trim($key)));
+            return $this->offSite($this->client->portalUrl(trim($key)));
         } catch (LicensingException $licensingException) {
             return $this->failed($licensingException);
         }
@@ -458,5 +458,16 @@ final class AddonsController extends BaseController
     {
         return new RedirectResponse($target ?? $this->generateUrl(self::INDEX))
             ->withFlash($type, $this->translator->trans($message, domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+    }
+
+    /**
+     * The licensing service picks the checkout and portal hosts, so allow exactly the host it
+     * returned rather than a fixed list in the redirect guard.
+     */
+    private function offSite(string $url): ExternalRedirectResponse
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return new ExternalRedirectResponse($url, is_string($host) ? [$host] : []);
     }
 }

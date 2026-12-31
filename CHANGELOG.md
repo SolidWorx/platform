@@ -104,6 +104,13 @@
   Notifications docs for setup (routes import, scheduler worker, `notification:` config).
   The remote feed will not verify until the SolidWorx public key is published in `PublicKeys::LIVE`;
   set `public_keys` to test against staging.
+- NelmioSecurityBundle is registered and configured in every app: Content Security Policy,
+  HSTS with forced https, clickjacking protection, `nosniff`, a referrer policy, a Permissions
+  Policy denying unused browser features, Cross-Origin-Opener-Policy, and blocked external
+  redirects. Outside `prod` the CSP only reports and https is not forced. See UPGRADE.md.
+- `SolidWorxPlatformExtension::allowExternalRedirects()` and `allowFormPosts()` let a bundle allow
+  an off-site provider. The Saas bundle allows `lemonsqueezy.com`. Licensing add-on checkout and portal
+  redirects allow exactly the host the licensing service returns.
 - `ResetPasswordMailer`: send the password reset email from code other than the form, so
   non-form callers (an API, a console command) send exactly the same email.
 - `platform.multi_tenancy.tenant_column` (`name`, `nullable`): the join column of every tenant-aware

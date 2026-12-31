@@ -1,6 +1,6 @@
 ---
 name: solidworx-security
-description: Configures sign-in security in a Symfony app that already runs on SolidWorx Platform - two-factor authentication (TOTP, email codes, backup codes, trusted devices), forgot-password / password reset, email verification and its banner, password rules, access_control rules, extra firewalls (an API firewall, a public area), user checkers, role_hierarchy and per-permission voter strategies, all through platform.yaml and LoginExtension::defaultFormLoginConfig() in security.php. Use it whenever someone wants to turn on or fix 2FA, "forgot password", "verify your email", password strength, login throttling, remember-me, logout, who can reach which URL, or asks why users are locked out of /2fa, /reset-password or /verify, why reset or verification emails are not sent, or why a voter is being ignored. Do not use it to install the platform into an app for the first time (use solidworx-install), and not for tenant access or subscription paywalls.
+description: Configures sign-in security in a Symfony app that already runs on SolidWorx Platform - two-factor authentication (TOTP, email codes, backup codes, trusted devices), forgot-password / password reset, email verification and its banner, password rules, access_control rules, extra firewalls (an API firewall, a public area), user checkers, role_hierarchy, per-permission voter strategies and the CSP/HSTS security headers, all through platform.yaml and LoginExtension::defaultFormLoginConfig() in security.php. Use it whenever someone wants to turn on or fix 2FA, "forgot password", "verify your email", password strength, login throttling, remember-me, logout, who can reach which URL, or asks why users are locked out of /2fa, /reset-password or /verify, why reset or verification emails are not sent, why a voter is being ignored, or why the CSP blocks a script. Do not use it to install the platform into an app for the first time (use solidworx-install), and not for tenant access or subscription paywalls.
 license: MIT
 compatibility: solidworx/platform 0.5+, PHP 8.4+, Symfony 8.1+, Doctrine ORM.
 ---
@@ -371,6 +371,48 @@ a refusal with `$vote?->addReason('...')`, and the 403 message shows it. Do not 
 The platform's own entries (`TENANT_CREATE: unanimous`) are always merged in and cannot be
 overridden, so do not copy them into the map.
 
+## 8. Security headers (CSP, HSTS)
+
+The platform registers NelmioSecurityBundle and configures it; never install or enable it yourself.
+In `prod` the Content Security Policy is enforced and http redirects to https; elsewhere the policy
+is report-only. Only scripts, styles, fonts, frames and `fetch` calls from the app's own origin are
+allowed (images from any https host, inline style attributes too). When the user loads a CDN script,
+embeds a video, posts to a payment provider or redirects off-site:
+
+```yaml
+# config/packages/nelmio_security.yaml - lists add to the platform's, values replace them
+when@prod:
+  nelmio_security:
+    csp:
+      enforce:
+        script-src: ['https://cdn.example.com']
+        frame-src: ['https://www.youtube-nocookie.com']
+    external_redirects:
+      allow_list: ['example-payments.com']
+```
+
+Put the same sources under `csp.report` for dev.
+
+Redirects off-site and payment gateways (Stripe, PayPal, ...):
+
+- Code that builds the redirect itself returns
+  `new Nelmio\SecurityBundle\ExternalRedirect\ExternalRedirectResponse($url, [parse_url($url, PHP_URL_HOST)])`
+  instead of a `RedirectResponse`. That allows only that response, with no global allow-list.
+- A form that posts to the provider, or posts to the app and is then redirected there, also needs
+  the provider's hosts in `csp.enforce.form-action`, because the browser checks the page with the form.
+- Embedded fields or buttons (Stripe Elements, PayPal buttons) need their hosts in `script-src`,
+  `frame-src` and `connect-src`.
+- Apple Pay, Google Pay and other wallets need
+  `permissions_policy.policies.payment: ['self', '<provider origin>']`. The platform denies
+  `payment` by default.
+- Gateways only known at runtime: decorate `nelmio_security.directive_set_builder.enforce` and
+  `clone` the inner set before adding hosts. The inner set is shared across requests.
+
+Full example: `docs/src/content/docs/security/headers.md`, section "Payment gateways". Give an inline `<script>` a
+`nonce="{{ csp_nonce('script') }}"` instead of adding `'unsafe-inline'`. Behind a TLS-terminating
+proxy, `framework.trusted_proxies` must be set or every request redirects to itself. Report-only
+violations in the dev browser console are exactly what production will block.
+
 ## Checks before finishing
 
 Run what applies to the change and fix what fails:
@@ -383,6 +425,8 @@ Run what applies to the change and fix what fails:
   `/reset-password`, `/verify`.
 - `php bin/console doctrine:schema:validate` passes (the reset table after enabling password reset).
 - `php bin/console lint:container` passes.
+- After a page or asset change: the browser console in `dev` shows no `Content-Security-Policy`
+  violation.
 - With 2FA on: `platform.security.two_factor.base_template` is unset or names a template with a
   `content` block.
 - No `security.yaml`, unused `reset_password.yaml`, `config/routes/scheb_2fa.yaml` or Scheb/SymfonyCasts

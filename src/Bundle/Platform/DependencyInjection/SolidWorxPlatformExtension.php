@@ -130,6 +130,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\KeyManagement\KeyManagementBundle;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Webmozart\Assert\Assert;
+use function array_fill_keys;
 use function interface_exists;
 
 /**
@@ -861,6 +862,10 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             ]);
         }
 
+        if ($container->hasExtension('nelmio_security')) {
+            $this->prependNelmioSecurity($container);
+        }
+
         $container->prependExtensionConfig(
             'security',
             [
@@ -873,6 +878,156 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                 ],
             ],
         );
+    }
+
+    /**
+     * Lets every redirect to these domains (and their subdomains) through, and lets forms post to
+     * them. For a provider that app code redirects to with a plain RedirectResponse, e.g. the Saas
+     * checkout. Code that builds the redirect itself should return Nelmio's ExternalRedirectResponse
+     * naming the target host instead, which allows that one response only.
+     *
+     * @param list<string> $domains
+     */
+    public static function allowExternalRedirects(ContainerBuilder $container, array $domains): void
+    {
+        if (! $container->hasExtension('nelmio_security')) {
+            return;
+        }
+
+        $container->prependExtensionConfig('nelmio_security', [
+            'external_redirects' => [
+                'allow_list' => $domains,
+            ],
+        ]);
+
+        self::allowFormPosts($container, $domains);
+    }
+
+    /**
+     * Lets a form post to these domains (and their subdomains), or post to the app and be redirected
+     * there: browsers check both against CSP form-action.
+     *
+     * @param list<string> $domains
+     */
+    public static function allowFormPosts(ContainerBuilder $container, array $domains): void
+    {
+        if (! $container->hasExtension('nelmio_security')) {
+            return;
+        }
+
+        $sources = [];
+        foreach ($domains as $domain) {
+            $sources[] = 'https://' . $domain;
+            $sources[] = 'https://*.' . $domain;
+        }
+
+        $container->prependExtensionConfig('nelmio_security', [
+            'csp' => [
+                self::cspMode($container) => [
+                    'form-action' => $sources,
+                ],
+            ],
+        ]);
+    }
+
+    private static function cspMode(ContainerBuilder $container): string
+    {
+        return $container->getParameter('kernel.environment') === 'prod' ? 'enforce' : 'report';
+    }
+
+    /**
+     * Secure-by-default response headers for every platform app. These are prepended, so an app's
+     * own `nelmio_security:` config wins for scalars and adds to lists (e.g. an extra script-src host).
+     *
+     * Outside prod the CSP is report-only (violations show in the browser console instead of breaking
+     * the Encore dev server or the profiler) and HTTPS is not forced, so plain-http dev and functional
+     * tests keep working.
+     */
+    private function prependNelmioSecurity(ContainerBuilder $container): void
+    {
+        $prod = $container->getParameter('kernel.environment') === 'prod';
+
+        $csp = [
+            'default-src' => ["'self'"],
+            'script-src' => ["'self'"],
+            // Tabler components set inline style attributes (avatars, progress bars).
+            'style-src' => ["'self'", "'unsafe-inline'"],
+            // Avatars and user content can come from any HTTPS host; images cannot run code.
+            'img-src' => ["'self'", 'data:', 'blob:', 'https:'],
+            'font-src' => ["'self'", 'data:'],
+            'connect-src' => ["'self'"],
+            'object-src' => ["'none'"],
+            'base-uri' => ["'self'"],
+            'form-action' => ["'self'"],
+            'frame-ancestors' => ["'none'"],
+        ];
+
+        $container->prependExtensionConfig('nelmio_security', [
+            'csp' => [
+                'enabled' => true,
+                // X-Content-Security-Policy is only read by IE.
+                'compat_headers' => false,
+                self::cspMode($container) => $csp,
+            ],
+            'clickjacking' => [
+                'paths' => [
+                    '^/.*' => 'DENY',
+                ],
+            ],
+            'content_type' => [
+                'nosniff' => true,
+            ],
+            'referrer_policy' => [
+                'enabled' => true,
+                // Browsers use the last policy they understand.
+                'policies' => ['no-referrer', 'strict-origin-when-cross-origin'],
+            ],
+            'external_redirects' => [
+                // Stops open redirects; bundles that redirect off-site (checkout) add their hosts.
+                'abort' => true,
+                'log' => true,
+            ],
+            // Deny powerful browser features the platform never uses. An app that needs one sets it.
+            'permissions_policy' => [
+                'enabled' => true,
+                'policies' => array_fill_keys([
+                    'accelerometer',
+                    'ambient_light_sensor',
+                    'attribution_reporting',
+                    'bluetooth',
+                    'browsing_topics',
+                    'camera',
+                    'display_capture',
+                    'geolocation',
+                    'gyroscope',
+                    'hid',
+                    'idle_detection',
+                    'interest_cohort',
+                    'magnetometer',
+                    'microphone',
+                    'midi',
+                    'payment',
+                    'serial',
+                    'usb',
+                    'xr_spatial_tracking',
+                ], []),
+            ],
+            // Keeps other sites from scripting a window that opened the app; popups we open still work.
+            'cross_origin_isolation' => [
+                'enabled' => true,
+                'paths' => [
+                    '^/' => [
+                        'coop' => 'same-origin-allow-popups',
+                    ],
+                ],
+            ],
+            // Needs framework.trusted_proxies behind a TLS-terminating proxy, or every request redirects.
+            'forced_ssl' => [
+                'enabled' => $prod,
+                'hsts_max_age' => 31536000,
+                'redirect_status_code' => 301,
+            ],
+        ]);
     }
 
     /**

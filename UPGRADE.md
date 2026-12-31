@@ -176,6 +176,26 @@ The platform now requires `symfony/ux-autocomplete`, registers its bundle and tu
   to `false`; the platform ships Tabler's. Without the entry, dropdowns stay plain selects.
 - Remove your own tom-select controller from fields that now use `autocomplete`. Two on one select fail.
 
+### Security headers are sent by default
+
+The platform now registers NelmioSecurityBundle and configures it. In `prod` every response gets an
+enforced Content Security Policy and http is redirected to https with HSTS. Before you deploy:
+
+- Open the app in `dev` and read the browser console. Every `Content-Security-Policy-Report-Only`
+  violation there is blocked in production. Allow the hosts you load scripts, styles, fonts, frames
+  or API calls from under `nelmio_security.csp.enforce`, and give inline `<script>` tags a
+  `nonce="{{ csp_nonce('script') }}"`.
+- Behind a TLS-terminating proxy, set `framework.trusted_proxies`, or every request redirects to itself.
+- Redirects to other hosts now fail with a 403 unless allowed: return Nelmio's
+  `ExternalRedirectResponse` with the target host, or list the domain in
+  `nelmio_security.external_redirects.allow_list`. An app that takes payments (Stripe, PayPal, ...)
+  must also allow the gateway in CSP and, for Apple Pay and Google Pay, the `payment` permission.
+  The guide's "Payment gateways" section lists each one.
+- An app that already lists NelmioSecurityBundle in `config/bundles.php` can keep it; the kernel
+  does not register it twice. Its own `nelmio_security` config is merged on top of the platform's.
+
+See [the security headers guide](./docs/src/content/docs/security/headers.md).
+
 ### Tenant-aware entities hold a relation to the tenant
 
 `TenantAwareTrait` now maps a `ManyToOne` to `TenantInterface` instead of a plain `tenantId` ULID

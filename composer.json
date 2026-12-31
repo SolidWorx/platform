@@ -19,6 +19,7 @@
         "league/commonmark": "^2.10",
         "league/uri": "^7.8",
         "mattketmo/email-checker": "^3.0",
+        "nelmio/security-bundle": "^3.9",
         "nesbot/carbon": "^3.9",
         "scheb/2fa-backup-code": "^8.0",
         "scheb/2fa-bundle": "^8.0",
@@ -83,7 +84,9 @@
         "spatie/phpunit-snapshot-assertions": "^5.4",
         "symfony/browser-kit": "^8.1",
         "symfony/css-selector": "^8.1",
+        "symfony/doctrine-orm-key-management": "^8.2",
         "symfony/intl": "^8.1",
+        "symfony/key-management": "^8.2",
         "symfony/messenger": "^8.1",
         "symplify/easy-coding-standard": "^13.3"
     },
