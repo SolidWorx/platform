@@ -118,7 +118,20 @@ final class RoutePrefixTest extends TestCase
     {
         $a = $this->workspace('A', $this->user);
 
-        foreach (['/reports/sales', '/workspaces/' . $a . '/reports/sales', '/workspaces/' . $a . '/reports/sales?x=/reports/open', '/workspaces/' . $a . '/%72eports/sales'] as $path) {
+        foreach ([
+            '/reports/sales',
+            '/workspaces/' . $a . '/reports/sales',
+            '/workspaces/' . $a . '/reports/sales?x=/reports/open',
+            '/workspaces/' . $a . '/%72eports/sales',
+            // The router decodes a slash before it matches, so these open the same page.
+            '/workspaces%2F' . $a . '/reports/sales',
+            '/workspaces/' . $a . '%2Freports/sales',
+            '/workspaces/' . $a . '/reports%2Fsales',
+            // Still one address after decoding, not a query or a fragment.
+            '/workspaces/' . $a . '/reports/open%3Fx',
+            '/workspaces/' . $a . '/reports/open%23x',
+            '/workspaces/' . $a . '/reports/open%253Fx',
+        ] as $path) {
             $this->get($path);
             self::assertSame(403, $this->statusCode(), $path);
         }
