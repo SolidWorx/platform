@@ -19,11 +19,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Http\Firewall\AccessListener;
+use function array_map;
 use function array_slice;
 use function explode;
 use function implode;
 use function is_array;
 use function is_int;
+use function rawurldecode;
 use function strlen;
 use function substr;
 
@@ -70,9 +72,12 @@ final readonly class TenantPrefixAccessListener
         $path = $request->getPathInfo();
         [$address, $query] = [...explode('?', $request->getRequestUri(), 2), null];
 
+        // Decoded first, as the router does: "/workspaces%2F{tenant}/reports" is the same page to it.
+        $segmentsAfterPrefix = array_slice(explode('/', rawurldecode($path)), $segments + 1);
+
         // What is before the path, such as "/index.php", stays.
         $address = substr((string) $address, 0, strlen((string) $address) - strlen($path))
-            . '/' . implode('/', array_slice(explode('/', $path), $segments + 1));
+            . '/' . implode('/', array_map(rawurlencode(...), $segmentsAfterPrefix));
 
         return $request->duplicate(server: [
             ...$request->server->all(),
