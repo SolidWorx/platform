@@ -22,7 +22,7 @@
         "nelmio/security-bundle": "^3.9",
         "nesbot/carbon": "^3.9",
         "scheb/2fa-backup-code": "^8.0",
-        "scheb/2fa-bundle": "^8.0",
+        "scheb/2fa-bundle": "^8.6",
         "scheb/2fa-email": "^8.0",
         "scheb/2fa-totp": "^8.0",
         "scheb/2fa-trusted-device": "^8.0",
