@@ -61,8 +61,6 @@ final class SelectTenant extends BaseController
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.multi_tenancy.route_prefix')]
         private readonly ?string $routePrefix = null,
-        #[Autowire(param: 'solidworx_platform.multi_tenancy.hide_from_non_members')]
-        private readonly bool $hideFromNonMembers = false,
     ) {
     }
 
@@ -118,15 +116,10 @@ final class SelectTenant extends BaseController
 
             $tenant = $this->tenantRepository->find($tenantId);
 
-            if ($tenant === null) {
+            // The same answer for both, so that nobody can find out which tenants exist.
+            if ($tenant === null || ! $this->isGranted(TenantVoter::TENANT_ACCESS, $tenant)) {
                 throw $this->createNotFoundException();
             }
-
-            if ($this->hideFromNonMembers && ! $this->isGranted(TenantVoter::TENANT_ACCESS, $tenant)) {
-                throw $this->createNotFoundException();
-            }
-
-            $this->denyAccessUnlessGranted(TenantVoter::TENANT_ACCESS, $tenant);
 
             $this->sessionStorage->setTenantId($tenant->getId());
 

@@ -249,30 +249,14 @@ final class RoutePrefixTest extends TestCase
         self::assertSame(200, $this->statusCode());
     }
 
-    public function testAWorkspaceOfSomeoneElseIsForbiddenByDefault(): void
-    {
-        $this->workspace('A', $this->user);
-        $theirs = $this->workspace('Theirs', $this->user('owner@example.com'));
-
-        $this->get('/workspaces/' . $theirs);
-        self::assertSame(403, $this->statusCode());
-        $this->get('/workspaces/not-an-id');
-        self::assertSame(404, $this->statusCode());
-    }
-
     public function testAWorkspaceOfSomeoneElseLooksLikeOneThatDoesNotExist(): void
     {
-        $this->tearDown();
-        $this->boot([
-            'hide_from_non_members' => true,
-        ]);
-
         $a = $this->workspace('A', $this->user);
         $theirs = $this->workspace('Theirs', $this->user('owner@example.com'));
 
         $answers = [];
 
-        foreach ([$theirs, (string) new Ulid()] as $id) {
+        foreach ([$theirs, (string) new Ulid(), 'not-an-id'] as $id) {
             foreach (['/workspaces/' . $id, '/workspaces/' . $id . '/tenant/members', '/workspaces/' . $id . '/_components/ItemCounter'] as $path) {
                 $this->get($path);
                 $answers[] = $this->statusCode();
@@ -286,7 +270,7 @@ final class RoutePrefixTest extends TestCase
             $answers[] = $this->statusCode();
         }
 
-        self::assertSame(array_fill(0, 8, 404), $answers);
+        self::assertSame(array_fill(0, 12, 404), $answers);
     }
 
     public function testALinkMadeForAnotherTenantPointsIntoIt(): void
@@ -304,12 +288,9 @@ final class RoutePrefixTest extends TestCase
         ]));
     }
 
-    /**
-     * @param array<string, mixed> $tenancy
-     */
-    private function boot(array $tenancy = []): void
+    private function boot(): void
     {
-        $this->kernel = new RoutePrefixTestKernel($tenancy);
+        $this->kernel = new RoutePrefixTestKernel();
         $this->kernel->boot();
 
         $em = $this->em();

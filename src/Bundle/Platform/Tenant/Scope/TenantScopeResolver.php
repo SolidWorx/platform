@@ -94,7 +94,7 @@ final readonly class TenantScopeResolver
             $this->tenantManager->switchTo($choice->id);
         } catch (TenantAccessDeniedException) {
             // The membership row that produced this choice was revoked between the query and the
-            // switch. Treat it as having no tenants at all rather than surfacing a 403 for a
+            // switch. Treat it as having no tenants at all rather than surfacing a 404 for a
             // tenant the user never chose.
             $this->sessionStorage->clearTenantId();
 

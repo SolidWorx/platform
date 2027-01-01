@@ -105,7 +105,7 @@ final class TenantRequestListenerTest extends TestCase
         try {
             $listener($this->createEvent());
         } catch (TenantAccessDeniedException) {
-            // Expected: the veto propagates as a 403.
+            // Expected: the veto propagates as a 404.
         }
 
         $this->assertFalse($this->lock->isLocked());
@@ -113,7 +113,7 @@ final class TenantRequestListenerTest extends TestCase
 
     /**
      * A tenant remembered in the session can stop being one the user may enter, for example when
-     * their membership is removed. Refusing every request with a 403 would strand them until they
+     * their membership is removed. Refusing every request with a 404 would strand them until they
      * log out, so the session forgets it and the scope guard can offer their other tenants.
      */
     public function testForgetsARefusedSessionTenantAndAsksTheNextResolver(): void
