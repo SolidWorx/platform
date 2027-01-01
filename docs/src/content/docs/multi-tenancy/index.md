@@ -298,6 +298,8 @@ final class BillingController
 
 Forgetting it on such a page produces a redirect loop — loud and immediate rather than silent.
 
+Symfony's profiler, debug toolbar and error previews always work without a tenant.
+
 ## The tenant in the URL
 
 By default the session remembers the tenant, so a browser is in one tenant at a time: switching in

@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Tenant\Scope;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
@@ -147,6 +148,27 @@ final class TenantScopeGuardListenerTest extends TestCase
         $this->createListener([])($event);
 
         $this->assertNull($this->responseOf($event));
+    }
+
+    #[TestWith(['_profiler', true])]
+    #[TestWith(['_profiler_search_results', true])]
+    #[TestWith(['_wdt', true])]
+    #[TestWith(['_preview_error', true])]
+    #[TestWith(['_profilers', false])]
+    #[TestWith(['app_profiler', false])]
+    public function testIgnoresOnlyTheDebugPagesOfSymfony(string $route, bool $ignored): void
+    {
+        $request = Request::create('/_profiler/abc123');
+        $request->attributes->set('_route', $route);
+
+        $event = $this->createEvent(request: $request);
+
+        $this->createListener([
+            new TenantChoice(new Ulid(), 'Acme'),
+            new TenantChoice(new Ulid(), 'Globex'),
+        ])($event);
+
+        $this->assertSame($ignored, ! $this->responseOf($event) instanceof Response);
     }
 
     public function testLetsAnAutoSelectedRequestThrough(): void
