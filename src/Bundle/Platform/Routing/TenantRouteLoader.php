@@ -22,6 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Routing\RouteCollection;
 use function in_array;
+use function substr_count;
 
 /**
  * Gives a route a second version under `platform.multi_tenancy.route_prefix`, so a page or endpoint
@@ -42,6 +43,11 @@ final readonly class TenantRouteLoader implements LoaderInterface
      * What the name of the version under the prefix ends in.
      */
     public const string SUFFIX = '.tenant';
+
+    /**
+     * The request attribute with the number of path segments the prefix has, for {@see TenantPrefixAccessListener}.
+     */
+    public const string PREFIX_SEGMENTS = '_tenant_prefix_segments';
 
     /**
      * Routes of packages that do not know the option.
@@ -74,6 +80,7 @@ final readonly class TenantRouteLoader implements LoaderInterface
             $prefixed->setPath($this->prefix . $route->getPath());
             // The router reports this as the name of the matched route, as it does for a localized one.
             $prefixed->setDefault('_canonical_route', $name);
+            $prefixed->setDefault(self::PREFIX_SEGMENTS, substr_count($this->prefix, '/'));
 
             $routes->add($name . self::SUFFIX, $prefixed, $routes->getPriority($name) ?? 0);
         }

@@ -163,6 +163,20 @@ final class RoutePrefixTestKernel extends Kernel
                     ],
                 ],
             ],
+            'access_control' => [
+                [
+                    'path' => '^/reports/open$',
+                    'roles' => ['PUBLIC_ACCESS'],
+                ],
+                [
+                    'path' => '^/reports',
+                    'roles' => ['ROLE_ADMIN'],
+                ],
+                [
+                    'path' => '^/workspaces/[^/]+/reports/closed$',
+                    'roles' => ['ROLE_NOBODY'],
+                ],
+            ],
         ]);
 
         $container->extension('doctrine', [

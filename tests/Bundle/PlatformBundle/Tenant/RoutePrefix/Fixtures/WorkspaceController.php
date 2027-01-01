@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Tenant\RoutePrefix\Fixt
 
 use Doctrine\ORM\EntityManagerInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\Entity\TenantAwareItem;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -22,6 +23,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use function array_keys;
+use function implode;
+use function is_string;
 
 #[IsGranted(attribute: 'IS_AUTHENTICATED_REMEMBERED')]
 final class WorkspaceController extends AbstractController
@@ -55,6 +59,19 @@ final class WorkspaceController extends AbstractController
     public function forgotten(): Response
     {
         return new Response('rendered');
+    }
+
+    /**
+     * A page of a package. Only the rule in the kernel's `access_control` keeps people out.
+     *
+     * @param array<string, mixed> $_route_params
+     */
+    #[Route(path: '/reports/{report}', name: 'reports', options: [
+        TenantRouteLoader::OPTION => true,
+    ], methods: ['GET'])]
+    public function report(array $_route_params): Response
+    {
+        return new Response(implode(',', array_keys($_route_params)));
     }
 
     #[Route(path: '/workspaces', name: 'workspace_list', methods: ['GET'])]

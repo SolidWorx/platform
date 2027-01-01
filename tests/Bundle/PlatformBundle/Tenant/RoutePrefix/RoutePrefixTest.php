@@ -114,6 +114,55 @@ final class RoutePrefixTest extends TestCase
         self::assertSame([], $this->items($a));
     }
 
+    public function testAnAccessRuleAlsoCoversThePageUnderThePrefix(): void
+    {
+        $a = $this->workspace('A', $this->user);
+
+        foreach (['/reports/sales', '/workspaces/' . $a . '/reports/sales', '/workspaces/' . $a . '/reports/sales?x=/reports/open', '/workspaces/' . $a . '/%72eports/sales'] as $path) {
+            $this->get($path);
+            self::assertSame(403, $this->statusCode(), $path);
+        }
+
+        $this->browser->request('GET', '/index.php/workspaces/' . $a . '/reports/sales', server: [
+            'SCRIPT_NAME' => '/index.php',
+            'SCRIPT_FILENAME' => '/index.php',
+        ]);
+        self::assertSame(403, $this->statusCode());
+
+        // The first rule that matches the page decides, as it does without the prefix.
+        $this->get('/workspaces/' . $a . '/reports/open');
+        self::assertSame(200, $this->statusCode());
+        // A controller sees nothing of how the rule was found.
+        self::assertSame('tenant,report', $this->content());
+    }
+
+    public function testAnAccessRuleLetsInWhoItNames(): void
+    {
+        $a = $this->workspace('A', $this->user);
+        $this->user->setRoles(['ROLE_ADMIN']);
+        $this->em()->flush();
+        $this->browser->loginUser($this->user);
+
+        $this->get('/workspaces/' . $a . '/reports/sales');
+        self::assertSame(200, $this->statusCode());
+        // A rule for the address under the prefix still counts too.
+        $this->get('/workspaces/' . $a . '/reports/closed');
+        self::assertSame(403, $this->statusCode());
+    }
+
+    public function testAnAccessRuleSendsASignedOutVisitorToSignIn(): void
+    {
+        $a = $this->workspace('A', $this->user);
+        $signedOut = new KernelBrowser($this->kernel);
+
+        $signedOut->request('GET', '/workspaces/' . $a . '/reports/sales');
+        $prefixed = $signedOut->getResponse()->getStatusCode();
+        $signedOut->request('GET', '/reports/sales');
+
+        self::assertSame($signedOut->getResponse()->getStatusCode(), $prefixed);
+        self::assertNotSame(200, $prefixed);
+    }
+
     public function testLinksToWorkspacePagesCarryTheWorkspaceAndOthersDoNot(): void
     {
         $a = $this->workspace('A', $this->user);
