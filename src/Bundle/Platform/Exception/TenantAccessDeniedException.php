@@ -13,14 +13,14 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Exception;
 
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Thrown when an authenticated user attempts to enter a tenant they are not a member of.
  *
- * Extends Symfony's {@see AccessDeniedException} so the security layer turns it into a 403 response
- * in an HTTP context.
+ * A 404 in an HTTP context, the same as for a tenant that does not exist, so that nobody can find out
+ * which tenants there are.
  */
-final class TenantAccessDeniedException extends AccessDeniedException
+final class TenantAccessDeniedException extends NotFoundHttpException
 {
 }

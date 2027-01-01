@@ -17,11 +17,9 @@ use SolidWorx\Platform\PlatformBundle\Exception\TenantAccessDeniedException;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\LockingTenantResolverInterface;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\SessionTenantResolver;
 use SolidWorx\Platform\PlatformBundle\Tenant\Resolver\TenantResolverInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
@@ -35,8 +33,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *
  * A tenant remembered in the session that the user can no longer enter (their membership was
  * removed, or the app hides the tenant) is forgotten and the next resolver is asked, so the scope
- * guard can offer the user their remaining tenants. Any other refused tenant is a 403, or a 404 with
- * `platform.multi_tenancy.hide_from_non_members`.
+ * guard can offer the user their remaining tenants. Any other refused tenant is a 404.
  *
  * @see TenantResolverInterface
  */
@@ -52,8 +49,6 @@ final readonly class TenantRequestListener
         private TenantContext $tenantContext,
         private TenantLock $tenantLock,
         private TenantSessionStorage $sessionStorage,
-        #[Autowire(param: 'solidworx_platform.multi_tenancy.hide_from_non_members')]
-        private bool $hideFromNonMembers = false,
     ) {
     }
 
@@ -73,9 +68,7 @@ final readonly class TenantRequestListener
                     $this->tenantContext->setTenant($tenantId);
                 } catch (TenantAccessDeniedException $exception) {
                     if (! $resolver instanceof SessionTenantResolver) {
-                        // Without the refusal as its previous exception: the firewall looks for one there, and
-                        // would answer 403 after all.
-                        throw $this->hideFromNonMembers ? new NotFoundHttpException() : $exception;
+                        throw $exception;
                     }
 
                     // The veto came before the context committed, so nothing is scoped yet.

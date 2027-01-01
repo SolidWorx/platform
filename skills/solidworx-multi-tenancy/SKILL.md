@@ -64,7 +64,6 @@ Everything else has a working default. The keys worth knowing:
 | `models.tenant` / `models.user_tenant` | platform entities | You need extra columns on the tenant or the membership (section 8). |
 | `resolvers.domain` / `session` / `route` | `true` / `true` / `false` | Turn `route` on to also read the tenant from a route parameter (`route_param`, default `tenant`). For URLs like `/{tenant}/invoices` prefer `route_prefix`. |
 | `route_prefix` | `null` | The tenant must be in every URL, so two tabs can be in two workspaces (section 6). |
-| `hide_from_non_members` | `false` | A tenant the user is not in must answer 404 instead of 403. |
 | `write_guard.check_user_access` | `false` | You also want writes rejected when the user is not a member of the row's tenant. |
 
 Then create the tables and check the mapping:
@@ -166,7 +165,9 @@ query: the request is already refused before the controller runs.
 ```php
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
 
-$this->denyAccessUnlessGranted(TenantVoter::TENANT_ACCESS, $tenant);
+if (! $this->isGranted(TenantVoter::TENANT_ACCESS, $tenant)) {
+    throw $this->createNotFoundException(); // not a 403: that would tell them the tenant exists
+}
 ```
 
 `UserTenantRepository` answers the common questions: `hasAccess($user, $tenantOrId)`,
@@ -425,7 +426,7 @@ tenant's repository call returns only its own row.
 | `LogicException` "... unique constraint on the ... field but it is a tenant-scoped entity" | Replace `unique: true` with `#[ORM\UniqueConstraint]`, or add `forceUnique` (section 3). |
 | `CrossTenantOperationException` on flush | Code set another tenant's id, or edits an entity loaded under another tenant. Load and save inside the same `runAs()`. |
 | Redirect loop through `/tenant/select` | The page must work without a tenant: add `#[WithoutTenant]`. |
-| 403 "TenantAccessDenied" | The user has no active `UserTenant` row for that tenant, or was deactivated (section 5). |
+| 404 "TenantAccessDenied" | The user has no active `UserTenant` row for that tenant, or was deactivated (section 5). |
 | `TenantLockedException` | `switchTo()` / `clear()` on a custom-domain request. Use `runAs()` for bounded work. |
 | A command shows every tenant's data | Expected with no tenant in scope; loop tenants with `runAs()`. |
 | Plan limit voter for `TENANT_CREATE` ignored | The voter's `supports()` does not match the constant, or the service is not autoconfigured. |

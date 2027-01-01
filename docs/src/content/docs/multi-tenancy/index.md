@@ -24,7 +24,6 @@ platform:
         require_tenant: true             # always keep a tenant in scope for an authenticated user
         default_route: null              # where to land after selecting a tenant; null => "/"
         route_prefix: null               # keep the tenant in the URL only, e.g. "/workspaces/{tenant}"
-        hide_from_non_members: false     # 404 instead of 403 for a tenant the user is not a member of
         roles: [owner, admin, member]    # roles of a membership, highest first
         invitations:
             lifetime: 604800             # seconds an invitation link works (7 days)
@@ -211,8 +210,9 @@ final class MyResolver implements TenantResolverInterface
 
 Whenever a tenant is applied, the `TenantAccessValidationListener` (a high-priority listener on
 `TenantSwitchedEvent`) verifies — when an authenticated user is present — that the user is a member
-of the tenant (`UserTenant` row). If not, it throws `TenantAccessDeniedException` (a 403 in HTTP)
-**before** the tenant is committed to the context or the filter is enabled.
+of the tenant (`UserTenant` row). If not, it throws `TenantAccessDeniedException` **before** the tenant
+is committed to the context or the filter is enabled. In HTTP that is a 404, the same as for a tenant
+that does not exist, so nobody can find out which tenants there are.
 
 This is the single, uniform membership check for every resolver, so resolvers never re-validate. It
 is skipped when there is no authenticated user (anonymous request on a custom domain, console
@@ -349,11 +349,6 @@ navigation gets the 403 described above. A tenant id that cannot be one is a 404
 The profile pages are about the user, not a tenant, so they stay outside the prefix. Put
 `#[WithoutTenant(onlyWithRoutePrefix: true)]` on a page of your own like that if it also has to work in
 applications that keep the tenant in the session; otherwise `#[WithoutTenant]` is enough.
-
-## Hiding tenants from other users
-
-A user who opens a tenant they are not a member of gets a 403, which also tells them that the tenant
-exists. With `hide_from_non_members: true` they get a 404, the same as for a tenant that does not exist.
 
 ## The tenant-selection page
 
@@ -534,7 +529,9 @@ use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
 
 // May the user work in this tenant? Membership decides.
-$this->denyAccessUnlessGranted(TenantVoter::TENANT_ACCESS, $tenant);
+if (! $this->isGranted(TenantVoter::TENANT_ACCESS, $tenant)) {
+    throw $this->createNotFoundException(); // not a 403: that would tell them the tenant exists
+}
 
 // May the user create a workspace at all? See "Deciding who may create one" above.
 $this->denyAccessUnlessGranted(TenantCreationVoter::TENANT_CREATE);

@@ -37,7 +37,6 @@ use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use function dirname;
 use function md5;
-use function serialize;
 use function sys_get_temp_dir;
 
 /**
@@ -48,12 +47,8 @@ final class RoutePrefixTestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    /**
-     * @param array<string, mixed> $tenancy Merged over the default `platform.multi_tenancy` section
-     */
-    public function __construct(
-        private readonly array $tenancy = [],
-    ) {
+    public function __construct()
+    {
         // Debug, so a change to the configuration or the platform rebuilds the container.
         parent::__construct('test', debug: true);
     }
@@ -96,7 +91,6 @@ final class RoutePrefixTestKernel extends Kernel
                     'session' => false,
                     'route' => true,
                 ],
-                ...$this->tenancy,
             ],
         ]);
 
@@ -232,6 +226,6 @@ final class RoutePrefixTestKernel extends Kernel
     private function workDir(): string
     {
         // The checkout is in the key: a container compiled in one worktree loads classes from it.
-        return sys_get_temp_dir() . '/solidworx_route_prefix_test/' . md5(serialize([__DIR__, $this->tenancy]));
+        return sys_get_temp_dir() . '/solidworx_route_prefix_test/' . md5(__DIR__);
     }
 }

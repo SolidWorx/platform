@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### A tenant of someone else is a 404
+
+Opening, selecting or writing to a tenant the user is not a member of answered 403. It now answers 404,
+the same as for a tenant that does not exist.
+
+- **Code that catches `AccessDeniedException`** to handle this has to catch `TenantAccessDeniedException`,
+  which now extends `NotFoundHttpException`.
+- **Tests and API clients** that expect a 403 have to expect a 404.
+
 ### Changing the email address needs the current password
 
 `ProfileType` has a new unmapped field, `currentPassword`. It is only checked when the submitted email

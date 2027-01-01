@@ -838,7 +838,6 @@
                         "require_tenant": true,
                         "default_route": null,
                         "route_prefix": null,
-                        "hide_from_non_members": false,
                         "onboarding": {
                             "enabled": true,
                             "form_type": "SolidWorx\\Platform\\PlatformBundle\\Form\\Type\\Tenant\\TenantOnboardingType"
@@ -931,15 +930,6 @@
                                 "string",
                                 "null"
                             ]
-                        },
-                        "hide_from_non_members": {
-                            "description": "Answer 404 instead of 403 for a tenant the user is not a member of, so that nobody can find out which tenants exist.",
-                            "default": false,
-                            "type": [
-                                "boolean",
-                                "string"
-                            ],
-                            "pattern": "^%[^%\\s]+%$"
                         },
                         "onboarding": {
                             "default": {
