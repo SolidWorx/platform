@@ -181,6 +181,8 @@
 
 ### Fixed
 
+- Symfony's profiler, debug toolbar and error previews open without a tenant. A signed-in user with
+  several workspaces, or any workspace with `route_prefix`, was redirected to the selection page.
 - With multi-tenancy off, the `platform_tenant_invitation` table is no longer mapped. Its foreign key
   pointed at the tenant table, which does not exist then, so `doctrine:schema:validate` reported an
   invalid mapping and creating the schema failed on databases that check foreign keys.

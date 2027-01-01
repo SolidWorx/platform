@@ -33,6 +33,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use function array_any;
 use function in_array;
+use function preg_match;
 
 /**
  * Ensures an authenticated user always has a tenant in scope, sending them to selection or
@@ -53,6 +54,12 @@ final readonly class TenantScopeGuardListener
 
     public const string ONBOARDING_ROUTE = 'solidworx_platform_tenant_onboarding';
 
+    /**
+     * The profiler, the toolbar and the error previews. They are about a request rather than a tenant, and
+     * Symfony's own controllers cannot carry {@see WithoutTenant}.
+     */
+    private const string DEBUG_ROUTES = '/^_(profiler|wdt|preview_error)(_|$)/';
+
     public function __construct(
         private Security $security,
         private TokenStorageInterface $tokenStorage,
@@ -71,6 +78,10 @@ final readonly class TenantScopeGuardListener
     public function __invoke(ControllerEvent $event): void
     {
         if (! $event->isMainRequest()) {
+            return;
+        }
+
+        if (preg_match(self::DEBUG_ROUTES, $event->getRequest()->attributes->getString('_route')) === 1) {
             return;
         }
 
