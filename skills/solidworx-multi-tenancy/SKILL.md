@@ -257,7 +257,8 @@ Put `/workspaces/{tenant}` in the path of the app's own workspace routes. Do not
 `path()` or `redirectToRoute()` on a workspace page; the router fills it in. Pass it only where no tenant
 is in scope. Live Component, autocomplete and platform workspace URLs get the prefix by themselves; do
 not re-import their routes under it. Another package's routes need the option:
-`$routes->import(...)->options(['tenant_prefix' => true])`. A signed-in page without the parameter needs
+`$routes->import(...)->options(['tenant_prefix' => true])`. An `access_control` rule for the page without the
+prefix also covers the version under it; a firewall pattern does not. A signed-in page without the parameter needs
 `#[WithoutTenant]`, or it redirects to `/tenant/select`, also for a user with one workspace.
 
 **Who may create a workspace.** Turn creation off for everyone with `onboarding.enabled: false`. To

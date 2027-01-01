@@ -345,6 +345,11 @@ of a package:
 $routes->import('@AcmeReportsBundle/config/routes.php')->options(['tenant_prefix' => true]);
 ```
 
+Your `access_control` rules cover both versions. A rule for `^/add-ons` also applies to
+`/workspaces/{tenant}/add-ons`, and a rule for the longer address still counts: a user has to pass both.
+Only the roles of a rule work this way, not `requires_channel`. Firewalls do not: a firewall with the pattern
+`^/reports` does not match the version under the prefix.
+
 **A URL without a tenant** never gets one. A signed-in user is redirected to `/tenant/select`, which
 passes a user with one workspace straight on to `default_route`. A request that is not a page
 navigation gets the 403 described above. A tenant id that cannot be one is a 404.

@@ -10,7 +10,8 @@
   workspaces. Links need not name the tenant: the router fills it in from the tenant in scope. A
   signed-in user on a URL without a tenant is redirected, also when they have only one. Give your own
   or a package's route the `tenant_prefix` option to serve it under the prefix too, and put
-  `#[WithoutTenant(onlyWithRoutePrefix: true)]` on a page that needs no tenant only in this mode.
+  `#[WithoutTenant(onlyWithRoutePrefix: true)]` on a page that needs no tenant only in this mode. An
+  `access_control` rule for a page also covers its version under the prefix.
 - Three opt-in checks of the tenant write guard, under `platform.multi_tenancy.write_guard`:
   `check_deletes` refuses to delete or soft-delete an entity of another tenant, `check_relations` refuses
   to save a relation to an entity of another tenant, and `require_tenant` refuses to save a tenant-aware

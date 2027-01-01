@@ -76,6 +76,7 @@ use SolidWorx\Platform\PlatformBundle\Repository\InvitationRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\TenantRepository;
 use SolidWorx\Platform\PlatformBundle\Repository\UserTenantRepository;
+use SolidWorx\Platform\PlatformBundle\Routing\TenantPrefixAccessListener;
 use SolidWorx\Platform\PlatformBundle\Routing\TenantRequestContextSynchronizer;
 use SolidWorx\Platform\PlatformBundle\Routing\TenantRouteLoader;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
@@ -280,6 +281,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         CurrentTenant::class,
         TenantRouteLoader::class,
         TenantRequestContextSynchronizer::class,
+        TenantPrefixAccessListener::class,
     ];
 
     /**
@@ -652,6 +654,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         if ($config['route_prefix'] === null) {
             $container->removeDefinition(TenantRouteLoader::class);
             $container->removeDefinition(TenantRequestContextSynchronizer::class);
+            $container->removeDefinition(TenantPrefixAccessListener::class);
         }
 
         // The Messenger integration is optional: only register the middleware, and the schedule that
