@@ -55,12 +55,13 @@
                 </div>
             </div>
 
-            <p class="text-center text-muted mt-4">
+            <form method="post" action="{{ path('_solidworx_platform_security_two_factor_resend') }}" class="text-center text-muted mt-4">
                 {{ 'two_factor.challenge.not_received'|trans({}, 'SolidWorxPlatform') }}
-                <a href="{{ path('_solidworx_platform_security_two_factor_resend') }}" class="text-decoration-none ms-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('solidworx_platform_two_factor_resend') }}" {{ stimulus_controller('csrf-protection') }}>
+                <button type="submit" class="btn btn-link p-0 ms-2 align-baseline">
                     {{ 'two_factor.challenge.resend'|trans({}, 'SolidWorxPlatform') }}
-                </a>
-            </p>
+                </button>
+            </form>
 
             {% if availableTwoFactorProviders|length > 1 %}
                 <div class="mt-4">

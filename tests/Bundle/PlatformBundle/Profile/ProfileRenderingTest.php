@@ -148,7 +148,7 @@ final class ProfileRenderingTest extends KernelTestCase
 
         self::assertStringContainsString('name="profile[firstName]"', $html);
         self::assertStringContainsString('name="profile[lastName]"', $html);
-        self::assertStringContainsString('name="profile[email]"', $html);
+        self::assertStringNotContainsString('name="profile[email]"', $html);
         self::assertStringContainsString('name="profile[mobile]"', $html);
     }
 
@@ -162,7 +162,7 @@ final class ProfileRenderingTest extends KernelTestCase
 
     public function testTheEditFormIsPrefilledWithTheCurrentDetails(): void
     {
-        self::assertStringContainsString('value="ada@example.com"', $this->renderEditPage());
+        self::assertStringContainsString('value="Lovelace"', $this->renderEditPage());
     }
 
     public function testThePreferencesPageRendersTheTimezoneLocaleAndRegisteredPreferenceFields(): void

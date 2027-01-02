@@ -15,8 +15,11 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security\TwoFactor;
 
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
+use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\Traits\UserTwoFactor;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 
 #[CoversTrait(UserTwoFactor::class)]
 final class UserTwoFactorTest extends TestCase
@@ -27,11 +30,8 @@ final class UserTwoFactorTest extends TestCase
      */
     public function testTotpUsesTheStandardThirtySecondPeriod(): void
     {
-        $user = new class() {
-            use UserTwoFactor;
-
-            private string $email = 'user@example.com';
-        };
+        $user = new ProfileUser();
+        $user->setEmail('user@example.com');
         $user->setTotpSecret('JBSWY3DPEHPK3PXP');
 
         $configuration = $user->getTotpAuthenticationConfiguration();
@@ -40,5 +40,36 @@ final class UserTwoFactorTest extends TestCase
         self::assertSame(30, $configuration->getPeriod());
         self::assertSame(6, $configuration->getDigits());
         self::assertSame(TotpConfiguration::ALGORITHM_SHA1, $configuration->getAlgorithm());
+    }
+
+    public function testABackupCodeIsStoredHashedAndWorksOnce(): void
+    {
+        $user = new ProfileUser();
+        $user->setBackUpCodes(['AAAA-1111', 'BBBB-2222']);
+
+        self::assertNotContains('AAAA-1111', $user->getBackupCodes());
+        self::assertTrue($user->isBackupCode('AAAA-1111'));
+        self::assertFalse($user->isBackupCode('CCCC-3333'));
+        self::assertFalse($user->isBackupCode($user->getBackupCodes()[0]), 'The hash itself is no code.');
+
+        $user->invalidateBackupCode('AAAA-1111');
+
+        self::assertFalse($user->isBackupCode('AAAA-1111'));
+        self::assertTrue($user->isBackupCode('BBBB-2222'));
+    }
+
+    /**
+     * Otherwise updating the platform would lock out everyone who needs one of their old codes.
+     */
+    public function testACodeStoredBeforeTheyWereHashedStillWorks(): void
+    {
+        $user = new ProfileUser();
+        new ReflectionProperty(User::class, 'backupCodes')->setValue($user, ['AAAA-1111']);
+
+        self::assertTrue($user->isBackupCode('AAAA-1111'));
+
+        $user->invalidateBackupCode('AAAA-1111');
+
+        self::assertSame([], $user->getBackupCodes());
     }
 }

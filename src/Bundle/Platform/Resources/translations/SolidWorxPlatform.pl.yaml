@@ -8,7 +8,6 @@ action:
     copy: Kopiuj
     disable: Wyłącz
     dismiss: Odrzuć
-    download: Pobierz
     enable: Włącz
     next: Następna
     previous: Poprzednia
@@ -72,9 +71,12 @@ email_verification:
         intro: Aby potwierdzić swój adres e-mail, kliknij poniższy link.
         confirm: Potwierdź mój adres e-mail
         ignore: Jeśli to nie Ty zakładasz to konto, zignoruj tę wiadomość.
+    confirm:
+        title: Potwierdź swój adres e-mail
+        message: Czy %email% to Twój adres i czy ma on być używany do konta w tym serwisie?
+        not_you: Jeśli to nie Ty, zamknij tę stronę. Nic się nie zmieni.
     flash:
         already_verified: Twój adres e-mail jest już potwierdzony.
-        already_verified_sign_in: Twój adres e-mail jest już potwierdzony. Zaloguj się.
         invalid_link: Link weryfikacyjny jest nieprawidłowy.
         send_failed: Nie udało się wysłać wiadomości weryfikacyjnej. Spróbuj ponownie później.
         sent: Wysłaliśmy nową wiadomość weryfikacyjną. Sprawdź skrzynkę odbiorczą.
@@ -122,7 +124,6 @@ profile:
     section: Konto
     update: Edytuj profil
     email_help: Tego adresu używasz też do logowania.
-    current_password_help: Potrzebne tylko do zmiany adresu e-mail.
     details:
         title: Dane osobowe
         subtitle: Imię i nazwisko oraz dane kontaktowe
@@ -142,6 +143,80 @@ profile:
         updated: Profil został zaktualizowany.
         updated_verification_failed: Profil został zaktualizowany, ale nie udało się wysłać wiadomości weryfikacyjnej. Poproś o nową.
         updated_verification_sent: Profil został zaktualizowany. Na nowy adres e-mail wysłaliśmy link weryfikacyjny.
+    sessions:
+        title: Wyloguj się wszędzie indziej
+        description: Zakończ sesje we wszystkich innych przeglądarkach i zapomnij wszystkie zaufane urządzenia
+        flash: Wylogowaliśmy Cię wszędzie poza tym miejscem.
+
+change_email:
+    title: Zmień adres e-mail
+    new_address: Nowy adres e-mail
+    description: Na nowy adres wyślemy link. Dopóki go nie użyjesz, loguj się starym adresem.
+    pending: Adres %email% czeka na potwierdzenie. Użyj linku, który tam wysłaliśmy.
+    too_many: Zbyt wiele zmian adresu e-mail. Spróbuj ponownie później.
+    flash:
+        sent: Wysłaliśmy link na Twój nowy adres e-mail. Użyj go, aby potwierdzić zmianę.
+
+confirm_access:
+    title: Potwierdź, że to Ty
+    description: Od Twojego logowania minęło trochę czasu. Wpisz hasło, aby kontynuować.
+    no_password: Twoje konto nie ma jeszcze hasła. Wyloguj się i ustaw je przez „Nie pamiętasz hasła?”.
+    too_many: Zbyt wiele błędnych haseł. Spróbuj ponownie później.
+
+registration:
+    title: Utwórz konto
+    have_account: Masz już konto?
+    no_account: Nie masz jeszcze konta?
+    check_email: Na podany adres wysłaliśmy wiadomość. Użyj zawartego w niej linku, aby potwierdzić, że ten adres należy do Ciebie.
+    ready_title: Możesz się teraz zalogować
+    ready: Jeśli podany adres nie miał jeszcze konta, Twoje jest gotowe. W przeciwnym razie nic się nie zmieniło.
+    too_many: Z Twojej sieci utworzono zbyt wiele kont. Spróbuj ponownie później.
+
+social_login:
+    continue: Kontynuuj przez %provider%
+    connect: Połącz
+    disconnect: Rozłącz
+    connected: Możesz logować się przez %provider%
+    not_connected: Połącz konto %provider%, aby logować się bez hasła
+    flash:
+        connected: Konto %provider% jest połączone. Od teraz możesz go używać do logowania.
+        disconnected: Konto %provider% nie jest już połączone.
+    error:
+        cancelled: Logowanie zostało anulowane.
+        email_not_verified: Adres e-mail tamtego konta nie jest tam potwierdzony, więc nie można go tu użyć.
+        expired: Trwało to zbyt długo albo zaczęło się w innej przeglądarce. Spróbuj ponownie.
+        failed: Logowanie się nie powiodło. Spróbuj ponownie.
+        in_use: To konto jest już połączone z innym użytkownikiem.
+        no_account: Nie ma konta z tym adresem e-mail.
+        other_account: To nie jest konto, które zostało połączone.
+        password_needed: Najpierw ustaw hasło. Bez niego nie będzie można się już zalogować.
+        sign_in_first: Najpierw zaloguj się hasłem, potwierdź swój adres e-mail, a potem połącz to konto w swoim profilu.
+
+account_notice:
+    provider_connected:
+        subject: Na Twoje konto można teraz logować się przez %provider%
+        message: Twoje konto zostało połączone z kontem %provider%, którego od teraz można używać do logowania.
+        not_you: Jeśli to nie Ty, zmień hasło i rozłącz to konto w swoim profilu.
+    provider_disconnected:
+        subject: Na Twoje konto nie można już logować się przez %provider%
+        message: Połączenie między Twoim kontem a kontem %provider% zostało usunięte.
+        not_you: Jeśli to nie Ty, zmień teraz hasło.
+    email_change:
+        subject: Twój adres e-mail wkrótce się zmieni
+        message: Ktoś zalogowany na Twoje konto chce używać innego adresu e-mail. Zmiana nastąpi po potwierdzeniu nowego adresu.
+        not_you: Jeśli to nie Ty, zmień teraz hasło. To także zatrzyma tę zmianę.
+    email_taken:
+        subject: Masz już konto
+        message: Ktoś próbował użyć tego adresu e-mail do konta, ale należy on już do Twojego. Nic się nie zmieniło. Możesz zalogować się jak zwykle albo ustawić nowe hasło, jeśli go nie pamiętasz.
+        not_you: Jeśli to nie Ty, możesz zignorować tę wiadomość.
+    two_factor_enabled:
+        subject: Uwierzytelnianie dwuskładnikowe jest włączone
+        message: Do logowania na Twoje konto potrzebny jest teraz także kod.
+        not_you: Jeśli to nie Ty, zresetuj hasło i skontaktuj się z pomocą techniczną.
+    two_factor_disabled:
+        subject: Uwierzytelnianie dwuskładnikowe jest wyłączone
+        message: Do logowania na Twoje konto nie jest już potrzebny kod.
+        not_you: Jeśli to nie Ty, zmień teraz hasło i włącz je ponownie.
 
 preferences:
     title: Preferencje
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Twoje kody zapasowe
         recovery_description: Jednorazowe kody, które zastępują drugi składnik
         remaining: 'Pozostał %count% kod|Pozostały %count% kody|Pozostało %count% kodów'
-        note: 'Przechowuj je w bezpiecznym miejscu: każdy działa tylko raz, a w całości są widoczne wyłącznie tutaj'
-        view: Pokaż kody
+        note: Każdy kod działa tylko raz. Nie można ich ponownie wyświetlić, więc jeśli je zgubisz, wygeneruj nowe
         save_title: Zapisz te kody teraz
         save_description: Każdy kod działa tylko raz. Przechowuj je w miejscu, do którego dotrzesz bez dostępu do tego konta. Gdy wygenerujesz nowe kody, tych już nie zobaczysz.
         download: Pobierz jako plik tekstowy

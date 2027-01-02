@@ -181,7 +181,7 @@ final class TwoFactorRenderingTest extends KernelTestCase
         $this->user->enableEmailAuth(true);
         $this->user->setBackUpCodes(['AAAA-1111', 'BBBB-2222']);
 
-        $html = $this->render();
+        $html = $this->render(newBackupCodes: ['AAAA-1111', 'BBBB-2222']);
 
         self::assertStringContainsString('Backup codes', $html);
         self::assertStringContainsString('AAAA-1111', $html);
@@ -198,7 +198,23 @@ final class TwoFactorRenderingTest extends KernelTestCase
         $this->user->enableEmailAuth(true);
         $this->user->setBackUpCodes(['AAAA-1111']);
 
-        self::assertStringContainsString('codes-value="[&quot;AAAA-1111&quot;]"', $this->render());
+        self::assertStringContainsString('codes-value="[&quot;AAAA-1111&quot;]"', $this->render(newBackupCodes: ['AAAA-1111']));
+    }
+
+    /**
+     * Later visits only say how many are left, and never show the hashes either.
+     */
+    public function testTheBackupCodesAreShownOnlyOnce(): void
+    {
+        $this->user->enableEmailAuth(true);
+        $this->user->setBackUpCodes(['AAAA-1111']);
+
+        $html = $this->render();
+
+        self::assertStringContainsString('1 code remaining', $html);
+        self::assertStringNotContainsString('AAAA-1111', $html);
+        self::assertStringNotContainsString('$2y$', $html);
+        self::assertStringNotContainsString('backup-codes-modal', $html);
     }
 
     /**
@@ -222,7 +238,10 @@ final class TwoFactorRenderingTest extends KernelTestCase
         self::assertStringContainsString('Trusted devices', $this->render(deviceTrusted: true));
     }
 
-    private function render(bool $submittedAndInvalid = false, bool $deviceTrusted = false): string
+    /**
+     * @param list<string> $newBackupCodes
+     */
+    private function render(bool $submittedAndInvalid = false, bool $deviceTrusted = false, array $newBackupCodes = []): string
     {
         $form = $this->formFactory()->create(TwoFactorVerifyType::class, [
             'secret' => 'JBSWY3DPEHPK3PXP',
@@ -239,11 +258,10 @@ final class TwoFactorRenderingTest extends KernelTestCase
         }
 
         return $this->twig()->render(self::TEMPLATE, [
-            'this' => new StubTwoFactorComponent(),
+            'this' => new StubTwoFactorComponent($newBackupCodes),
             'attributes' => new ComponentAttributes([], $this->service('twig.runtime.escaper', EscaperRuntime::class)),
             'form' => $form->createView(),
             'totpSecret' => 'JBSWY3DPEHPK3PXP',
-            'showBackupCodes' => false,
             // Exposed by the component through `#[ExposeInTemplate]`; how it is built from the
             // application name is asserted in TwoFactorFilenameTest.
             'backupCodesFilename' => 'acme-platform-backup-codes.txt',
@@ -299,6 +317,14 @@ final class TwoFactorRenderingTest extends KernelTestCase
 
 final class StubTwoFactorComponent
 {
+    /**
+     * @param list<string> $newBackupCodes
+     */
+    public function __construct(
+        public array $newBackupCodes = [],
+    ) {
+    }
+
     public function getQrContent(): string
     {
         return 'data:image/png;base64,QR';

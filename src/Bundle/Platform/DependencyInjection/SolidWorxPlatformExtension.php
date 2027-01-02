@@ -24,11 +24,13 @@ use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Command\ExpireInvitationsCommand;
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfiguration;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditPreferences;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\Register;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendTwoFactorCode;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckResetPasswordEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\SocialLoginController;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Invitation\AcceptInvitation;
@@ -46,6 +48,7 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantAwareListener
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantWriteGuardListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
+use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\URLType;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\InvitationRegistrationType;
@@ -83,7 +86,14 @@ use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\SendVerificationEmailListener;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\NoStoreListener;
 use SolidWorx\Platform\PlatformBundle\Security\EventListener\TenantDomainLoginListener;
+use SolidWorx\Platform\PlatformBundle\Security\Registration\RegisterUserHandler;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\SendResetLinkHandler;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\AccountLinker;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\GoogleProvider;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginAuthenticator;
+use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\TwoFactorManager;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantRoleVoter;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantVoter;
@@ -157,7 +167,7 @@ use function interface_exists;
  *
  * @phpstan-type ProfileConfig array{
  *   form_type: class-string,
- *   templates: array{layout: string, show: string, edit: string, change_password: string},
+ *   templates: array{layout: string, show: string, edit: string, change_password: string, change_email: string},
  *   password: array{min_length: int, strength: string, check_compromised: bool}
  * }
  *
@@ -177,6 +187,7 @@ use function interface_exists;
  *   enabled: bool,
  *   lifetime: int,
  *   firewall: string,
+ *   confirm_template: string,
  *   banner_template: string,
  *   email: array{template: string, subject: string}
  * }
@@ -192,6 +203,17 @@ use function interface_exists;
  *   email: array{template: string, subject: string}
  * }
  *
+ * @phpstan-type RegistrationConfig array{
+ *   enabled: bool,
+ *   firewall: string,
+ *   form_type: class-string,
+ *   templates: array{register: string, check_email: string},
+ * }
+ * @phpstan-type SocialLoginConfig array{
+ *   enabled: bool,
+ *   firewall: string,
+ *   google: array{client_id: string|null, client_secret: string|null},
+ * }
  * @phpstan-type PlatformConfig array{
  *   name: string,
  *   version: string,
@@ -199,7 +221,11 @@ use function interface_exists;
  *     base_url: string|null,
  *     no_store: bool,
  *     access_decision: array{strategies: array<string, string>},
- *     two_factor: array{enabled: bool, base_template: string|null},
+ *     two_factor: array{enabled: bool, base_template: string|null, configure_template: string, encryption_key: string|null},
+ *     recent_login: array{lifetime: int, template: string},
+ *     notice_email: array{template: string},
+ *     registration: RegistrationConfig,
+ *     social_login: SocialLoginConfig,
  *     email_verification: EmailVerificationConfig,
  *     reset_password: ResetPasswordConfig
  *   },
@@ -271,7 +297,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         ExpireInvitationsCommand::class,
         InvitationMailer::class,
         InvitationTokens::class,
-        DefaultInvitedUserFactory::class,
         InvitationRepository::class,
         InvitationRegistrationType::class,
         ShowMembers::class,
@@ -369,6 +394,11 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $this->loadSoftDelete($container, $config['soft_delete']);
 
         $container->setParameter('solidworx_platform.security.two_factor.enabled', $config['security']['two_factor']['enabled']);
+        $container->setParameter('solidworx_platform.security.two_factor.configure_template', $config['security']['two_factor']['configure_template']);
+        $container->setParameter('solidworx_platform.security.two_factor.encryption_key', $config['security']['two_factor']['encryption_key']);
+        $container->setParameter('solidworx_platform.security.recent_login.lifetime', $config['security']['recent_login']['lifetime']);
+        $container->setParameter('solidworx_platform.security.recent_login.template', $config['security']['recent_login']['template']);
+        $container->setParameter('solidworx_platform.security.notice_email.template', $config['security']['notice_email']['template']);
 
         if (! $config['security']['two_factor']['enabled']) {
             $container->removeDefinition(ResendTwoFactorCode::class);
@@ -378,11 +408,16 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             $container->removeDefinition(TwoFactorMenuBuilder::class);
             $container->removeDefinition(TwoFactorCodeValidator::class);
             $container->removeDefinition(TwoFactor::class);
+            $container->removeDefinition(TwoFactorManager::class);
         }
 
         $this->loadEmailVerification($container, $config['security']['email_verification']);
 
         $this->loadResetPassword($container, $config['security']['reset_password']);
+
+        $this->loadRegistration($container, $config['security']['registration']);
+
+        $this->loadSocialLogin($container, $config['security']['social_login']);
 
         $this->loadMultiTenancy($container, $config['multi_tenancy']);
 
@@ -481,6 +516,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
     {
         $container->setParameter('solidworx_platform.security.email_verification.enabled', $config['enabled']);
         $container->setParameter('solidworx_platform.security.email_verification.firewall', $config['firewall']);
+        $container->setParameter('solidworx_platform.security.email_verification.confirm_template', $config['confirm_template']);
         $container->setParameter('solidworx_platform.security.email_verification.banner_template', $config['banner_template']);
         $container->setParameter('solidworx_platform.security.email_verification.email.template', $config['email']['template']);
         $container->setParameter('solidworx_platform.security.email_verification.email.subject', $config['email']['subject']);
@@ -524,11 +560,56 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->register(ResetPasswordMailer::class)
             ->setAutowired(autowired: true)
             ->setAutoconfigured(autoconfigured: true);
+        $container->register(SendResetLinkHandler::class)
+            ->setAutowired(autowired: true)
+            ->setAutoconfigured(autoconfigured: true);
 
         if ($config['rate_limit']['enabled']) {
             $container->getDefinition(RequestResetPassword::class)
                 ->setArgument('$limiter', new Reference('limiter.' . self::RESET_PASSWORD_LIMITER));
         }
+    }
+
+    /**
+     * @param RegistrationConfig $config
+     */
+    private function loadRegistration(ContainerBuilder $container, array $config): void
+    {
+        $container->setParameter('solidworx_platform.security.registration.enabled', $config['enabled']);
+        $container->setParameter('solidworx_platform.security.registration.firewall', $config['firewall']);
+        $container->setParameter('solidworx_platform.security.registration.form_type', $config['form_type']);
+        $container->setParameter('solidworx_platform.security.registration.templates.register', $config['templates']['register']);
+        $container->setParameter('solidworx_platform.security.registration.templates.check_email', $config['templates']['check_email']);
+
+        if (! $config['enabled']) {
+            $container->removeDefinition(Register::class);
+            $container->removeDefinition(RegisterUserHandler::class);
+        }
+    }
+
+    /**
+     * @param SocialLoginConfig $config
+     */
+    private function loadSocialLogin(ContainerBuilder $container, array $config): void
+    {
+        $container->setParameter('solidworx_platform.security.social_login.enabled', $config['enabled']);
+        $container->setParameter('solidworx_platform.security.social_login.firewall', $config['firewall']);
+
+        if (! $config['enabled']) {
+            $container->removeDefinition(SocialLogin::class);
+            $container->removeDefinition(AccountLinker::class);
+            $container->removeDefinition(SocialLoginAuthenticator::class);
+            $container->removeDefinition(SocialLoginController::class);
+        }
+
+        if (! $config['enabled'] || $config['google']['client_id'] === null) {
+            $container->removeDefinition(GoogleProvider::class);
+
+            return;
+        }
+
+        $container->setParameter('solidworx_platform.security.social_login.google.client_id', $config['google']['client_id']);
+        $container->setParameter('solidworx_platform.security.social_login.google.client_secret', $config['google']['client_secret']);
     }
 
     /**
@@ -541,6 +622,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.profile.templates.show', $config['templates']['show']);
         $container->setParameter('solidworx_platform.profile.templates.edit', $config['templates']['edit']);
         $container->setParameter('solidworx_platform.profile.templates.change_password', $config['templates']['change_password']);
+        $container->setParameter('solidworx_platform.profile.templates.change_email', $config['templates']['change_email']);
         $container->setParameter('solidworx_platform.profile.password.min_length', $config['password']['min_length']);
         // Stored as the enum rather than its backing value, so PasswordPolicy receives something
         // already validated instead of re-parsing a string it would have to guard against.
@@ -610,6 +692,9 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.multi_tenancy.onboarding.enabled', $config['onboarding']['enabled']);
         $container->setParameter('solidworx_platform.multi_tenancy.onboarding.form_type', $config['onboarding']['form_type']);
 
+        // Signing up needs it too.
+        $container->setAlias(InvitedUserFactory::class, DefaultInvitedUserFactory::class);
+
         if (! $config['enabled']) {
             foreach (self::MULTI_TENANCY_SERVICES as $serviceId) {
                 $container->removeDefinition($serviceId);
@@ -620,7 +705,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         $container->setAlias(TenantOnboarder::class, DefaultTenantOnboarder::class);
         $container->setAlias(TenantRoleProviderInterface::class, TenantRoles::class);
-        $container->setAlias(InvitedUserFactory::class, DefaultInvitedUserFactory::class);
 
         // The onboarding services stay registered even when onboarding is disabled. Its route is
         // discovered from the controller's #[Route] attribute regardless, so removing the service
@@ -779,6 +863,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                     'dbal' => [
                         'types' => [
                             URLType::NAME => URLType::class,
+                            EncryptedStringType::NAME => EncryptedStringType::class,
                         ],
                     ],
                     'orm' => $orm,
@@ -802,6 +887,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                         // Lets the login and change-password pages link to the reset form only
                         // when its route exists.
                         'platform_reset_password_enabled' => $config['security']['reset_password']['enabled'],
+                        'platform_registration_enabled' => $config['security']['registration']['enabled'],
                     ],
                 ]
             );
@@ -846,6 +932,33 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             $container->prependExtensionConfig('symfonycasts_verify_email', [
                 'lifetime' => $config['security']['email_verification']['lifetime'],
             ]);
+        }
+
+        $container->prependExtensionConfig('framework', [
+            'rate_limiter' => [
+                // Wrong passwords on the page that confirms who the user is, per user.
+                'solidworx_platform_confirm_access' => [
+                    'policy' => 'sliding_window',
+                    'limit' => 5,
+                    'interval' => '15 minutes',
+                ],
+                // Sign-ups, per IP address. Roomy, because a whole office can share one.
+                'solidworx_platform_registration' => [
+                    'policy' => 'sliding_window',
+                    'limit' => 10,
+                    'interval' => '1 hour',
+                ],
+                // Mails to addresses a user names as their new one, per user.
+                'solidworx_platform_email_change' => [
+                    'policy' => 'sliding_window',
+                    'limit' => 5,
+                    'interval' => '1 hour',
+                ],
+            ],
+        ]);
+
+        if ($config['security']['social_login']['enabled'] && $config['security']['social_login']['google']['client_id'] !== null) {
+            self::allowExternalRedirects($container, [GoogleProvider::AUTHORIZATION_HOST]);
         }
 
         $resetPassword = $config['security']['reset_password'];

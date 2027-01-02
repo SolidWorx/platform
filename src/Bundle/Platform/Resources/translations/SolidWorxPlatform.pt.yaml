@@ -8,7 +8,6 @@ action:
     copy: Copiar
     disable: Desativar
     dismiss: Dispensar
-    download: Baixar
     enable: Ativar
     next: Próximo
     previous: Anterior
@@ -72,9 +71,12 @@ email_verification:
         intro: Clique no link abaixo para confirmar seu endereço de e-mail.
         confirm: Confirmar meu endereço de e-mail
         ignore: Se você não criou uma conta, ignore este e-mail.
+    confirm:
+        title: Confirme seu endereço de e-mail
+        message: '%email% é o seu endereço, e você pediu para usá-lo em uma conta aqui?'
+        not_you: Se não foi você, feche esta página. Nada será alterado.
     flash:
         already_verified: Seu endereço de e-mail já foi confirmado.
-        already_verified_sign_in: Seu endereço de e-mail já foi confirmado. Entre na sua conta.
         invalid_link: O link de confirmação de e-mail é inválido.
         send_failed: Não foi possível enviar o e-mail de confirmação. Tente novamente mais tarde.
         sent: Enviamos um novo e-mail de confirmação. Confira sua caixa de entrada.
@@ -122,7 +124,6 @@ profile:
     section: Conta
     update: Atualizar perfil
     email_help: Este também é o endereço que você usa para entrar.
-    current_password_help: Necessária apenas para alterar seu endereço de e-mail.
     details:
         title: Dados pessoais
         subtitle: Seu nome e suas informações de contato
@@ -142,6 +143,80 @@ profile:
         updated: Seu perfil foi atualizado.
         updated_verification_failed: Seu perfil foi atualizado, mas não foi possível enviar o e-mail de confirmação. Peça um novo.
         updated_verification_sent: Seu perfil foi atualizado. Enviamos um link de confirmação para seu novo endereço de e-mail.
+    sessions:
+        title: Sair de todos os outros lugares
+        description: Encerre suas sessões em todos os outros navegadores e esqueça todos os dispositivos confiáveis
+        flash: Você saiu de todos os lugares, menos daqui.
+
+change_email:
+    title: Alterar endereço de e-mail
+    new_address: Novo endereço de e-mail
+    description: Enviaremos um link para o novo endereço. Até você usá-lo, entre com o antigo.
+    pending: Falta confirmar %email%. Use o link que enviamos para esse endereço.
+    too_many: Você alterou seu endereço de e-mail muitas vezes. Tente novamente mais tarde.
+    flash:
+        sent: Enviamos um link para seu novo endereço de e-mail. Use-o para confirmar a alteração.
+
+confirm_access:
+    title: Confirme que é você
+    description: Já faz um tempo que você entrou. Insira sua senha para continuar.
+    no_password: Sua conta ainda não tem senha. Saia e escolha uma em “Esqueceu sua senha?”.
+    too_many: Muitas senhas incorretas. Tente novamente mais tarde.
+
+registration:
+    title: Criar conta
+    have_account: Já tem uma conta?
+    no_account: Ainda não tem conta?
+    check_email: Enviamos um e-mail para o endereço que você informou. Use o link que está nele para confirmar que o endereço é seu.
+    ready_title: Você já pode entrar
+    ready: Se o endereço informado ainda não tinha conta, a sua está pronta. Caso contrário, nada mudou.
+    too_many: Muitas contas foram criadas a partir da sua rede. Tente novamente mais tarde.
+
+social_login:
+    continue: Continuar com %provider%
+    connect: Conectar
+    disconnect: Desconectar
+    connected: Você pode entrar com %provider%
+    not_connected: Conecte %provider% para entrar sem senha
+    flash:
+        connected: '%provider% está conectado. A partir de agora, você pode usá-lo para entrar.'
+        disconnected: '%provider% não está mais conectado.'
+    error:
+        cancelled: A entrada foi cancelada.
+        email_not_verified: O endereço de e-mail dessa conta não está confirmado lá, por isso não pode ser usado aqui.
+        expired: Isso demorou demais ou foi iniciado em outro navegador. Tente novamente.
+        failed: Não foi possível entrar. Tente novamente.
+        in_use: Essa conta já está conectada a outro usuário.
+        no_account: Não há nenhuma conta com este endereço de e-mail.
+        other_account: Essa não é a conta que você conectou.
+        password_needed: Escolha uma senha primeiro; sem ela, você não conseguiria mais entrar.
+        sign_in_first: Entre primeiro com sua senha, confirme seu endereço de e-mail e depois conecte esta conta no seu perfil.
+
+account_notice:
+    provider_connected:
+        subject: Agora é possível entrar na sua conta com %provider%
+        message: Sua conta foi conectada a uma conta do %provider%, que a partir de agora pode ser usada para entrar.
+        not_you: Se não foi você, altere sua senha e desconecte-a no seu perfil.
+    provider_disconnected:
+        subject: Não é mais possível entrar na sua conta com %provider%
+        message: A conexão entre sua conta e %provider% foi removida.
+        not_you: Se não foi você, altere sua senha agora.
+    email_change:
+        subject: Seu endereço de e-mail está prestes a mudar
+        message: Alguém que entrou na sua conta pediu para usar outro endereço de e-mail. A alteração será feita quando o novo endereço for confirmado.
+        not_you: Se não foi você, altere sua senha agora. Isso também interrompe a alteração.
+    email_taken:
+        subject: Você já tem uma conta
+        message: Alguém tentou usar este endereço de e-mail em uma conta, mas ele já pertence à sua. Nada mudou. Você pode entrar normalmente ou escolher uma nova senha se tiver esquecido a sua.
+        not_you: Se não foi você, ignore este e-mail.
+    two_factor_enabled:
+        subject: A autenticação de dois fatores está ativada
+        message: Agora também é preciso um código para entrar na sua conta.
+        not_you: Se não foi você, redefina sua senha e fale com o suporte.
+    two_factor_disabled:
+        subject: A autenticação de dois fatores está desativada
+        message: Não é mais preciso um código para entrar na sua conta.
+        not_you: Se não foi você, altere sua senha agora e ative-a novamente.
 
 preferences:
     title: Preferências
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Seus códigos
         recovery_description: Códigos de uso único que substituem o segundo fator
         remaining: '%count% código restante|%count% códigos restantes'
-        note: Guarde os códigos em um lugar seguro. Cada um funciona uma única vez, e só aqui eles aparecem completos.
-        view: Ver códigos
+        note: Cada código funciona uma única vez. Não é possível vê-los de novo; gere outros se você os perdeu.
         save_title: Salve estes códigos agora
         save_description: Cada código funciona uma única vez. Guarde-os em um lugar que você consiga acessar sem esta conta. Depois que você gerar novos códigos, estes não serão mais exibidos.
         download: Baixar como arquivo de texto

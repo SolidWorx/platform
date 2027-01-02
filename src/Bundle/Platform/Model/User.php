@@ -27,14 +27,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 use function array_search;
 use function array_unique;
 use function array_values;
+use function hash;
 use function in_array;
+use function mb_strtolower;
 use function strcasecmp;
 use function strtoupper;
 
 // #[UniqueEntity(fields: ['email'], message: 'This email is already in use. Do you want to log in instead?')]
-// #[ORM\Index(fields: ['googleId'])]
 #[ORM\MappedSuperclass()]
-abstract class User implements UserInterface, UserPreferencesAwareInterface
+abstract class User implements UserInterface, UserPreferencesAwareInterface, PendingEmailAwareInterface
 {
     use UserTwoFactor;
 
@@ -64,6 +65,9 @@ abstract class User implements UserInterface, UserPreferencesAwareInterface
     #[EmailCheckerAssert\NotThrowawayEmail(message: 'solidworx_platform.email.disposable')]
     protected string $email = '';
 
+    #[ORM\Column(name: 'pending_email', type: Types::STRING, length: 180, nullable: true)]
+    protected ?string $pendingEmail = null;
+
     #[ORM\Column(name: 'enabled', type: Types::BOOLEAN)]
     protected bool $enabled = false;
 
@@ -82,7 +86,7 @@ abstract class User implements UserInterface, UserPreferencesAwareInterface
     #[ORM\Column(name: 'roles', type: Types::JSON)]
     protected array $roles = [];
 
-    #[ORM\Column(name: 'google_id', type: Types::STRING, length: 45, nullable: true)]
+    #[ORM\Column(name: 'google_id', type: Types::STRING, length: 255, unique: true, nullable: true)]
     protected ?string $googleId = null;
 
     /**
@@ -100,9 +104,36 @@ abstract class User implements UserInterface, UserPreferencesAwareInterface
     #[ORM\Column(name: 'preferences', type: Types::JSON, nullable: true)]
     protected ?array $preferences = null;
 
+    /**
+     * Counts up to end every session and remembered sign-in made before, see {@see self::endSessions()}.
+     */
+    #[ORM\Column(name: 'session_version', type: Types::INTEGER, options: [
+        'default' => 0,
+    ])]
+    protected int $sessionVersion = 0;
+
     public function __construct()
     {
         $this->id = new Ulid();
+    }
+
+    /**
+     * What ends up in the session, and in a queued email about the user. Neither needs the secrets.
+     *
+     * Symfony compares this hash of the password to notice that it changed.
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        $copy = clone $this;
+        $copy->password = hash('crc32c', $this->password);
+        $copy->clearTwoFactorSecrets();
+
+        /** @var array<string, mixed> $properties */
+        $properties = (array) $copy;
+
+        return $properties;
     }
 
     public function getId(): Ulid
@@ -210,6 +241,8 @@ abstract class User implements UserInterface, UserPreferencesAwareInterface
 
     /**
      * A new address has not been proven to belong to the user, so it is no longer verified.
+     *
+     * Stored in lower case, so that two accounts cannot differ only in the capitals of their address.
      */
     public function setEmail(string $email): static
     {
@@ -217,7 +250,38 @@ abstract class User implements UserInterface, UserPreferencesAwareInterface
             $this->verified = false;
         }
 
-        $this->email = $email;
+        $this->email = mb_strtolower($email);
+
+        return $this;
+    }
+
+    #[Override]
+    public function getPendingEmail(): ?string
+    {
+        return $this->pendingEmail;
+    }
+
+    #[Override]
+    public function setPendingEmail(?string $email): static
+    {
+        $this->pendingEmail = $email === null ? null : mb_strtolower($email);
+
+        return $this;
+    }
+
+    public function getSessionVersion(): int
+    {
+        return $this->sessionVersion;
+    }
+
+    /**
+     * Ends every session, remembered sign-in and trusted device. The session of the current request
+     * goes on, because it holds this object.
+     */
+    public function endSessions(): static
+    {
+        ++$this->sessionVersion;
+        $this->forgetTrustedDevices();
 
         return $this;
     }

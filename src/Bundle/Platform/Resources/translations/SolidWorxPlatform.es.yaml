@@ -8,7 +8,6 @@ action:
     copy: Copiar
     disable: Desactivar
     dismiss: Descartar
-    download: Descargar
     enable: Activar
     next: Siguiente
     previous: Anterior
@@ -72,9 +71,12 @@ email_verification:
         intro: Para confirmar su dirección de correo electrónico, haga clic en el siguiente enlace.
         confirm: Confirmar mi dirección de correo electrónico
         ignore: Si no ha creado ninguna cuenta, puede ignorar este correo.
+    confirm:
+        title: Confirme su dirección de correo electrónico
+        message: ¿Es %email% su dirección y ha pedido que se use para una cuenta aquí?
+        not_you: Si no ha sido usted, cierre esta página. No cambiará nada.
     flash:
         already_verified: Su dirección de correo electrónico ya está verificada.
-        already_verified_sign_in: Su dirección de correo electrónico ya está verificada. Inicie sesión.
         invalid_link: El enlace de verificación no es válido.
         send_failed: No se pudo enviar el correo de verificación. Inténtelo de nuevo más tarde.
         sent: Le hemos enviado un nuevo correo de verificación. Revise su bandeja de entrada.
@@ -122,7 +124,6 @@ profile:
     section: Cuenta
     update: Actualizar perfil
     email_help: También es la dirección con la que inicia sesión.
-    current_password_help: Solo es necesaria para cambiar su dirección de correo electrónico.
     details:
         title: Datos personales
         subtitle: Su nombre y sus datos de contacto
@@ -142,6 +143,80 @@ profile:
         updated: Su perfil se ha actualizado.
         updated_verification_failed: Su perfil se ha actualizado, pero no se pudo enviar el correo de verificación. Solicite uno nuevo.
         updated_verification_sent: Su perfil se ha actualizado. Hemos enviado un enlace de verificación a su nueva dirección de correo electrónico.
+    sessions:
+        title: Cerrar sesión en todos los demás sitios
+        description: Cierre sus sesiones en todos los demás navegadores y olvide todos los dispositivos de confianza
+        flash: Se ha cerrado su sesión en todas partes excepto aquí.
+
+change_email:
+    title: Cambiar la dirección de correo electrónico
+    new_address: Nueva dirección de correo electrónico
+    description: Enviaremos un enlace a la nueva dirección. Hasta que lo use, seguirá iniciando sesión con la anterior.
+    pending: Falta que confirme %email%. Use el enlace que hemos enviado a esa dirección.
+    too_many: Ha cambiado su dirección de correo electrónico demasiadas veces. Inténtelo de nuevo más tarde.
+    flash:
+        sent: Hemos enviado un enlace a su nueva dirección de correo electrónico. Úselo para confirmar el cambio.
+
+confirm_access:
+    title: Confirme su identidad
+    description: Ha pasado un tiempo desde que inició sesión. Introduzca su contraseña para continuar.
+    no_password: Su cuenta todavía no tiene contraseña. Cierre sesión y elija una con «¿Ha olvidado su contraseña?».
+    too_many: Demasiadas contraseñas incorrectas. Inténtelo de nuevo más tarde.
+
+registration:
+    title: Crear una cuenta
+    have_account: ¿Ya tiene una cuenta?
+    no_account: ¿Todavía no tiene cuenta?
+    check_email: Hemos enviado un correo a la dirección que ha introducido. Use el enlace que contiene para confirmar que es suya.
+    ready_title: Ya puede iniciar sesión
+    ready: Si la dirección que ha introducido no tenía cuenta, la suya ya está lista. En caso contrario, no ha cambiado nada.
+    too_many: Se han creado demasiadas cuentas desde su red. Inténtelo de nuevo más tarde.
+
+social_login:
+    continue: Continuar con %provider%
+    connect: Conectar
+    disconnect: Desconectar
+    connected: Puede iniciar sesión con %provider%
+    not_connected: Conecte %provider% para iniciar sesión sin contraseña
+    flash:
+        connected: '%provider% está conectado. A partir de ahora puede usarlo para iniciar sesión.'
+        disconnected: '%provider% ya no está conectado.'
+    error:
+        cancelled: Se ha cancelado el inicio de sesión.
+        email_not_verified: La dirección de correo electrónico de esa cuenta no está confirmada allí, por lo que no se puede usar aquí.
+        expired: Ha tardado demasiado o se inició en otro navegador. Inténtelo de nuevo.
+        failed: No se ha podido iniciar sesión. Inténtelo de nuevo.
+        in_use: Esa cuenta ya está conectada a otro usuario.
+        no_account: No hay ninguna cuenta con esta dirección de correo electrónico.
+        other_account: Esa no es la cuenta que había conectado.
+        password_needed: Elija antes una contraseña. De lo contrario, no podría volver a iniciar sesión.
+        sign_in_first: Inicie sesión primero con su contraseña, confirme su dirección de correo electrónico y después conecte esta cuenta desde su perfil.
+
+account_notice:
+    provider_connected:
+        subject: Ahora se puede iniciar sesión en su cuenta con %provider%
+        message: Su cuenta se ha conectado a una cuenta de %provider%, que a partir de ahora sirve para iniciar sesión.
+        not_you: Si no ha sido usted, cambie su contraseña y desconéctela en su perfil.
+    provider_disconnected:
+        subject: Ya no se puede iniciar sesión en su cuenta con %provider%
+        message: Se ha eliminado la conexión entre su cuenta y %provider%.
+        not_you: Si no ha sido usted, cambie su contraseña ahora.
+    email_change:
+        subject: Su dirección de correo electrónico está a punto de cambiar
+        message: Alguien con la sesión iniciada en su cuenta ha pedido usar otra dirección de correo electrónico. El cambio se hará cuando se confirme la nueva dirección.
+        not_you: Si no ha sido usted, cambie su contraseña ahora. Eso también detiene el cambio.
+    email_taken:
+        subject: Ya tiene una cuenta
+        message: Alguien ha intentado usar esta dirección de correo electrónico para una cuenta, pero ya pertenece a la suya. No ha cambiado nada. Puede iniciar sesión como siempre o elegir una nueva contraseña si la ha olvidado.
+        not_you: Si no ha sido usted, puede ignorar este correo.
+    two_factor_enabled:
+        subject: La autenticación de dos factores está activada
+        message: Ahora también hace falta un código para iniciar sesión en su cuenta.
+        not_you: Si no ha sido usted, restablezca su contraseña y póngase en contacto con el servicio de asistencia.
+    two_factor_disabled:
+        subject: La autenticación de dos factores está desactivada
+        message: Ya no hace falta un código para iniciar sesión en su cuenta.
+        not_you: Si no ha sido usted, cambie su contraseña ahora y vuelva a activarla.
 
 preferences:
     title: Preferencias
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Códigos de un solo uso
         recovery_description: Cada código sustituye una vez a su segundo factor
         remaining: 'Queda %count% código|Quedan %count% códigos'
-        note: Guárdelos en un lugar seguro. Cada código funciona una sola vez y solo aquí se muestran completos.
-        view: Ver códigos
+        note: Cada código funciona una sola vez. No se pueden volver a ver, así que genere códigos nuevos si los ha perdido.
         save_title: Guarde estos códigos ahora
         save_description: Cada código funciona una sola vez. Guárdelos en un lugar al que pueda acceder sin esta cuenta. Cuando genere códigos nuevos, los actuales dejarán de mostrarse.
         download: Descargar como archivo de texto

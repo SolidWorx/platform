@@ -1,0 +1,52 @@
+{##
+    The sign-up page, linked to from the login page.
+
+    Point `platform.security.registration.templates.register` at a template extending this one to
+    redefine a block, or replace it outright. It is rendered with `form` and `login_route`.
+##}
+
+{% extends '@Ui/Layout/security.html.twig' %}
+
+{% types {
+    ## The sign-up form.
+    form: 'object',
+    ## The route of the login page.
+    login_route: 'string',
+} %}
+
+{% form_theme form '@SolidWorxPlatform/Form/theme.html.twig' %}
+
+{## Other ways to sign up, under the form. ##}
+{% block register_social_login %}
+    {{ include('@SolidWorxPlatform/Security/_social_login.html.twig', {providers: social_login_providers()}) }}
+{% endblock %}
+
+{## The line under the card. ##}
+{% block register_aside %}
+    {{ 'registration.have_account'|trans({}, 'SolidWorxPlatform') }}
+    <a href="{{ path(login_route) }}">{{ 'action.sign_in'|trans({}, 'SolidWorxPlatform') }}</a>
+{% endblock %}
+
+{% block content %}
+    {# Rendered out here rather than inside the card: a component slot is compiled as an embed, so
+       `block()` inside one looks the block up in the component, not in this page. #}
+    {% set social_login = block('register_social_login') %}
+    {% set aside = block('register_aside') %}
+
+    <twig:Ui:AuthCard title="{{ 'registration.title'|trans({}, 'SolidWorxPlatform') }}">
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+
+            <div class="form-footer">
+                <button type="submit" class="btn btn-primary w-100">{{ 'registration.title'|trans({}, 'SolidWorxPlatform') }}</button>
+            </div>
+        {{ form_end(form) }}
+
+        {{ social_login|raw }}
+
+        <twig:block name="aside">
+            {{ aside|raw }}
+        </twig:block>
+    </twig:Ui:AuthCard>
+{% endblock %}

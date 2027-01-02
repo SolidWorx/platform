@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmail;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
+use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Symfony\Component\DependencyInjection\Container;
@@ -229,7 +230,7 @@ final class ResendVerificationEmailTest extends TestCase
             }
         };
 
-        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), PlatformTranslator::create(), 'email.html.twig', 'Confirm', $this->linkContext);
+        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), PlatformTranslator::create(), 'email.html.twig', 'Confirm', $this->linkContext, new UserLookup(self::createStub(EntityManagerInterface::class)));
     }
 
     public function record(RawMessage $message): void

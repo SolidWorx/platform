@@ -22,11 +22,12 @@ use Override;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceTokenStorage;
+use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
-use SolidWorx\Platform\PlatformBundle\Contracts\Doctrine\Repository\UserRepository;
 use SolidWorx\Platform\PlatformBundle\Contracts\Security\TwoFactor\UserTwoFactorInterface;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\TwoFactorVerifyType;
-use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\BackupCodeGeneratorInterface;
+use SolidWorx\Platform\PlatformBundle\Model\User;
+use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\TwoFactorManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormInterface;
@@ -58,16 +59,20 @@ final class TwoFactor extends AbstractController
     #[LiveProp]
     public string $totpSecret;
 
-    public bool $showBackupCodes = false;
+    /**
+     * Codes made by this request. Only now can they be shown, so they are no LiveProp.
+     *
+     * @var list<string>
+     */
+    public array $newBackupCodes = [];
 
     public function __construct(
-        private readonly UserRepository $userRepository,
+        private readonly TwoFactorManager $twoFactor,
         private readonly TotpAuthenticatorInterface $totpAuthenticator,
         #[Autowire(service: 'scheb_two_factor.trusted_token_storage')]
         private readonly TrustedDeviceTokenStorage $trustedDeviceTokenStorage,
         #[Autowire(service: 'scheb_two_factor.default_trusted_device_manager')]
         private readonly TrustedDeviceManagerInterface $trustedDeviceManager,
-        private readonly BackupCodeGeneratorInterface $backupCodeGenerator,
         private readonly SluggerInterface $slugger,
         #[Autowire(param: 'solidworx_platform.app.name')]
         private readonly string $appName,
@@ -96,38 +101,17 @@ final class TwoFactor extends AbstractController
     }
 
     #[LiveAction()]
+    #[RequiresRecentLogin]
     public function enableEmailAuth(): void
     {
-        $user = $this->getUser();
-        if (! $user instanceof UserTwoFactorInterface) {
-            return;
-        }
-
-        $user->enableEmailAuth(true);
-
-        if ($user->getBackupCodes() === []) {
-            $user->setBackUpCodes($this->generateBackupCodes());
-            $this->showBackupCodes = true;
-        }
-
-        $this->userRepository->save($user);
+        $this->newBackupCodes = $this->twoFactor->enableEmail($this->user());
     }
 
     #[LiveAction()]
+    #[RequiresRecentLogin]
     public function disableEmailAuth(): void
     {
-        $user = $this->getUser();
-        if (! $user instanceof UserTwoFactorInterface) {
-            return;
-        }
-
-        $user->enableEmailAuth(false);
-
-        if (! $user->is2FaEnabled()) {
-            $user->setBackUpCodes([]);
-        }
-
-        $this->userRepository->save($user);
+        $this->twoFactor->disableEmail($this->user());
     }
 
     public function getQrContent(): string
@@ -158,6 +142,7 @@ final class TwoFactor extends AbstractController
     }
 
     #[LiveAction()]
+    #[RequiresRecentLogin]
     public function enableTOTPAuth(): void
     {
         $this->submitForm();
@@ -168,44 +153,27 @@ final class TwoFactor extends AbstractController
             ? $data['secret']
             : $this->totpSecret;
 
-        $user = $this->getUser();
-        assert($user instanceof UserTwoFactorInterface);
-
-        $user->setTotpSecret($secret);
-        if ($user->getBackupCodes() === []) {
-            $user->setBackUpCodes($this->generateBackupCodes());
-            $this->showBackupCodes = true;
-        }
-
-        $this->userRepository->save($user);
+        $this->newBackupCodes = $this->twoFactor->enableApp($this->user(), $secret);
 
         $this->dispatchBrowserEvent('modal:close');
     }
 
     #[LiveAction()]
+    #[RequiresRecentLogin]
     public function disableTOTPAuth(): void
     {
-        $user = $this->getUser();
-        assert($user instanceof UserTwoFactorInterface);
-
-        $user->setTotpSecret('');
-
-        if (! $user->is2FaEnabled()) {
-            $user->setBackUpCodes([]);
-        }
-
-        $this->userRepository->save($user);
+        $this->twoFactor->disableApp($this->user());
     }
 
     #[LiveAction()]
+    #[RequiresRecentLogin]
     public function regenerateBackupCodes(): void
     {
-        $user = $this->getUser();
-        assert($user instanceof UserTwoFactorInterface);
+        $user = $this->user();
 
-        $user->setBackUpCodes($this->generateBackupCodes());
-
-        $this->userRepository->save($user);
+        if ($user->is2FaEnabled()) {
+            $this->newBackupCodes = $this->twoFactor->renewBackupCodes($user);
+        }
     }
 
     #[ExposeInTemplate]
@@ -239,11 +207,11 @@ final class TwoFactor extends AbstractController
         ]);
     }
 
-    /**
-     * @return list<string>
-     */
-    private function generateBackupCodes(int $number = BackupCodeGeneratorInterface::LIMIT): array
+    private function user(): User
     {
-        return $this->backupCodeGenerator->generateBackupCodes($number);
+        $user = $this->getUser();
+        assert($user instanceof User);
+
+        return $user;
     }
 }

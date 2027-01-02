@@ -13,7 +13,8 @@
 {% set user = app.user %}
 {% set email_enabled = user.isEmailAuthEnabled %}
 {% set totp_enabled = user.isTotpAuthenticationEnabled %}
-{% set backup_codes = user.backupCodes %}
+{# Only codes made just now can be shown: the database has their hashes. #}
+{% set backup_codes = this.newBackupCodes %}
 {% set two_factor_controller = '@solidworx/platform/two-factor' %}
 
 {# A failed verification has to reopen on the step that failed, not back at the QR code, so the
@@ -87,7 +88,7 @@
             </twig:Ui:Card>
 
             {# ------------------------------------------------------------------- Backup codes #}
-            {% if user.is2FaEnabled and backup_codes is not empty %}
+            {% if user.is2FaEnabled and user.backupCodes is not empty %}
                 <twig:Ui:Card
                     icon="tabler:key"
                     iconColor="warning"
@@ -101,19 +102,14 @@
                                 iconColor="warning"
                                 title="{{ 'two_factor.backup_codes.recovery_title'|trans({}, 'SolidWorxPlatform') }}"
                                 description="{{ 'two_factor.backup_codes.recovery_description'|trans({}, 'SolidWorxPlatform') }}"
-                                status="{{ 'two_factor.backup_codes.remaining'|trans({'%count%': backup_codes|length}, 'SolidWorxPlatform') }}"
+                                status="{{ 'two_factor.backup_codes.remaining'|trans({'%count%': user.backupCodes|length}, 'SolidWorxPlatform') }}"
                                 statusColor="success"
                                 note="{{ 'two_factor.backup_codes.note'|trans({}, 'SolidWorxPlatform') }}"
                                 noteIcon="tabler:alert-triangle"
                             >
-                                <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#backup-codes-modal">
-                                    {{ ux_icon('tabler:eye', {class: 'icon'}) }}
-                                    {{ 'two_factor.backup_codes.view'|trans({}, 'SolidWorxPlatform') }}
-                                </button>
-
-                                <button type="button" class="btn btn-outline-primary" {{ stimulus_action(two_factor_controller, 'download') }}>
-                                    {{ ux_icon('tabler:download', {class: 'icon'}) }}
-                                    {{ 'action.download'|trans({}, 'SolidWorxPlatform') }}
+                                <button type="button" class="btn" {{ live_action('regenerateBackupCodes:prevent') }}>
+                                    {{ ux_icon('tabler:refresh', {class: 'icon'}) }}
+                                    {{ 'two_factor.backup_codes.regenerate'|trans({}, 'SolidWorxPlatform') }}
                                 </button>
                             </twig:Ui:SettingRow>
                         </div>
@@ -270,7 +266,7 @@
                 id="backup-codes-modal"
                 title="{{ 'two_factor.backup_codes.title'|trans({}, 'SolidWorxPlatform') }}"
                 :centered="true"
-                :show="showBackupCodes"
+                :show="true"
             >
                 <twig:block name="body">
                     <twig:Ui:Alert type="warning" icon="tabler:alert-triangle" title="{{ 'two_factor.backup_codes.save_title'|trans({}, 'SolidWorxPlatform') }}">
@@ -298,11 +294,6 @@
                 <twig:block name="footer">
                     <button type="button" class="btn btn-link" data-bs-dismiss="modal">
                         {{ 'action.close'|trans({}, 'SolidWorxPlatform') }}
-                    </button>
-
-                    <button type="button" class="btn btn-primary" {{ live_action('regenerateBackupCodes:prevent') }}>
-                        {{ ux_icon('tabler:refresh', {class: 'icon'}) }}
-                        {{ 'two_factor.backup_codes.regenerate'|trans({}, 'SolidWorxPlatform') }}
                     </button>
                 </twig:block>
             </twig:Ui:Modal>

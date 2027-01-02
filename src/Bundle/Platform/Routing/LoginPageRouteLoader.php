@@ -16,13 +16,16 @@ namespace SolidWorx\Platform\PlatformBundle\Routing;
 use InvalidArgumentException;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\Login;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\Register;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendTwoFactorCode;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckResetPasswordEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\SocialLoginController;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
 use Symfony\Component\Config\Loader\Loader;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -57,6 +60,10 @@ class LoginPageRouteLoader extends Loader
         private readonly bool $twoFactorEnabled = false,
         #[Autowire(param: 'solidworx_platform.security.reset_password.enabled')]
         private readonly bool $resetPasswordEnabled = false,
+        #[Autowire(param: 'solidworx_platform.security.registration.enabled')]
+        private readonly bool $registrationEnabled = false,
+        #[Autowire(param: 'solidworx_platform.security.social_login.enabled')]
+        private readonly bool $socialLoginEnabled = false,
         ?string $env = null,
     ) {
         parent::__construct($env);
@@ -119,7 +126,7 @@ class LoginPageRouteLoader extends Loader
                 defaults: [
                     '_controller' => VerifyEmail::class,
                 ],
-                methods: ['GET'],
+                methods: ['GET', 'POST'],
             ));
 
             $collection->add(ResendVerificationEmail::ROUTE_NAME, new Route(
@@ -146,6 +153,7 @@ class LoginPageRouteLoader extends Loader
                 defaults: [
                     '_controller' => ResendTwoFactorCode::class,
                 ],
+                methods: ['POST'],
             ));
 
             $collection->add(TwoFactorConfiguration::ROUTE_NAME, new Route(
@@ -181,6 +189,57 @@ class LoginPageRouteLoader extends Loader
                     'token' => null,
                 ],
                 methods: ['GET', 'POST'],
+            ));
+        }
+
+        if ($this->registrationEnabled) {
+            $collection->add(Register::ROUTE_NAME, new Route(
+                path: Register::PATH,
+                defaults: [
+                    '_controller' => Register::class,
+                ],
+                methods: ['GET', 'POST'],
+            ));
+
+            $collection->add(Register::SENT_ROUTE_NAME, new Route(
+                path: Register::SENT_PATH,
+                defaults: [
+                    '_controller' => Register::class . '::sent',
+                ],
+                methods: ['GET'],
+            ));
+        }
+
+        if ($this->socialLoginEnabled) {
+            $requirements = [
+                'provider' => '[a-z0-9-]+',
+            ];
+
+            $collection->add(SocialLoginController::START_ROUTE_NAME, new Route(
+                path: SocialLoginController::START_PATH,
+                defaults: [
+                    '_controller' => SocialLoginController::class . '::start',
+                ],
+                requirements: $requirements,
+                methods: ['POST'],
+            ));
+
+            $collection->add(SocialLogin::CALLBACK_ROUTE, new Route(
+                path: SocialLogin::CALLBACK_PATH,
+                defaults: [
+                    '_controller' => SocialLoginController::class . '::callback',
+                ],
+                requirements: $requirements,
+                methods: ['GET'],
+            ));
+
+            $collection->add(SocialLoginController::DISCONNECT_ROUTE_NAME, new Route(
+                path: SocialLoginController::DISCONNECT_PATH,
+                defaults: [
+                    '_controller' => SocialLoginController::class . '::disconnect',
+                ],
+                requirements: $requirements,
+                methods: ['POST'],
             ));
         }
 

@@ -15,8 +15,12 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security;
 
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
+use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\RecordingMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubUserProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -28,6 +32,7 @@ use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -35,6 +40,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use function array_keys;
+use function count;
 use function restore_exception_handler;
 use function serialize;
 
@@ -133,7 +139,44 @@ final class TwoFactorComponentTest extends KernelTestCase
         $component->enableEmailAuth();
 
         self::assertTrue($this->user->isEmailAuthEnabled());
-        self::assertNotSame([], $this->user->getBackupCodes());
+        self::assertNotSame([], $component->newBackupCodes);
+        self::assertCount(count($component->newBackupCodes), $this->user->getBackupCodes());
+
+        foreach ($component->newBackupCodes as $code) {
+            self::assertNotContains($code, $this->user->getBackupCodes(), 'Only a hash is kept.');
+            self::assertTrue($this->user->isBackupCode($code));
+        }
+    }
+
+    public function testTheUserIsToldWhenTheSecondStepGoesOnAndOff(): void
+    {
+        $mailer = $this->service(MailerInterface::class, RecordingMailer::class);
+        $component = $this->mount();
+
+        $component->enableEmailAuth();
+        $component->enableEmailAuth();
+        $component->disableEmailAuth();
+
+        self::assertSame(['Two-factor authentication is on', 'Two-factor authentication is off'], $mailer->subjects());
+    }
+
+    /**
+     * Each action changes how safe the account is, so an old sign-in is not enough for any of them.
+     */
+    #[DataProvider('sensitiveActions')]
+    public function testTheActionNeedsARecentSignIn(string $action): void
+    {
+        self::assertCount(1, new ReflectionMethod(TwoFactor::class, $action)->getAttributes(RequiresRecentLogin::class));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function sensitiveActions(): iterable
+    {
+        foreach (['enableEmailAuth', 'disableEmailAuth', 'enableTOTPAuth', 'disableTOTPAuth', 'regenerateBackupCodes'] as $action) {
+            yield $action => [$action];
+        }
     }
 
     /**

@@ -13,13 +13,14 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Security\ResetPassword;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
 use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
+use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
+use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -41,7 +42,7 @@ final readonly class ResetPasswordMailer
 {
     public function __construct(
         private ResetPasswordHelperInterface $resetPasswordHelper,
-        private EntityManagerInterface $entityManager,
+        private UserLookup $users,
         private MailerInterface $mailer,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
@@ -65,12 +66,9 @@ final readonly class ResetPasswordMailer
         // which addresses have an account.
         $this->linkContext->assertRequestHostIsTrusted();
 
-        $user = $this->entityManager->getRepository(UserInterface::class)->findOneBy([
-            'email' => $email,
-            'enabled' => true,
-        ]);
+        $user = $this->users->byEmail($email);
 
-        if (! $user instanceof UserInterface) {
+        if (! $user instanceof UserInterface || ($user instanceof User && ! $user->isEnabled())) {
             return null;
         }
 
@@ -88,7 +86,9 @@ final readonly class ResetPasswordMailer
         try {
             $this->mailer->send(
                 new TemplatedEmail()
-                    ->to($email)
+                    // The address of the account, not the one that was typed.
+                    ->to((string) $user->getEmail())
+                    ->locale($this->translator->getLocale())
                     ->subject($this->emailSubject === null
                 ? $this->translator->trans('reset_password.email.subject', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN)
                 : $this->translator->trans($this->emailSubject))

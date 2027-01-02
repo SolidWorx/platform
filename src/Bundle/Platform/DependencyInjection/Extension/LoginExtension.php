@@ -14,10 +14,12 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension;
 
 use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\Register;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Invitation\AcceptInvitation;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginAuthenticator;
 use SolidWorx\Platform\PlatformBundle\Util\Time;
 use Symfony\Component\RateLimiter\RateLimit;
 use function array_is_list;
@@ -94,6 +96,8 @@ final class LoginExtension
                 'lifetime' => Time::WEEK,
                 'path' => '/',
                 'domain' => null,
+                // A new password and "Sign out everywhere" both end every remembered sign-in.
+                'signature_properties' => ['password', 'sessionVersion'],
             ],
             'form_login' => [
                 'provider' => 'platform_user',
@@ -147,6 +151,21 @@ final class LoginExtension
                 'path' => '^' . VerifyEmail::PATH . '$',
                 'roles' => ['PUBLIC_ACCESS'],
             ];
+        }
+
+        if (PlatformConfigState::isRegistrationEnabled()) {
+            $accessControl[] = [
+                'path' => '^' . Register::PATH . '(/|$)',
+                'roles' => ['PUBLIC_ACCESS'],
+            ];
+        }
+
+        if (PlatformConfigState::isSocialLoginEnabled()) {
+            $accessControl[] = [
+                'path' => '^/social-login/',
+                'roles' => ['PUBLIC_ACCESS'],
+            ];
+            $main['custom_authenticators'] = [SocialLoginAuthenticator::class];
         }
 
         if (PlatformConfigState::isMultiTenancyEnabled()) {

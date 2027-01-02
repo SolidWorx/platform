@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Controller\Security;
 
+use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -30,6 +32,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * half-way through the login challenge — the exact opposite of who this page is for.
  */
 #[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
+#[RequiresRecentLogin]
 #[WithoutTenant(onlyWithRoutePrefix: true)]
 final class TwoFactorConfiguration extends AbstractController
 {
@@ -43,8 +46,14 @@ final class TwoFactorConfiguration extends AbstractController
      */
     public const string ROUTE_NAME = 'solidworx_platform_security_two_factor_configure';
 
+    public function __construct(
+        #[Autowire(param: 'solidworx_platform.security.two_factor.configure_template')]
+        private readonly string $template,
+    ) {
+    }
+
     public function __invoke(): Response
     {
-        return $this->render('@SolidWorxPlatform/Security/TwoFactor/configure.html.twig');
+        return $this->render($this->template);
     }
 }

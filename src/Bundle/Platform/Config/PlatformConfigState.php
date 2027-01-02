@@ -95,6 +95,23 @@ final class PlatformConfigState
         return is_array($config) && ($config['enabled'] ?? false) === true;
     }
 
+    /**
+     * Whether people can sign up. False when no platform configuration has been published.
+     */
+    public static function isRegistrationEnabled(): bool
+    {
+        return self::isSecurityFeatureEnabled('registration');
+    }
+
+    /**
+     * Whether people can sign in with a provider such as Google. False when no platform configuration has
+     * been published.
+     */
+    public static function isSocialLoginEnabled(): bool
+    {
+        return self::isSecurityFeatureEnabled('social_login');
+    }
+
     public static function clear(): void
     {
         self::$config = null;

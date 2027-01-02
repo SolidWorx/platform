@@ -19,7 +19,6 @@ use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,8 +30,9 @@ use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 /**
  * The page the signed link in the verification email points to.
  *
- * It works without a session — the link is usually opened from a mail client — and signs the user
- * in on success, through the `form_login` authenticator of `platform.security.email_verification.firewall`.
+ * Opening it changes nothing, because mail scanners and link previews open links too. The button on it
+ * confirms the address. It works without a session, as the link is usually opened from a mail client, and
+ * never signs anyone in: whoever reads the mail of an address is not always who made the account.
  */
 final class VerifyEmail extends BaseController
 {
@@ -40,13 +40,16 @@ final class VerifyEmail extends BaseController
 
     public const string ROUTE_NAME = '_solidworx_platform_verify_email';
 
+    public const string CSRF_TOKEN_ID = 'solidworx_platform_verify_email';
+
     public function __construct(
         private readonly EmailVerifier $emailVerifier,
         private readonly EntityManagerInterface $entityManager,
-        private readonly Security $security,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.security.email_verification.firewall')]
         private readonly string $firewall,
+        #[Autowire(param: 'solidworx_platform.security.email_verification.confirm_template')]
+        private readonly string $template,
     ) {
     }
 
@@ -56,34 +59,46 @@ final class VerifyEmail extends BaseController
         $user = Ulid::isValid($id, Ulid::FORMAT_BASE_58) ? $this->entityManager->find(UserInterface::class, Ulid::fromString($id)) : null;
 
         if (! $user instanceof UserInterface) {
-            $this->addFlash(Flash::Error->value, $this->translator->trans('email_verification.flash.invalid_link', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
-
-            return $this->redirectToLogin();
+            return $this->leave(Flash::Error, 'email_verification.flash.invalid_link');
         }
 
-        // The link signs the user in, so it may do that once: an address already verified means the
-        // link was used, and whoever holds it now gets the login page like everyone else.
-        if ($user->isVerified()) {
-            $this->addFlash(Flash::Info->value, $this->translator->trans('email_verification.flash.already_verified_sign_in', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
-
-            return $this->redirectToLogin();
+        if (! $this->emailVerifier->isWaiting($user)) {
+            return $this->leave(Flash::Info, 'email_verification.flash.already_verified');
         }
 
         try {
-            $this->emailVerifier->handleEmailConfirmation($request, $user);
-        } catch (VerifyEmailExceptionInterface $verifyEmailException) {
-            $this->addFlash(Flash::Error->value, $this->translator->trans($verifyEmailException->getReason(), [], 'VerifyEmailBundle'));
+            $address = $this->emailVerifier->addressOf($request, $user);
 
-            return $this->redirectToLogin();
+            if (! $request->isMethod(Request::METHOD_POST)) {
+                return $this->page($address);
+            }
+
+            if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->getString('_token'))) {
+                return $this->page($address, isExpired: true);
+            }
+
+            if (! $this->emailVerifier->handleEmailConfirmation($request, $user)) {
+                return $this->leave(Flash::Error, 'email_verification.flash.invalid_link');
+            }
+        } catch (VerifyEmailExceptionInterface $verifyEmailException) {
+            return $this->leave(Flash::Error, $verifyEmailException->getReason(), 'VerifyEmailBundle');
         }
 
-        $this->addFlash(Flash::Success->value, $this->translator->trans('email_verification.flash.verified', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
-
-        return $this->security->login($user, 'form_login', $this->firewall) ?? $this->redirect('/');
+        return $this->leave(Flash::Success, 'email_verification.flash.verified');
     }
 
-    private function redirectToLogin(): RedirectResponse
+    private function page(string $address, bool $isExpired = false): Response
     {
-        return $this->redirectToRoute('_login_' . $this->firewall);
+        return $this->render($this->template, [
+            'email' => $address,
+            'is_expired' => $isExpired,
+        ], new Response(status: $isExpired ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    private function leave(Flash $type, string $message, string $domain = SolidWorxPlatformBundle::TRANSLATION_DOMAIN): RedirectResponse
+    {
+        $this->addFlash($type->value, $this->translator->trans($message, domain: $domain));
+
+        return $this->getUser() instanceof UserInterface ? $this->redirect('/') : $this->redirectToRoute('_login_' . $this->firewall);
     }
 }

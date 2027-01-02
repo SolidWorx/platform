@@ -25,6 +25,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\NotificationBundle\Repository\NotificationRepository;
 use SolidWorx\Platform\NotificationBundle\Visibility\AudienceResolver;
+use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -40,8 +41,13 @@ abstract class NotificationOrmTestCase extends TestCase
      */
     protected function createEntityManager(array $extraPaths = []): EntityManagerInterface
     {
-        if (! Type::hasType(UlidType::NAME)) {
-            Type::addType(UlidType::NAME, UlidType::class);
+        foreach ([
+            UlidType::NAME => UlidType::class,
+            EncryptedStringType::NAME => EncryptedStringType::class,
+        ] as $name => $class) {
+            if (! Type::hasType($name)) {
+                Type::addType($name, $class);
+            }
         }
 
         $config = ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../../../src/Bundle/Notification/Entity', ...$extraPaths], isDevMode: true);

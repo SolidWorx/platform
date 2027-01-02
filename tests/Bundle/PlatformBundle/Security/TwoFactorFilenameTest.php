@@ -16,12 +16,17 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceTokenStorage;
 use SolidWorx\Platform\PlatformBundle\Contracts\Doctrine\Repository\UserRepository;
+use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
 use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\BackupCodeGeneratorInterface;
+use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\TwoFactorManager;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 
 /**
@@ -55,11 +60,14 @@ final class TwoFactorFilenameTest extends TestCase
     private static function component(string $appName): TwoFactor
     {
         return new TwoFactor(
-            self::createStub(UserRepository::class),
+            new TwoFactorManager(
+                self::createStub(UserRepository::class),
+                self::createStub(BackupCodeGeneratorInterface::class),
+                new AccountNotifier(self::createStub(MailerInterface::class), PlatformTranslator::create(), new NullLogger(), 'notice.html.twig'),
+            ),
             self::createStub(TotpAuthenticatorInterface::class),
             self::createStub(TrustedDeviceTokenStorage::class),
             self::createStub(TrustedDeviceManagerInterface::class),
-            self::createStub(BackupCodeGeneratorInterface::class),
             new AsciiSlugger(),
             $appName,
         );

@@ -18,14 +18,21 @@ use Carbon\CarbonImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditProfile;
+use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
+use SolidWorx\Platform\PlatformBundle\Exception\RecentLoginRequiredException;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
+use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailChanger;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
-use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
+use SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin;
+use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -33,9 +40,10 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -50,9 +58,11 @@ use function array_map;
 
 #[CoversClass(EditProfile::class)]
 #[UsesClass(EmailVerifier::class)]
-final class EditProfileTest extends TestCase
+final class EditProfileTest extends TenantOrmTestCase
 {
-    private ProfileUser $user;
+    private User $user;
+
+    private EntityManagerInterface $database;
 
     /**
      * @var list<RawMessage>
@@ -61,23 +71,33 @@ final class EditProfileTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->user = new ProfileUser();
-        $this->user->setEmail('ada@example.com');
+        $this->database = $this->createTenantEntityManager();
+        $this->user = $this->persistUser($this->database, 'ada@example.com');
         $this->user->setVerified(verified: true);
     }
 
     /**
-     * Otherwise a verified user could switch to any address and keep sending as verified.
+     * A form type of the application may still have the address. It follows the same rules as the page for it.
      */
-    public function testChangingTheEmailUnverifiesTheAccountAndMailsTheNewAddress(): void
+    public function testAChangedEmailWaitsUntilItIsConfirmed(): void
     {
         $response = $this->submit('someone-else@example.com');
 
-        $this->assertFalse($this->user->isVerified());
-        $this->assertCount(1, $this->sent);
-        $this->assertInstanceOf(Email::class, $this->sent[0]);
-        $this->assertSame(['someone-else@example.com'], array_map(static fn (Address $address): string => $address->getAddress(), $this->sent[0]->getTo()));
+        $this->assertSame('ada@example.com', $this->user->getEmail());
+        $this->assertTrue($this->user->isVerified());
+        $this->assertSame('someone-else@example.com', $this->user->getPendingEmail());
+        $this->assertSame(
+            ['ada@example.com', 'someone-else@example.com'],
+            array_map(static fn (RawMessage $message): string => $message instanceof Email ? $message->getTo()[0]->getAddress() : '', $this->sent),
+        );
         $this->assertSame(Flash::Info, $response->getFlashes()[0]['type']);
+    }
+
+    public function testAFormWithAnEmailNeedsARecentSignIn(): void
+    {
+        $this->expectException(RecentLoginRequiredException::class);
+
+        $this->respond('someone-else@example.com', isRecent: false);
     }
 
     public function testKeepingTheSameEmailKeepsTheAccountVerified(): void
@@ -119,7 +139,7 @@ final class EditProfileTest extends TestCase
         return $response;
     }
 
-    private function respond(string $email, bool $withVerifier = true, bool $valid = true, ?EntityManagerInterface $entityManager = null): Response
+    private function respond(string $email, bool $withVerifier = true, bool $valid = true, ?EntityManagerInterface $entityManager = null, bool $isRecent = true): Response
     {
         $user = $this->user;
 
@@ -129,6 +149,7 @@ final class EditProfileTest extends TestCase
 
             return $form;
         });
+        $form->method('has')->willReturn(true);
         $form->method('isSubmitted')->willReturn(true);
         $form->method('isValid')->willReturn($valid);
 
@@ -150,18 +171,39 @@ final class EditProfileTest extends TestCase
         ])));
 
         $controller = new EditProfile(
-            $entityManager ?? self::createStub(EntityManagerInterface::class),
+            $entityManager ?? $this->database,
             PlatformTranslator::create(),
             'edit.html.twig',
             FormType::class,
-            $withVerifier ? $this->verifier() : null,
+            $this->changer($withVerifier),
+            $this->recentLogin($isRecent),
         );
         $controller->setContainer($container);
 
         return $controller(Request::create('/profile/edit', 'POST'));
     }
 
-    private function verifier(): EmailVerifier
+    private function recentLogin(bool $isRecent): RecentLogin
+    {
+        $request = Request::create('/profile/edit');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+
+        $security = self::createStub(Security::class);
+        $security->method('getUser')->willReturn($this->user);
+
+        $recentLogin = new RecentLogin($requestStack, $security, 900);
+
+        if ($isRecent) {
+            $recentLogin->confirm($request, $this->user);
+        }
+
+        return $recentLogin;
+    }
+
+    private function changer(bool $withVerifier): EmailChanger
     {
         $helper = self::createStub(VerifyEmailHelperInterface::class);
         $helper->method('generateSignature')->willReturn(
@@ -180,7 +222,14 @@ final class EditProfileTest extends TestCase
             }
         };
 
-        return new EmailVerifier($helper, $mailer, self::createStub(EntityManagerInterface::class), PlatformTranslator::create(), 'email.html.twig', 'Confirm', new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack()));
+        $users = new UserLookup($this->database);
+
+        return new EmailChanger(
+            $this->database,
+            $users,
+            new AccountNotifier($mailer, PlatformTranslator::create(), new NullLogger(), 'notice.html.twig'),
+            $withVerifier ? new EmailVerifier($helper, $mailer, $this->database, PlatformTranslator::create(), 'email.html.twig', 'Confirm', new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack()), $users) : null,
+        );
     }
 
     public function record(RawMessage $message): void
