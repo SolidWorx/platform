@@ -180,7 +180,6 @@ social_login:
         disconnected: '%provider% hesabınızın bağlantısı kaldırıldı.'
     error:
         cancelled: Oturum açma işlemi iptal edildi.
-        email_not_verified: Bu hesabın e-posta adresi orada doğrulanmamış, bu yüzden burada kullanılamaz.
         expired: İşlem çok uzun sürdü veya başka bir tarayıcıda başlatıldı. Lütfen tekrar deneyin.
         failed: Oturum açılamadı. Lütfen tekrar deneyin.
         in_use: Bu hesap zaten başka bir kullanıcıya bağlı.

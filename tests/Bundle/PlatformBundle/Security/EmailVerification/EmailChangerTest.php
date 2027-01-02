@@ -30,6 +30,9 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\RouterInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
@@ -44,6 +47,8 @@ final class EmailChangerTest extends TenantOrmTestCase
 
     private User $user;
 
+    private InMemoryStorage $limits;
+
     /**
      * @var list<array{string, string}> the address and the template or notice of every email
      */
@@ -52,6 +57,7 @@ final class EmailChangerTest extends TenantOrmTestCase
     #[Override]
     protected function setUp(): void
     {
+        $this->limits = new InMemoryStorage();
         $this->entityManager = $this->createTenantEntityManager();
         $this->user = $this->persistUser($this->entityManager, 'ada@example.com');
         $this->user->setVerified(true);
@@ -115,6 +121,24 @@ final class EmailChangerTest extends TenantOrmTestCase
         self::assertSame([], $this->sent);
     }
 
+    /**
+     * Here and not in a controller, so that no form can skip it.
+     */
+    public function testEveryChangeCountsTowardsTheLimit(): void
+    {
+        $this->changer()->change($this->user, 'one@example.com');
+        $this->changer()->change($this->user, 'two@example.com');
+        $this->sent = [];
+
+        try {
+            $this->changer()->change($this->user, 'three@example.com');
+            self::fail('Expected a refusal.');
+        } catch (RateLimitExceededException) {
+            self::assertSame([], $this->sent);
+            self::assertSame('two@example.com', $this->user->getPendingEmail());
+        }
+    }
+
     public function testWithoutVerificationATakenAddressIsRefused(): void
     {
         $this->persistUser($this->entityManager, 'grace@example.com');
@@ -143,6 +167,12 @@ final class EmailChangerTest extends TenantOrmTestCase
             $this->entityManager,
             $users,
             new AccountNotifier($mailer, PlatformTranslator::create(), new NullLogger(), 'notice.html.twig'),
+            new RateLimiterFactory([
+                'id' => 'test',
+                'policy' => 'fixed_window',
+                'limit' => 2,
+                'interval' => '1 hour',
+            ], $this->limits),
             $withVerifier ? new EmailVerifier(
                 $helper,
                 $mailer,

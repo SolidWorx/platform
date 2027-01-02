@@ -25,4 +25,9 @@ interface PendingEmailAwareInterface
     public function getPendingEmail(): ?string;
 
     public function setPendingEmail(?string $email): static;
+
+    /**
+     * Called with the pending address once it is confirmed.
+     */
+    public function setEmail(string $email): static;
 }

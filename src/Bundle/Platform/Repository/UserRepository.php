@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Repository;
 
-use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Contracts\Doctrine\Repository\UserRepository as UserRepositoryInterface;
@@ -26,9 +24,8 @@ use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
-use function array_unique;
-use function is_a;
-use function is_object;
+use function array_find;
+use function count;
 use function is_subclass_of;
 use function mb_strtolower;
 use function sprintf;
@@ -95,25 +92,17 @@ class UserRepository extends EntityRepository implements UserRepositoryInterface
     #[Override]
     public function loadUserByIdentifier(string $identifier): User
     {
-        $q = $this
+        // Addresses are stored in lower case, except those saved before that was so.
+        /** @var list<T> $users */
+        $users = $this
             ->createQueryBuilder('u')
-            ->select('u')
-            // Addresses are stored in lower case. Those saved before that was so match as they were typed.
-            ->where('u.email IN (:emails)')
-            ->setParameter('emails', array_unique([$identifier, mb_strtolower($identifier)]))
-            ->getQuery();
+            ->where('LOWER(u.email) = :email')
+            ->setParameter('email', mb_strtolower($identifier))
+            ->getQuery()
+            ->getResult();
 
-        try {
-            // The Query::getSingleResult() method throws an exception if there is no record matching the criteria.
-            $user = $q->getSingleResult();
-        } catch (NoResultException | NonUniqueResultException $e) {
-            throw new UserNotFoundException(sprintf('User "%s" does not exist.', $identifier), 0, $e);
-        }
-
-        if (! is_object($user) || ! is_a($user, $this->getEntityName())) {
-            throw new UserNotFoundException(sprintf('User "%s" does not exist.', $identifier));
-        }
-
-        return $user;
+        // Two old accounts can differ in capitals only. Then the address has to be typed as it is stored.
+        return (count($users) === 1 ? $users[0] : array_find($users, static fn (User $user): bool => $user->getEmail() === $identifier))
+            ?? throw new UserNotFoundException(sprintf('User "%s" does not exist.', $identifier));
     }
 }

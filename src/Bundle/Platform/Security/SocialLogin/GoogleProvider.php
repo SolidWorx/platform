@@ -31,6 +31,8 @@ use function is_array;
 use function is_int;
 use function is_string;
 use function json_decode;
+use function str_ends_with;
+use function strtolower;
 use function strtr;
 
 /**
@@ -126,7 +128,7 @@ final readonly class GoogleProvider implements IdentityProvider
         return new Identity(
             $claims['sub'],
             $claims['email'],
-            ($claims['email_verified'] ?? false) === true,
+            ($claims['email_verified'] ?? false) === true && self::isAuthoritative($claims),
             is_string($claims['given_name'] ?? null) ? $claims['given_name'] : '',
             is_string($claims['family_name'] ?? null) ? $claims['family_name'] : '',
         );
@@ -148,6 +150,20 @@ final readonly class GoogleProvider implements IdentityProvider
     public function setUserId(User $user, ?string $id): void
     {
         $user->setGoogleId($id);
+    }
+
+    /**
+     * Google only hosts Gmail addresses and those of a Workspace domain. Any other address was confirmed once,
+     * when the account was made, and may belong to someone else by now.
+     *
+     * @see https://developers.google.com/identity/sign-in/web/backend-auth
+     *
+     * @param array<array-key, mixed> $claims
+     */
+    private static function isAuthoritative(array $claims): bool
+    {
+        return (is_string($claims['email'] ?? null) && str_ends_with(strtolower($claims['email']), '@gmail.com'))
+            || (is_string($claims['hd'] ?? null) && $claims['hd'] !== '');
     }
 
     /**

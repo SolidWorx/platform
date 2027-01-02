@@ -180,7 +180,6 @@ social_login:
         disconnected: '%provider% ist nicht mehr verbunden.'
     error:
         cancelled: Die Anmeldung wurde abgebrochen.
-        email_not_verified: Die E-Mail-Adresse dieses Kontos ist dort nicht bestätigt und kann deshalb hier nicht verwendet werden.
         expired: Das hat zu lange gedauert oder wurde in einem anderen Browser begonnen. Bitte versuchen Sie es erneut.
         failed: Die Anmeldung hat nicht funktioniert. Bitte versuchen Sie es erneut.
         in_use: Dieses Konto ist bereits mit einem anderen Benutzer verbunden.

@@ -180,7 +180,6 @@ social_login:
         disconnected: '%provider% non è più collegato.'
     error:
         cancelled: L'accesso è stato annullato.
-        email_not_verified: L'indirizzo email di quell'account non è confermato lì, quindi non può essere usato qui.
         expired: È passato troppo tempo oppure l'accesso è iniziato in un altro browser. Riprova.
         failed: L'accesso non è riuscito. Riprova.
         in_use: Quell'account è già collegato a un altro utente.

@@ -180,7 +180,6 @@ social_login:
         disconnected: '%provider% is niet meer gekoppeld.'
     error:
         cancelled: Het inloggen is geannuleerd.
-        email_not_verified: Het e-mailadres van dat account is daar niet bevestigd en kan hier dus niet worden gebruikt.
         expired: Dit duurde te lang of is in een andere browser begonnen. Probeer het opnieuw.
         failed: Het inloggen is niet gelukt. Probeer het opnieuw.
         in_use: Dat account is al aan een andere gebruiker gekoppeld.

@@ -180,7 +180,6 @@ social_login:
         disconnected: '%provider% tidak lagi terhubung.'
     error:
         cancelled: Proses masuk dibatalkan.
-        email_not_verified: Alamat email akun itu belum dikonfirmasi di sana, jadi tidak bisa dipakai di sini.
         expired: Proses ini terlalu lama atau dimulai di browser lain. Coba lagi.
         failed: Tidak berhasil masuk. Coba lagi.
         in_use: Akun itu sudah terhubung dengan pengguna lain.

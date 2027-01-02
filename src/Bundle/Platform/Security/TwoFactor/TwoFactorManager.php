@@ -88,6 +88,8 @@ final readonly class TwoFactorManager
             $user->setBackUpCodes($codes);
         }
 
+        // A device trusted before never passed the step that is asked for now.
+        $user->forgetTrustedDevices();
         $this->userRepository->save($user);
 
         if (! $wasEnabled) {
@@ -107,8 +109,9 @@ final readonly class TwoFactorManager
 
         if (! $user->is2FaEnabled()) {
             $user->setBackUpCodes([]);
-            $user->forgetTrustedDevices();
         }
+
+        $user->forgetTrustedDevices();
 
         $this->userRepository->save($user);
 

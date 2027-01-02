@@ -42,6 +42,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use function array_keys;
+use function array_unique;
 use function count;
 use function restore_exception_handler;
 use function serialize;
@@ -204,6 +205,26 @@ final class TwoFactorComponentTest extends KernelTestCase
 
         self::assertFalse($this->user->isEmailAuthEnabled());
         self::assertSame([], $this->user->getBackupCodes());
+    }
+
+    /**
+     * A device trusted before would skip the step that was just set up.
+     */
+    public function testEveryChangeOfAFactorForgetsTheTrustedDevices(): void
+    {
+        $component = $this->mount();
+        $versions = [$this->user->getTrustedTokenVersion()];
+
+        $component->enableEmailAuth();
+        $versions[] = $this->user->getTrustedTokenVersion();
+
+        // One factor stays on.
+        $this->user->setTotpSecret('secret');
+        $component->disableEmailAuth();
+        $versions[] = $this->user->getTrustedTokenVersion();
+
+        self::assertTrue($this->user->is2FaEnabled());
+        self::assertCount(3, array_unique($versions));
     }
 
     /**

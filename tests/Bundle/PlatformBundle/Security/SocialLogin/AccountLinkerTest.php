@@ -74,7 +74,7 @@ final class AccountLinkerTest extends TenantOrmTestCase
     {
         $user = $withUser ? $this->user() : null;
 
-        $this->assertRefused('email_not_verified', self::identity(isEmailVerified: false));
+        $this->assertRefused('sign_in_first', self::identity(isEmailVerified: false));
         self::assertNull($user?->getGoogleId());
     }
 
