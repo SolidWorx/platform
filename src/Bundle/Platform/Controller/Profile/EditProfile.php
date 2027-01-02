@@ -22,7 +22,6 @@ use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
 use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailChanger;
-use SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
@@ -73,7 +72,6 @@ final class EditProfile extends BaseController
         #[Autowire(param: 'solidworx_platform.profile.form_type')]
         private readonly string $formType,
         private readonly EmailChanger $emailChanger,
-        private readonly RecentLogin $recentLogin,
     ) {
     }
 
@@ -87,7 +85,7 @@ final class EditProfile extends BaseController
         $form = $this->createForm($this->formType, $user);
 
         if ($form->has('email')) {
-            $this->recentLogin->require();
+            $this->denyAccessUnlessGranted('IS_AUTHENTICATED_VERY_RECENTLY');
         }
 
         $form->handleRequest($request);

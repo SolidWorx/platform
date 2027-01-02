@@ -158,10 +158,7 @@ change_email:
         sent: Abbiamo inviato un link al tuo nuovo indirizzo email. Usalo per confermare la modifica.
 
 confirm_access:
-    title: Conferma la tua identità
     description: È passato un po' di tempo dal tuo accesso. Inserisci la password per continuare.
-    no_password: Il tuo account non ha ancora una password. Esci e scegline una con «Hai dimenticato la password?».
-    too_many: Troppe password errate. Riprova più tardi.
 
 registration:
     title: Crea un account

@@ -19,6 +19,7 @@ use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestR
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Tenant\Invitation\AcceptInvitation;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\Security\ReAuthenticationEntryPoint;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginAuthenticator;
 use SolidWorx\Platform\PlatformBundle\Util\Time;
 use Symfony\Component\RateLimiter\RateLimit;
@@ -90,6 +91,8 @@ final class LoginExtension
         $main = [
             'pattern' => '^/',
             'entry_point' => 'form_login',
+            // Asked for by IS_AUTHENTICATED_RECENTLY and IS_AUTHENTICATED_VERY_RECENTLY.
+            're_authentication_entry_point' => ReAuthenticationEntryPoint::class,
             'provider' => 'platform_user',
             'lazy' => true,
             'remember_me' => [

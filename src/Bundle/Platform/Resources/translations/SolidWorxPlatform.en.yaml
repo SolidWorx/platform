@@ -163,10 +163,7 @@ change_email:
         sent: We sent a link to your new email address. Use it to confirm the change.
 
 confirm_access:
-    title: Confirm it is you
     description: You signed in a while ago. Enter your password to continue.
-    no_password: Your account has no password yet. Sign out and choose one with "Forgot your password?".
-    too_many: Too many wrong passwords. Please try again later.
 
 registration:
     title: Create an account

@@ -158,10 +158,7 @@ change_email:
         sent: Chúng tôi đã gửi một liên kết đến địa chỉ email mới của bạn. Hãy dùng liên kết đó để xác nhận thay đổi.
 
 confirm_access:
-    title: Xác nhận đó là bạn
     description: Bạn đã đăng nhập được một thời gian. Hãy nhập mật khẩu để tiếp tục.
-    no_password: Tài khoản của bạn chưa có mật khẩu. Hãy đăng xuất rồi chọn mật khẩu qua mục "Bạn quên mật khẩu?".
-    too_many: Nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau.
 
 registration:
     title: Tạo tài khoản

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Symfony 8.2 for the security components
+
+`symfony/security-bundle`, `security-core` and `security-http` have to be 8.2, and `scheb/2fa-*` 8.9. Run
+`composer update "symfony/*" "scheb/*"`. Users who are signed in during the update are asked to sign in again before
+they change their address or two-factor authentication.
+
 ### A tenant of someone else is a 404
 
 Opening, selecting or writing to a tenant the user is not a member of answered 403. It now answers 404,
@@ -50,7 +56,7 @@ recent sign-in, and waits in `pending_email` until the link to the new address i
 ### Changed constructors
 
 `ResetPasswordMailer` takes a `UserLookup` in place of the entity manager, `EmailVerifier` takes one as its last
-argument, and the `RequestResetPassword`, `ConfirmAccess`, `Login` and `TwoFactorConfiguration` controllers and the
+argument, and the `RequestResetPassword`, `Login` and `TwoFactorConfiguration` controllers and the
 `TwoFactor` component changed too. Only classes you build by hand are affected.
 
 ### A changed email address is no longer verified
@@ -71,8 +77,8 @@ to pass the new `$eventDispatcher` argument.
 
 ### The two-factor component needs a full sign-in
 
-The actions of `<twig:Platform:Security:TwoFactor />` now need `IS_AUTHENTICATED_FULLY`, like
-`/profile/two-factor` does. If you render it on a page of your own, require the same there.
+The actions of `<twig:Platform:Security:TwoFactor />` now need `IS_AUTHENTICATED_FULLY`, and
+those that change something `IS_AUTHENTICATED_VERY_RECENTLY`, like `/profile/two-factor` does. If you render it on a page of your own, require the same there.
 
 ### The UTC date type wins over `doctrine.dbal.types`
 

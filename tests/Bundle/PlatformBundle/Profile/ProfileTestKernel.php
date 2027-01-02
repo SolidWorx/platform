@@ -17,7 +17,6 @@ use Knp\Bundle\MenuBundle\KnpMenuBundle;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangeEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangePassword;
-use SolidWorx\Platform\PlatformBundle\Controller\Profile\ConfirmAccess;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditProfile;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ShowProfile;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\SignOutEverywhere;
@@ -371,7 +370,6 @@ final class ProfileTestKernel extends Kernel
         $routes->add(EditProfile::ROUTE_NAME, EditProfile::PATH);
         $routes->add(ChangePassword::ROUTE_NAME, ChangePassword::PATH);
         $routes->add(ChangeEmail::ROUTE_NAME, ChangeEmail::PATH);
-        $routes->add(ConfirmAccess::ROUTE_NAME, ConfirmAccess::PATH);
         $routes->add(SignOutEverywhere::ROUTE_NAME, SignOutEverywhere::PATH);
         $routes->add(SocialLoginController::START_ROUTE_NAME, SocialLoginController::START_PATH);
         $routes->add(SocialLoginController::DISCONNECT_ROUTE_NAME, SocialLoginController::DISCONNECT_PATH);

@@ -158,10 +158,7 @@ change_email:
         sent: Kami telah mengirim link ke alamat email baru Anda. Gunakan link itu untuk mengonfirmasi perubahan.
 
 confirm_access:
-    title: Konfirmasi bahwa ini Anda
     description: Anda sudah cukup lama masuk. Masukkan kata sandi untuk melanjutkan.
-    no_password: Akun Anda belum punya kata sandi. Keluar, lalu buat kata sandi lewat "Lupa kata sandi?".
-    too_many: Terlalu banyak kata sandi yang salah. Coba lagi nanti.
 
 registration:
     title: Buat akun

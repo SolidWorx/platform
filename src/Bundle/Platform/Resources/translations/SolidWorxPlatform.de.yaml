@@ -158,10 +158,7 @@ change_email:
         sent: Wir haben einen Link an Ihre neue E-Mail-Adresse gesendet. Bestätigen Sie damit die Änderung.
 
 confirm_access:
-    title: Bestätigen Sie, dass Sie es sind
     description: Ihre Anmeldung liegt schon eine Weile zurück. Geben Sie Ihr Passwort ein, um fortzufahren.
-    no_password: Ihr Konto hat noch kein Passwort. Melden Sie sich ab und legen Sie über „Passwort vergessen?“ eines fest.
-    too_many: Das Passwort wurde zu oft falsch eingegeben. Bitte versuchen Sie es später erneut.
 
 registration:
     title: Konto erstellen

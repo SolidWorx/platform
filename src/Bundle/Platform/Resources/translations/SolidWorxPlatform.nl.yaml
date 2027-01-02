@@ -158,10 +158,7 @@ change_email:
         sent: We hebben een link naar je nieuwe e-mailadres gestuurd. Bevestig daarmee de wijziging.
 
 confirm_access:
-    title: Bevestig dat jij het bent
     description: Het is een tijd geleden dat je bent ingelogd. Vul je wachtwoord in om door te gaan.
-    no_password: Je account heeft nog geen wachtwoord. Log uit en kies er een via 'Wachtwoord vergeten?'.
-    too_many: Te vaak een verkeerd wachtwoord ingevuld. Probeer het later opnieuw.
 
 registration:
     title: Account aanmaken

@@ -176,9 +176,6 @@ platform:
       google:                 # leave empty to not offer Google
         client_id: '%env(GOOGLE_CLIENT_ID)%'
         client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
-    recent_login:
-      lifetime: 900           # seconds a sign-in counts as recent for #[RequiresRecentLogin]
-      template: '@SolidWorxPlatform/Profile/confirm_access.html.twig'
 ```
 
 See [Sign-up, Google and Account Changes](../security/accounts.md).

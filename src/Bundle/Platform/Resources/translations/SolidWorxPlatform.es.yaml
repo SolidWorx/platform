@@ -158,10 +158,7 @@ change_email:
         sent: Hemos enviado un enlace a su nueva dirección de correo electrónico. Úselo para confirmar el cambio.
 
 confirm_access:
-    title: Confirme su identidad
     description: Ha pasado un tiempo desde que inició sesión. Introduzca su contraseña para continuar.
-    no_password: Su cuenta todavía no tiene contraseña. Cierre sesión y elija una con «¿Ha olvidado su contraseña?».
-    too_many: Demasiadas contraseñas incorrectas. Inténtelo de nuevo más tarde.
 
 registration:
     title: Crear una cuenta

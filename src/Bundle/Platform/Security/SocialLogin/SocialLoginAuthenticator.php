@@ -19,15 +19,19 @@ use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationSuccessHandlerInterface;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
+use Symfony\Component\Security\Http\Authenticator\InteractiveAuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use function hash_equals;
 
 /**
  * Signs someone in who comes back from a provider.
@@ -35,13 +39,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * An authenticator like any other, so the second step, disabled accounts, the new session id and the page the
  * user asked for first all work as they do for the login form.
  */
-final class SocialLoginAuthenticator extends AbstractAuthenticator
+final class SocialLoginAuthenticator extends AbstractAuthenticator implements InteractiveAuthenticatorInterface
 {
     public function __construct(
         private readonly SocialLogin $socialLogin,
         private readonly AccountLinker $accountLinker,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly TokenStorageInterface $tokenStorage,
         // Those of the login form, set by AuthenticationCompilerPass.
         private readonly ?AuthenticationSuccessHandlerInterface $successHandler = null,
         private readonly ?AuthenticationFailureHandlerInterface $failureHandler = null,
@@ -59,7 +64,19 @@ final class SocialLoginAuthenticator extends AbstractAuthenticator
     {
         try {
             $provider = $this->socialLogin->get($request->attributes->getString('provider')) ?? throw new SocialLoginException('failed');
-            $user = $this->accountLinker->resolve($provider, $this->socialLogin->finish($request, $provider));
+            $identity = $this->socialLogin->finish($request, $provider);
+            $signedIn = $this->tokenStorage->getToken()?->getUser();
+
+            // Asked to sign in again: with another account, that could even sign up a new user.
+            if (
+                $signedIn instanceof User
+                && $request->getSession()->has(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE)
+                && ! hash_equals((string) $provider->getUserId($signedIn), $identity->id)
+            ) {
+                throw new SocialLoginException('other_account');
+            }
+
+            $user = $this->accountLinker->resolve($provider, $identity);
         } catch (SocialLoginException $exception) {
             $this->logger->info('Signing in with a provider failed.', [
                 'reason' => $exception->reason,
@@ -72,9 +89,20 @@ final class SocialLoginAuthenticator extends AbstractAuthenticator
         return new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn (): User => $user));
     }
 
+    /**
+     * Someone really signed in, so Symfony counts it for `IS_AUTHENTICATED_RECENTLY`.
+     */
+    #[Override]
+    public function isInteractive(): bool
+    {
+        return true;
+    }
+
     #[Override]
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        $request->getSession()->remove(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE);
+
         return $this->successHandler?->onAuthenticationSuccess($request, $token);
     }
 

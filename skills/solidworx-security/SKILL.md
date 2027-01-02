@@ -241,8 +241,9 @@ platform:
 - An unverified account is not joined with Google on purpose. Do not work around it.
 - `registration.form_type` names a form that fills in a `Registration`; `templates.register` and
   `templates.check_email` replace the pages.
-- `#[RequiresRecentLogin]` on a controller or action asks for the password or a connected provider when the
-  last sign-in is more than 15 minutes old. Put it on the page that shows the form too.
+- Symfony's `#[IsGranted('IS_AUTHENTICATED_VERY_RECENTLY')]` on a controller or action sends a user who signed in
+  more than five minutes ago to the login page and back. Put it on the page that shows the form too. Change the
+  time with `very_recent_authentication_lifetime` in the overrides. Do not build a page that asks for the password.
 - The email address is changed on `/profile/email`, and only once the new address is confirmed.
 
 ## 5. Access rules, firewalls and other security config

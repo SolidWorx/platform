@@ -166,6 +166,7 @@
         >
             <form method="post" action="{{ path(provider.connected ? '_solidworx_platform_social_login_disconnect' : '_solidworx_platform_social_login_start', {provider: provider.name}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('solidworx_platform_social_login') }}" {{ stimulus_controller('csrf-protection') }}>
+                <input type="hidden" name="purpose" value="connect">
                 <button type="submit" class="btn">{{ (provider.connected ? 'social_login.disconnect' : 'social_login.connect')|trans({}, 'SolidWorxPlatform') }}</button>
             </form>
         </twig:Ui:SettingRow>

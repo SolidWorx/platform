@@ -24,9 +24,4 @@ enum Purpose: string
      * A signed-in user wants to sign in with the provider from now on.
      */
     case Connect = 'connect';
-
-    /**
-     * A signed-in user proves who they are, see {@see \SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin}.
-     */
-    case Confirm = 'confirm';
 }

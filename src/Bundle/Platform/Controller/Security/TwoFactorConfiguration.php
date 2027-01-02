@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Controller\Security;
 
-use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -31,8 +30,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * `IS_AUTHENTICATED_2FA_IN_PROGRESS` access-control rules, which only match users who are
  * half-way through the login challenge — the exact opposite of who this page is for.
  */
-#[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
-#[RequiresRecentLogin]
+#[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
 #[WithoutTenant(onlyWithRoutePrefix: true)]
 final class TwoFactorConfiguration extends AbstractController
 {

@@ -21,6 +21,7 @@ use SolidWorx\Platform\PlatformBundle\Config\PlatformConfigState;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\LoginExtension;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Extension\TwoFactorExtension;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
+use SolidWorx\Platform\PlatformBundle\Security\ReAuthenticationEntryPoint;
 use SolidWorx\Platform\PlatformBundle\Util\Time;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
@@ -526,6 +527,7 @@ final class LoginExtensionTest extends TestCase
      * @return array{
      *     pattern: string,
      *     entry_point: string,
+     *     re_authentication_entry_point: class-string,
      *     provider: string,
      *     lazy: bool,
      *     remember_me: array{lifetime: int, path: string, domain: string|null, signature_properties: list<string>},
@@ -539,6 +541,7 @@ final class LoginExtensionTest extends TestCase
         return [
             'pattern' => '^/',
             'entry_point' => 'form_login',
+            're_authentication_entry_point' => ReAuthenticationEntryPoint::class,
             'provider' => 'platform_user',
             'lazy' => true,
             'remember_me' => [
