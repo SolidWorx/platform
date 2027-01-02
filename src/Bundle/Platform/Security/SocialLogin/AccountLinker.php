@@ -97,6 +97,11 @@ final readonly class AccountLinker
             throw new SocialLoginException('in_use');
         }
 
+        // Whoever signed up with the address of someone else would keep a way in after its owner confirms it.
+        if (! $user->isVerified()) {
+            throw new SocialLoginException('sign_in_first');
+        }
+
         $provider->setUserId($user, $identity->id);
         $this->save();
         $this->notifier->notify((string) $user->getEmail(), 'provider_connected', [

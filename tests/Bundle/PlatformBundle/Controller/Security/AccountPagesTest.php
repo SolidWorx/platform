@@ -224,6 +224,7 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
     {
         $this->confirmedAMomentAgo();
         $this->user->setPassword('hash');
+        $this->user->setVerified(verified: true);
 
         $this->social()->start($this->post('token'), 'google');
         self::assertSame('/profile', $this->social()->callback($this->answer(), 'google')->headers->get('Location'));
