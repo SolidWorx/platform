@@ -144,7 +144,9 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\KeyManagement\KeyManagementBundle;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Webmozart\Assert\Assert;
+use function array_column;
 use function array_fill_keys;
+use function array_filter;
 use function interface_exists;
 
 /**
@@ -601,12 +603,7 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         if (! $config['enabled'] || $config['google']['client_id'] === null) {
             $container->removeDefinition(GoogleProvider::class);
-
-            return;
         }
-
-        $container->setParameter('solidworx_platform.security.social_login.google.client_id', $config['google']['client_id']);
-        $container->setParameter('solidworx_platform.security.social_login.google.client_secret', $config['google']['client_secret']);
     }
 
     /**
@@ -948,8 +945,8 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
             ],
         ]);
 
-        if ($config['security']['social_login']['enabled'] && $config['security']['social_login']['google']['client_id'] !== null) {
-            self::allowExternalRedirects($container, [GoogleProvider::AUTHORIZATION_HOST]);
+        if ($config['security']['social_login']['enabled']) {
+            $this->prependSocialLogin($container, $config['security']['social_login']);
         }
 
         $resetPassword = $config['security']['reset_password'];
@@ -1060,6 +1057,39 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
     private static function cspMode(ContainerBuilder $container): string
     {
         return $container->getParameter('kernel.environment') === 'prod' ? 'enforce' : 'report';
+    }
+
+    /**
+     * @param SocialLoginConfig $config
+     */
+    private function prependSocialLogin(ContainerBuilder $container, array $config): void
+    {
+        if ($config['google']['client_id'] !== null) {
+            self::allowExternalRedirects($container, [GoogleProvider::AUTHORIZATION_HOST]);
+            $container->prependExtensionConfig('knpu_oauth2_client', [
+                'clients' => [
+                    GoogleProvider::NAME => [
+                        'type' => 'google',
+                        'client_id' => $config['google']['client_id'],
+                        'client_secret' => $config['google']['client_secret'],
+                        'redirect_route' => SocialLogin::CALLBACK_ROUTE,
+                        'redirect_params' => [
+                            'provider' => GoogleProvider::NAME,
+                        ],
+                    ],
+                ],
+            ]);
+        }
+
+        // Without it, a provider that does not answer keeps the request open. The bundle refuses the option next to
+        // an HTTP client of the application's own.
+        if (array_filter(array_column($container->getExtensionConfig('knpu_oauth2_client'), 'http_client'), is_string(...)) === []) {
+            $container->prependExtensionConfig('knpu_oauth2_client', [
+                'http_client_options' => [
+                    'timeout' => 10,
+                ],
+            ]);
+        }
     }
 
     /**

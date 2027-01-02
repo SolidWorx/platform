@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\DependencyInjection;
 
+use KnpU\OAuth2ClientBundle\DependencyInjection\KnpUOAuth2ClientExtension;
+use League\OAuth2\Client\Provider\Google;
 use Nelmio\SecurityBundle\DependencyInjection\Configuration as NelmioConfiguration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +40,7 @@ use SolidWorx\Platform\PlatformBundle\Money\Twig\MoneyExtension;
 use SolidWorx\Platform\PlatformBundle\Money\Twig\MoneyRuntime;
 use SolidWorx\Platform\PlatformBundle\Repository\ResetPasswordRequestRepository;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
 use SolidWorx\Platform\PlatformBundle\Security\Voter\TenantCreationVoter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
@@ -308,6 +311,36 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         $nelmio = (string) json_encode($this->prepend($config(true), ['nelmio_security'], 'prod')->getExtensionConfig('nelmio_security'), JSON_UNESCAPED_SLASHES);
         self::assertStringContainsString('"form-action":["https://accounts.google.com"', $nelmio);
         self::assertStringContainsString('"accounts.google.com"', $nelmio);
+    }
+
+    public function testGoogleIsAClientOfTheOauthBundle(): void
+    {
+        $container = $this->prepend([
+            'security' => [
+                'social_login' => [
+                    'enabled' => true,
+                    'google' => [
+                        'client_id' => 'id',
+                        'client_secret' => '%env(GOOGLE_CLIENT_SECRET)%',
+                    ],
+                ],
+            ],
+        ], ['knpu_oauth2_client']);
+        $configs = $container->getExtensionConfig('knpu_oauth2_client');
+        self::assertContainsOnlyArray($configs);
+        new KnpUOAuth2ClientExtension()->load($configs, $container);
+
+        $google = $container->getDefinition('knpu.oauth2.provider.google');
+        self::assertSame(Google::class, $google->getClass());
+        self::assertSame([
+            'clientId' => 'id',
+            'clientSecret' => '%env(GOOGLE_CLIENT_SECRET)%',
+            'timeout' => 10,
+        ], $google->getArgument(1));
+        self::assertSame(SocialLogin::CALLBACK_ROUTE, $google->getArgument(2));
+        self::assertSame([
+            'provider' => 'google',
+        ], $google->getArgument(3));
     }
 
     public function testInProdTheSecurityHeadersAreEnforcedAndHttpsIsForced(): void

@@ -7,8 +7,8 @@
 - Sign-up. `platform.security.registration.enabled` adds `/register`, which answers the same for a new
   address and one that has an account. Off by default. See the Sign-up, Google and Account Changes docs.
 - Sign in with Google. `platform.security.social_login` adds the button to the login, sign-up and profile
-  pages. An existing account is only joined when Google and the application both confirmed the address.
-  `IdentityProvider` adds other providers. Off by default.
+  pages. An existing account is only joined when the application confirmed the address and Google hosts it.
+  Built on KnpUOAuth2ClientBundle, whose other providers need an `IdentityProvider`. Off by default.
 - Symfony's `IS_AUTHENTICATED_RECENTLY` and `IS_AUTHENTICATED_VERY_RECENTLY` work with the login page, providers and
   Live Components. Changing the email address, two-factor authentication or a provider needs the latter.
 - `/profile/email` moves an account to another address once the link sent there is used. The old address

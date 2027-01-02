@@ -13,15 +13,13 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Security\SocialLogin;
 
-use SensitiveParameter;
+use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 use SolidWorx\Platform\PlatformBundle\Model\User;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * A service people can sign in with. {@see GoogleProvider} is built in; implement this for another one
- * and it appears on the pages by itself.
- *
- * The platform keeps the state, the nonce and the PKCE verifier in the session and checks the state.
+ * What the platform has to know about a provider people can sign in with. The connection itself is a client of
+ * KnpUOAuth2ClientBundle with the same name.
  */
 #[AutoconfigureTag(name: self::TAG)]
 interface IdentityProvider
@@ -29,7 +27,8 @@ interface IdentityProvider
     public const string TAG = 'solidworx_platform.identity_provider';
 
     /**
-     * Part of the address of the sign-in pages: lower-case letters, digits and dashes.
+     * The key under `knpu_oauth2_client.clients`, and part of the address of the sign-in pages: lower-case
+     * letters, digits and dashes.
      */
     public function getName(): string;
 
@@ -38,15 +37,12 @@ interface IdentityProvider
      */
     public function getLabel(): string;
 
-    public function getAuthorizationUrl(string $redirectUri, string $state, string $nonce, string $codeChallenge): string;
-
     /**
-     * Exchanges the code the provider sent back for the identity. The provider has to check that the answer
-     * is meant for this application and this nonce.
+     * @param ResourceOwnerInterface $owner the account, as the provider describes it
      *
-     * @throws SocialLoginException
+     * @throws SocialLoginException when the id or the address is missing
      */
-    public function fetchIdentity(#[SensitiveParameter] string $code, string $redirectUri, string $nonce, #[SensitiveParameter] string $codeVerifier): Identity;
+    public function getIdentity(ResourceOwnerInterface $owner): Identity;
 
     /**
      * The property of the user that holds the id of their account at the provider. Give the column a

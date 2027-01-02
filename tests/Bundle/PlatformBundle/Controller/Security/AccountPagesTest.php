@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
+use KnpU\OAuth2ClientBundle\Client\OAuth2Client;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\NullLogger;
@@ -27,14 +28,14 @@ use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\Registration\RegisterUser;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\AccountLinker;
-use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Identity;
-use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\IdentityProvider;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\GoogleProvider;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Purpose;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginAuthenticator;
 use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\DefaultInvitedUserFactory;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security\ResetPassword\ResetPasswordTestCase;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeGoogle;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\RecordingMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Profile\ProfileTestKernel;
@@ -59,7 +60,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Twig\Environment;
-use function is_array;
+use function is_string;
 
 /**
  * Signing up, signing in again and connecting a provider, on the real templates and forms.
@@ -178,7 +179,7 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
             'purpose' => 'connect',
         ]), 'google');
 
-        self::assertSame('https://provider.example/start', $response->headers->get('Location'));
+        self::assertStringStartsWith('https://accounts.google.com/', (string) $response->headers->get('Location'));
         self::assertSame(Purpose::Login, $this->socialLogin()->purpose($this->push(Request::create('/'))));
     }
 
@@ -355,18 +356,10 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
 
     private function socialLogin(): SocialLogin
     {
-        $provider = self::createStub(IdentityProvider::class);
-        $provider->method('getName')->willReturn('google');
-        $provider->method('getLabel')->willReturn('Google');
-        $provider->method('getUserProperty')->willReturn('googleId');
-        $provider->method('getAuthorizationUrl')->willReturn('https://provider.example/start');
-        $provider->method('getUserId')->willReturnCallback(static fn (ProfileUser $user): ?string => $user->getGoogleId());
-        $provider->method('setUserId')->willReturnCallback(static function (ProfileUser $user, ?string $id): void {
-            $user->setGoogleId($id);
-        });
-        $provider->method('fetchIdentity')->willReturn(new Identity('google-1', 'ada@example.com', true));
+        $google = new FakeGoogle();
+        $google->claims['hd'] = 'example.com';
 
-        return new SocialLogin([$provider], $this->service('router', RouterInterface::class));
+        return new SocialLogin([new GoogleProvider()], $google->clients());
     }
 
     /**
@@ -382,10 +375,10 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
 
     private function answer(): Request
     {
-        $attempt = $this->session->get('_solidworx_platform_social_login');
+        $state = $this->session->get(OAuth2Client::OAUTH2_SESSION_STATE_KEY);
 
         return $this->push(Request::create('/social-login/google/callback', 'GET', [
-            'state' => is_array($attempt) ? $attempt['state'] : 'none',
+            'state' => is_string($state) ? $state : 'none',
             'code' => 'code',
         ]));
     }

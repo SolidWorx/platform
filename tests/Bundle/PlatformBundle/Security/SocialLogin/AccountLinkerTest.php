@@ -29,7 +29,6 @@ use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\DefaultInvitedUserFactor
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\RecordingMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
-use Symfony\Component\HttpClient\MockHttpClient;
 use function str_repeat;
 
 #[CoversClass(AccountLinker::class)]
@@ -46,7 +45,7 @@ final class AccountLinkerTest extends TenantOrmTestCase
     {
         $this->entityManager = $this->createTenantEntityManager();
         $this->mailer = new RecordingMailer();
-        $this->google = new GoogleProvider(new MockHttpClient(), 'client', 'secret');
+        $this->google = new GoogleProvider();
     }
 
     public function testAnAccountIsJoinedWhenBothSidesConfirmedTheAddress(): void

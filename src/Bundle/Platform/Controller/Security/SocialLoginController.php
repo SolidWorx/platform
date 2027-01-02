@@ -27,7 +27,6 @@ use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -57,7 +56,7 @@ final class SocialLoginController extends BaseController
     ) {
     }
 
-    public function start(Request $request, string $provider): Response
+    public function start(Request $request, string $provider): RedirectResponse
     {
         $identityProvider = $this->provider($provider);
 
@@ -71,7 +70,7 @@ final class SocialLoginController extends BaseController
             $this->denyAccessUnlessGranted('IS_AUTHENTICATED_VERY_RECENTLY');
         }
 
-        return $this->redirect($this->socialLogin->start($request, $identityProvider, $purpose));
+        return $this->socialLogin->start($request, $identityProvider, $purpose);
     }
 
     public function callback(Request $request, string $provider): RedirectResponse

@@ -238,6 +238,9 @@ platform:
 - Route `RegisterUser`, `SendResetLink` and `SendEmailMessage` to a Messenger transport, with `base_url` or
   `default_uri` set, so that the pages take as long for an unknown address as for a known one.
 - Never make the sign-up page say that an address is taken. Its owner is told by email.
+- Another provider is a client under `knpu_oauth2_client.clients` with the route
+  `_solidworx_platform_social_login_callback`, plus a service that implements `IdentityProvider`. Do not write an
+  authenticator for it.
 - An unverified account is not joined with Google on purpose. Do not work around it.
 - `registration.form_type` names a form that fills in a `Registration`; `templates.register` and
   `templates.check_email` replace the pages.
