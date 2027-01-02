@@ -54,7 +54,8 @@ final readonly class AccountLinker
         }
 
         if (! $identity->isEmailVerified) {
-            throw new SocialLoginException('email_not_verified');
+            // The same answer as for an account that exists, so that it does not tell whether one does.
+            throw new SocialLoginException('sign_in_first');
         }
 
         $user = $this->users->byEmail($identity->email);

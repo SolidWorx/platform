@@ -180,7 +180,6 @@ social_login:
         disconnected: 已解除與 %provider% 的連結。
     error:
         cancelled: 已取消登入。
-        email_not_verified: 該帳號的電子郵件地址在對方平台未經確認，因此無法在這裡使用。
         expired: 花費時間過長，或是在其他瀏覽器中開始的。請再試一次。
         failed: 無法登入，請再試一次。
         in_use: 該帳號已連結至其他使用者。

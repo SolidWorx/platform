@@ -85,7 +85,6 @@ final class SocialLoginTest extends TestCase
 
         self::assertSame('google-1', $identity->id);
         self::assertSame('ada@example.com', $identity->email);
-        self::assertTrue($identity->isEmailVerified);
         self::assertSame('the-code', $this->sent['code']);
 
         $verifier = $this->sent['code_verifier'];
@@ -178,11 +177,41 @@ final class SocialLoginTest extends TestCase
     public function testAnUnclearAnswerAboutTheAddressMeansNotConfirmed(): void
     {
         $this->claims = [
+            'email' => 'ada@gmail.com',
             'email_verified' => 'true',
         ];
         $this->start();
 
         self::assertFalse($this->finish($this->state())->isEmailVerified);
+    }
+
+    /**
+     * @param array<string, mixed> $claims
+     */
+    #[DataProvider('addresses')]
+    public function testOnlyAnAddressGoogleHostsCountsAsConfirmed(array $claims, bool $expected): void
+    {
+        $this->claims = $claims;
+        $this->start();
+
+        self::assertSame($expected, $this->finish($this->state())->isEmailVerified);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, bool}>
+     */
+    public static function addresses(): iterable
+    {
+        yield 'Gmail' => [[
+            'email' => 'Ada@Gmail.com',
+        ], true];
+        yield 'a Workspace domain' => [[
+            'hd' => 'example.com',
+        ], true];
+        yield 'an address from elsewhere, which may have a new owner' => [[], false];
+        yield 'a domain that ends the same' => [[
+            'email' => 'ada@notgmail.com',
+        ], false];
     }
 
     private function start(): void

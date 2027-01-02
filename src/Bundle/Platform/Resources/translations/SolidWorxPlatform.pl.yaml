@@ -180,7 +180,6 @@ social_login:
         disconnected: Konto %provider% nie jest już połączone.
     error:
         cancelled: Logowanie zostało anulowane.
-        email_not_verified: Adres e-mail tamtego konta nie jest tam potwierdzony, więc nie można go tu użyć.
         expired: Trwało to zbyt długo albo zaczęło się w innej przeglądarce. Spróbuj ponownie.
         failed: Logowanie się nie powiodło. Spróbuj ponownie.
         in_use: To konto jest już połączone z innym użytkownikiem.

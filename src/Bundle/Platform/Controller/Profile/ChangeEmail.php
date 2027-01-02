@@ -26,7 +26,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -50,8 +50,6 @@ final class ChangeEmail extends BaseController
     public function __construct(
         private readonly EmailChanger $emailChanger,
         private readonly TranslatorInterface $translator,
-        #[Autowire(service: 'limiter.solidworx_platform_email_change')]
-        private readonly RateLimiterFactoryInterface $limiter,
         #[Autowire(param: 'solidworx_platform.profile.templates.change_email')]
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.security.email_verification.enabled')]
@@ -72,22 +70,19 @@ final class ChangeEmail extends BaseController
             $email = $form->get(ChangeEmailType::EMAIL)->getData();
             Assert::stringNotEmpty($email);
 
-            // Every change can send a mail to an address of the user's choice.
-            if (! $this->limiter->create($user->getId()->toRfc4122())->consume()->isAccepted()) {
+            try {
+                if ($this->emailChanger->change($user, $email)) {
+                    $this->addFlash(Flash::Success->value, $this->trans($this->isVerificationEnabled && $user->getPendingEmail() !== null ? 'change_email.flash.sent' : 'profile.flash.updated'));
+
+                    return $this->redirectToRoute(ShowProfile::ROUTE_NAME);
+                }
+
+                $form->get(ChangeEmailType::EMAIL)->addError(new FormError($this->translator->trans('solidworx_platform.email.taken', domain: 'validators')));
+            } catch (RateLimitExceededException) {
                 $form->addError(new FormError($this->trans('change_email.too_many')));
                 $status = Response::HTTP_TOO_MANY_REQUESTS;
-            } else {
-                try {
-                    if ($this->emailChanger->change($user, $email)) {
-                        $this->addFlash(Flash::Success->value, $this->trans($this->isVerificationEnabled && $user->getPendingEmail() !== null ? 'change_email.flash.sent' : 'profile.flash.updated'));
-
-                        return $this->redirectToRoute(ShowProfile::ROUTE_NAME);
-                    }
-
-                    $form->get(ChangeEmailType::EMAIL)->addError(new FormError($this->translator->trans('solidworx_platform.email.taken', domain: 'validators')));
-                } catch (TransportExceptionInterface | UntrustedLinkHostException) {
-                    $form->addError(new FormError($this->trans('email_verification.flash.send_failed')));
-                }
+            } catch (TransportExceptionInterface | UntrustedLinkHostException) {
+                $form->addError(new FormError($this->trans('email_verification.flash.send_failed')));
             }
         }
 

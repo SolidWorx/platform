@@ -180,7 +180,6 @@ social_login:
         disconnected: '%provider% không còn được kết nối.'
     error:
         cancelled: Đã hủy đăng nhập.
-        email_not_verified: Địa chỉ email của tài khoản đó chưa được xác nhận ở đó, nên không thể dùng tại đây.
         expired: Quá trình này mất quá nhiều thời gian hoặc được bắt đầu trên trình duyệt khác. Vui lòng thử lại.
         failed: Không đăng nhập được. Vui lòng thử lại.
         in_use: Tài khoản đó đã được kết nối với một người dùng khác.

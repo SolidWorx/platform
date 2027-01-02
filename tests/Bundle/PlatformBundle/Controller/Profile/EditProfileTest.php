@@ -42,6 +42,8 @@ use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -62,6 +64,8 @@ final class EditProfileTest extends TenantOrmTestCase
 
     private EntityManagerInterface $database;
 
+    private InMemoryStorage $limits;
+
     /**
      * @var list<RawMessage>
      */
@@ -69,6 +73,7 @@ final class EditProfileTest extends TenantOrmTestCase
 
     protected function setUp(): void
     {
+        $this->limits = new InMemoryStorage();
         $this->database = $this->createTenantEntityManager();
         $this->user = $this->persistUser($this->database, 'ada@example.com');
         $this->user->setVerified(verified: true);
@@ -89,6 +94,16 @@ final class EditProfileTest extends TenantOrmTestCase
             array_map(static fn (RawMessage $message): string => $message instanceof Email ? $message->getTo()[0]->getAddress() : '', $this->sent),
         );
         $this->assertSame(Flash::Info, $response->getFlashes()[0]['type']);
+    }
+
+    public function testChangingTheAddressIsLimitedHereToo(): void
+    {
+        $this->submit('one@example.com');
+        $this->submit('two@example.com');
+        $this->sent = [];
+
+        $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $this->respond('three@example.com')->getStatusCode());
+        $this->assertSame([], $this->sent);
     }
 
     public function testAFormWithAnEmailNeedsARecentSignIn(): void
@@ -209,6 +224,12 @@ final class EditProfileTest extends TenantOrmTestCase
             $this->database,
             $users,
             new AccountNotifier($mailer, PlatformTranslator::create(), new NullLogger(), 'notice.html.twig'),
+            new RateLimiterFactory([
+                'id' => 'test',
+                'policy' => 'fixed_window',
+                'limit' => 2,
+                'interval' => '1 hour',
+            ], $this->limits),
             $withVerifier ? new EmailVerifier($helper, $mailer, $this->database, PlatformTranslator::create(), 'email.html.twig', 'Confirm', new EmailLinkContext(self::createStub(RouterInterface::class), new RequestStack()), $users) : null,
         );
     }

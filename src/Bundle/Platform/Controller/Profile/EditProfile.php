@@ -29,6 +29,7 @@ use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -89,6 +90,9 @@ final class EditProfile extends BaseController
         }
 
         $form->handleRequest($request);
+        // A rejected submission is not a successful GET; 422 keeps Turbo and friends from
+        // treating the re-rendered form as a new page.
+        $status = $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
 
         if ($form->isSubmitted() && $form->isValid()) {
             $response = new RedirectResponse($this->generateUrl(ShowProfile::ROUTE_NAME));
@@ -110,6 +114,9 @@ final class EditProfile extends BaseController
                 }
 
                 $form->get('email')->addError(new FormError($this->translator->trans('solidworx_platform.email.taken', domain: 'validators')));
+            } catch (RateLimitExceededException) {
+                $form->get('email')->addError(new FormError($this->trans('change_email.too_many')));
+                $status = Response::HTTP_TOO_MANY_REQUESTS;
             } catch (TransportExceptionInterface | UntrustedLinkHostException) {
                 return $response->withFlash(Flash::Warning, $this->trans('profile.flash.updated_verification_failed'));
             }
@@ -127,9 +134,7 @@ final class EditProfile extends BaseController
                 'form' => $form,
                 'user' => $user,
             ],
-            // A rejected submission is not a successful GET; 422 keeps Turbo and friends from
-            // treating the re-rendered form as a new page.
-            new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
+            new Response(status: $status),
         );
     }
 

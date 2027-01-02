@@ -18,7 +18,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\VerifyEmail;
 use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Model\PendingEmailAwareInterface;
-use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
@@ -135,7 +134,7 @@ final readonly class EmailVerifier
     {
         $address = $this->addressOf($request, $user);
 
-        if ($user instanceof User && $address === $user->getPendingEmail()) {
+        if ($user instanceof PendingEmailAwareInterface && $address === $user->getPendingEmail()) {
             $user->setPendingEmail(email: null);
             $owner = $this->users->byEmail($address);
 

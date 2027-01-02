@@ -103,13 +103,16 @@ The security headers allow Google's address by themselves.
 | Google says | This application has | Result |
 |-------------|----------------------|--------|
 | anything | a user connected to that Google account | Signed in. The address does not matter. |
-| address not confirmed | anything else | Refused. |
+| address not confirmed, or not hosted by Google | anything else | Refused: sign in or sign up with a password, then connect on the profile. |
 | address confirmed | no user with the address | A new, verified user without a password. Refused while sign-up is off. |
 | address confirmed | a **verified** user | Connected and signed in, and the user gets an email about it. |
 | address confirmed | an **unverified** user | Refused: sign in with the password first, confirm the address, then connect on the profile. |
 
 The last row stops someone who signed up with the address of somebody else from sharing the account with
 its real owner. For the same reason the profile only connects a provider once the address is confirmed.
+
+Google hosts Gmail addresses and those of Google Workspace domains. It confirmed any other address only when the
+Google account was made, and the address may have a new owner since, so it does not count as confirmed.
 
 Two-factor authentication still applies after Google, and a disabled user stays out. A user without a
 password can choose one with **Forgot your password?**, and has to before disconnecting Google.
