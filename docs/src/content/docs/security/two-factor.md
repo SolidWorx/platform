@@ -89,9 +89,9 @@ The platform's abstract `User` model already implements the full 2FA contract
 (`UserTwoFactorInterface`) via the `UserTwoFactor` trait, which provides the Doctrine
 columns and logic for every provider:
 
-- `totp_secret` — the TOTP shared secret,
+- `totp_secret` — the TOTP shared secret, encrypted,
 - `email_auth_enabled` / `auth_code` — email-code state,
-- `backup_codes` — generated backup codes,
+- `backup_codes` — hashes of the backup codes,
 - `trusted_version` — trusted-device versioning.
 
 If your `User` extends `SolidWorx\Platform\PlatformBundle\Model\User`
@@ -117,7 +117,7 @@ When 2FA is enabled the platform registers these routes:
 |------------|------|---------|
 | `2fa_login` | `/2fa` | The 2FA challenge form (TOTP / email / backup code). |
 | `2fa_login_check` | `/2fa_check` | Where the 2FA form posts to. |
-| `_solidworx_platform_security_two_factor_resend` | `/2fa/resend` | Re-send the email code, then return to the challenge. |
+| `_solidworx_platform_security_two_factor_resend` | `POST /2fa/resend` | Re-send the email code, then return to the challenge. |
 | `solidworx_platform_security_two_factor_configure` | `/profile/two-factor` | Where a signed-in user turns their second factors on and off. |
 
 The challenge pages let users switch provider via
@@ -158,7 +158,7 @@ shadow it (rules are matched top-to-bottom, first match wins).
 ## The configuration page
 
 `/profile/two-factor` renders the `Platform:Security:TwoFactor` live component, which lets a
-signed-in user enable or disable TOTP and email codes, view, download and regenerate backup codes,
+signed-in user enable or disable TOTP and email codes, regenerate backup codes,
 and forget a trusted device.
 
 The page belongs to the [profile section](./profile.md): it extends the profile layout and appears
@@ -264,6 +264,22 @@ $twoFactor = TwoFactorExtension::securityConfig();
     // your app rules ...
 ],
 ```
+
+## What is stored, and how
+
+- The secret of the authenticator app and the emailed code are encrypted with
+  `platform.security.two_factor.encryption_key`, or `framework.secret` when that is empty. Values from before
+  this was added are read as they are, and encrypted the next time the user is saved.
+- Backup codes are hashed. They are shown once, right after they are made.
+- A code from an authenticator app works once.
+- Trusting a device never outlives a change: turning a factor on or off and signing out everywhere forget them all.
+
+**After you change the key**, the old secrets cannot be read. Two-factor authentication stays on for
+those users. They sign in with a backup code and set up the app again.
+
+The configuration page needs a [recent sign-in](./accounts.md#confirm-who-you-are), and the user gets an email
+when two-factor authentication is turned on or off. Use `platform.security.two_factor.configure_template` for
+your own page.
 
 ---
 

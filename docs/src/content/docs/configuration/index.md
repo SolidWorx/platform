@@ -131,6 +131,12 @@ platform:
       # The template must expose a `content` block where the 2FA form is rendered.
       # Required when `enabled: true`.
       base_template: '@App/layout/base.html.twig'
+
+      # The page where a user turns it on and off.
+      configure_template: '@SolidWorxPlatform/Security/TwoFactor/configure.html.twig'
+
+      # Encrypts the authenticator secrets in the database. Default: framework.secret
+      encryption_key: '%env(TWO_FACTOR_KEY)%'
 ```
 
 **Example — enabling 2FA:**
@@ -151,6 +157,31 @@ When 2FA is enabled the platform automatically:
 - Registers the 2FA routes
 - Wires the `two_factor` firewall block and 2FA access-control rules into the security
   config produced by `LoginExtension::defaultFormLoginConfig()`
+
+#### Sign-up and providers (`platform.security.registration`, `platform.security.social_login`)
+
+```yaml
+platform:
+  security:
+    registration:
+      enabled: false          # adds /register and the link to it
+      firewall: main
+      form_type: SolidWorx\Platform\PlatformBundle\Form\Type\Security\RegistrationType
+      templates:
+        register: '@SolidWorxPlatform/Registration/register.html.twig'
+        check_email: '@SolidWorxPlatform/Registration/check_email.html.twig'
+    social_login:
+      enabled: false
+      firewall: main
+      google:                 # leave empty to not offer Google
+        client_id: '%env(GOOGLE_CLIENT_ID)%'
+        client_secret: '%env(GOOGLE_CLIENT_SECRET)%'
+    recent_login:
+      lifetime: 900           # seconds a sign-in counts as recent for #[RequiresRecentLogin]
+      template: '@SolidWorxPlatform/Profile/confirm_access.html.twig'
+```
+
+See [Sign-up, Google and Account Changes](../security/accounts.md).
 
 #### Password reset (`platform.security.reset_password`)
 

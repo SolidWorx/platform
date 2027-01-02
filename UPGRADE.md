@@ -11,17 +11,47 @@ the same as for a tenant that does not exist.
   which now extends `NotFoundHttpException`.
 - **Tests and API clients** that expect a 403 have to expect a 404.
 
-### Changing the email address needs the current password
+### New and changed user columns
 
-`ProfileType` has a new unmapped field, `currentPassword`. It is only checked when the submitted email
-address differs from the current one.
+Create a migration. `pending_email` and `session_version` are new, `totp_secret` and `auth_code` are longer, and
+`google_id` is longer and **unique**. Remove double values of `google_id` first. Remember-me cookies from before
+the update stop working, so those users sign in once more.
 
-- **Your own `platform.profile.form_type`** does not get the check. Add a password field with a
-  `UserPassword` constraint to it.
-- **Tests and scripts** that change the address through `/profile/edit` have to send
-  `profile[currentPassword]`.
-- **Users without a password they know**, such as those who only sign in through a provider, set one
-  through password reset before they can change their address.
+Two-factor secrets are encrypted with `platform.security.two_factor.encryption_key`, or `framework.secret`
+when you leave that empty. Existing secrets and backup codes keep working. Keep the key: after a change,
+users need a backup code to set up their app again.
+
+### Email addresses are in lower case
+
+`User::setEmail()` stores lower case. Addresses in the database with capitals still work for signing in. Two
+accounts that only differ in capitals have to be merged by hand.
+
+### The verification link asks for a click
+
+`/verify` shows a page on GET and confirms the address on POST, and never signs the user in.
+
+- **Tests** that open the link have to submit the form on the page.
+- **Your own access rules or firewalls** for `/verify` have to let POST through.
+
+### The email address has its own page
+
+`ProfileType` no longer has `email` and `currentPassword`. The address is changed on `/profile/email`, needs a
+recent sign-in, and waits in `pending_email` until the link to the new address is used.
+
+- **Your own `platform.profile.form_type`** may keep an `email` field. It follows the same rules.
+- **Code that reads the address** gets the old one until then.
+
+### Two-factor pages
+
+- `/2fa/resend` only accepts POST with a CSRF token. **A template of your own** for the email challenge needs a
+  form in place of the link; copy it from `Security/TwoFactor/email.html.twig`.
+- `User::getBackUpCodes()` returns hashes. Show codes from what `TwoFactorManager` returns.
+
+### Changed constructors
+
+`ResetPasswordMailer` takes a `UserLookup` in place of the entity manager, `EmailVerifier` takes one as its last
+argument, and the `RequestResetPassword`, `ConfirmAccess`, `Login` and `TwoFactorConfiguration` controllers and the
+`TwoFactor` component changed too. Only classes you build by hand are affected.
 
 ### A changed email address is no longer verified
 

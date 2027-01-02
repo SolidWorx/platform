@@ -4,6 +4,19 @@
 
 ### Added
 
+- Sign-up. `platform.security.registration.enabled` adds `/register`, which answers the same for a new
+  address and one that has an account. Off by default. See the Sign-up, Google and Account Changes docs.
+- Sign in with Google. `platform.security.social_login` adds the button to the login, sign-up and profile
+  pages. An existing account is only joined when Google and the application both confirmed the address.
+  `IdentityProvider` adds other providers. Off by default.
+- `#[RequiresRecentLogin]`: a page or action asks for the password, or a connected provider, when the user
+  signed in more than 15 minutes ago (`platform.security.recent_login`).
+- `/profile/email` moves an account to another address once the link sent there is used. The old address
+  gets a notice.
+- **Sign out everywhere else** on the profile, and `User::endSessions()`.
+- Emails about changes to an account: a new address, two-factor authentication on or off, a provider
+  connected or removed.
+- `platform.security.two_factor.configure_template` replaces the page for two-factor authentication.
 - The tenant in the URL and nowhere else. `platform.multi_tenancy.route_prefix`, for example
   `/workspaces/{tenant}`, serves Live Components, UX Autocomplete and the platform's workspace pages
   (members, invitations, trash, notifications, add-ons) under that prefix, so two tabs can be in two
@@ -148,6 +161,15 @@
 
 ### Changed
 
+- **Breaking:** the link in a verification email opens a page with a button, and only the button confirms the
+  address. It no longer signs the user in. See UPGRADE.md.
+- **Breaking:** authenticator secrets are encrypted in the database and backup codes hashed. Codes from an
+  authenticator app work once, and backup codes are only shown when they are made. See UPGRADE.md.
+- **Breaking:** `ProfileType` has no email address any more, which has its own page. `/2fa/resend` is a POST.
+- Email addresses are stored in lower case, and signing in ignores capitals.
+- The password reset page hands the email to a `SendResetLink` message, so it takes as long for an unknown
+  address when you route that to a transport.
+- Changing the password also ends remember-me cookies and sessions through the new `session_version`.
 - **Breaking:** a tenant the user is not a member of answers 404 instead of 403, the same as one that
   does not exist, so nobody can find out which tenants there are. `TenantAccessDeniedException` now
   extends `NotFoundHttpException` instead of `AccessDeniedException`. See UPGRADE.md.
@@ -214,10 +236,6 @@
 - Resetting the password of an account whose address was never verified removes its Google link and mobile
   number, and dispatches `UnverifiedAccountRecoveredEvent` so an application can remove its own
   credentials. See UPGRADE.md.
-- The edit-profile page asks for the current password when the email address changes, like the
-  change-password page does. The other fields save without it. An application with its own
-  `platform.profile.form_type` has to add the check itself. See UPGRADE.md.
-- A rejected email change on the edit-profile page no longer signs the user out.
 - With `platform.doctrine.types.enable_utc_date` on, an application mapping of `datetime_immutable`
   or `datetimetz_immutable` in `doctrine.dbal.types` no longer replaces the platform's UTC type.
   DoctrineBundle registered those mappings after the bundle booted, so a mapping such as Carbon's
@@ -265,8 +283,6 @@
   now makes `/verify` public while email verification is on. A catch-all `^/` rule used to send
   the user to the login page, so the address was never verified. `/verify/resend` still needs a
   signed-in user.
-- The email verification link signs the user in only once. Opening it again, while it is still
-  valid, leads to the login page, so a used link left in a mailbox no longer signs anyone in.
 - `%env()%` values for `saas.integration.lemon_squeezy.api_key`, `webhook_secret` and `store_id`
   in `platform.yaml` are now resolved at runtime. The kernel used to resolve them while building
   the container and wrote the secrets in plain text to `var/cache`. Run `cache:clear` after

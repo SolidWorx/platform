@@ -11,11 +11,12 @@ with a navigation column listing them, and a **Profile** entry in the user dropd
 | Profile details | `solidworx_platform_profile_show` | `/profile` |
 | Edit profile | `solidworx_platform_profile_edit` | `/profile/edit` |
 | Change password | `solidworx_platform_profile_change_password` | `/profile/password` |
+| [Change email address](./accounts.md#email-verification-and-a-new-address) | `solidworx_platform_profile_change_email` | `/profile/email` |
 | [Preferences](#preferences-timezone-locale-and-formatting) | `solidworx_platform_profile_preferences` | `/profile/preferences` |
 | [Two-factor authentication](./two-factor.md) | `solidworx_platform_security_two_factor_configure` | `/profile/two-factor` |
 
 The two-factor page is only there when `platform.security.two_factor.enabled` is on, and the
-preferences page when `platform.preferences.enabled` is; the other three are always.
+preferences page when `platform.preferences.enabled` is; the others are always.
 
 Nothing else has to be switched on: importing the platform routes is enough.
 
@@ -101,11 +102,10 @@ path. Extend the shipped layout to keep the navigation and change only what diff
 
 - first name,
 - last name,
-- email address (which is also the sign-in identifier, so changing it asks for the current password),
 - mobile number.
 
-The password is deliberately not part of that form. It has its own page, which asks for the
-current password first.
+The password and the email address are deliberately not part of that form. Each has its own page, which
+checks who is asking first.
 
 ---
 
@@ -124,19 +124,13 @@ On top of that:
 | Mass assignment | The form type is the boundary: `roles`, `enabled`, `verified` and `password` are not fields, so a crafted request body cannot set them |
 | Cross-site request forgery | Both forms are Symfony forms, so they carry (and check) a CSRF token |
 | Password changes from a stolen session | The current password is required, checked with `UserPassword` against the authenticated user |
-| Email changes from a stolen session | `ProfileType` requires the current password when the email address changes, checked the same way |
+| Email changes from a stolen session | The page for it needs a [recent sign-in](./accounts.md#confirm-who-you-are), and the old address gets a notice |
 | A leaked session cookie | The session id is rotated after a successful password change, which invalidates the old one |
 | Plain-text passwords | The change-password form is unmapped; the controller hashes the new password and only the hash reaches the entity |
-| Taking somebody else's email | `ProfileType` carries a `UniqueEntity` constraint on `email`, so a taken address is a validation error on the field rather than a unique-index violation at flush |
+| Taking somebody else's email | A new address is only used once its owner confirms it. If it has an account, its owner gets an email and the page says nothing |
 
-Two things the platform deliberately leaves to the application, because they are policy rather
-than mechanism:
-
-- **Confirming a new email address before it is used.** Changing the address changes the sign-in
-  identifier immediately. The account becomes unverified, whether or not email verification is on, and
-  open password reset links stop working. Add a confirmation flow if your application needs one.
-- **Signing other devices out.** The session that made the change is rotated; other sessions and
-  remember-me cookies are untouched.
+Changing the password ends the user's other sessions and remember-me cookies. To end them without that, use
+[Sign out everywhere](./accounts.md#sign-out-everywhere).
 
 ---
 
@@ -208,8 +202,7 @@ profile form has two extension points — pick the smaller one that fits.
 
 ### Adding fields to the platform form
 
-A form type extension keeps the platform fields, their labels and the unique-email constraint,
-and appends yours:
+A form type extension keeps the platform fields and their labels, and appends yours:
 
 ```php
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
@@ -245,10 +238,8 @@ platform:
 ```
 
 The type is built with the signed-in user as its data, so it only has to set `data_class` to your
-user class. Carry the `UniqueEntity` constraint over from `ProfileType` — it is what stops one
-user from taking another's email address — along with a current-password field checked with
-`UserPassword`, so a session alone cannot change the address. Keep roles, the enabled flag and the password out
-of it.
+user class. Keep roles, the enabled flag and the password out of it. An `email` field works, and follows the
+rules of the page for it: a recent sign-in, and a link to the new address.
 
 ---
 
@@ -319,6 +310,7 @@ The same configuration keys take an unrelated template. Each page is rendered wi
 | `show` | `user`, `two_factor_enabled` |
 | `edit` | `form`, `user` |
 | `change_password` | `form`, `user`, `password_requirements` |
+| `change_email` | `form`, `user`, `is_verification_enabled` |
 
 A replacement page still extends `profile_layout` if you want the navigation; extend anything else
 and it becomes a standalone page.

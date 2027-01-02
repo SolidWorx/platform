@@ -73,7 +73,7 @@ reach `/2fa` and `/2fa/resend`. Do not add a `two_factor` block or `/2fa` rules 
 What the user gets:
 
 - TOTP (authenticator apps), email codes, backup codes and 30-day trusted devices.
-- `/profile/two-factor`, where each signed-in user turns their own factors on and off, sees and
+- `/profile/two-factor`, where each signed-in user turns their own factors on and off,
   regenerates backup codes and forgets trusted devices. It appears in the profile navigation by
   itself. To put the same controls on another page, render `<twig:Platform:Security:TwoFactor />`.
   Its actions need `IS_AUTHENTICATED_FULLY`, so require that on the page too.
@@ -164,8 +164,8 @@ add your own rate limit to that endpoint.
 
 **On by default.** Every new user saved unverified gets a signed link by email (valid 7 days); an
 unverified signed-in user sees a "verify your email" banner with a resend button on every page.
-Clicking the link marks the user verified and signs them in; a link already used leads to the
-login page instead. Unverified users can still sign in;
+The link opens a page whose button marks the user verified. It never signs them in.
+Unverified users can still sign in;
 verification limits only what the app chooses to gate.
 
 Settings under `platform.security.email_verification`: `enabled`, `lifetime` (seconds), `firewall`,
@@ -220,6 +220,30 @@ To refuse unverified users at sign-in on one firewall (usually an API), use the 
 
 Do not put it on `main`: the banner and the resend button are how a user signs in and finishes
 verifying. To turn the whole feature off: `email_verification: { enabled: false }`.
+
+## 4b. Sign-up, Google and confirming who you are
+
+Both are off until they are turned on:
+
+```yaml
+platform:
+  security:
+    registration: { enabled: true }          # /register, and its link on the login page
+    social_login:
+      enabled: true
+      google: { client_id: '%env(GOOGLE_CLIENT_ID)%', client_secret: '%env(GOOGLE_CLIENT_SECRET)%' }
+```
+
+- Register `https://<app>/social-login/google/callback` at Google, and create the migration (`google_id` is unique).
+- Route `RegisterUser`, `SendResetLink` and `SendEmailMessage` to a Messenger transport, with `base_url` or
+  `default_uri` set, so that the pages take as long for an unknown address as for a known one.
+- Never make the sign-up page say that an address is taken. Its owner is told by email.
+- An unverified account is not joined with Google on purpose. Do not work around it.
+- `registration.form_type` names a form that fills in a `Registration`; `templates.register` and
+  `templates.check_email` replace the pages.
+- `#[RequiresRecentLogin]` on a controller or action asks for the password or a connected provider when the
+  last sign-in is more than 15 minutes old. Put it on the page that shows the form too.
+- The email address is changed on `/profile/email`, and only once the new address is confirmed.
 
 ## 5. Access rules, firewalls and other security config
 

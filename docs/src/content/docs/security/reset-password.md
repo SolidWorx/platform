@@ -129,6 +129,8 @@ repository of your own is never replaced.
 
 1. The user enters their email address. If an **enabled** account has that address and no
    link was sent to it within `throttle_limit`, a link is emailed.
+   The page only dispatches a `SendResetLink` message. Route it to a transport, and the page takes as
+   long for an address without an account as for one with it.
 2. The user always lands on "check your email", whatever happened. The page shows how long
    a link stays valid.
 3. The link opens the reset page. On that first request the token is moved into the session
