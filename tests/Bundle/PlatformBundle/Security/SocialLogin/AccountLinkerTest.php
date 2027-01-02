@@ -151,6 +151,21 @@ final class AccountLinkerTest extends TenantOrmTestCase
         self::assertNull($other->getGoogleId());
     }
 
+    public function testAnAccountThatNeverConfirmedItsAddressCannotConnectOne(): void
+    {
+        $user = $this->user(isVerified: false);
+
+        try {
+            $this->linker()->connect($user, $this->google, self::identity());
+            self::fail('The owner of the address may be someone else.');
+        } catch (SocialLoginException $exception) {
+            self::assertSame('sign_in_first', $exception->reason);
+        }
+
+        self::assertNull($user->getGoogleId());
+        self::assertSame([], $this->mailer->subjects());
+    }
+
     public function testDisconnectingNeedsAnotherWayToSignIn(): void
     {
         $user = $this->user();

@@ -109,7 +109,7 @@ The security headers allow Google's address by themselves.
 | address confirmed | an **unverified** user | Refused: sign in with the password first, confirm the address, then connect on the profile. |
 
 The last row stops someone who signed up with the address of somebody else from sharing the account with
-its real owner.
+its real owner. For the same reason the profile only connects a provider once the address is confirmed.
 
 Two-factor authentication still applies after Google, and a disabled user stays out. A user without a
 password can choose one with **Forgot your password?**, and has to before disconnecting Google.
