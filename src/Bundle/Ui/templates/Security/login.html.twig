@@ -11,7 +11,7 @@
 
 {## The line under the card. Empty while nobody can sign up. ##}
 {% block register_link %}
-    {% if platform_registration_enabled|default(false) %}
+    {% if platform_registration_enabled|default(false) and re_authentication|default(null) is null %}
         {{ 'registration.no_account'|trans({}, 'SolidWorxPlatform') }}
         <a href="{{ path('_solidworx_platform_register') }}">{{ 'registration.title'|trans({}, 'SolidWorxPlatform') }}</a>
     {% endif %}
@@ -31,6 +31,10 @@
             {{ error.messageKey|trans(error.messageData, 'security') }}
             <a class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'action.close'|trans({}, 'SolidWorxPlatform') }}"></a>
         </div>
+    {% endif %}
+
+    {% if re_authentication|default(null) is not null %}
+        <div class="alert alert-info" role="status">{{ 'confirm_access.description'|trans({}, 'SolidWorxPlatform') }}</div>
     {% endif %}
 
     <twig:Ui:AuthCard title="{{ 'login.title'|trans({}, 'SolidWorxPlatform') }}" {{ ...stimulus_controller('@solidworx/platform/loading', {text: 'loading.text'|trans({}, 'SolidWorxPlatform')}).toArray() }}>

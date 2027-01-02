@@ -33,10 +33,6 @@
                             "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
                             "encryption_key": null
                         },
-                        "recent_login": {
-                            "lifetime": 900,
-                            "template": "@SolidWorxPlatform/Profile/confirm_access.html.twig"
-                        },
                         "registration": {
                             "enabled": false,
                             "firewall": "main",
@@ -168,31 +164,6 @@
                                         "string",
                                         "null"
                                     ]
-                                }
-                            },
-                            "additionalProperties": false
-                        },
-                        "recent_login": {
-                            "description": "Pages and actions with #[RequiresRecentLogin] ask who the user is when they signed in too long ago.",
-                            "default": {
-                                "lifetime": 900,
-                                "template": "@SolidWorxPlatform/Profile/confirm_access.html.twig"
-                            },
-                            "type": "object",
-                            "properties": {
-                                "lifetime": {
-                                    "description": "How long, in seconds, a sign-in counts as recent. Defaults to 15 minutes.",
-                                    "default": 900,
-                                    "type": [
-                                        "integer",
-                                        "string"
-                                    ],
-                                    "pattern": "^%[^%\\s]+%$"
-                                },
-                                "template": {
-                                    "description": "The page asking for the password. Extend the default and override its blocks, or replace it.",
-                                    "default": "@SolidWorxPlatform/Profile/confirm_access.html.twig",
-                                    "type": "string"
                                 }
                             },
                             "additionalProperties": false

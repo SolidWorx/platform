@@ -14,26 +14,24 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\NullLogger;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
-use SolidWorx\Platform\PlatformBundle\Controller\Profile\ConfirmAccess;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\Register;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\SocialLoginController;
-use SolidWorx\Platform\PlatformBundle\Exception\RecentLoginRequiredException;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangeEmailType;
-use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ConfirmAccessType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\RegistrationType;
 use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
-use SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin;
 use SolidWorx\Platform\PlatformBundle\Security\Registration\RegisterUser;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\AccountLinker;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Identity;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\IdentityProvider;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Purpose;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginAuthenticator;
 use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\PlatformBundle\Tenant\Invitation\DefaultInvitedUserFactory;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security\ResetPassword\ResetPasswordTestCase;
@@ -41,7 +39,6 @@ use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\RecordingMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Profile\ProfileTestKernel;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -50,30 +47,33 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Twig\Environment;
 use function is_array;
 
 /**
- * Signing up, confirming who you are and connecting a provider, on the real templates and forms.
+ * Signing up, signing in again and connecting a provider, on the real templates and forms.
  */
 #[CoversClass(Register::class)]
 #[CoversClass(SocialLoginController::class)]
-#[CoversClass(ConfirmAccess::class)]
 final class AccountPagesTest extends ResetPasswordTestCase implements MessageBusInterface
 {
     /**
      * @var list<object>
      */
     private array $dispatched = [];
+
+    private bool $isRecent = true;
 
     private InMemoryStorage $limits;
 
@@ -149,37 +149,6 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         self::assertStringContainsString('We sent an email to the address you entered.', (string) $this->registerController()->sent()->getContent());
     }
 
-    public function testConfirmingWithThePassword(): void
-    {
-        $this->user->setPassword($this->hashers->getPasswordHasher(ProfileUser::class)->hash('right'));
-        $this->user->setGoogleId('google-1');
-
-        $html = (string) $this->confirm()->getContent();
-        self::assertStringContainsString('name="confirm_access[password]"', $html);
-        self::assertStringContainsString('name="purpose" value="confirm"', $html, 'A connected provider can confirm it too.');
-
-        self::assertSame(422, $this->confirm('wrong')->getStatusCode());
-        self::assertSame('/profile', $this->confirm('right')->headers->get('Location'));
-    }
-
-    public function testGuessingThePasswordIsLimited(): void
-    {
-        $this->user->setPassword($this->hashers->getPasswordHasher(ProfileUser::class)->hash('right'));
-
-        $this->confirm('wrong');
-        $this->confirm('wrong');
-
-        self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $this->confirm('right')->getStatusCode());
-    }
-
-    public function testSomeoneWithoutAPasswordIsNotAskedForOne(): void
-    {
-        $html = (string) $this->confirm()->getContent();
-
-        self::assertStringNotContainsString('name="confirm_access[password]"', $html);
-        self::assertStringNotContainsString('name="purpose"', $html, 'Google is not connected.');
-    }
-
     public function testTheEmailPageShowsTheAddressThatWaits(): void
     {
         $this->user->setPendingEmail('new@example.com');
@@ -215,18 +184,56 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
 
     public function testConnectingNeedsARecentSignIn(): void
     {
-        $this->expectException(RecentLoginRequiredException::class);
+        $this->isRecent = false;
+        $this->expectException(AccessDeniedException::class);
 
+        $this->social()->start($this->post('token', [
+            'purpose' => 'connect',
+        ]), 'google');
+    }
+
+    public function testAnAnswerAfterTheSignInGotOldConnectsNothing(): void
+    {
+        $this->user->setVerified(verified: true);
+        $this->social()->start($this->post('token', [
+            'purpose' => 'connect',
+        ]), 'google');
+        $this->isRecent = false;
+
+        self::assertSame('/profile', $this->social()->callback($this->answer(), 'google')->headers->get('Location'));
+        self::assertNull($this->user->getGoogleId());
+    }
+
+    /**
+     * The button on the login page, pressed by someone who has to sign in again.
+     */
+    public function testSigningInAgainIsAPlainSignIn(): void
+    {
+        $this->isRecent = false;
         $this->social()->start($this->post('token'), 'google');
+
+        self::assertSame(Purpose::Login, $this->socialLogin()->purpose($this->push(Request::create('/'))));
+    }
+
+    public function testOnlyTheConnectedAccountCanSignInAgain(): void
+    {
+        $this->user->setGoogleId('another');
+        $this->signInAgain();
+        self::assertSame('That is not the account you connected.', $this->failure());
+
+        $this->user->setGoogleId('google-1');
+        $this->signInAgain();
+        self::assertNull($this->failure());
     }
 
     public function testConnectingAndDisconnecting(): void
     {
-        $this->confirmedAMomentAgo();
         $this->user->setPassword('hash');
         $this->user->setVerified(verified: true);
 
-        $this->social()->start($this->post('token'), 'google');
+        $this->social()->start($this->post('token', [
+            'purpose' => 'connect',
+        ]), 'google');
         self::assertSame('/profile', $this->social()->callback($this->answer(), 'google')->headers->get('Location'));
         self::assertSame('google-1', $this->user->getGoogleId());
 
@@ -235,27 +242,8 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         self::assertSame(['Google is connected. You can use it to sign in from now on.', 'Google is no longer connected.'], $this->flashes()['success']);
     }
 
-    public function testOnlyTheConnectedAccountConfirmsWhoYouAre(): void
-    {
-        $this->user->setGoogleId('another');
-        $this->social()->start($this->post('token', [
-            'purpose' => 'confirm',
-        ]), 'google');
-        self::assertSame('/profile', $this->social()->callback($this->answer(), 'google')->headers->get('Location'));
-        self::assertFalse($this->recentLogin()->isRecent());
-
-        $this->user->setGoogleId('google-1');
-        $this->social()->start($this->post('token', [
-            'purpose' => 'confirm',
-        ]), 'google');
-        self::assertSame(ConfirmAccess::PATH, $this->social()->callback($this->answer(), 'google')->headers->get('Location'));
-        self::assertTrue($this->recentLogin()->isRecent());
-    }
-
     public function testACallbackNobodyAskedForChangesNothing(): void
     {
-        $this->confirmedAMomentAgo();
-
         self::assertSame('/profile', $this->social()->callback($this->answer(), 'google')->headers->get('Location'));
         self::assertNull($this->user->getGoogleId());
     }
@@ -311,50 +299,58 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         return $controller;
     }
 
-    private function confirm(?string $password = null): Response
-    {
-        $token = $this->csrfToken(ConfirmAccessType::class);
-        $request = $this->push($password === null ? Request::create(ConfirmAccess::PATH) : Request::create(ConfirmAccess::PATH, 'POST', [
-            'confirm_access' => [
-                'password' => $password,
-                '_token' => $token,
-            ],
-        ]));
-
-        $controller = new ConfirmAccess(
-            $this->recentLogin(),
-            new UserPasswordHasher($this->hashers),
-            PlatformTranslator::create(),
-            $this->limiter(),
-            '@SolidWorxPlatform/Profile/confirm_access.html.twig',
-            true,
-        );
-        $this->wireFor($controller);
-
-        return $controller($request);
-    }
-
     private function social(bool $isSignedIn = true): SocialLoginController
     {
-        $entityManager = self::createStub(EntityManagerInterface::class);
-        $users = self::createStub(UserLookup::class);
-
         $controller = new SocialLoginController(
             $this->socialLogin(),
-            new AccountLinker(
-                $entityManager,
-                $users,
-                new DefaultInvitedUserFactory(ProfileUser::class),
-                new AccountNotifier(new RecordingMailer(), PlatformTranslator::create(), new NullLogger(), 'notice.html.twig'),
-                true,
-            ),
-            $this->recentLogin(),
+            $this->accountLinker(),
             PlatformTranslator::create(),
             'main',
         );
         $this->wireFor($controller, $isSignedIn);
 
         return $controller;
+    }
+
+    private function accountLinker(): AccountLinker
+    {
+        $repository = self::createStub(EntityRepository::class);
+        $repository->method('findOneBy')->willReturn($this->user);
+        $entityManager = self::createStub(EntityManagerInterface::class);
+        $entityManager->method('getRepository')->willReturn($repository);
+
+        return new AccountLinker(
+            $entityManager,
+            self::createStub(UserLookup::class),
+            new DefaultInvitedUserFactory(ProfileUser::class),
+            new AccountNotifier(new RecordingMailer(), PlatformTranslator::create(), new NullLogger(), 'notice.html.twig'),
+            true,
+        );
+    }
+
+    private function signInAgain(): void
+    {
+        $this->social()->start($this->post('token'), 'google');
+        $this->session->set(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE, 'IS_AUTHENTICATED_VERY_RECENTLY');
+    }
+
+    /**
+     * Why the provider's answer did not sign the user in, or null when it did.
+     */
+    private function failure(): ?string
+    {
+        $tokens = new TokenStorage();
+        $tokens->setToken(new UsernamePasswordToken($this->user, 'main', $this->user->getRoles()));
+        $request = $this->answer();
+        $request->attributes->set('provider', 'google');
+
+        try {
+            new SocialLoginAuthenticator($this->socialLogin(), $this->accountLinker(), PlatformTranslator::create(), new NullLogger(), $tokens)->authenticate($request);
+        } catch (AuthenticationException $exception) {
+            return $exception->getMessageKey();
+        }
+
+        return null;
     }
 
     private function socialLogin(): SocialLogin
@@ -394,19 +390,6 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         ]));
     }
 
-    private function confirmedAMomentAgo(): void
-    {
-        $this->recentLogin()->confirm($this->push(Request::create('/')), $this->user);
-    }
-
-    private function recentLogin(): RecentLogin
-    {
-        $security = self::createStub(Security::class);
-        $security->method('getUser')->willReturn($this->user);
-
-        return new RecentLogin($this->service('request_stack', RequestStack::class), $security, 900);
-    }
-
     private function limiter(): RateLimiterFactory
     {
         return new RateLimiterFactory([
@@ -426,7 +409,7 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         }
 
         $checker = self::createStub(AuthorizationCheckerInterface::class);
-        $checker->method('isGranted')->willReturn($isSignedIn);
+        $checker->method('isGranted')->willReturnCallback(fn (string $attribute): bool => $isSignedIn && ($attribute !== 'IS_AUTHENTICATED_VERY_RECENTLY' || $this->isRecent));
 
         $csrf = self::createStub(CsrfTokenManagerInterface::class);
         $csrf->method('isTokenValid')->willReturnCallback(static fn (CsrfToken $token): bool => $token->getValue() === 'token');

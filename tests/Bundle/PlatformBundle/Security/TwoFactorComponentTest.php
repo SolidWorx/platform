@@ -17,7 +17,6 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
-use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\RecordingMailer;
@@ -33,10 +32,13 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Security\Core\Authentication\AuthenticationMethod;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use function array_keys;
@@ -108,8 +110,13 @@ final class TwoFactorComponentTest extends KernelTestCase
      */
     public function testSubmittingOnlyTheChangedFieldStillCarriesTheCsrfToken(): void
     {
+        $token = new UsernamePasswordToken($this->user, 'main', $this->user->getRoles());
+        $token->setAuthenticationProofs([
+            AuthenticationMethod::PASSWORD => time(),
+        ]);
+
         try {
-            $this->live()->submitForm([
+            $this->createLiveComponent('Platform:Security:TwoFactor', client: $this->signedIn($token))->submitForm([
                 'two_factor_verify' => [
                     'code' => '123456',
                 ],
@@ -166,7 +173,10 @@ final class TwoFactorComponentTest extends KernelTestCase
     #[DataProvider('sensitiveActions')]
     public function testTheActionNeedsARecentSignIn(string $action): void
     {
-        self::assertCount(1, new ReflectionMethod(TwoFactor::class, $action)->getAttributes(RequiresRecentLogin::class));
+        $attributes = new ReflectionMethod(TwoFactor::class, $action)->getAttributes(IsGranted::class);
+
+        self::assertCount(1, $attributes);
+        self::assertSame('IS_AUTHENTICATED_VERY_RECENTLY', $attributes[0]->newInstance()->attribute);
     }
 
     /**
@@ -200,24 +210,43 @@ final class TwoFactorComponentTest extends KernelTestCase
      * The page asks for a full sign-in, and the actions have to as well: a remember-me cookie alone
      * must not turn the second factor off.
      */
-    public function testARememberedSessionCannotTurnOffTheSecondFactor(): void
+    #[DataProvider('signInsThatProveTooLittle')]
+    public function testASignInThatProvesTooLittleCannotTurnOffTheSecondFactor(bool $isRemembered): void
     {
         $this->user->enableEmailAuth(true);
-
-        $client = $this->service('test.client', KernelBrowser::class);
-        $session = $this->service('session.factory', SessionFactoryInterface::class)->createSession();
-        $session->set('_security_main', serialize(new RememberMeToken($this->user, 'main')));
-        $session->save();
-        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+        $token = $isRemembered ? new RememberMeToken($this->user, 'main') : new UsernamePasswordToken($this->user, 'main', $this->user->getRoles());
+        $token->setAuthenticationProofs([
+            AuthenticationMethod::PASSWORD => time() - 301,
+        ]);
 
         try {
-            $this->createLiveComponent('Platform:Security:TwoFactor', client: $client)->call('disableEmailAuth');
-            self::fail('The action needs a full sign-in.');
+            $this->createLiveComponent('Platform:Security:TwoFactor', client: $this->signedIn($token))->call('disableEmailAuth');
+            self::fail('The action needs a recent sign-in.');
         } catch (AccessDeniedException) {
             // Refused, as it should be.
         }
 
         self::assertTrue($this->user->isEmailAuthEnabled());
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function signInsThatProveTooLittle(): iterable
+    {
+        yield 'a remember-me cookie' => [true];
+        yield 'a password entered over five minutes ago' => [false];
+    }
+
+    private function signedIn(TokenInterface $token): KernelBrowser
+    {
+        $client = $this->service('test.client', KernelBrowser::class);
+        $session = $this->service('session.factory', SessionFactoryInterface::class)->createSession();
+        $session->set('_security_main', serialize($token));
+        $session->save();
+        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+
+        return $client;
     }
 
     private function live(): TestLiveComponent

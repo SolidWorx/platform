@@ -158,10 +158,7 @@ change_email:
         sent: 我們已將連結寄到您的新電子郵件地址，請使用該連結確認變更。
 
 confirm_access:
-    title: 確認是您本人
     description: 您登入已有一段時間，請輸入密碼以繼續。
-    no_password: 您的帳號還沒有密碼。請登出，再透過「忘記密碼了嗎？」設定密碼。
-    too_many: 密碼錯誤次數過多，請稍後再試。
 
 registration:
     title: 建立帳號

@@ -158,10 +158,7 @@ change_email:
         sent: Yeni e-posta adresinize bir bağlantı gönderdik. Değişikliği onaylamak için bu bağlantıyı kullanın.
 
 confirm_access:
-    title: Siz olduğunuzu onaylayın
     description: Oturum açmanızın üzerinden bir süre geçti. Devam etmek için şifrenizi girin.
-    no_password: Hesabınızın henüz bir şifresi yok. Oturumu kapatın ve “Şifrenizi mi unuttunuz?” bağlantısıyla bir şifre belirleyin.
-    too_many: Çok fazla yanlış şifre girildi. Lütfen daha sonra tekrar deneyin.
 
 registration:
     title: Hesap oluştur

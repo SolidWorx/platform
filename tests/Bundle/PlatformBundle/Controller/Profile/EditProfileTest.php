@@ -22,17 +22,14 @@ use Psr\Log\NullLogger;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditProfile;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
-use SolidWorx\Platform\PlatformBundle\Exception\RecentLoginRequiredException;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailChanger;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
-use SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin;
 use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\TenantOrmTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -41,7 +38,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
@@ -50,6 +46,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 use Twig\Environment;
@@ -95,7 +93,7 @@ final class EditProfileTest extends TenantOrmTestCase
 
     public function testAFormWithAnEmailNeedsARecentSignIn(): void
     {
-        $this->expectException(RecentLoginRequiredException::class);
+        $this->expectException(AccessDeniedException::class);
 
         $this->respond('someone-else@example.com', isRecent: false);
     }
@@ -162,10 +160,14 @@ final class EditProfileTest extends TenantOrmTestCase
         $tokenStorage = new TokenStorage();
         $tokenStorage->setToken(new UsernamePasswordToken($this->user, 'main', $this->user->getRoles()));
 
+        $checker = self::createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturnCallback(static fn (string $attribute): bool => $attribute !== 'IS_AUTHENTICATED_VERY_RECENTLY' || $isRecent);
+
         $container = new Container();
         $container->set('form.factory', $formFactory);
         $container->set('router', $router);
         $container->set('security.token_storage', $tokenStorage);
+        $container->set('security.authorization_checker', $checker);
         $container->set('twig', new Environment(new ArrayLoader([
             'edit.html.twig' => '',
         ])));
@@ -176,31 +178,10 @@ final class EditProfileTest extends TenantOrmTestCase
             'edit.html.twig',
             FormType::class,
             $this->changer($withVerifier),
-            $this->recentLogin($isRecent),
         );
         $controller->setContainer($container);
 
         return $controller(Request::create('/profile/edit', 'POST'));
-    }
-
-    private function recentLogin(bool $isRecent): RecentLogin
-    {
-        $request = Request::create('/profile/edit');
-        $request->setSession(new Session(new MockArraySessionStorage()));
-
-        $requestStack = new RequestStack();
-        $requestStack->push($request);
-
-        $security = self::createStub(Security::class);
-        $security->method('getUser')->willReturn($this->user);
-
-        $recentLogin = new RecentLogin($requestStack, $security, 900);
-
-        if ($isRecent) {
-            $recentLogin->confirm($request, $this->user);
-        }
-
-        return $recentLogin;
     }
 
     private function changer(bool $withVerifier): EmailChanger

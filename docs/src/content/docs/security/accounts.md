@@ -95,7 +95,7 @@ To set more on a new user, alias `InvitedUserFactory` to a class of your own. In
 
 3. Create a migration: the `google_id` column is unique now.
 
-The button appears on the login page, the sign-up page, the page that asks who you are and the profile.
+The button appears on the login page, the sign-up page and the profile.
 The security headers allow Google's address by themselves.
 
 ### Who gets which account
@@ -138,33 +138,36 @@ Allow its domain with `SolidWorxPlatformExtension::allowExternalRedirects($conta
 
 ## Confirm who you are
 
-Put `#[RequiresRecentLogin]` on a controller, or on one of its actions, that should not work for somebody who
-finds an unlocked computer:
+Symfony can ask for a recent sign-in. Use it on a page or action that should not work for somebody who finds an
+unlocked computer:
 
 ```php
-use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[RequiresRecentLogin]
+#[IsGranted('IS_AUTHENTICATED_VERY_RECENTLY')]
 #[Route('/settings/export')]
 public function export(): Response
 ```
 
-When the user signed in more than 15 minutes ago, they are sent to `/profile/confirm`, which asks for the
-password or for a provider they connected, and then back to the page. What a form sent is not
-repeated: put the attribute on the page that shows the form as well. In a service, call `RecentLogin::require()`.
+When the user signed in more than five minutes ago, they go to the login page, with their address filled in and
+only the providers they connected, and then back to the page. Two-factor authentication applies as it does to any sign-in. What a form sent is
+not repeated: put the attribute on the page that shows the form as well.
 
 The platform uses it for changing the email address, for everything on the two-factor page and for
-connecting and disconnecting a provider.
+connecting and disconnecting a provider. `IS_AUTHENTICATED_RECENTLY` is the same with two hours. Change either
+time, in seconds, in `config/packages/security.php`:
 
-```yaml
-platform:
-  security:
-    recent_login:
-      lifetime: 900
-      template: 'security/confirm.html.twig'
+```php
+return App::config(LoginExtension::defaultFormLoginConfig([
+    'very_recent_authentication_lifetime' => 900,
+]));
 ```
 
-Confirming with a provider proves that this browser is signed in there, as that account. The provider may
+A login template of your own gets `re_authentication`, which is not null when the user has to sign in again.
+Without `LoginExtension`, set `re_authentication_entry_point` on the firewall to `ReAuthenticationEntryPoint` to also
+return to the right page after a button.
+
+Signing in again with a provider proves that this browser is signed in there, as that account. The provider may
 not ask for a password again.
 
 ---

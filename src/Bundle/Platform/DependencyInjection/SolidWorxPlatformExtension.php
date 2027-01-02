@@ -222,7 +222,6 @@ use function interface_exists;
  *     no_store: bool,
  *     access_decision: array{strategies: array<string, string>},
  *     two_factor: array{enabled: bool, base_template: string|null, configure_template: string, encryption_key: string|null},
- *     recent_login: array{lifetime: int, template: string},
  *     notice_email: array{template: string},
  *     registration: RegistrationConfig,
  *     social_login: SocialLoginConfig,
@@ -396,8 +395,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
         $container->setParameter('solidworx_platform.security.two_factor.enabled', $config['security']['two_factor']['enabled']);
         $container->setParameter('solidworx_platform.security.two_factor.configure_template', $config['security']['two_factor']['configure_template']);
         $container->setParameter('solidworx_platform.security.two_factor.encryption_key', $config['security']['two_factor']['encryption_key']);
-        $container->setParameter('solidworx_platform.security.recent_login.lifetime', $config['security']['recent_login']['lifetime']);
-        $container->setParameter('solidworx_platform.security.recent_login.template', $config['security']['recent_login']['template']);
         $container->setParameter('solidworx_platform.security.notice_email.template', $config['security']['notice_email']['template']);
 
         if (! $config['security']['two_factor']['enabled']) {
@@ -936,12 +933,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         $container->prependExtensionConfig('framework', [
             'rate_limiter' => [
-                // Wrong passwords on the page that confirms who the user is, per user.
-                'solidworx_platform_confirm_access' => [
-                    'policy' => 'sliding_window',
-                    'limit' => 5,
-                    'interval' => '15 minutes',
-                ],
                 // Sign-ups, per IP address. Roomy, because a whole office can share one.
                 'solidworx_platform_registration' => [
                     'policy' => 'sliding_window',

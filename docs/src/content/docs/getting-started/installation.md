@@ -8,7 +8,7 @@ description: Install SolidWorx Platform into a Symfony application — requireme
 | Requirement | Version |
 |-------------|---------|
 | PHP | 8.4 or newer |
-| Symfony | 8.1 or newer |
+| Symfony | 8.1 or newer, with the security components on 8.2 |
 | Doctrine ORM | 2.15 or 3.x |
 | Node.js (frontend assets) | 18 or newer |
 

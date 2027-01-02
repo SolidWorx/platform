@@ -158,10 +158,7 @@ change_email:
         sent: Wysłaliśmy link na Twój nowy adres e-mail. Użyj go, aby potwierdzić zmianę.
 
 confirm_access:
-    title: Potwierdź, że to Ty
     description: Od Twojego logowania minęło trochę czasu. Wpisz hasło, aby kontynuować.
-    no_password: Twoje konto nie ma jeszcze hasła. Wyloguj się i ustaw je przez „Nie pamiętasz hasła?”.
-    too_many: Zbyt wiele błędnych haseł. Spróbuj ponownie później.
 
 registration:
     title: Utwórz konto

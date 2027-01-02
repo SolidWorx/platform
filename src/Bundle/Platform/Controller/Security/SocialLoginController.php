@@ -15,11 +15,9 @@ namespace SolidWorx\Platform\PlatformBundle\Controller\Security;
 
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
-use SolidWorx\Platform\PlatformBundle\Controller\Profile\ConfirmAccess;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ShowProfile;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Model\User;
-use SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\AccountLinker;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\IdentityProvider;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Purpose;
@@ -31,7 +29,6 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use function hash_equals;
 
 /**
  * Everything around signing in with a provider except the signing in itself, which
@@ -54,7 +51,6 @@ final class SocialLoginController extends BaseController
     public function __construct(
         private readonly SocialLogin $socialLogin,
         private readonly AccountLinker $accountLinker,
-        private readonly RecentLogin $recentLogin,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.security.social_login.firewall')]
         private readonly string $firewall,
@@ -72,7 +68,7 @@ final class SocialLoginController extends BaseController
         $purpose = $this->purpose($request);
 
         if ($purpose === Purpose::Connect) {
-            $this->recentLogin->require();
+            $this->denyAccessUnlessGranted('IS_AUTHENTICATED_VERY_RECENTLY');
         }
 
         return $this->redirect($this->socialLogin->start($request, $identityProvider, $purpose));
@@ -85,27 +81,21 @@ final class SocialLoginController extends BaseController
         $purpose = $this->socialLogin->purpose($request);
 
         // A sign-in never gets here. Without a user, this is an old link or the session is gone.
-        if (! $user instanceof User || ! $purpose instanceof Purpose) {
+        if (! $user instanceof User || $purpose !== Purpose::Connect) {
             return $this->leave(Flash::Error, 'social_login.error.expired');
         }
 
         try {
             $identity = $this->socialLogin->finish($request, $identityProvider);
 
-            if ($purpose === Purpose::Connect) {
-                $this->recentLogin->require();
-                $this->accountLinker->connect($user, $identityProvider, $identity);
-
-                return $this->leave(Flash::Success, 'social_login.flash.connected', $identityProvider);
+            // The answer was waited for too long. It cannot be used again after another sign-in.
+            if (! $this->isGranted('IS_AUTHENTICATED_VERY_RECENTLY')) {
+                throw new SocialLoginException('expired');
             }
 
-            if (! hash_equals((string) $identityProvider->getUserId($user), $identity->id)) {
-                throw new SocialLoginException('other_account');
-            }
+            $this->accountLinker->connect($user, $identityProvider, $identity);
 
-            $this->recentLogin->confirm($request, $user);
-
-            return $this->redirectToRoute(ConfirmAccess::ROUTE_NAME);
+            return $this->leave(Flash::Success, 'social_login.flash.connected', $identityProvider);
         } catch (SocialLoginException $exception) {
             return $this->leave(Flash::Error, 'social_login.error.' . $exception->reason);
         }
@@ -120,7 +110,7 @@ final class SocialLoginController extends BaseController
             return $this->leave(Flash::Error, 'flash.session_expired');
         }
 
-        $this->recentLogin->require();
+        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_VERY_RECENTLY');
 
         try {
             $this->accountLinker->disconnect($user, $identityProvider);
@@ -133,11 +123,10 @@ final class SocialLoginController extends BaseController
 
     private function purpose(Request $request): Purpose
     {
-        if (! $this->signedInUser() instanceof User) {
-            return Purpose::Login;
-        }
-
-        return $request->request->getString('purpose') === Purpose::Confirm->value ? Purpose::Confirm : Purpose::Connect;
+        // The login page asks for a plain sign-in, also from someone who has to sign in again.
+        return $this->signedInUser() instanceof User && $request->request->getString('purpose') === Purpose::Connect->value
+            ? Purpose::Connect
+            : Purpose::Login;
     }
 
     private function signedInUser(): ?User

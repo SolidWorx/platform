@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Controller\Profile;
 
-use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
@@ -40,8 +39,7 @@ use Webmozart\Assert\Assert;
  * address is used, see {@see EmailChanger}.
  */
 #[Route(path: self::PATH, name: self::ROUTE_NAME, methods: ['GET', 'POST'])]
-#[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
-#[RequiresRecentLogin]
+#[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
 #[WithoutTenant(onlyWithRoutePrefix: true)]
 final class ChangeEmail extends BaseController
 {

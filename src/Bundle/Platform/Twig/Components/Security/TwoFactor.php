@@ -22,7 +22,6 @@ use Override;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceTokenStorage;
-use SolidWorx\Platform\PlatformBundle\Attributes\RequiresRecentLogin;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Contracts\Security\TwoFactor\UserTwoFactorInterface;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\TwoFactorVerifyType;
@@ -101,14 +100,14 @@ final class TwoFactor extends AbstractController
     }
 
     #[LiveAction()]
-    #[RequiresRecentLogin]
+    #[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
     public function enableEmailAuth(): void
     {
         $this->newBackupCodes = $this->twoFactor->enableEmail($this->user());
     }
 
     #[LiveAction()]
-    #[RequiresRecentLogin]
+    #[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
     public function disableEmailAuth(): void
     {
         $this->twoFactor->disableEmail($this->user());
@@ -142,7 +141,7 @@ final class TwoFactor extends AbstractController
     }
 
     #[LiveAction()]
-    #[RequiresRecentLogin]
+    #[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
     public function enableTOTPAuth(): void
     {
         $this->submitForm();
@@ -159,14 +158,14 @@ final class TwoFactor extends AbstractController
     }
 
     #[LiveAction()]
-    #[RequiresRecentLogin]
+    #[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
     public function disableTOTPAuth(): void
     {
         $this->twoFactor->disableApp($this->user());
     }
 
     #[LiveAction()]
-    #[RequiresRecentLogin]
+    #[IsGranted(attribute: 'IS_AUTHENTICATED_VERY_RECENTLY')]
     public function regenerateBackupCodes(): void
     {
         $user = $this->user();

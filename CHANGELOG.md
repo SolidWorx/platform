@@ -9,8 +9,8 @@
 - Sign in with Google. `platform.security.social_login` adds the button to the login, sign-up and profile
   pages. An existing account is only joined when Google and the application both confirmed the address.
   `IdentityProvider` adds other providers. Off by default.
-- `#[RequiresRecentLogin]`: a page or action asks for the password, or a connected provider, when the user
-  signed in more than 15 minutes ago (`platform.security.recent_login`).
+- Symfony's `IS_AUTHENTICATED_RECENTLY` and `IS_AUTHENTICATED_VERY_RECENTLY` work with the login page, providers and
+  Live Components. Changing the email address, two-factor authentication or a provider needs the latter.
 - `/profile/email` moves an account to another address once the link sent there is used. The old address
   gets a notice.
 - **Sign out everywhere else** on the profile, and `User::endSessions()`.

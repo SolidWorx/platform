@@ -158,10 +158,7 @@ change_email:
         sent: Enviamos um link para seu novo endereço de e-mail. Use-o para confirmar a alteração.
 
 confirm_access:
-    title: Confirme que é você
     description: Já faz um tempo que você entrou. Insira sua senha para continuar.
-    no_password: Sua conta ainda não tem senha. Saia e escolha uma em “Esqueceu sua senha?”.
-    too_many: Muitas senhas incorretas. Tente novamente mais tarde.
 
 registration:
     title: Criar conta

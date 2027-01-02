@@ -22,7 +22,7 @@ use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
  * Turns the second sign-in step on and off for a user, and tells them by email when it does.
  *
  * The methods do not ask whether the user may do this. Check the code of a new authenticator app and
- * {@see \SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin} before you call them.
+ * `IS_AUTHENTICATED_VERY_RECENTLY` before you call them.
  */
 final readonly class TwoFactorManager
 {

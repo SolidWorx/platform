@@ -158,10 +158,7 @@ change_email:
         sent: Nous avons envoyé un lien à votre nouvelle adresse e-mail. Utilisez-le pour confirmer le changement.
 
 confirm_access:
-    title: Confirmez votre identité
     description: Votre connexion date d’un certain temps. Saisissez votre mot de passe pour continuer.
-    no_password: Votre compte n’a pas encore de mot de passe. Déconnectez-vous et choisissez-en un avec « Mot de passe oublié ? ».
-    too_many: Trop de mots de passe incorrects. Veuillez réessayer plus tard.
 
 registration:
     title: Créer un compte
