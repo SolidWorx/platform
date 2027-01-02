@@ -89,7 +89,7 @@ The platform's abstract `User` model already implements the full 2FA contract
 (`UserTwoFactorInterface`) via the `UserTwoFactor` trait, which provides the Doctrine
 columns and logic for every provider:
 
-- `totp_secret` — the TOTP shared secret, encrypted,
+- `totp_secret` — the TOTP shared secret,
 - `email_auth_enabled` / `auth_code` — email-code state,
 - `backup_codes` — hashes of the backup codes,
 - `trusted_version` — trusted-device versioning.
@@ -267,15 +267,45 @@ $twoFactor = TwoFactorExtension::securityConfig();
 
 ## What is stored, and how
 
-- The secret of the authenticator app and the emailed code are encrypted with
-  `platform.security.two_factor.encryption_key`, or `framework.secret` when that is empty. Values from before
-  this was added are read as they are, and encrypted the next time the user is saved.
+- The secret of the authenticator app and the emailed code are [encrypted columns](../encryption/index.md).
+  They are encrypted when `symfony/doctrine-orm-key-management` is installed, and **plain text when it is not**.
+  Install it in every application that uses two-factor authentication.
 - Backup codes are hashed. They are shown once, right after they are made.
 - A code from an authenticator app works once.
 - Trusting a device never outlives a change: turning a factor on or off and signing out everywhere forget them all.
 
-**After you change the key**, the old secrets cannot be read. Two-factor authentication stays on for
-those users. They sign in with a backup code and set up the app again.
+### Encrypt the secrets you already have
+
+Encrypted columns do not read plain text. An application with users needs this migration when it installs the
+package, or when it has the package and updates the platform. Nobody has to set up their app again.
+
+1. Set up the [master key](../encryption/index.md#configuration).
+2. Add a migration that extends the one of the platform. It makes the table for the data keys too.
+
+   ```php
+   namespace DoctrineMigrations;
+
+   use SolidWorx\Platform\PlatformBundle\Doctrine\Migration\EncryptTwoFactorSecrets;
+
+   final class Version20270102120000 extends EncryptTwoFactorSecrets
+   {
+   }
+   ```
+
+3. Set `doctrine_migrations.enable_service_migrations: true`, and register the class as a service:
+
+   ```yaml
+   services:
+       DoctrineMigrations\Version20270102120000:
+           autowire: true
+           autoconfigure: true
+   ```
+
+4. Run it while nobody uses the application: the old version cannot read the encrypted values, and the new one
+   cannot read the plain ones.
+
+There is no way back: `down()` is not supported. Make a backup of the database and of the master key. When the
+master key is lost, users with an authenticator app cannot be loaded.
 
 The configuration page needs a [recent sign-in](./accounts.md#confirm-who-you-are), and the user gets an email
 when two-factor authentication is turned on or off. Use `platform.security.two_factor.configure_template` for

@@ -36,7 +36,6 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\DeletedByListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\SoftDeletableMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
-use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
@@ -114,14 +113,11 @@ abstract class TenantOrmTestCase extends TestCase
     {
         foreach ([
             UlidType::NAME => UlidType::class,
-            EncryptedStringType::NAME => EncryptedStringType::class,
         ] as $name => $class) {
             if (! Type::hasType($name)) {
                 Type::addType($name, $class);
             }
         }
-
-        EncryptedStringType::setKey(static fn (): string => 'test-key');
 
         $eventManager ??= new EventManager();
         $this->addSoftDeleteListeners($eventManager);

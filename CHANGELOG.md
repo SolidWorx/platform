@@ -163,8 +163,10 @@
 
 - **Breaking:** the link in a verification email opens a page with a button, and only the button confirms the
   address. It no longer signs the user in. See UPGRADE.md.
-- **Breaking:** authenticator secrets are encrypted in the database and backup codes hashed. Codes from an
-  authenticator app work once, and backup codes are only shown when they are made. See UPGRADE.md.
+- **Breaking:** the two-factor secrets of users are `#[Encrypted]` columns, which needs a migration when
+  `symfony/doctrine-orm-key-management` is installed. `EncryptTwoFactorSecrets` is ready to extend.
+- **Breaking:** backup codes are hashed and only shown when they are made. Codes from an authenticator app work
+  once. See UPGRADE.md.
 - **Breaking:** `ProfileType` has no email address any more, which has its own page. `/2fa/resend` is a POST.
 - Email addresses are stored in lower case, and signing in ignores capitals.
 - The password reset page hands the email to a `SendResetLink` message, so it takes as long for an unknown

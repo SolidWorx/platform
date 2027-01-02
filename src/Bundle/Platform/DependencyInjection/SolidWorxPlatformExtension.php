@@ -48,7 +48,6 @@ use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantAwareListener
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantMetadataListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\EventListener\TenantWriteGuardListener;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Filter\TenantFilter;
-use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\URLType;
 use SolidWorx\Platform\PlatformBundle\Enum\PasswordStrengthLevel;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Tenant\InvitationRegistrationType;
@@ -223,7 +222,7 @@ use function interface_exists;
  *     base_url: string|null,
  *     no_store: bool,
  *     access_decision: array{strategies: array<string, string>},
- *     two_factor: array{enabled: bool, base_template: string|null, configure_template: string, encryption_key: string|null},
+ *     two_factor: array{enabled: bool, base_template: string|null, configure_template: string},
  *     notice_email: array{template: string},
  *     registration: RegistrationConfig,
  *     social_login: SocialLoginConfig,
@@ -396,7 +395,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
 
         $container->setParameter('solidworx_platform.security.two_factor.enabled', $config['security']['two_factor']['enabled']);
         $container->setParameter('solidworx_platform.security.two_factor.configure_template', $config['security']['two_factor']['configure_template']);
-        $container->setParameter('solidworx_platform.security.two_factor.encryption_key', $config['security']['two_factor']['encryption_key']);
         $container->setParameter('solidworx_platform.security.notice_email.template', $config['security']['notice_email']['template']);
 
         if (! $config['security']['two_factor']['enabled']) {
@@ -857,7 +855,6 @@ final class SolidWorxPlatformExtension extends Extension implements PrependExten
                     'dbal' => [
                         'types' => [
                             URLType::NAME => URLType::class,
-                            EncryptedStringType::NAME => EncryptedStringType::class,
                         ],
                     ],
                     'orm' => $orm,

@@ -30,8 +30,7 @@
                         "two_factor": {
                             "enabled": false,
                             "base_template": null,
-                            "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
-                            "encryption_key": null
+                            "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig"
                         },
                         "registration": {
                             "enabled": false,
@@ -130,8 +129,7 @@
                             "default": {
                                 "enabled": false,
                                 "base_template": null,
-                                "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
-                                "encryption_key": null
+                                "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig"
                             },
                             "type": "object",
                             "properties": {
@@ -156,14 +154,6 @@
                                     "description": "The page where a user turns two-factor authentication on and off.",
                                     "default": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
                                     "type": "string"
-                                },
-                                "encryption_key": {
-                                    "description": "The secret that authenticator keys are encrypted with in the database. Accepts %env()%. Leave null to use framework.secret. After a change, users with an authenticator app have to sign in with a backup code and set the app up again.",
-                                    "default": null,
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
                                 }
                             },
                             "additionalProperties": false

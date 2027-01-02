@@ -62,7 +62,6 @@ abstract class Kernel extends BaseKernel
      */
     private const array RUNTIME_ENV_PATHS = [
         'platform.security.base_url',
-        'platform.security.two_factor.encryption_key',
         'platform.security.social_login.google.client_id',
         'platform.security.social_login.google.client_secret',
         'notification.remote.deployment',

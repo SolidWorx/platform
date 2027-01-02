@@ -71,6 +71,7 @@
     },
     "require-dev": {
         "captainhook/captainhook-phar": "^5.29",
+        "doctrine/migrations": "^3.9",
         "ergebnis/composer-normalize": "^2.54",
         "ergebnis/phpunit-slow-test-detector": "^2.26",
         "monolog/monolog": "^3.12",
