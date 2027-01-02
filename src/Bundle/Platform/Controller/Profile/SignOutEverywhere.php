@@ -18,12 +18,10 @@ use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Model\User;
-use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Webmozart\Assert\Assert;
 
 /**
@@ -43,7 +41,6 @@ final class SignOutEverywhere extends BaseController
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -55,7 +52,7 @@ final class SignOutEverywhere extends BaseController
         // Checked here rather than with #[IsCsrfTokenValid]: Symfony treats that failure as an
         // authentication error and sends a signed-in user to the login page.
         if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->getString('_token'))) {
-            $this->addFlash(Flash::Error->value, $this->translator->trans('flash.session_expired', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+            $this->addFlash(Flash::Error->value, $this->trans('flash.session_expired'));
 
             return $this->redirectToRoute(ShowProfile::ROUTE_NAME);
         }
@@ -63,7 +60,7 @@ final class SignOutEverywhere extends BaseController
         $user->endSessions();
         $this->entityManager->flush();
 
-        $this->addFlash(Flash::Success->value, $this->translator->trans('profile.sessions.flash', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+        $this->addFlash(Flash::Success->value, $this->trans('profile.sessions.flash'));
 
         return $this->redirectToRoute(ShowProfile::ROUTE_NAME);
     }

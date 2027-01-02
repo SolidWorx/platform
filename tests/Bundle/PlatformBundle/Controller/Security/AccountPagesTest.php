@@ -286,7 +286,6 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
             $this,
             $this->hashers,
             new EmailLinkContext($this->service('router', RouterInterface::class), $this->service('request_stack', RequestStack::class), null, true),
-            PlatformTranslator::create(),
             $this->limiter(),
             ProfileUser::class,
             RegistrationType::class,
@@ -305,7 +304,6 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         $controller = new SocialLoginController(
             $this->socialLogin(),
             $this->accountLinker(),
-            PlatformTranslator::create(),
             'main',
         );
         $this->wireFor($controller, $isSignedIn);
@@ -416,6 +414,7 @@ final class AccountPagesTest extends ResetPasswordTestCase implements MessageBus
         $container->set('security.authorization_checker', $checker);
         $container->set('security.csrf.token_manager', $csrf);
 
+        $container->set('translator', PlatformTranslator::create());
         $controller->setContainer($container);
     }
 }

@@ -19,7 +19,6 @@ use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\Registration\RegisterUser;
 use SolidWorx\Platform\PlatformBundle\Security\Registration\Registration;
-use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormTypeInterface;
@@ -28,7 +27,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The sign-up page. Off until `platform.security.registration.enabled` is true.
@@ -55,7 +53,6 @@ final class Register extends BaseController
         private readonly MessageBusInterface $bus,
         private readonly PasswordHasherFactoryInterface $hasherFactory,
         private readonly EmailLinkContext $linkContext,
-        private readonly TranslatorInterface $translator,
         #[Autowire(service: 'limiter.solidworx_platform_registration')]
         private readonly RateLimiterFactoryInterface $limiter,
         #[Autowire(param: 'solidworx_platform.models.user')]
@@ -101,7 +98,7 @@ final class Register extends BaseController
                 return $this->redirectToRoute(self::SENT_ROUTE_NAME);
             }
 
-            $form->addError(new FormError($this->translator->trans('registration.too_many', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN)));
+            $form->addError(new FormError($this->trans('registration.too_many')));
             $status = Response::HTTP_TOO_MANY_REQUESTS;
         }
 

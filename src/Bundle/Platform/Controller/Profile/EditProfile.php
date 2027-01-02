@@ -22,7 +22,6 @@ use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
 use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailChanger;
-use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormTypeInterface;
@@ -32,7 +31,6 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Edits the signed-in user's own details.
@@ -67,7 +65,6 @@ final class EditProfile extends BaseController
      */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.profile.templates.edit')]
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.profile.form_type')]
@@ -113,7 +110,7 @@ final class EditProfile extends BaseController
                     return $response->withFlash(Flash::Info, $this->trans($user->getPendingEmail() === null ? 'profile.flash.updated' : 'profile.flash.updated_verification_sent'));
                 }
 
-                $form->get('email')->addError(new FormError($this->translator->trans('solidworx_platform.email.taken', domain: 'validators')));
+                $form->get('email')->addError(new FormError($this->trans('solidworx_platform.email.taken', domain: 'validators')));
             } catch (RateLimitExceededException) {
                 $form->get('email')->addError(new FormError($this->trans('change_email.too_many')));
                 $status = Response::HTTP_TOO_MANY_REQUESTS;
@@ -136,10 +133,5 @@ final class EditProfile extends BaseController
             ],
             new Response(status: $status),
         );
-    }
-
-    private function trans(string $key): string
-    {
-        return $this->translator->trans($key, domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
     }
 }
