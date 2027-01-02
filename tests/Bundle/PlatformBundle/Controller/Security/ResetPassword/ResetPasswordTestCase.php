@@ -89,7 +89,9 @@ abstract class ResetPasswordTestCase extends KernelTestCase
     /**
      * A valid CSRF token for a form of `$type`, read the way the browser would: off the rendered form.
      *
-     * @param class-string<FormTypeInterface<mixed>> $type
+     * @template TData
+     *
+     * @param class-string<FormTypeInterface<TData>> $type
      */
     protected function csrfToken(string $type): string
     {

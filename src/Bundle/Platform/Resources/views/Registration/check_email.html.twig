@@ -1,0 +1,35 @@
+{##
+    Shown after someone signed up. It reads the same whether or not the address had an account already,
+    so the form cannot be used to find out who has one.
+
+    Point `platform.security.registration.templates.check_email` at a template extending this one to
+    redefine a block, or replace it outright.
+##}
+
+{% extends '@Ui/Layout/security.html.twig' %}
+
+{% types {
+    ## The route of the login page.
+    login_route: 'string',
+    ## Whether a link to confirm the address is on its way.
+    is_verification_enabled: 'boolean',
+} %}
+
+{## The text in the card. ##}
+{% block check_email_message %}
+    <p>{{ (is_verification_enabled ? 'registration.check_email' : 'registration.ready')|trans({}, 'SolidWorxPlatform') }}</p>
+{% endblock %}
+
+{% block content %}
+    {# Rendered out here rather than inside the card: a component slot is compiled as an embed, so
+       `block()` inside one looks the block up in the component, not in this page. #}
+    {% set message = block('check_email_message') %}
+
+    <twig:Ui:AuthCard title="{{ (is_verification_enabled ? 'reset_password.check_email.title' : 'registration.ready_title')|trans({}, 'SolidWorxPlatform') }}">
+        {{ message|raw }}
+
+        <div class="form-footer">
+            <a href="{{ path(login_route) }}" class="btn btn-primary w-100">{{ 'action.sign_in'|trans({}, 'SolidWorxPlatform') }}</a>
+        </div>
+    </twig:Ui:AuthCard>
+{% endblock %}

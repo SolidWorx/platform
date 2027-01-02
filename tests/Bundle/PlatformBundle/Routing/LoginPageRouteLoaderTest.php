@@ -33,7 +33,7 @@ final class LoginPageRouteLoaderTest extends TestCase
         $routes = $this->load(emailVerificationEnabled: true);
 
         $this->assertSame(VerifyEmail::PATH, $routes->get(VerifyEmail::ROUTE_NAME)?->getPath());
-        $this->assertSame(['GET'], $routes->get(VerifyEmail::ROUTE_NAME)->getMethods());
+        $this->assertSame(['GET', 'POST'], $routes->get(VerifyEmail::ROUTE_NAME)->getMethods());
         $this->assertSame(VerifyEmail::class, $routes->get(VerifyEmail::ROUTE_NAME)->getDefault('_controller'));
 
         $this->assertSame(ResendVerificationEmail::PATH, $routes->get(ResendVerificationEmail::ROUTE_NAME)?->getPath());
@@ -56,6 +56,7 @@ final class LoginPageRouteLoaderTest extends TestCase
         $this->assertSame('scheb_two_factor.form_controller::form', $routes->get('2fa_login')->getDefault('_controller'));
         $this->assertSame('/2fa_check', $routes->get('2fa_login_check')?->getPath());
         $this->assertSame(ResendTwoFactorCode::PATH, $routes->get(ResendTwoFactorCode::ROUTE_NAME)?->getPath());
+        $this->assertSame(['POST'], $routes->get(ResendTwoFactorCode::ROUTE_NAME)->getMethods());
         $this->assertSame(TwoFactorConfiguration::PATH, $routes->get(TwoFactorConfiguration::ROUTE_NAME)?->getPath());
         $this->assertSame(['GET'], $routes->get(TwoFactorConfiguration::ROUTE_NAME)->getMethods());
     }

@@ -26,9 +26,11 @@ use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
+use function array_unique;
 use function is_a;
 use function is_object;
 use function is_subclass_of;
+use function mb_strtolower;
 use function sprintf;
 
 /**
@@ -61,11 +63,14 @@ class UserRepository extends EntityRepository implements UserRepositoryInterface
             throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $class));
         }
 
+        // Read first: this may be the very object that find() returns.
+        $sessionVersion = $user->getSessionVersion();
+
         // By id, not email: the email may have changed since the session started.
         $refreshed = $this->find($user->getId());
 
-        if (! $refreshed instanceof User || ! $refreshed->isEnabled()) {
-            throw new UserNotFoundException(sprintf('User "%s" does not exist or is disabled.', $user->getId()));
+        if (! $refreshed instanceof User || ! $refreshed->isEnabled() || $refreshed->getSessionVersion() !== $sessionVersion) {
+            throw new UserNotFoundException(sprintf('User "%s" does not exist, is disabled or signed out everywhere.', $user->getId()));
         }
 
         return $refreshed;
@@ -93,8 +98,9 @@ class UserRepository extends EntityRepository implements UserRepositoryInterface
         $q = $this
             ->createQueryBuilder('u')
             ->select('u')
-            ->where('(u.email = :email)')
-            ->setParameter('email', $identifier)
+            // Addresses are stored in lower case. Those saved before that was so match as they were typed.
+            ->where('u.email IN (:emails)')
+            ->setParameter('emails', array_unique([$identifier, mb_strtolower($identifier)]))
             ->getQuery();
 
         try {

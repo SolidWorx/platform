@@ -1,0 +1,52 @@
+{##
+    The page where a user changes the address they sign in with.
+
+    Point `platform.profile.templates.change_email` at a template that extends this one to redefine a
+    block, or at an unrelated template to replace the page.
+##}
+
+{% extends profile_layout %}
+
+{% types {
+    ## The form with the new address.
+    form: 'object',
+    ## The signed-in user. `pendingEmail` is an address they asked for and did not confirm yet.
+    user: 'object',
+    ## Whether the new address has to be confirmed before it is used.
+    is_verification_enabled: 'boolean',
+} %}
+
+{% form_theme form '@SolidWorxPlatform/Form/theme.html.twig' %}
+
+{% block page_title %}{{ 'change_email.title'|trans({}, 'SolidWorxPlatform') }}{% endblock %}
+
+{## The line under the title of the card. ##}
+{% block change_email_description %}
+    {{- (is_verification_enabled ? 'change_email.description' : 'profile.email_help')|trans({}, 'SolidWorxPlatform') -}}
+{% endblock %}
+
+{% block profile_content %}
+    {{ form_start(form) }}
+        <twig:Ui:Card
+            icon="tabler:mail"
+            title="{{ user.email }}"
+            subtitle="{{ block('change_email_description') }}"
+        >
+            <twig:block name="content">
+                {% if user.pendingEmail is not empty %}
+                    <p>{{ 'change_email.pending'|trans({'%email%': user.pendingEmail}, 'SolidWorxPlatform') }}</p>
+                {% endif %}
+
+                {{ form_errors(form) }}
+                {{ form_rest(form) }}
+            </twig:block>
+
+            <twig:block name="footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ path('solidworx_platform_profile_show') }}" class="btn btn-link">{{ 'action.cancel'|trans({}, 'SolidWorxPlatform') }}</a>
+                    <button type="submit" class="btn btn-primary">{{ 'change_email.title'|trans({}, 'SolidWorxPlatform') }}</button>
+                </div>
+            </twig:block>
+        </twig:Ui:Card>
+    {{ form_end(form) }}
+{% endblock %}

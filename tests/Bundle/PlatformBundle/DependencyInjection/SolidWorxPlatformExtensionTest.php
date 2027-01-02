@@ -46,6 +46,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Reference;
 use function array_key_exists;
 use function is_array;
+use function json_encode;
 
 #[CoversClass(SolidWorxPlatformExtension::class)]
 final class SolidWorxPlatformExtensionTest extends TestCase
@@ -239,15 +240,11 @@ final class SolidWorxPlatformExtensionTest extends TestCase
             'enable_garbage_collection' => true,
         ]], $container->getExtensionConfig('symfonycasts_reset_password'));
 
-        self::assertSame([[
-            'rate_limiter' => [
-                'solidworx_platform_reset_password' => [
-                    'policy' => 'sliding_window',
-                    'limit' => 5,
-                    'interval' => '15 minutes',
-                ],
-            ],
-        ]], $container->getExtensionConfig('framework'));
+        self::assertSame([
+            'policy' => 'sliding_window',
+            'limit' => 5,
+            'interval' => '15 minutes',
+        ], self::limiters($container)['solidworx_platform_reset_password'] ?? null);
 
         /** @var array{orm: array{mappings: array<string, array<string, mixed>>}} $doctrine */
         $doctrine = $container->getExtensionConfig('doctrine')[0];
@@ -287,7 +284,30 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         /** @var array{orm: array{mappings: array<string, array<string, mixed>>}} $doctrine */
         $doctrine = $container->getExtensionConfig('doctrine')[0];
         self::assertArrayNotHasKey('SolidWorxPlatformResetPassword', $doctrine['orm']['mappings']);
-        self::assertSame([], $container->getExtensionConfig('framework'));
+        self::assertArrayNotHasKey('solidworx_platform_reset_password', self::limiters($container));
+    }
+
+    public function testSignInAtAProviderIsAllowedByTheSecurityHeadersOnlyWhenItIsOn(): void
+    {
+        $google = [
+            'client_id' => 'id',
+            'client_secret' => 'secret',
+        ];
+
+        $config = static fn (bool $enabled): array => [
+            'security' => [
+                'social_login' => [
+                    'enabled' => $enabled,
+                    'google' => $google,
+                ],
+            ],
+        ];
+
+        self::assertStringNotContainsString('accounts.google.com', (string) json_encode($this->prepend($config(false), ['nelmio_security'], 'prod')->getExtensionConfig('nelmio_security')));
+
+        $nelmio = (string) json_encode($this->prepend($config(true), ['nelmio_security'], 'prod')->getExtensionConfig('nelmio_security'), JSON_UNESCAPED_SLASHES);
+        self::assertStringContainsString('"form-action":["https://accounts.google.com"', $nelmio);
+        self::assertStringContainsString('"accounts.google.com"', $nelmio);
     }
 
     public function testInProdTheSecurityHeadersAreEnforcedAndHttpsIsForced(): void
@@ -518,5 +538,22 @@ final class SolidWorxPlatformExtensionTest extends TestCase
         new SolidWorxPlatformExtension($config)->load([$config], $container);
 
         return $container;
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private static function limiters(ContainerBuilder $container): array
+    {
+        $limiters = [];
+
+        foreach ($container->getExtensionConfig('framework') as $config) {
+            self::assertIsArray($config);
+            $configured = $config['rate_limiter'] ?? [];
+            self::assertIsArray($configured);
+            $limiters = [...$limiters, ...$configured];
+        }
+
+        return $limiters;
     }
 }

@@ -38,6 +38,7 @@
         "symfony/http-kernel": "^8.1",
         "symfony/lock": "^8.1",
         "symfony/mailer": "^8.1",
+        "symfony/messenger": "^8.1",
         "symfony/process": "^8.1",
         "symfony/property-access": "^8.1",
         "symfony/rate-limiter": "^8.1",
@@ -87,12 +88,10 @@
         "symfony/doctrine-orm-key-management": "^8.2",
         "symfony/intl": "^8.1",
         "symfony/key-management": "^8.2",
-        "symfony/messenger": "^8.1",
         "symplify/easy-coding-standard": "^13.3"
     },
     "suggest": {
-        "symfony/doctrine-orm-key-management": "Encrypt Doctrine columns with #[Encrypted] (per-tenant keys for tenant-aware entities)",
-        "symfony/messenger": "Required by NotificationBundle to run the daily remote notification sync (the scheduler task needs a messenger worker)"
+        "symfony/doctrine-orm-key-management": "Encrypt Doctrine columns with #[Encrypted] (per-tenant keys for tenant-aware entities)"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

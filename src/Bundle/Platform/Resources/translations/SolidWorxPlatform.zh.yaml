@@ -8,7 +8,6 @@ action:
     copy: 复制
     disable: 停用
     dismiss: 关闭
-    download: 下载
     enable: 启用
     next: 下一页
     previous: 上一页
@@ -72,9 +71,12 @@ email_verification:
         intro: 请点击下方链接，确认您的邮箱地址。
         confirm: 确认我的邮箱地址
         ignore: 如果您没有注册过账号，请忽略此邮件。
+    confirm:
+        title: 确认您的邮箱地址
+        message: '%email% 是您的邮箱地址吗？是您要求在此处将其用于账号的吗？'
+        not_you: 如果不是您本人操作，请关闭此页面，不会有任何更改。
     flash:
         already_verified: 您的邮箱地址已经过验证。
-        already_verified_sign_in: 您的邮箱地址已经过验证，请登录。
         invalid_link: 邮箱验证链接无效。
         send_failed: 验证邮件发送失败，请稍后重试。
         sent: 新的验证邮件已发送，请查看收件箱。
@@ -122,7 +124,6 @@ profile:
     section: 账号
     update: 更新个人资料
     email_help: 这也是您登录时使用的邮箱地址。
-    current_password_help: 仅在更改邮箱地址时需要。
     details:
         title: 个人详细信息
         subtitle: 您的姓名和联系信息
@@ -142,6 +143,80 @@ profile:
         updated: 个人资料已更新。
         updated_verification_failed: 个人资料已更新，但验证邮件发送失败。请重新获取验证邮件。
         updated_verification_sent: 个人资料已更新。我们已向您的新邮箱地址发送验证链接。
+    sessions:
+        title: 在其他所有位置退出登录
+        description: 结束您在其他所有浏览器中的会话，并移除所有受信任的设备
+        flash: 除此处外，您已在所有位置退出登录。
+
+change_email:
+    title: 更改邮箱地址
+    new_address: 新邮箱地址
+    description: 我们会向新地址发送链接。在您使用该链接之前，仍请使用原地址登录。
+    pending: '%email% 正在等待您确认。请使用我们发送到该地址的链接。'
+    too_many: 您更改邮箱地址过于频繁，请稍后重试。
+    flash:
+        sent: 我们已向您的新邮箱地址发送链接。请使用该链接确认更改。
+
+confirm_access:
+    title: 确认是您本人
+    description: 您登录已有一段时间。请输入密码以继续。
+    no_password: 您的账号还没有密码。请退出登录，然后通过“忘记密码了？”设置密码。
+    too_many: 密码错误次数过多，请稍后重试。
+
+registration:
+    title: 注册账号
+    have_account: 已有账号？
+    no_account: 还没有账号？
+    check_email: 我们已向您输入的地址发送邮件。请使用邮件中的链接确认该地址属于您。
+    ready_title: 现在可以登录了
+    ready: 如果您输入的地址之前没有账号，您的账号现已就绪；否则没有任何更改。
+    too_many: 您所在的网络注册的账号过多，请稍后重试。
+
+social_login:
+    continue: 使用 %provider% 继续
+    connect: 关联
+    disconnect: 取消关联
+    connected: 您可以使用 %provider% 登录
+    not_connected: 关联 %provider% 后，无需密码即可登录
+    flash:
+        connected: 已关联 %provider%。从现在起，您可以用它登录。
+        disconnected: 已取消关联 %provider%。
+    error:
+        cancelled: 登录已取消。
+        email_not_verified: 该账号的邮箱地址在对方平台未经确认，因此无法在此处使用。
+        expired: 操作时间过长，或是在其他浏览器中开始的。请重试。
+        failed: 登录失败，请重试。
+        in_use: 该账号已关联其他用户。
+        no_account: 没有使用此邮箱地址的账号。
+        other_account: 这不是您关联的账号。
+        password_needed: 请先设置密码，否则您将无法再登录。
+        sign_in_first: 请先使用密码登录并确认您的邮箱地址，然后在个人资料中关联此账号。
+
+account_notice:
+    provider_connected:
+        subject: 现在可以使用 %provider% 登录您的账号
+        message: 您的账号已关联一个 %provider% 账号，从现在起可以用它登录。
+        not_you: 如果不是您本人操作，请更改密码，并在个人资料中取消关联。
+    provider_disconnected:
+        subject: 无法再使用 %provider% 登录您的账号
+        message: 您的账号与 %provider% 的关联已移除。
+        not_you: 如果不是您本人操作，请立即更改密码。
+    email_change:
+        subject: 您的邮箱地址即将更改
+        message: 有人登录您的账号并要求使用另一个邮箱地址。新地址确认后，更改就会生效。
+        not_you: 如果不是您本人操作，请立即更改密码，这也会阻止此次更改。
+    email_taken:
+        subject: 您已有账号
+        message: 有人尝试将此邮箱地址用于账号，但它已属于您的账号。没有任何更改。您可以照常登录；如果忘记了密码，也可以设置新密码。
+        not_you: 如果不是您本人操作，请忽略此邮件。
+    two_factor_enabled:
+        subject: 双重验证已开启
+        message: 现在登录您的账号还需要验证码。
+        not_you: 如果不是您本人操作，请重置密码并联系客服。
+    two_factor_disabled:
+        subject: 双重验证已关闭
+        message: 登录您的账号不再需要验证码。
+        not_you: 如果不是您本人操作，请立即更改密码并重新开启。
 
 preferences:
     title: 偏好设置
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: 备用验证码
         recovery_description: 可代替第二步验证的一次性验证码
         remaining: 剩余 %count% 个
-        note: 请妥善保管。每个验证码只能使用一次，且只有在此处才能查看完整内容
-        view: 查看验证码
+        note: 每个验证码只能使用一次，且无法再次查看。如果丢失，请重新生成
         save_title: 请立即保存
         save_description: 每个验证码只能使用一次。请将验证码保存在不登录此账号也能找到的地方。重新生成后，这些验证码将不再显示。
         download: 下载为文本文件

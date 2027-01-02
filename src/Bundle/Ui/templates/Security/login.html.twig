@@ -1,12 +1,27 @@
 {% extends '@Ui/Layout/security.html.twig' %}
 
-{## Inside the card, under the form. Empty by default; override it to add social login buttons. ##}
-{% block social_login %}{% endblock social_login %}
+{## Inside the card, under the form: the providers of `platform.security.social_login`. ##}
+{% block social_login %}
+    {% if social_login_providers|default([]) is not empty %}
+        <div class="card-body">
+            {{ include('@SolidWorxPlatform/Security/_social_login.html.twig', {providers: social_login_providers}) }}
+        </div>
+    {% endif %}
+{% endblock social_login %}
+
+{## The line under the card. Empty while nobody can sign up. ##}
+{% block register_link %}
+    {% if platform_registration_enabled|default(false) %}
+        {{ 'registration.no_account'|trans({}, 'SolidWorxPlatform') }}
+        <a href="{{ path('_solidworx_platform_register') }}">{{ 'registration.title'|trans({}, 'SolidWorxPlatform') }}</a>
+    {% endif %}
+{% endblock register_link %}
 
 {% block content %}
     {# Rendered out here rather than inside the card: a component slot is compiled as an embed, so
        `block()` inside one looks the block up in the component, not in this page. #}
     {% set social_login = block('social_login') %}
+    {% set register_link = block('register_link') %}
 
     {% if error %}
         <div class="alert alert-danger alert-dismissible" role="alert">
@@ -78,6 +93,10 @@
 
         <twig:block name="footer">
             {{ social_login|raw }}
+        </twig:block>
+
+        <twig:block name="aside">
+            {{ register_link|raw }}
         </twig:block>
     </twig:Ui:AuthCard>
 {% endblock content %}

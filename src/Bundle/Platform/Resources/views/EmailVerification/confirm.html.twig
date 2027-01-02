@@ -1,0 +1,41 @@
+{##
+    The page the link in the verification email opens. The button confirms the address.
+
+    Point `platform.security.email_verification.confirm_template` at a template extending this one to
+    redefine a block, or replace it. The form has to post to the address of the page, which carries the
+    signature, with the token below.
+##}
+
+{% extends '@Ui/Layout/security.html.twig' %}
+
+{% types {
+    ## The address that is confirmed.
+    email: 'string',
+    ## Whether the button was pressed with a token that is no longer valid.
+    is_expired: 'boolean',
+} %}
+
+{## The text in the card. ##}
+{% block confirm_email_message %}
+    <p>{{ 'email_verification.confirm.message'|trans({'%email%': email}, 'SolidWorxPlatform') }}</p>
+    <p class="text-secondary">{{ 'email_verification.confirm.not_you'|trans({}, 'SolidWorxPlatform') }}</p>
+{% endblock %}
+
+{% block content %}
+    {# Rendered out here rather than inside the card: a component slot is compiled as an embed, so
+       `block()` inside one looks the block up in the component, not in this page. #}
+    {% set message = block('confirm_email_message') %}
+
+    {% if is_expired %}
+        <div class="alert alert-danger" role="alert">{{ 'flash.session_expired'|trans({}, 'SolidWorxPlatform') }}</div>
+    {% endif %}
+
+    <twig:Ui:AuthCard title="{{ 'email_verification.confirm.title'|trans({}, 'SolidWorxPlatform') }}">
+        {{ message|raw }}
+
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('solidworx_platform_verify_email') }}" {{ stimulus_controller('csrf-protection') }}>
+            <button type="submit" class="btn btn-primary w-100">{{ 'email_verification.email.confirm'|trans({}, 'SolidWorxPlatform') }}</button>
+        </form>
+    </twig:Ui:AuthCard>
+{% endblock %}

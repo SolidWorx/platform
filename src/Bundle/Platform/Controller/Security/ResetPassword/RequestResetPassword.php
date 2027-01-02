@@ -17,13 +17,14 @@ use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordRequestType;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
-use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\SendResetLink;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -52,7 +53,7 @@ final class RequestResetPassword extends BaseController
 
     public function __construct(
         private readonly ResetPasswordHelperInterface $resetPasswordHelper,
-        private readonly ResetPasswordMailer $resetPasswordMailer,
+        private readonly MessageBusInterface $bus,
         private readonly EmailLinkContext $linkContext,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.security.reset_password.templates.request')]
@@ -83,7 +84,10 @@ final class RequestResetPassword extends BaseController
             $email = $form->get(ResetPasswordRequestType::EMAIL)->getData();
             Assert::string($email);
 
-            $token = $this->resetPasswordMailer->send($email) ?? $this->resetPasswordHelper->generateFakeResetToken();
+            $this->bus->dispatch(new SendResetLink($email, $request->getLocale()));
+
+            // Only for the page to say how long a link lasts, which is the same for every address.
+            $token = $this->resetPasswordHelper->generateFakeResetToken();
             $token->clearToken();
 
             $request->getSession()->set(self::SESSION_TOKEN, $token);

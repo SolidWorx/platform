@@ -8,7 +8,6 @@ action:
     copy: Kopiëren
     disable: Uitschakelen
     dismiss: Verbergen
-    download: Downloaden
     enable: Inschakelen
     next: Volgende
     previous: Vorige
@@ -72,9 +71,12 @@ email_verification:
         intro: Klik op de onderstaande link om je e-mailadres te bevestigen.
         confirm: E-mailadres bevestigen
         ignore: Heb je geen account aangemaakt? Dan kun je deze e-mail negeren.
+    confirm:
+        title: Bevestig je e-mailadres
+        message: Is %email% jouw adres, en heb je gevraagd om het hier voor een account te gebruiken?
+        not_you: Was jij dit niet? Sluit dan deze pagina. Er verandert niets.
     flash:
         already_verified: Je e-mailadres is al bevestigd.
-        already_verified_sign_in: Je e-mailadres is al bevestigd. Je kunt nu inloggen.
         invalid_link: De link om je e-mailadres te bevestigen is ongeldig.
         send_failed: De bevestigingsmail kon niet worden verstuurd. Probeer het later opnieuw.
         sent: We hebben je een nieuwe bevestigingsmail gestuurd. Kijk in je inbox.
@@ -122,7 +124,6 @@ profile:
     section: Account
     update: Profiel bewerken
     email_help: Met dit adres log je ook in.
-    current_password_help: Alleen nodig als je je e-mailadres wijzigt.
     details:
         title: Persoonlijke gegevens
         subtitle: Je naam en contactgegevens
@@ -142,6 +143,80 @@ profile:
         updated: Je profiel is bijgewerkt.
         updated_verification_failed: Je profiel is bijgewerkt, maar de bevestigingsmail kon niet worden verstuurd. Vraag een nieuwe aan.
         updated_verification_sent: Je profiel is bijgewerkt. We hebben een bevestigingslink naar je nieuwe e-mailadres gestuurd.
+    sessions:
+        title: Overal elders uitloggen
+        description: Beëindig je sessies in alle andere browsers en vergeet alle vertrouwde apparaten
+        flash: Je bent overal uitgelogd, behalve hier.
+
+change_email:
+    title: E-mailadres wijzigen
+    new_address: Nieuw e-mailadres
+    description: We sturen een link naar het nieuwe adres. Totdat je die gebruikt, log je in met het oude.
+    pending: '%email% is nog niet bevestigd. Gebruik de link die we daarheen hebben gestuurd.'
+    too_many: Je hebt je e-mailadres te vaak gewijzigd. Probeer het later opnieuw.
+    flash:
+        sent: We hebben een link naar je nieuwe e-mailadres gestuurd. Bevestig daarmee de wijziging.
+
+confirm_access:
+    title: Bevestig dat jij het bent
+    description: Het is een tijd geleden dat je bent ingelogd. Vul je wachtwoord in om door te gaan.
+    no_password: Je account heeft nog geen wachtwoord. Log uit en kies er een via 'Wachtwoord vergeten?'.
+    too_many: Te vaak een verkeerd wachtwoord ingevuld. Probeer het later opnieuw.
+
+registration:
+    title: Account aanmaken
+    have_account: Heb je al een account?
+    no_account: Nog geen account?
+    check_email: We hebben een e-mail gestuurd naar het adres dat je hebt ingevuld. Gebruik de link daarin om te bevestigen dat het van jou is.
+    ready_title: Je kunt nu inloggen
+    ready: Had het ingevulde adres nog geen account, dan staat dat van jou nu klaar. Anders is er niets veranderd.
+    too_many: Er zijn te veel accounts aangemaakt vanaf jouw netwerk. Probeer het later opnieuw.
+
+social_login:
+    continue: Doorgaan met %provider%
+    connect: Koppelen
+    disconnect: Ontkoppelen
+    connected: Je kunt inloggen met %provider%
+    not_connected: Koppel %provider% om zonder wachtwoord in te loggen
+    flash:
+        connected: '%provider% is gekoppeld. Je kunt er voortaan mee inloggen.'
+        disconnected: '%provider% is niet meer gekoppeld.'
+    error:
+        cancelled: Het inloggen is geannuleerd.
+        email_not_verified: Het e-mailadres van dat account is daar niet bevestigd en kan hier dus niet worden gebruikt.
+        expired: Dit duurde te lang of is in een andere browser begonnen. Probeer het opnieuw.
+        failed: Het inloggen is niet gelukt. Probeer het opnieuw.
+        in_use: Dat account is al aan een andere gebruiker gekoppeld.
+        no_account: Er is geen account met dit e-mailadres.
+        other_account: Dat is niet het account dat je hebt gekoppeld.
+        password_needed: Kies eerst een wachtwoord, anders kun je niet meer inloggen.
+        sign_in_first: Log eerst in met je wachtwoord, bevestig je e-mailadres en koppel dit account daarna via je profiel.
+
+account_notice:
+    provider_connected:
+        subject: Met %provider% kan nu op je account worden ingelogd
+        message: Je account is gekoppeld aan een account bij %provider%, waarmee voortaan kan worden ingelogd.
+        not_you: Was jij dit niet? Wijzig dan je wachtwoord en ontkoppel het account in je profiel.
+    provider_disconnected:
+        subject: Met %provider% kan niet meer op je account worden ingelogd
+        message: De koppeling tussen je account en %provider% is verwijderd.
+        not_you: Was jij dit niet? Wijzig dan nu je wachtwoord.
+    email_change:
+        subject: Je e-mailadres wordt binnenkort gewijzigd
+        message: Iemand die op je account is ingelogd, wil een ander e-mailadres gebruiken. De wijziging gaat in zodra het nieuwe adres is bevestigd.
+        not_you: Was jij dit niet? Wijzig dan nu je wachtwoord. Daarmee stop je ook deze wijziging.
+    email_taken:
+        subject: Je hebt al een account
+        message: Iemand wilde dit e-mailadres voor een account gebruiken, maar het hoort al bij dat van jou. Er is niets veranderd. Je kunt inloggen zoals altijd, of een nieuw wachtwoord kiezen als je het vergeten bent.
+        not_you: Was jij dit niet? Dan kun je deze e-mail negeren.
+    two_factor_enabled:
+        subject: Tweefactorauthenticatie staat aan
+        message: Om op je account in te loggen is nu ook een code nodig.
+        not_you: Was jij dit niet? Reset dan je wachtwoord en neem contact op met support.
+    two_factor_disabled:
+        subject: Tweefactorauthenticatie staat uit
+        message: Om op je account in te loggen is geen code meer nodig.
+        not_you: Was jij dit niet? Wijzig dan nu je wachtwoord en zet het weer aan.
 
 preferences:
     title: Voorkeuren
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Je back-upcodes
         recovery_description: Codes voor eenmalig gebruik die je tweede stap vervangen
         remaining: '%count% code over|%count% codes over'
-        note: Bewaar ze op een veilige plek. Elke code werkt één keer en alleen hier zie je ze volledig.
-        view: Codes bekijken
+        note: Elke code werkt één keer. Je kunt ze niet opnieuw bekijken, dus maak nieuwe als je ze kwijt bent.
         save_title: Bewaar deze codes nu
         save_description: Elke code werkt één keer. Bewaar ze op een plek waar je ook zonder dit account bij kunt. Zodra je nieuwe codes genereert, kun je deze niet meer bekijken.
         download: Als tekstbestand downloaden

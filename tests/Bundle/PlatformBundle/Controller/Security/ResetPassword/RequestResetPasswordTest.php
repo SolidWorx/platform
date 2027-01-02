@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security\ResetPassword;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -24,7 +22,11 @@ use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordRequestType;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\SendResetLink;
+use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\SendResetLinkHandler;
+use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeResetPasswordHelper;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Stringable;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -34,11 +36,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Messenger\Handler\HandlersLocator;
+use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
 use Symfony\Component\Mime\Exception\LogicException as MimeLogicException;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 use Throwable;
 
@@ -283,13 +289,8 @@ final class RequestResetPasswordTest extends ResetPasswordTestCase
     {
         $user = $this->user;
 
-        $repository = self::createStub(EntityRepository::class);
-        $repository->method('findOneBy')->willReturnCallback(
-            static fn (array $criteria): ?object => $criteria['email'] === $user->getEmail() && $criteria['enabled'] === $user->isEnabled() ? $user : null,
-        );
-
-        $entityManager = self::createStub(EntityManagerInterface::class);
-        $entityManager->method('getRepository')->willReturn($repository);
+        $users = self::createStub(UserLookup::class);
+        $users->method('byEmail')->willReturnCallback(static fn (string $email): ?ProfileUser => $email === $user->getEmail() ? $user : null);
 
         $mailer = new class($this) implements MailerInterface {
             public function __construct(
@@ -322,19 +323,24 @@ final class RequestResetPasswordTest extends ResetPasswordTestCase
             $this->debug,
         );
 
+        $handler = new SendResetLinkHandler(new ResetPasswordMailer(
+            $this->helper,
+            $users,
+            $mailer,
+            PlatformTranslator::create(),
+            $logger,
+            $linkContext,
+            $this->service('router', RouterInterface::class),
+            '@SolidWorxPlatform/ResetPassword/email.html.twig',
+            'Reset your password',
+        ), new LocaleSwitcher('en', []));
+        $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([
+            SendResetLink::class => [$handler],
+        ]))]);
+
         $controller = new RequestResetPassword(
             $this->helper,
-            new ResetPasswordMailer(
-                $this->helper,
-                $entityManager,
-                $mailer,
-                PlatformTranslator::create(),
-                $logger,
-                $linkContext,
-                $this->service('router', RouterInterface::class),
-                '@SolidWorxPlatform/ResetPassword/email.html.twig',
-                'Reset your password',
-            ),
+            $bus,
             $linkContext,
             PlatformTranslator::create(),
             '@SolidWorxPlatform/ResetPassword/request.html.twig',

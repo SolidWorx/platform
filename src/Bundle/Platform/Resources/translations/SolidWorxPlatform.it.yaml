@@ -8,7 +8,6 @@ action:
     copy: Copia
     disable: Disattiva
     dismiss: Ignora
-    download: Scarica
     enable: Attiva
     next: Avanti
     previous: Indietro
@@ -72,9 +71,12 @@ email_verification:
         intro: Per confermare il tuo indirizzo email, fai clic sul link qui sotto.
         confirm: Conferma il mio indirizzo email
         ignore: Se non hai creato un account, puoi ignorare questa email.
+    confirm:
+        title: Conferma il tuo indirizzo email
+        message: '%email% è il tuo indirizzo e hai chiesto di usarlo per un account qui?'
+        not_you: Se non sei stato tu, chiudi questa pagina. Non cambierà nulla.
     flash:
         already_verified: Il tuo indirizzo email è già verificato.
-        already_verified_sign_in: Il tuo indirizzo email è già verificato. Accedi per continuare.
         invalid_link: Il link di verifica non è valido.
         send_failed: Non è stato possibile inviare l'email di verifica. Riprova più tardi.
         sent: Ti abbiamo inviato una nuova email di verifica. Controlla la posta in arrivo.
@@ -122,7 +124,6 @@ profile:
     section: Account
     update: Modifica profilo
     email_help: È anche l'indirizzo che usi per accedere.
-    current_password_help: Serve solo per cambiare il tuo indirizzo email.
     details:
         title: Dati personali
         subtitle: Il tuo nome e i tuoi recapiti
@@ -142,6 +143,80 @@ profile:
         updated: Il tuo profilo è stato aggiornato.
         updated_verification_failed: Il tuo profilo è stato aggiornato, ma non è stato possibile inviare l'email di verifica. Richiedine una nuova.
         updated_verification_sent: Il tuo profilo è stato aggiornato. Abbiamo inviato un link di verifica al tuo nuovo indirizzo email.
+    sessions:
+        title: Esci da tutti gli altri dispositivi
+        description: Termina le sessioni in tutti gli altri browser e dimentica tutti i dispositivi attendibili
+        flash: Hai effettuato la disconnessione ovunque tranne che qui.
+
+change_email:
+    title: Cambia indirizzo email
+    new_address: Nuovo indirizzo email
+    description: Inviamo un link al nuovo indirizzo. Finché non lo usi, accedi con quello vecchio.
+    pending: L'indirizzo %email% è in attesa di conferma. Usa il link che ti abbiamo inviato lì.
+    too_many: Hai cambiato l'indirizzo email troppe volte. Riprova più tardi.
+    flash:
+        sent: Abbiamo inviato un link al tuo nuovo indirizzo email. Usalo per confermare la modifica.
+
+confirm_access:
+    title: Conferma la tua identità
+    description: È passato un po' di tempo dal tuo accesso. Inserisci la password per continuare.
+    no_password: Il tuo account non ha ancora una password. Esci e scegline una con «Hai dimenticato la password?».
+    too_many: Troppe password errate. Riprova più tardi.
+
+registration:
+    title: Crea un account
+    have_account: Hai già un account?
+    no_account: Non hai ancora un account?
+    check_email: Abbiamo inviato un'email all'indirizzo che hai inserito. Usa il link che contiene per confermare che è tuo.
+    ready_title: Ora puoi accedere
+    ready: Se l'indirizzo inserito non aveva ancora un account, il tuo è pronto. Altrimenti non è cambiato nulla.
+    too_many: Dalla tua rete sono stati creati troppi account. Riprova più tardi.
+
+social_login:
+    continue: Continua con %provider%
+    connect: Collega
+    disconnect: Scollega
+    connected: Puoi accedere con %provider%
+    not_connected: Collega %provider% per accedere senza password
+    flash:
+        connected: '%provider% è collegato. D''ora in poi puoi usarlo per accedere.'
+        disconnected: '%provider% non è più collegato.'
+    error:
+        cancelled: L'accesso è stato annullato.
+        email_not_verified: L'indirizzo email di quell'account non è confermato lì, quindi non può essere usato qui.
+        expired: È passato troppo tempo oppure l'accesso è iniziato in un altro browser. Riprova.
+        failed: L'accesso non è riuscito. Riprova.
+        in_use: Quell'account è già collegato a un altro utente.
+        no_account: Non esiste alcun account con questo indirizzo email.
+        other_account: Non è l'account che hai collegato.
+        password_needed: Scegli prima una password, altrimenti non potresti più accedere.
+        sign_in_first: Accedi prima con la password, conferma il tuo indirizzo email e poi collega questo account dal tuo profilo.
+
+account_notice:
+    provider_connected:
+        subject: Ora si può accedere al tuo account con %provider%
+        message: Il tuo account è stato collegato a un account %provider%, che d'ora in poi può essere usato per accedere.
+        not_you: Se non sei stato tu, cambia la password e scollegalo dal tuo profilo.
+    provider_disconnected:
+        subject: Non si può più accedere al tuo account con %provider%
+        message: Il collegamento tra il tuo account e %provider% è stato rimosso.
+        not_you: Se non sei stato tu, cambia subito la password.
+    email_change:
+        subject: Il tuo indirizzo email sta per cambiare
+        message: Qualcuno che ha effettuato l'accesso al tuo account ha chiesto di usare un altro indirizzo email. La modifica avverrà quando il nuovo indirizzo sarà confermato.
+        not_you: Se non sei stato tu, cambia subito la password. In questo modo blocchi anche la modifica.
+    email_taken:
+        subject: Hai già un account
+        message: Qualcuno ha provato a usare questo indirizzo email per un account, ma appartiene già al tuo. Non è cambiato nulla. Puoi accedere come sempre, oppure scegliere una nuova password se l'hai dimenticata.
+        not_you: Se non sei stato tu, puoi ignorare questa email.
+    two_factor_enabled:
+        subject: L'autenticazione a due fattori è attiva
+        message: Ora per accedere al tuo account serve anche un codice.
+        not_you: Se non sei stato tu, reimposta la password e contatta l'assistenza.
+    two_factor_disabled:
+        subject: L'autenticazione a due fattori non è attiva
+        message: Per accedere al tuo account non serve più un codice.
+        not_you: Se non sei stato tu, cambia subito la password e attivala di nuovo.
 
 preferences:
     title: Preferenze
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: I tuoi codici di backup
         recovery_description: Codici monouso che sostituiscono il secondo fattore
         remaining: '%count% codice rimasto|%count% codici rimasti'
-        note: 'Conservali in un luogo sicuro: ognuno funziona una sola volta e puoi vederli per intero solo qui'
-        view: Mostra codici
+        note: Ogni codice funziona una sola volta. Non si possono rivedere, quindi generane di nuovi se li hai persi
         save_title: Salvali subito
         save_description: 'Ogni codice funziona una sola volta. Conservali in un posto che puoi raggiungere anche senza questo account: se ne generi di nuovi, questi non saranno più visibili.'
         download: Scarica come file di testo

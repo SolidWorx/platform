@@ -8,7 +8,6 @@ action:
     copy: Sao chép
     disable: Tắt
     dismiss: Bỏ qua
-    download: Tải xuống
     enable: Bật
     next: Tiếp
     previous: Trước
@@ -72,9 +71,12 @@ email_verification:
         intro: Vui lòng nhấp vào liên kết bên dưới để xác nhận địa chỉ email của bạn.
         confirm: Xác nhận địa chỉ email
         ignore: Nếu không tạo tài khoản, bạn có thể bỏ qua email này.
+    confirm:
+        title: Xác nhận địa chỉ email của bạn
+        message: '%email% có phải là địa chỉ của bạn, và bạn có yêu cầu dùng địa chỉ này cho một tài khoản tại đây không?'
+        not_you: Nếu không phải bạn, hãy đóng trang này. Sẽ không có gì thay đổi.
     flash:
         already_verified: Địa chỉ email của bạn đã được xác minh trước đó.
-        already_verified_sign_in: Địa chỉ email của bạn đã được xác minh trước đó. Hãy đăng nhập.
         invalid_link: Liên kết xác minh email không hợp lệ.
         send_failed: Không gửi được email xác minh. Vui lòng thử lại sau.
         sent: Đã gửi email xác minh mới. Hãy kiểm tra hộp thư đến của bạn.
@@ -122,7 +124,6 @@ profile:
     section: Tài khoản
     update: Cập nhật hồ sơ
     email_help: Đây cũng là địa chỉ bạn dùng để đăng nhập.
-    current_password_help: Chỉ cần khi bạn thay đổi địa chỉ email.
     details:
         title: Thông tin cá nhân
         subtitle: Tên và thông tin liên hệ của bạn
@@ -142,6 +143,80 @@ profile:
         updated: Đã cập nhật hồ sơ của bạn.
         updated_verification_failed: Đã cập nhật hồ sơ của bạn nhưng không gửi được email xác minh. Vui lòng yêu cầu gửi lại.
         updated_verification_sent: Đã cập nhật hồ sơ của bạn. Chúng tôi đã gửi liên kết xác minh đến địa chỉ email mới.
+    sessions:
+        title: Đăng xuất khỏi mọi nơi khác
+        description: Kết thúc phiên đăng nhập trên mọi trình duyệt khác và quên mọi thiết bị tin cậy
+        flash: Bạn đã đăng xuất khỏi mọi nơi, trừ nơi này.
+
+change_email:
+    title: Thay đổi địa chỉ email
+    new_address: Địa chỉ email mới
+    description: Chúng tôi sẽ gửi một liên kết đến địa chỉ mới. Cho đến khi dùng liên kết đó, bạn vẫn đăng nhập bằng địa chỉ cũ.
+    pending: '%email% đang chờ bạn xác nhận. Hãy dùng liên kết chúng tôi đã gửi đến đó.'
+    too_many: Bạn đã thay đổi địa chỉ email quá nhiều lần. Vui lòng thử lại sau.
+    flash:
+        sent: Chúng tôi đã gửi một liên kết đến địa chỉ email mới của bạn. Hãy dùng liên kết đó để xác nhận thay đổi.
+
+confirm_access:
+    title: Xác nhận đó là bạn
+    description: Bạn đã đăng nhập được một thời gian. Hãy nhập mật khẩu để tiếp tục.
+    no_password: Tài khoản của bạn chưa có mật khẩu. Hãy đăng xuất rồi chọn mật khẩu qua mục "Bạn quên mật khẩu?".
+    too_many: Nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau.
+
+registration:
+    title: Tạo tài khoản
+    have_account: Bạn đã có tài khoản?
+    no_account: Bạn chưa có tài khoản?
+    check_email: Chúng tôi đã gửi email đến địa chỉ bạn nhập. Hãy dùng liên kết trong đó để xác nhận địa chỉ này là của bạn.
+    ready_title: Giờ bạn có thể đăng nhập
+    ready: Nếu địa chỉ bạn nhập chưa có tài khoản, tài khoản của bạn đã sẵn sàng. Nếu đã có, không có gì thay đổi.
+    too_many: Có quá nhiều tài khoản được tạo từ mạng của bạn. Vui lòng thử lại sau.
+
+social_login:
+    continue: Tiếp tục với %provider%
+    connect: Kết nối
+    disconnect: Ngắt kết nối
+    connected: Bạn có thể đăng nhập bằng %provider%
+    not_connected: Kết nối %provider% để đăng nhập mà không cần mật khẩu
+    flash:
+        connected: Đã kết nối %provider%. Từ giờ bạn có thể dùng để đăng nhập.
+        disconnected: '%provider% không còn được kết nối.'
+    error:
+        cancelled: Đã hủy đăng nhập.
+        email_not_verified: Địa chỉ email của tài khoản đó chưa được xác nhận ở đó, nên không thể dùng tại đây.
+        expired: Quá trình này mất quá nhiều thời gian hoặc được bắt đầu trên trình duyệt khác. Vui lòng thử lại.
+        failed: Không đăng nhập được. Vui lòng thử lại.
+        in_use: Tài khoản đó đã được kết nối với một người dùng khác.
+        no_account: Không có tài khoản nào dùng địa chỉ email này.
+        other_account: Đó không phải là tài khoản bạn đã kết nối.
+        password_needed: Hãy chọn mật khẩu trước, nếu không bạn sẽ không thể đăng nhập nữa.
+        sign_in_first: Trước tiên, hãy đăng nhập bằng mật khẩu, xác nhận địa chỉ email, rồi kết nối tài khoản này từ hồ sơ của bạn.
+
+account_notice:
+    provider_connected:
+        subject: Giờ có thể đăng nhập vào tài khoản của bạn bằng %provider%
+        message: Tài khoản của bạn đã được kết nối với một tài khoản %provider%. Từ giờ có thể dùng tài khoản đó để đăng nhập.
+        not_you: Nếu không phải bạn, hãy đổi mật khẩu và ngắt kết nối trong hồ sơ của bạn.
+    provider_disconnected:
+        subject: Không thể đăng nhập vào tài khoản của bạn bằng %provider% nữa
+        message: Đã xóa kết nối giữa tài khoản của bạn và %provider%.
+        not_you: Nếu không phải bạn, hãy đổi mật khẩu ngay.
+    email_change:
+        subject: Địa chỉ email của bạn sắp thay đổi
+        message: Một người đã đăng nhập vào tài khoản của bạn yêu cầu dùng địa chỉ email khác. Thay đổi sẽ có hiệu lực khi địa chỉ mới được xác nhận.
+        not_you: Nếu không phải bạn, hãy đổi mật khẩu ngay. Việc này cũng sẽ dừng thay đổi trên.
+    email_taken:
+        subject: Bạn đã có tài khoản
+        message: Có người đã thử dùng địa chỉ email này cho một tài khoản, nhưng địa chỉ này đã thuộc về tài khoản của bạn. Không có gì thay đổi. Bạn có thể đăng nhập như bình thường, hoặc chọn mật khẩu mới nếu đã quên.
+        not_you: Nếu không phải bạn, bạn có thể bỏ qua email này.
+    two_factor_enabled:
+        subject: Xác thực hai yếu tố đã bật
+        message: Giờ đây, cần có thêm một mã để đăng nhập vào tài khoản của bạn.
+        not_you: Nếu không phải bạn, hãy đặt lại mật khẩu và liên hệ với bộ phận hỗ trợ.
+    two_factor_disabled:
+        subject: Xác thực hai yếu tố đã tắt
+        message: Không cần mã để đăng nhập vào tài khoản của bạn nữa.
+        not_you: Nếu không phải bạn, hãy đổi mật khẩu ngay và bật lại tính năng này.
 
 preferences:
     title: Tùy chọn
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Mã dự phòng của bạn
         recovery_description: Mã dùng một lần, thay cho bước xác minh thứ hai
         remaining: Còn %count% mã
-        note: Hãy cất giữ ở nơi an toàn. Mỗi mã chỉ dùng được một lần và chỉ hiển thị đầy đủ tại đây.
-        view: Xem mã
+        note: Mỗi mã chỉ dùng được một lần. Không thể xem lại các mã này, vì vậy hãy tạo mã mới nếu bạn làm mất.
         save_title: Lưu các mã này ngay
         save_description: Mỗi mã chỉ dùng được một lần. Hãy lưu ở nơi bạn có thể mở mà không cần đăng nhập vào tài khoản này. Sau khi bạn tạo lại mã, các mã này sẽ không hiển thị nữa.
         download: Tải xuống dưới dạng tệp văn bản

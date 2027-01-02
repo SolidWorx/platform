@@ -19,10 +19,13 @@ use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInte
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Trusted\TrustedDeviceTokenStorage;
 use SolidWorx\Platform\PlatformBundle\Contracts\Doctrine\Repository\UserRepository;
+use SolidWorx\Platform\PlatformBundle\Security\AccountNotifier;
 use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\BackupCodeGeneratorInterface;
+use SolidWorx\Platform\PlatformBundle\Security\TwoFactor\TwoFactorManager;
 use SolidWorx\Platform\PlatformBundle\Twig\Components\Security\TwoFactor;
 use SolidWorx\Platform\PlatformBundle\Twig\Extension\ProfileExtension;
 use SolidWorx\Platform\PlatformBundle\Validator\Constraint\TwoFactorCodeValidator;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\RecordingMailer;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubBackupCodeGenerator;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubTotpAuthenticator;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\StubTrustedDeviceManager;
@@ -39,6 +42,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\String\Slugger\AsciiSlugger;
@@ -234,6 +238,11 @@ final class TwoFactorTestKernel extends Kernel
         $services->set(TrustedDeviceManagerInterface::class, StubTrustedDeviceManager::class);
         $services->set(BackupCodeGeneratorInterface::class, StubBackupCodeGenerator::class);
         $services->set(SluggerInterface::class, AsciiSlugger::class);
+        $services->set(MailerInterface::class, RecordingMailer::class)
+            ->public();
+        $services->set(AccountNotifier::class)
+            ->arg('$template', 'notice.html.twig');
+        $services->set(TwoFactorManager::class);
 
         $services->alias('scheb_two_factor.default_trusted_device_manager', TrustedDeviceManagerInterface::class);
         $services->alias(TrustedDeviceTokenStorage::class, 'scheb_two_factor.trusted_token_storage');

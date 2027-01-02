@@ -19,6 +19,7 @@ use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Email\Generator\CodeGenera
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ResendTwoFactorCode extends AbstractController
@@ -39,14 +40,22 @@ class ResendTwoFactorCode extends AbstractController
      */
     public const string ROUTE_NAME = '_solidworx_platform_security_two_factor_resend';
 
+    public const string CSRF_TOKEN_ID = 'solidworx_platform_two_factor_resend';
+
     public function __construct(
         private readonly CodeGeneratorInterface $codeGenerator,
         private readonly TranslatorInterface $translator,
     ) {
     }
 
-    public function __invoke(): RedirectResponse
+    public function __invoke(Request $request): RedirectResponse
     {
+        if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->request->getString('_token'))) {
+            $this->addFlash('error', $this->translator->trans('flash.session_expired', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+
+            return $this->redirectToRoute('2fa_login');
+        }
+
         $user = $this->getUser();
         assert($user instanceof TwoFactorInterface);
         assert($this->codeGenerator instanceof CodeGenerator);

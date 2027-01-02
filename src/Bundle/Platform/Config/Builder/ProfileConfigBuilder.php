@@ -88,6 +88,12 @@ final class ProfileConfigBuilder
         return $this;
     }
 
+    public function changeEmailTemplate(string $template): self
+    {
+        $this->templates['change_email'] = $template;
+        return $this;
+    }
+
     public function passwordMinLength(int $length): self
     {
         $this->password['min_length'] = $length;

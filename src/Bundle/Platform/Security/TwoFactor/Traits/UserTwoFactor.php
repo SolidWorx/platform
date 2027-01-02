@@ -13,21 +13,28 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Security\TwoFactor\Traits;
 
+use const PASSWORD_BCRYPT;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use LogicException;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
-use function array_search;
+use SensitiveParameter;
+use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
+use function array_find_key;
+use function array_map;
 use function array_values;
-use function in_array;
+use function hash_equals;
+use function password_hash;
+use function password_verify;
+use function str_starts_with;
 
 trait UserTwoFactor
 {
-    #[ORM\Column(name: 'totp_secret', type: Types::STRING, length: 64, nullable: true)]
+    #[ORM\Column(name: 'totp_secret', type: EncryptedStringType::NAME, length: 255, nullable: true)]
     private ?string $totpSecret = null;
 
-    #[ORM\Column(name: 'auth_code', type: Types::STRING, length: 45, nullable: true)]
+    #[ORM\Column(name: 'auth_code', type: EncryptedStringType::NAME, length: 255, nullable: true)]
     private ?string $authCode = null;
 
     #[ORM\Column(name: 'email_auth_enabled', type: Types::BOOLEAN, nullable: true)]
@@ -39,6 +46,8 @@ trait UserTwoFactor
     private int $trustedVersion = 0;
 
     /**
+     * Hashed, see {@see self::setBackUpCodes()}.
+     *
      * @var list<string>|null
      */
     #[ORM\Column(name: 'backup_codes', type: Types::JSON, nullable: true)]
@@ -120,30 +129,38 @@ trait UserTwoFactor
 
     public function isBackupCode(string $code): bool
     {
-        return in_array($code, $this->backupCodes ?? [], strict: true);
+        return $this->findBackupCode($code) !== null;
     }
 
     public function invalidateBackupCode(string $code): void
     {
         $codes = $this->backupCodes ?? [];
-        $key = array_search($code, $codes, strict: true);
-        if ($key !== false) {
+        $key = $this->findBackupCode($code);
+
+        if ($key !== null) {
             unset($codes[$key]);
             $this->backupCodes = array_values($codes);
         }
     }
 
     /**
-     * @param list<string> $backUpCodes
+     * Only a hash of each code is kept, so show the codes to the user before they are gone.
+     *
+     * @param list<string> $backUpCodes the codes as the user enters them
      */
-    public function setBackUpCodes(array $backUpCodes): self
+    public function setBackUpCodes(#[SensitiveParameter] array $backUpCodes): self
     {
-        $this->backupCodes = $backUpCodes;
+        // The codes are random, so a low cost is enough to make guessing one from its hash hopeless.
+        $this->backupCodes = array_map(static fn (string $code): string => password_hash($code, PASSWORD_BCRYPT, [
+            'cost' => 8,
+        ]), $backUpCodes);
 
         return $this;
     }
 
     /**
+     * The hashes of the codes that are left: good for counting them, not for showing them.
+     *
      * @return list<string>
      */
     public function getBackupCodes(): array
@@ -161,5 +178,28 @@ trait UserTwoFactor
     public function getPreferredTwoFactorProvider(): string | null
     {
         return 'totp';
+    }
+
+    /**
+     * Every trusted device asks for the second step again.
+     */
+    public function forgetTrustedDevices(): void
+    {
+        ++$this->trustedVersion;
+    }
+
+    private function clearTwoFactorSecrets(): void
+    {
+        $this->totpSecret = null;
+        $this->authCode = null;
+        $this->backupCodes = [];
+    }
+
+    private function findBackupCode(#[SensitiveParameter] string $code): ?int
+    {
+        // Codes made before they were hashed are stored as they are.
+        return array_find_key($this->backupCodes ?? [], static fn (string $stored): bool => str_starts_with($stored, '$2y$')
+            ? password_verify($code, $stored)
+            : hash_equals($stored, $code));
     }
 }

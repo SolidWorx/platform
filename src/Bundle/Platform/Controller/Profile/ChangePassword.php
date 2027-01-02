@@ -18,6 +18,7 @@ use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
+use SolidWorx\Platform\PlatformBundle\Model\PendingEmailAwareInterface;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
@@ -85,6 +86,11 @@ final class ChangePassword extends BaseController
             Assert::stringNotEmpty($newPassword);
 
             $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword));
+
+            // Whoever got in before may have asked for another address.
+            if ($user instanceof PendingEmailAwareInterface) {
+                $user->setPendingEmail(null);
+            }
 
             $this->entityManager->flush();
 

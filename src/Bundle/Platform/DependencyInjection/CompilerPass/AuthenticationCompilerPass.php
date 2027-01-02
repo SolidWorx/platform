@@ -15,9 +15,11 @@ namespace SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass;
 
 use Override;
 use SolidWorx\Platform\PlatformBundle\Routing\LoginPageRouteLoader;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginAuthenticator;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
 use function is_array;
 use function is_iterable;
 use function is_string;
@@ -29,6 +31,17 @@ final class AuthenticationCompilerPass implements CompilerPassInterface
     {
         if ($container->hasDefinition(LoginPageRouteLoader::class)) {
             $this->registerLoginRouteLoader($container);
+        }
+
+        if ($container->hasDefinition(SocialLoginAuthenticator::class)) {
+            $firewall = $container->getParameter('solidworx_platform.security.social_login.firewall');
+
+            if (is_string($firewall)) {
+                // Signing in with a provider ends where the login form does.
+                $container->getDefinition(SocialLoginAuthenticator::class)
+                    ->setArgument('$successHandler', new Reference('security.authentication.success_handler.' . $firewall . '.form_login'))
+                    ->setArgument('$failureHandler', new Reference('security.authentication.failure_handler.' . $firewall . '.form_login'));
+            }
         }
 
         if ($container->hasDefinition('security.user.provider.concrete.platform_user')) {

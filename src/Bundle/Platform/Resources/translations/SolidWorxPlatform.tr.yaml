@@ -8,7 +8,6 @@ action:
     copy: Kopyala
     disable: Devre dışı bırak
     dismiss: Kapat
-    download: İndir
     enable: Etkinleştir
     next: İleri
     previous: Önceki
@@ -72,9 +71,12 @@ email_verification:
         intro: Lütfen aşağıdaki bağlantıya tıklayarak e-posta adresinizi onaylayın.
         confirm: E-posta adresimi onayla
         ignore: Hesap oluşturmadıysanız bu e-postayı dikkate almayın.
+    confirm:
+        title: E-posta adresinizi doğrulayın
+        message: '%email% sizin adresiniz mi ve burada bir hesap için kullanılmasını siz mi istediniz?'
+        not_you: Bunu siz yapmadıysanız bu sayfayı kapatın. Hiçbir şey değişmez.
     flash:
         already_verified: E-posta adresiniz zaten doğrulanmış.
-        already_verified_sign_in: E-posta adresiniz zaten doğrulanmış. Lütfen oturum açın.
         invalid_link: E-posta doğrulama bağlantısı geçersiz.
         send_failed: Doğrulama e-postası gönderilemedi. Lütfen daha sonra tekrar deneyin.
         sent: Yeni bir doğrulama e-postası gönderildi. Lütfen gelen kutunuza bakın.
@@ -122,7 +124,6 @@ profile:
     section: Hesap
     update: Profili güncelle
     email_help: Oturum açarken de bu adresi kullanırsınız.
-    current_password_help: Yalnızca e-posta adresinizi değiştirmek için gerekir.
     details:
         title: Kişisel bilgiler
         subtitle: Adınız ve iletişim bilgileriniz
@@ -142,6 +143,80 @@ profile:
         updated: Profiliniz güncellendi.
         updated_verification_failed: Profiliniz güncellendi, ancak doğrulama e-postası gönderilemedi. Lütfen yeni bir doğrulama e-postası isteyin.
         updated_verification_sent: Profiliniz güncellendi. Yeni e-posta adresinize bir doğrulama bağlantısı gönderdik.
+    sessions:
+        title: Diğer her yerde oturumu kapat
+        description: Diğer tüm tarayıcılardaki oturumlarınızı kapatın ve tüm güvenilen cihazları unutun
+        flash: Burası dışında her yerde oturumunuz kapatıldı.
+
+change_email:
+    title: E-posta adresini değiştir
+    new_address: Yeni e-posta adresi
+    description: Yeni adrese bir bağlantı göndeririz. Bağlantıyı kullanana kadar eski adresinizle oturum açarsınız.
+    pending: '%email% adresi doğrulanmayı bekliyor. Bu adrese gönderdiğimiz bağlantıyı kullanın.'
+    too_many: E-posta adresinizi çok sık değiştirdiniz. Lütfen daha sonra tekrar deneyin.
+    flash:
+        sent: Yeni e-posta adresinize bir bağlantı gönderdik. Değişikliği onaylamak için bu bağlantıyı kullanın.
+
+confirm_access:
+    title: Siz olduğunuzu onaylayın
+    description: Oturum açmanızın üzerinden bir süre geçti. Devam etmek için şifrenizi girin.
+    no_password: Hesabınızın henüz bir şifresi yok. Oturumu kapatın ve “Şifrenizi mi unuttunuz?” bağlantısıyla bir şifre belirleyin.
+    too_many: Çok fazla yanlış şifre girildi. Lütfen daha sonra tekrar deneyin.
+
+registration:
+    title: Hesap oluştur
+    have_account: Zaten hesabınız var mı?
+    no_account: Henüz hesabınız yok mu?
+    check_email: Girdiğiniz adrese bir e-posta gönderdik. Adresin size ait olduğunu onaylamak için içindeki bağlantıyı kullanın.
+    ready_title: Artık oturum açabilirsiniz
+    ready: Girdiğiniz adresin henüz bir hesabı yoksa hesabınız hazır. Varsa hiçbir şey değişmedi.
+    too_many: Ağınızdan çok fazla hesap oluşturuldu. Lütfen daha sonra tekrar deneyin.
+
+social_login:
+    continue: '%provider% ile devam et'
+    connect: Bağla
+    disconnect: Bağlantıyı kaldır
+    connected: '%provider% ile oturum açabilirsiniz'
+    not_connected: Şifre olmadan oturum açmak için %provider% hesabınızı bağlayın
+    flash:
+        connected: '%provider% hesabınız bağlandı. Artık oturum açmak için kullanabilirsiniz.'
+        disconnected: '%provider% hesabınızın bağlantısı kaldırıldı.'
+    error:
+        cancelled: Oturum açma işlemi iptal edildi.
+        email_not_verified: Bu hesabın e-posta adresi orada doğrulanmamış, bu yüzden burada kullanılamaz.
+        expired: İşlem çok uzun sürdü veya başka bir tarayıcıda başlatıldı. Lütfen tekrar deneyin.
+        failed: Oturum açılamadı. Lütfen tekrar deneyin.
+        in_use: Bu hesap zaten başka bir kullanıcıya bağlı.
+        no_account: Bu e-posta adresiyle bir hesap yok.
+        other_account: Bu, bağladığınız hesap değil.
+        password_needed: Önce bir şifre belirleyin, yoksa bir daha oturum açamazsınız.
+        sign_in_first: Önce şifrenizle oturum açın, e-posta adresinizi doğrulayın ve ardından bu hesabı profilinizden bağlayın.
+
+account_notice:
+    provider_connected:
+        subject: Artık hesabınızda %provider% ile oturum açılabilir
+        message: Hesabınız bir %provider% hesabına bağlandı. Bu hesap artık oturum açmak için kullanılabilir.
+        not_you: Bunu siz yapmadıysanız şifrenizi değiştirin ve profilinizden bağlantıyı kaldırın.
+    provider_disconnected:
+        subject: Hesabınızda artık %provider% ile oturum açılamaz
+        message: Hesabınız ile %provider% arasındaki bağlantı kaldırıldı.
+        not_you: Bunu siz yapmadıysanız şifrenizi hemen değiştirin.
+    email_change:
+        subject: E-posta adresiniz değişmek üzere
+        message: Hesabınızda oturum açmış biri başka bir e-posta adresi kullanmak istedi. Değişiklik, yeni adres doğrulandığında yapılır.
+        not_you: Bunu siz yapmadıysanız şifrenizi hemen değiştirin. Bu, değişikliği de durdurur.
+    email_taken:
+        subject: Zaten bir hesabınız var
+        message: Biri bu e-posta adresini bir hesap için kullanmaya çalıştı, ancak adres zaten sizin hesabınıza ait. Hiçbir şey değişmedi. Her zamanki gibi oturum açabilir veya unuttuysanız yeni bir şifre belirleyebilirsiniz.
+        not_you: Bunu siz yapmadıysanız bu e-postayı dikkate almayın.
+    two_factor_enabled:
+        subject: İki faktörlü kimlik doğrulama açık
+        message: Hesabınızda oturum açmak için artık bir kod da gerekiyor.
+        not_you: Bunu siz yapmadıysanız şifrenizi sıfırlayın ve destek ekibiyle iletişime geçin.
+    two_factor_disabled:
+        subject: İki faktörlü kimlik doğrulama kapalı
+        message: Hesabınızda oturum açmak için artık kod gerekmiyor.
+        not_you: Bunu siz yapmadıysanız şifrenizi hemen değiştirin ve özelliği yeniden açın.
 
 preferences:
     title: Tercihler
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Yedek kodlar
         recovery_description: İkinci doğrulama adımının yerine geçen tek kullanımlık kodlar
         remaining: '%count% kod kaldı'
-        note: Kodları güvenli bir yerde saklayın. Her kod yalnızca bir kez kullanılabilir ve kodların tamamı yalnızca burada gösterilir
-        view: Kodları göster
+        note: Her kod yalnızca bir kez kullanılabilir. Kodlar tekrar görüntülenemez, kaybettiyseniz yenilerini oluşturun
         save_title: Bu kodları şimdi kaydedin
         save_description: Her kod yalnızca bir kez kullanılabilir. Kodları, bu hesap olmadan da ulaşabileceğiniz bir yerde saklayın. Yeni kodlar oluşturduğunuzda bu kodlar bir daha gösterilmez.
         download: Metin dosyası olarak indir

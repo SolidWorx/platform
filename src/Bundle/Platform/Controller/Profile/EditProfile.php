@@ -17,11 +17,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
+use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
+use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
-use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerifier;
+use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailChanger;
+use SolidWorx\Platform\PlatformBundle\Security\RecentLogin\RecentLogin;
 use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,8 +43,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * which is also the boundary that decides which columns are writable: a field the form does not
  * declare cannot be set, no matter what the request body contains.
  *
- * Changing the email address un-verifies the account and mails a link to the new address, so a
- * verified user cannot switch to an address they do not own and keep the verified status.
+ * The platform's own form has no email address: {@see ChangeEmail} changes that. For a form type of an
+ * application that does have it, this page needs a recent sign-in, and the new address still has to be
+ * confirmed before it is used.
  */
 #[Route(path: self::PATH, name: self::ROUTE_NAME, methods: ['GET', 'POST'])]
 #[IsGranted(attribute: 'IS_AUTHENTICATED_FULLY')]
@@ -67,8 +72,8 @@ final class EditProfile extends BaseController
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.profile.form_type')]
         private readonly string $formType,
-        // Not registered while email verification is turned off.
-        private readonly ?EmailVerifier $emailVerifier = null,
+        private readonly EmailChanger $emailChanger,
+        private readonly RecentLogin $recentLogin,
     ) {
     }
 
@@ -76,34 +81,40 @@ final class EditProfile extends BaseController
     {
         $user = $this->currentUser();
 
-        $originalEmail = $user->getEmail();
+        $originalEmail = (string) $user->getEmail();
+        $wasVerified = $user->isVerified();
 
         $form = $this->createForm($this->formType, $user);
+
+        if ($form->has('email')) {
+            $this->recentLogin->require();
+        }
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $emailChanged = $this->emailVerifier instanceof EmailVerifier && $user->getEmail() !== $originalEmail;
-
-            if ($emailChanged) {
-                $user->setVerified(verified: false);
-            }
-
-            $this->entityManager->flush();
-
             $response = new RedirectResponse($this->generateUrl(ShowProfile::ROUTE_NAME));
+            $email = (string) $user->getEmail();
 
-            if (! $emailChanged) {
-                return $response->withFlash(Flash::Success, $this->translator->trans('profile.flash.updated', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+            if (! $user instanceof User || $email === $originalEmail) {
+                $this->entityManager->flush();
+
+                return $response->withFlash(Flash::Success, $this->trans('profile.flash.updated'));
             }
+
+            // The form wrote the address onto the user. It only becomes theirs once it is confirmed.
+            $user->setEmail($originalEmail);
+            $user->setVerified($wasVerified);
 
             try {
-                $this->emailVerifier->sendEmailConfirmation($user);
-            } catch (TransportExceptionInterface) {
-                return $response->withFlash(Flash::Warning, $this->translator->trans('profile.flash.updated_verification_failed', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
-            }
+                if ($this->emailChanger->change($user, $email)) {
+                    return $response->withFlash(Flash::Info, $this->trans($user->getPendingEmail() === null ? 'profile.flash.updated' : 'profile.flash.updated_verification_sent'));
+                }
 
-            return $response->withFlash(Flash::Info, $this->translator->trans('profile.flash.updated_verification_sent', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+                $form->get('email')->addError(new FormError($this->translator->trans('solidworx_platform.email.taken', domain: 'validators')));
+            } catch (TransportExceptionInterface | UntrustedLinkHostException) {
+                return $response->withFlash(Flash::Warning, $this->trans('profile.flash.updated_verification_failed'));
+            }
         }
 
         if ($form->isSubmitted()) {
@@ -122,5 +133,10 @@ final class EditProfile extends BaseController
             // treating the re-rendered form as a new page.
             new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK),
         );
+    }
+
+    private function trans(string $key): string
+    {
+        return $this->translator->trans($key, domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
     }
 }

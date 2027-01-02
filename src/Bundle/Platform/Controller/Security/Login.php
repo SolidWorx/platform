@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Controller\Security;
 
+use SolidWorx\Platform\PlatformBundle\Twig\Extension\SocialLoginExtension;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -25,7 +26,8 @@ final class Login extends AbstractController
 {
     public function __construct(
         #[Autowire(param: 'solidworx_platform_ui.template.login')]
-        private readonly string $loginTemplate
+        private readonly string $loginTemplate,
+        private readonly SocialLoginExtension $socialLoginExtension,
     ) {
     }
 
@@ -37,6 +39,7 @@ final class Login extends AbstractController
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
             'options' => $options,
+            'social_login_providers' => $this->socialLoginExtension->providers(),
         ]);
     }
 }

@@ -15,13 +15,18 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Profile;
 
 use Knp\Bundle\MenuBundle\KnpMenuBundle;
 use Override;
+use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangeEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangePassword;
+use SolidWorx\Platform\PlatformBundle\Controller\Profile\ConfirmAccess;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\EditProfile;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ShowProfile;
+use SolidWorx\Platform\PlatformBundle\Controller\Profile\SignOutEverywhere;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\Register;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResendVerificationEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\CheckResetPasswordEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\RequestResetPassword;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\ResetPassword\ResetPassword;
+use SolidWorx\Platform\PlatformBundle\Controller\Security\SocialLoginController;
 use SolidWorx\Platform\PlatformBundle\Controller\Security\TwoFactorConfiguration;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\MenuCompilerPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\Util;
@@ -30,6 +35,7 @@ use SolidWorx\Platform\PlatformBundle\Form\Extension\AutocompleteTypeExtension;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangePasswordType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\PreferencesType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ProfileType;
+use SolidWorx\Platform\PlatformBundle\Form\Type\Security\RegistrationType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordRequestType;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
 use SolidWorx\Platform\PlatformBundle\Menu\ProfileMenu;
@@ -42,9 +48,12 @@ use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificati
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicy;
 use SolidWorx\Platform\PlatformBundle\Security\Password\PasswordPolicyInterface;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\GoogleProvider;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
 use SolidWorx\Platform\PlatformBundle\Twig\Extension\EmailVerificationExtension;
 use SolidWorx\Platform\PlatformBundle\Twig\Extension\MenuExtension;
 use SolidWorx\Platform\PlatformBundle\Twig\Extension\ProfileExtension;
+use SolidWorx\Platform\PlatformBundle\Twig\Extension\SocialLoginExtension;
 use SolidWorx\Platform\PlatformBundle\Twig\Runtime\MenuRuntime;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
@@ -68,6 +77,7 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use function dirname;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 use function sys_get_temp_dir;
@@ -278,6 +288,13 @@ final class ProfileTestKernel extends Kernel
         $services->set(EmailVerificationExtension::class)
             ->tag('twig.extension');
 
+        // One provider, so the pages show what they offer for it.
+        $services->set(SocialLogin::class)
+            ->args([[inline_service(GoogleProvider::class)->args([service('http_client'), 'client', 'secret'])], service('router')]);
+        $services->set(SocialLoginExtension::class)
+            ->args([service(SocialLogin::class)])
+            ->tag('twig.extension');
+
         $services->set(LayoutResolver::class)
             ->args([[]]);
 
@@ -327,6 +344,10 @@ final class ProfileTestKernel extends Kernel
 
         $services->set(AutocompleteTypeExtension::class);
 
+        $services->set(RegistrationType::class)
+            ->args([service(PasswordPolicy::class)])
+            ->tag('form.type');
+
         $services->set(ResetPasswordRequestType::class)
             ->tag('form.type');
 
@@ -349,9 +370,17 @@ final class ProfileTestKernel extends Kernel
         $routes->add(ShowProfile::ROUTE_NAME, ShowProfile::PATH);
         $routes->add(EditProfile::ROUTE_NAME, EditProfile::PATH);
         $routes->add(ChangePassword::ROUTE_NAME, ChangePassword::PATH);
+        $routes->add(ChangeEmail::ROUTE_NAME, ChangeEmail::PATH);
+        $routes->add(ConfirmAccess::ROUTE_NAME, ConfirmAccess::PATH);
+        $routes->add(SignOutEverywhere::ROUTE_NAME, SignOutEverywhere::PATH);
+        $routes->add(SocialLoginController::START_ROUTE_NAME, SocialLoginController::START_PATH);
+        $routes->add(SocialLoginController::DISCONNECT_ROUTE_NAME, SocialLoginController::DISCONNECT_PATH);
+        $routes->add(SocialLogin::CALLBACK_ROUTE, SocialLogin::CALLBACK_PATH);
         $routes->add(TwoFactorConfiguration::ROUTE_NAME, TwoFactorConfiguration::PATH);
         $routes->add(ResendVerificationEmail::ROUTE_NAME, ResendVerificationEmail::PATH);
         $routes->add('_login_main', '/login');
+        $routes->add(Register::ROUTE_NAME, Register::PATH);
+        $routes->add(Register::SENT_ROUTE_NAME, Register::SENT_PATH);
         $routes->add(RequestResetPassword::ROUTE_NAME, RequestResetPassword::PATH);
         $routes->add(CheckResetPasswordEmail::ROUTE_NAME, CheckResetPasswordEmail::PATH);
         $routes->add(ResetPassword::ROUTE_NAME, ResetPassword::PATH)

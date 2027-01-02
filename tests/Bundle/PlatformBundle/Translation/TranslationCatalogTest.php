@@ -122,7 +122,10 @@ final class TranslationCatalogTest extends TestCase
             foreach ($matches[1] as $key) {
                 ++$checked;
 
-                if (! $catalogue->defines($key, SolidWorxPlatformBundle::TRANSLATION_DOMAIN)) {
+                // A controller that reports what a constraint would.
+                $domain = str_starts_with($key, 'solidworx_platform.') ? 'validators' : SolidWorxPlatformBundle::TRANSLATION_DOMAIN;
+
+                if (! $catalogue->defines($key, $domain)) {
                     $problems[] = $name . ': "' . $key . '" is not in the catalog';
                 }
             }
@@ -172,6 +175,11 @@ final class TranslationCatalogTest extends TestCase
         foreach ([SolidWorxPlatformBundle::TRANSLATION_DOMAIN, 'validators'] as $domain) {
             foreach (array_keys(PlatformTranslator::create()->getCatalogue('en')->all($domain)) as $key) {
                 $key = (string) $key;
+
+                // A notice is named in the middle: `'account_notice.' . $notice . '.subject'`.
+                if (preg_match('/^account_notice\.(\w+)\./', $key, $notice) === 1 && str_contains($code, "'" . $notice[1] . "'")) {
+                    continue;
+                }
 
                 // The last part of a key may be built at runtime: `'licensing.addons.status.' ~ state`.
                 if (! str_contains($code, "'" . $key . "'") && ! str_contains($code, "'" . substr($key, 0, (int) strrpos($key, '.') + 1) . "'")) {

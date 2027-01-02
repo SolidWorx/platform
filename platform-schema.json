@@ -29,12 +29,39 @@
                         "no_store": false,
                         "two_factor": {
                             "enabled": false,
-                            "base_template": null
+                            "base_template": null,
+                            "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
+                            "encryption_key": null
+                        },
+                        "recent_login": {
+                            "lifetime": 900,
+                            "template": "@SolidWorxPlatform/Profile/confirm_access.html.twig"
+                        },
+                        "registration": {
+                            "enabled": false,
+                            "firewall": "main",
+                            "form_type": "SolidWorx\\Platform\\PlatformBundle\\Form\\Type\\Security\\RegistrationType",
+                            "templates": {
+                                "register": "@SolidWorxPlatform/Registration/register.html.twig",
+                                "check_email": "@SolidWorxPlatform/Registration/check_email.html.twig"
+                            }
+                        },
+                        "social_login": {
+                            "enabled": false,
+                            "firewall": "main",
+                            "google": {
+                                "client_id": null,
+                                "client_secret": null
+                            }
+                        },
+                        "notice_email": {
+                            "template": "@SolidWorxPlatform/Security/account_notice.html.twig"
                         },
                         "email_verification": {
                             "enabled": true,
                             "lifetime": 604800,
                             "firewall": "main",
+                            "confirm_template": "@SolidWorxPlatform/EmailVerification/confirm.html.twig",
                             "banner_template": "@SolidWorxPlatform/EmailVerification/banner.html.twig",
                             "email": {
                                 "template": "@SolidWorxPlatform/EmailVerification/email.html.twig",
@@ -106,7 +133,9 @@
                         "two_factor": {
                             "default": {
                                 "enabled": false,
-                                "base_template": null
+                                "base_template": null,
+                                "configure_template": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
+                                "encryption_key": null
                             },
                             "type": "object",
                             "properties": {
@@ -126,6 +155,168 @@
                                         "string",
                                         "null"
                                     ]
+                                },
+                                "configure_template": {
+                                    "description": "The page where a user turns two-factor authentication on and off.",
+                                    "default": "@SolidWorxPlatform/Security/TwoFactor/configure.html.twig",
+                                    "type": "string"
+                                },
+                                "encryption_key": {
+                                    "description": "The secret that authenticator keys are encrypted with in the database. Accepts %env()%. Leave null to use framework.secret. After a change, users with an authenticator app have to sign in with a backup code and set the app up again.",
+                                    "default": null,
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "recent_login": {
+                            "description": "Pages and actions with #[RequiresRecentLogin] ask who the user is when they signed in too long ago.",
+                            "default": {
+                                "lifetime": 900,
+                                "template": "@SolidWorxPlatform/Profile/confirm_access.html.twig"
+                            },
+                            "type": "object",
+                            "properties": {
+                                "lifetime": {
+                                    "description": "How long, in seconds, a sign-in counts as recent. Defaults to 15 minutes.",
+                                    "default": 900,
+                                    "type": [
+                                        "integer",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
+                                },
+                                "template": {
+                                    "description": "The page asking for the password. Extend the default and override its blocks, or replace it.",
+                                    "default": "@SolidWorxPlatform/Profile/confirm_access.html.twig",
+                                    "type": "string"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "registration": {
+                            "default": {
+                                "enabled": false,
+                                "firewall": "main",
+                                "form_type": "SolidWorx\\Platform\\PlatformBundle\\Form\\Type\\Security\\RegistrationType",
+                                "templates": {
+                                    "register": "@SolidWorxPlatform/Registration/register.html.twig",
+                                    "check_email": "@SolidWorxPlatform/Registration/check_email.html.twig"
+                                }
+                            },
+                            "type": "object",
+                            "properties": {
+                                "enabled": {
+                                    "description": "Let people sign up at /register. Also decides whether someone without an account gets one when they sign in with a provider.",
+                                    "default": false,
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
+                                },
+                                "firewall": {
+                                    "description": "The firewall whose login page the sign-up page links to.",
+                                    "default": "main",
+                                    "type": "string"
+                                },
+                                "form_type": {
+                                    "description": "The sign-up form. It has to fill in a SolidWorx\\Platform\\PlatformBundle\\Security\\Registration\\Registration.",
+                                    "default": "SolidWorx\\Platform\\PlatformBundle\\Form\\Type\\Security\\RegistrationType",
+                                    "type": "string"
+                                },
+                                "templates": {
+                                    "description": "Extend the defaults and override their blocks, or replace them outright.",
+                                    "default": {
+                                        "register": "@SolidWorxPlatform/Registration/register.html.twig",
+                                        "check_email": "@SolidWorxPlatform/Registration/check_email.html.twig"
+                                    },
+                                    "type": "object",
+                                    "properties": {
+                                        "register": {
+                                            "description": "The sign-up page.",
+                                            "default": "@SolidWorxPlatform/Registration/register.html.twig",
+                                            "type": "string"
+                                        },
+                                        "check_email": {
+                                            "description": "The page shown once the form is sent, whether or not the address had an account.",
+                                            "default": "@SolidWorxPlatform/Registration/check_email.html.twig",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "social_login": {
+                            "default": {
+                                "enabled": false,
+                                "firewall": "main",
+                                "google": {
+                                    "client_id": null,
+                                    "client_secret": null
+                                }
+                            },
+                            "type": "object",
+                            "properties": {
+                                "enabled": {
+                                    "description": "Let people sign in with a provider such as Google.",
+                                    "default": false,
+                                    "type": [
+                                        "boolean",
+                                        "string"
+                                    ],
+                                    "pattern": "^%[^%\\s]+%$"
+                                },
+                                "firewall": {
+                                    "description": "The firewall people sign in to.",
+                                    "default": "main",
+                                    "type": "string"
+                                },
+                                "google": {
+                                    "description": "The OAuth client from the Google Cloud console. Register https://<your app>/social-login/google/callback as its redirect address. Leave empty to not offer Google.",
+                                    "default": {
+                                        "client_id": null,
+                                        "client_secret": null
+                                    },
+                                    "type": "object",
+                                    "properties": {
+                                        "client_id": {
+                                            "description": "Accepts %env()%, resolved at runtime.",
+                                            "default": null,
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "client_secret": {
+                                            "description": "Accepts %env()%, resolved at runtime.",
+                                            "default": null,
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "notice_email": {
+                            "default": {
+                                "template": "@SolidWorxPlatform/Security/account_notice.html.twig"
+                            },
+                            "type": "object",
+                            "properties": {
+                                "template": {
+                                    "description": "The HTML template of the emails about the security of an account, such as a changed email address or two-factor authentication being turned off.",
+                                    "default": "@SolidWorxPlatform/Security/account_notice.html.twig",
+                                    "type": "string"
                                 }
                             },
                             "additionalProperties": false
@@ -135,6 +326,7 @@
                                 "enabled": true,
                                 "lifetime": 604800,
                                 "firewall": "main",
+                                "confirm_template": "@SolidWorxPlatform/EmailVerification/confirm.html.twig",
                                 "banner_template": "@SolidWorxPlatform/EmailVerification/banner.html.twig",
                                 "email": {
                                     "template": "@SolidWorxPlatform/EmailVerification/email.html.twig",
@@ -162,8 +354,13 @@
                                     "pattern": "^%[^%\\s]+%$"
                                 },
                                 "firewall": {
-                                    "description": "The firewall whose form login signs the user in once they verify, and whose login page they land on when a link is invalid.",
+                                    "description": "The firewall whose login page a signed-out user lands on after using a link.",
                                     "default": "main",
+                                    "type": "string"
+                                },
+                                "confirm_template": {
+                                    "description": "The page a verification link opens, with the button that confirms the address. Extend the default and override its blocks, or replace it.",
+                                    "default": "@SolidWorxPlatform/EmailVerification/confirm.html.twig",
                                     "type": "string"
                                 },
                                 "banner_template": {
@@ -410,7 +607,8 @@
                             "layout": "@SolidWorxPlatform/Profile/layout.html.twig",
                             "show": "@SolidWorxPlatform/Profile/show.html.twig",
                             "edit": "@SolidWorxPlatform/Profile/edit.html.twig",
-                            "change_password": "@SolidWorxPlatform/Profile/change_password.html.twig"
+                            "change_password": "@SolidWorxPlatform/Profile/change_password.html.twig",
+                            "change_email": "@SolidWorxPlatform/Profile/change_email.html.twig"
                         },
                         "password": {
                             "min_length": 12,
@@ -430,7 +628,8 @@
                                 "layout": "@SolidWorxPlatform/Profile/layout.html.twig",
                                 "show": "@SolidWorxPlatform/Profile/show.html.twig",
                                 "edit": "@SolidWorxPlatform/Profile/edit.html.twig",
-                                "change_password": "@SolidWorxPlatform/Profile/change_password.html.twig"
+                                "change_password": "@SolidWorxPlatform/Profile/change_password.html.twig",
+                                "change_email": "@SolidWorxPlatform/Profile/change_email.html.twig"
                             },
                             "type": "object",
                             "properties": {
@@ -452,6 +651,11 @@
                                 "change_password": {
                                     "description": "The template rendering the change-password form.",
                                     "default": "@SolidWorxPlatform/Profile/change_password.html.twig",
+                                    "type": "string"
+                                },
+                                "change_email": {
+                                    "description": "The change-email page.",
+                                    "default": "@SolidWorxPlatform/Profile/change_email.html.twig",
                                     "type": "string"
                                 }
                             },

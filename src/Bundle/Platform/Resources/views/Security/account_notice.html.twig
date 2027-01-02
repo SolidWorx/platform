@@ -1,0 +1,13 @@
+{##
+    Tells someone that the security of their account changed. Replace it with
+    `platform.security.notice_email.template`.
+
+    Context: `notice`, the name of the texts under `account_notice` in the translations, and
+    `parameters` to put into them.
+##}
+{# `auto`: right-to-left when the text is, e.g. in Arabic. #}
+<div dir="auto">
+    <p>{{ ('account_notice.' ~ notice ~ '.message')|trans(parameters, 'SolidWorxPlatform') }}</p>
+
+    <p>{{ ('account_notice.' ~ notice ~ '.not_you')|trans(parameters, 'SolidWorxPlatform') }}</p>
+</div>

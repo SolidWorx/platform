@@ -18,6 +18,7 @@ use SolidWorx\Platform\PlatformBundle\Attributes\WithoutTenant;
 use SolidWorx\Platform\PlatformBundle\Controller\BaseController;
 use SolidWorx\Platform\PlatformBundle\Enum\Flash;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Security\ResetPasswordType;
+use SolidWorx\Platform\PlatformBundle\Model\PendingEmailAwareInterface;
 use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
@@ -101,6 +102,11 @@ final class ResetPassword extends BaseController
             $this->resetPasswordHelper->removeResetRequest($token);
 
             $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword));
+
+            // Whoever got in before may have asked for another address.
+            if ($user instanceof PendingEmailAwareInterface) {
+                $user->setPendingEmail(null);
+            }
 
             // Opening the link proved the user reads mail at this address.
             if (! $user->isVerified()) {

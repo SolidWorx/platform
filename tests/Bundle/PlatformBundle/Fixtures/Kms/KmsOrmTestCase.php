@@ -28,6 +28,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use ReflectionClass;
+use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Entity\Tenant;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Entity\UserTenant;
@@ -97,6 +98,7 @@ abstract class KmsOrmTestCase extends TenantOrmTestCase
         // A registry of its own, so the encrypted types of one test never leak into another.
         $config->setTypeProvider($registry = new TypeRegistry([
             UlidType::NAME => new UlidType(),
+            EncryptedStringType::NAME => new EncryptedStringType(),
         ]));
         $config->enableNativeLazyObjects(true);
 

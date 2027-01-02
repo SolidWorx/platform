@@ -69,7 +69,7 @@ final class ResendVerificationEmail extends BaseController
         // authentication error and sends a signed-in user to the login page.
         if (! $this->isCsrfTokenValid(self::CSRF_TOKEN_ID, $request->getPayload()->getString('_token'))) {
             $this->addFlash(Flash::Error->value, $this->translator->trans('flash.session_expired', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
-        } elseif ($user->isVerified()) {
+        } elseif (! $this->emailVerifier->isWaiting($user)) {
             $this->addFlash(Flash::Info->value, $this->translator->trans('email_verification.flash.already_verified', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
         } elseif (is_int($lastSentAt) && Carbon::now()->getTimestamp() - $lastSentAt < self::COOLDOWN) {
             $this->addFlash(Flash::Warning->value, $this->translator->trans('email_verification.flash.sent_recently', domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN));

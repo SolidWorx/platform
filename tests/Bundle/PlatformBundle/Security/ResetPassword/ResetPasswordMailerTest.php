@@ -13,15 +13,15 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security\ResetPassword;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\AbstractLogger;
 use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Security\EmailLinkContext;
 use SolidWorx\Platform\PlatformBundle\Security\ResetPassword\ResetPasswordMailer;
+use SolidWorx\Platform\PlatformBundle\Security\UserLookup;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Controller\Security\ResetPassword\ResetPasswordTestCase;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeResetPasswordHelper;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\ProfileUser;
 use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Translation\PlatformTranslator;
 use Stringable;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -145,17 +145,12 @@ final class ResetPasswordMailerTest extends ResetPasswordTestCase
     {
         $user = $this->user;
 
-        $repository = self::createStub(EntityRepository::class);
-        $repository->method('findOneBy')->willReturnCallback(
-            function (array $criteria) use ($user): ?object {
-                ++$this->lookups;
+        $users = self::createStub(UserLookup::class);
+        $users->method('byEmail')->willReturnCallback(function (string $email) use ($user): ?ProfileUser {
+            ++$this->lookups;
 
-                return $criteria['email'] === $user->getEmail() && $criteria['enabled'] === $user->isEnabled() ? $user : null;
-            },
-        );
-
-        $entityManager = self::createStub(EntityManagerInterface::class);
-        $entityManager->method('getRepository')->willReturn($repository);
+            return $email === $user->getEmail() ? $user : null;
+        });
 
         $mailer = new class($this) implements MailerInterface {
             public function __construct(
@@ -185,7 +180,7 @@ final class ResetPasswordMailerTest extends ResetPasswordTestCase
 
         return new ResetPasswordMailer(
             $this->helper,
-            $entityManager,
+            $users,
             $mailer,
             PlatformTranslator::create(),
             $logger,

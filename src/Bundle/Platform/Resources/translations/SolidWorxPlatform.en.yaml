@@ -12,7 +12,6 @@ action:
     copy: Copy
     disable: Disable
     dismiss: Dismiss
-    download: Download
     enable: Enable
     next: Next
     previous: Previous
@@ -77,9 +76,12 @@ email_verification:
         intro: Please confirm your email address by clicking the link below.
         confirm: Confirm my email address
         ignore: If you didn't create an account, you can ignore this email.
+    confirm:
+        title: Confirm your email address
+        message: Is %email% your address, and did you ask for it to be used for an account here?
+        not_you: If this was not you, close this page. Nothing changes.
     flash:
         already_verified: Your email address is already verified.
-        already_verified_sign_in: Your email address is already verified. Please sign in.
         invalid_link: The email verification link is invalid.
         send_failed: The verification email could not be sent. Please try again later.
         sent: A new verification email has been sent. Please check your inbox.
@@ -127,7 +129,6 @@ profile:
     section: Account
     update: Update profile
     email_help: This is also the address you sign in with.
-    current_password_help: Only needed to change your email address.
     details:
         title: Personal details
         subtitle: Your name and contact information
@@ -147,6 +148,80 @@ profile:
         updated: Your profile has been updated.
         updated_verification_failed: Your profile has been updated, but the verification email could not be sent. Please request a new one.
         updated_verification_sent: Your profile has been updated. We sent a verification link to your new email address.
+    sessions:
+        title: Sign out everywhere else
+        description: End your sessions in every other browser, and forget every trusted device
+        flash: You are signed out everywhere except here.
+
+change_email:
+    title: Change email address
+    new_address: New email address
+    description: We send a link to the new address. Until you use it, you sign in with the old one.
+    pending: 'Waiting for you to confirm %email%. Use the link we sent there.'
+    too_many: You changed your email address too often. Please try again later.
+    flash:
+        sent: We sent a link to your new email address. Use it to confirm the change.
+
+confirm_access:
+    title: Confirm it is you
+    description: You signed in a while ago. Enter your password to continue.
+    no_password: Your account has no password yet. Sign out and choose one with "Forgot your password?".
+    too_many: Too many wrong passwords. Please try again later.
+
+registration:
+    title: Create an account
+    have_account: Already have an account?
+    no_account: No account yet?
+    check_email: We sent an email to the address you entered. Use the link in it to confirm that it is yours.
+    ready_title: You can sign in now
+    ready: If the address you entered had no account yet, yours is ready. Otherwise nothing has changed.
+    too_many: Too many accounts were created from your network. Please try again later.
+
+social_login:
+    continue: Continue with %provider%
+    connect: Connect
+    disconnect: Disconnect
+    connected: You can sign in with %provider%
+    not_connected: Connect %provider% to sign in without your password
+    flash:
+        connected: '%provider% is connected. You can use it to sign in from now on.'
+        disconnected: '%provider% is no longer connected.'
+    error:
+        cancelled: Signing in was cancelled.
+        email_not_verified: The email address of that account is not confirmed there, so it cannot be used here.
+        expired: This took too long or was started in another browser. Please try again.
+        failed: Signing in did not work. Please try again.
+        in_use: That account is already connected to another user.
+        no_account: There is no account with this email address.
+        other_account: That is not the account you connected.
+        password_needed: Choose a password first, or you could not sign in any more.
+        sign_in_first: Sign in with your password first, confirm your email address, and then connect this account from your profile.
+
+account_notice:
+    provider_connected:
+        subject: '%provider% can now sign in to your account'
+        message: Your account was connected to an account at %provider%, which can be used to sign in from now on.
+        not_you: If this was not you, change your password and disconnect it on your profile.
+    provider_disconnected:
+        subject: '%provider% can no longer sign in to your account'
+        message: The connection between your account and %provider% was removed.
+        not_you: If this was not you, change your password now.
+    email_change:
+        subject: Your email address is about to change
+        message: Someone who is signed in to your account asked to use another email address. The change is made when the new address is confirmed.
+        not_you: If this was not you, change your password now. That also stops the change.
+    email_taken:
+        subject: You already have an account
+        message: Someone tried to use this email address for an account, but it already belongs to yours. Nothing has changed. You can sign in as usual, or choose a new password if you forgot it.
+        not_you: If this was not you, you can ignore this email.
+    two_factor_enabled:
+        subject: Two-factor authentication is on
+        message: Signing in to your account now also needs a code.
+        not_you: If this was not you, reset your password and contact support.
+    two_factor_disabled:
+        subject: Two-factor authentication is off
+        message: Signing in to your account no longer needs a code.
+        not_you: If this was not you, change your password now and turn it on again.
 
 preferences:
     title: Preferences
@@ -199,8 +274,7 @@ two_factor:
         recovery_title: Recovery codes
         recovery_description: Single-use codes that stand in for your second factor
         remaining: '%count% code remaining|%count% codes remaining'
-        note: Keep them somewhere safe — each one works once, and they are shown in full only here
-        view: View codes
+        note: Each code works once. Nobody can see them again, so make new ones if you lost them
         save_title: Save these now
         save_description: Each code works once. Store them somewhere you can reach without this account — they are not shown again after you regenerate them.
         download: Download as a text file

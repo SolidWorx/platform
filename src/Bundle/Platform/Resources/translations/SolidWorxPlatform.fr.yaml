@@ -8,7 +8,6 @@ action:
     copy: Copier
     disable: Désactiver
     dismiss: Masquer
-    download: Télécharger
     enable: Activer
     next: Suivant
     previous: Précédent
@@ -72,9 +71,12 @@ email_verification:
         intro: Pour confirmer votre adresse e-mail, cliquez sur le lien ci-dessous.
         confirm: Confirmer mon adresse e-mail
         ignore: Si vous n’avez pas créé de compte, vous pouvez ignorer cet e-mail.
+    confirm:
+        title: Confirmez votre adresse e-mail
+        message: '%email% est-elle votre adresse, et avez-vous demandé à l’utiliser pour un compte ici ?'
+        not_you: Si ce n’est pas vous, fermez cette page. Rien ne changera.
     flash:
         already_verified: Votre adresse e-mail est déjà vérifiée.
-        already_verified_sign_in: Votre adresse e-mail est déjà vérifiée. Vous pouvez vous connecter.
         invalid_link: Le lien de vérification n’est pas valide.
         send_failed: Impossible d’envoyer l’e-mail de vérification. Veuillez réessayer plus tard.
         sent: Un nouvel e-mail de vérification vous a été envoyé. Consultez votre boîte de réception.
@@ -122,7 +124,6 @@ profile:
     section: Compte
     update: Modifier le profil
     email_help: Cette adresse vous sert aussi à vous connecter.
-    current_password_help: Nécessaire uniquement pour changer votre adresse e-mail.
     details:
         title: Informations personnelles
         subtitle: Votre nom et vos coordonnées
@@ -142,6 +143,80 @@ profile:
         updated: Votre profil a été mis à jour.
         updated_verification_failed: Votre profil a été mis à jour, mais l’e-mail de vérification n’a pas pu être envoyé. Veuillez en demander un nouveau.
         updated_verification_sent: Votre profil a été mis à jour. Nous avons envoyé un lien de vérification à votre nouvelle adresse e-mail.
+    sessions:
+        title: Se déconnecter partout ailleurs
+        description: Mettre fin à vos sessions dans tous les autres navigateurs et oublier tous les appareils de confiance
+        flash: Vous êtes déconnecté partout, sauf ici.
+
+change_email:
+    title: Modifier l’adresse e-mail
+    new_address: Nouvelle adresse e-mail
+    description: Nous envoyons un lien à la nouvelle adresse. Tant que vous ne l’avez pas utilisé, connectez-vous avec l’ancienne.
+    pending: L’adresse %email% reste à confirmer. Utilisez le lien que nous y avons envoyé.
+    too_many: Vous avez modifié votre adresse e-mail trop souvent. Veuillez réessayer plus tard.
+    flash:
+        sent: Nous avons envoyé un lien à votre nouvelle adresse e-mail. Utilisez-le pour confirmer le changement.
+
+confirm_access:
+    title: Confirmez votre identité
+    description: Votre connexion date d’un certain temps. Saisissez votre mot de passe pour continuer.
+    no_password: Votre compte n’a pas encore de mot de passe. Déconnectez-vous et choisissez-en un avec « Mot de passe oublié ? ».
+    too_many: Trop de mots de passe incorrects. Veuillez réessayer plus tard.
+
+registration:
+    title: Créer un compte
+    have_account: Vous avez déjà un compte ?
+    no_account: Pas encore de compte ?
+    check_email: Nous avons envoyé un e-mail à l’adresse que vous avez saisie. Utilisez le lien qu’il contient pour confirmer qu’elle est bien à vous.
+    ready_title: Vous pouvez maintenant vous connecter
+    ready: Si l’adresse saisie n’avait pas encore de compte, le vôtre est prêt. Sinon, rien n’a changé.
+    too_many: Trop de comptes ont été créés depuis votre réseau. Veuillez réessayer plus tard.
+
+social_login:
+    continue: Continuer avec %provider%
+    connect: Associer
+    disconnect: Dissocier
+    connected: Vous pouvez vous connecter avec %provider%
+    not_connected: Associez %provider% pour vous connecter sans mot de passe
+    flash:
+        connected: '%provider% est associé. Vous pouvez désormais l’utiliser pour vous connecter.'
+        disconnected: '%provider% n’est plus associé.'
+    error:
+        cancelled: La connexion a été annulée.
+        email_not_verified: L’adresse e-mail de ce compte n’y est pas confirmée ; elle ne peut donc pas être utilisée ici.
+        expired: L’opération a pris trop de temps ou a été commencée dans un autre navigateur. Veuillez réessayer.
+        failed: La connexion n’a pas fonctionné. Veuillez réessayer.
+        in_use: Ce compte est déjà associé à un autre utilisateur.
+        no_account: Aucun compte n’existe avec cette adresse e-mail.
+        other_account: Ce n’est pas le compte que vous avez associé.
+        password_needed: Choisissez d’abord un mot de passe, sinon vous ne pourriez plus vous connecter.
+        sign_in_first: Connectez-vous d’abord avec votre mot de passe, confirmez votre adresse e-mail, puis associez ce compte depuis votre profil.
+
+account_notice:
+    provider_connected:
+        subject: '%provider% permet maintenant de se connecter à votre compte'
+        message: Votre compte a été associé à un compte %provider%, qui peut désormais servir à se connecter.
+        not_you: Si ce n’est pas vous, changez votre mot de passe et dissociez ce compte dans votre profil.
+    provider_disconnected:
+        subject: '%provider% ne permet plus de se connecter à votre compte'
+        message: L’association entre votre compte et %provider% a été supprimée.
+        not_you: Si ce n’est pas vous, changez votre mot de passe maintenant.
+    email_change:
+        subject: Votre adresse e-mail va bientôt changer
+        message: Une personne connectée à votre compte a demandé à utiliser une autre adresse e-mail. Le changement aura lieu quand la nouvelle adresse sera confirmée.
+        not_you: Si ce n’est pas vous, changez votre mot de passe maintenant. Cela annule aussi le changement.
+    email_taken:
+        subject: Vous avez déjà un compte
+        message: Quelqu’un a essayé d’utiliser cette adresse e-mail pour un compte, mais elle appartient déjà au vôtre. Rien n’a changé. Vous pouvez vous connecter comme d’habitude, ou choisir un nouveau mot de passe si vous l’avez oublié.
+        not_you: Si ce n’est pas vous, vous pouvez ignorer cet e-mail.
+    two_factor_enabled:
+        subject: L’authentification à deux facteurs est activée
+        message: La connexion à votre compte demande maintenant aussi un code.
+        not_you: Si ce n’est pas vous, réinitialisez votre mot de passe et contactez l’assistance.
+    two_factor_disabled:
+        subject: L’authentification à deux facteurs est désactivée
+        message: La connexion à votre compte ne demande plus de code.
+        not_you: Si ce n’est pas vous, changez votre mot de passe maintenant et réactivez-la.
 
 preferences:
     title: Préférences
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Vos codes de secours
         recovery_description: Codes à usage unique qui remplacent votre deuxième facteur
         remaining: '%count% code restant|%count% codes restants'
-        note: Conservez-les en lieu sûr. Chaque code ne fonctionne qu’une fois, et la liste complète n’est affichée qu’ici.
-        view: Afficher les codes
+        note: 'Chaque code ne fonctionne qu’une fois. Ils ne peuvent plus être affichés : générez-en de nouveaux si vous les avez perdus.'
         save_title: Enregistrez ces codes maintenant
         save_description: Chaque code ne fonctionne qu’une fois. Conservez-les dans un endroit accessible sans ce compte. Une fois de nouveaux codes générés, les anciens ne seront plus affichés.
         download: Télécharger au format texte

@@ -1,0 +1,15 @@
+{##
+    The buttons to sign in with a provider, such as Google. Nothing while there is none.
+
+    Context: `providers` (from `social_login_providers()`) and, on a page for a signed-in user, `purpose`:
+    `connect` or `confirm`.
+##}
+{% for provider in providers %}
+    <form method="post" action="{{ path('_solidworx_platform_social_login_start', {provider: provider.name}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('solidworx_platform_social_login') }}" {{ stimulus_controller('csrf-protection') }}>
+        {% if purpose|default('') is not empty %}
+            <input type="hidden" name="purpose" value="{{ purpose }}">
+        {% endif %}
+        <button type="submit" class="btn w-100 mt-2">{{ 'social_login.continue'|trans({'%provider%': provider.label}, 'SolidWorxPlatform') }}</button>
+    </form>
+{% endfor %}

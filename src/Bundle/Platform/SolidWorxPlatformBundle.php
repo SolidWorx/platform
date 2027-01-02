@@ -30,6 +30,7 @@ use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantEnc
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TenantUrlGeneratorPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\TranslationFallbackPass;
 use SolidWorx\Platform\PlatformBundle\DependencyInjection\CompilerPass\UTCDateTypePass;
+use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Doctrine\Type\UTCDateTimeType;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -104,6 +105,21 @@ final class SolidWorxPlatformBundle extends Bundle implements PlatformConfigSect
         if (! $this->container instanceof ContainerInterface) {
             return;
         }
+
+        $container = $this->container;
+
+        // Read when it is needed: building the cache must not need the secret.
+        EncryptedStringType::setKey(static function () use ($container): string {
+            foreach (['solidworx_platform.security.two_factor.encryption_key', 'kernel.secret'] as $parameter) {
+                $key = $container->hasParameter($parameter) ? $container->getParameter($parameter) : null;
+
+                if (is_string($key) && $key !== '') {
+                    return $key;
+                }
+            }
+
+            return '';
+        });
 
         if (! $this->container->hasParameter('solidworx_platform.doctrine.types.enable_utc_date')) {
             return;

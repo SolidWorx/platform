@@ -528,7 +528,7 @@ final class LoginExtensionTest extends TestCase
      *     entry_point: string,
      *     provider: string,
      *     lazy: bool,
-     *     remember_me: array{lifetime: int, path: string, domain: string|null},
+     *     remember_me: array{lifetime: int, path: string, domain: string|null, signature_properties: list<string>},
      *     form_login: array{provider: string, login_path: string, check_path: string, enable_csrf: bool, always_use_default_target_path: bool},
      *     logout: array{path: string, target: string, clear_site_data: list<string>, invalidate_session: bool, enable_csrf: bool},
      *     login_throttling: array{max_attempts: int, interval: string},
@@ -545,6 +545,7 @@ final class LoginExtensionTest extends TestCase
                 'lifetime' => Time::WEEK,
                 'path' => '/',
                 'domain' => null,
+                'signature_properties' => ['password', 'sessionVersion'],
             ],
             'form_login' => [
                 'provider' => 'platform_user',

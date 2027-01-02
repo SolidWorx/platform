@@ -8,7 +8,6 @@ action:
     copy: Salin
     disable: Nonaktifkan
     dismiss: Tutup
-    download: Download
     enable: Aktifkan
     next: Berikutnya
     previous: Sebelumnya
@@ -72,9 +71,12 @@ email_verification:
         intro: Klik link di bawah ini untuk mengonfirmasi alamat email Anda.
         confirm: Konfirmasi alamat email saya
         ignore: Jika Anda tidak membuat akun, abaikan saja email ini.
+    confirm:
+        title: Konfirmasi alamat email Anda
+        message: Apakah %email% alamat Anda, dan apakah Anda meminta agar alamat ini dipakai untuk akun di sini?
+        not_you: Jika bukan Anda, tutup halaman ini. Tidak ada yang berubah.
     flash:
         already_verified: Alamat email Anda sudah diverifikasi.
-        already_verified_sign_in: Alamat email Anda sudah diverifikasi. Silakan masuk.
         invalid_link: Link verifikasi email tidak valid.
         send_failed: Email verifikasi tidak dapat dikirim. Coba lagi nanti.
         sent: Email verifikasi baru telah dikirim. Periksa kotak masuk Anda.
@@ -122,7 +124,6 @@ profile:
     section: Akun
     update: Perbarui profil
     email_help: Alamat ini juga Anda gunakan untuk masuk.
-    current_password_help: Hanya diperlukan untuk mengubah alamat email Anda.
     details:
         title: Data pribadi
         subtitle: Nama dan informasi kontak Anda
@@ -142,6 +143,80 @@ profile:
         updated: Profil Anda berhasil diperbarui.
         updated_verification_failed: Profil Anda berhasil diperbarui, tetapi email verifikasi tidak dapat dikirim. Minta email verifikasi baru.
         updated_verification_sent: Profil Anda berhasil diperbarui. Kami telah mengirim link verifikasi ke alamat email baru Anda.
+    sessions:
+        title: Keluar dari semua tempat lain
+        description: Akhiri sesi Anda di semua browser lain dan lupakan semua perangkat tepercaya
+        flash: Anda sudah keluar dari semua tempat kecuali di sini.
+
+change_email:
+    title: Ubah alamat email
+    new_address: Alamat email baru
+    description: Kami akan mengirim link ke alamat baru. Sebelum link itu dipakai, Anda tetap masuk dengan alamat lama.
+    pending: '%email% menunggu konfirmasi Anda. Gunakan link yang kami kirim ke sana.'
+    too_many: Anda terlalu sering mengubah alamat email. Coba lagi nanti.
+    flash:
+        sent: Kami telah mengirim link ke alamat email baru Anda. Gunakan link itu untuk mengonfirmasi perubahan.
+
+confirm_access:
+    title: Konfirmasi bahwa ini Anda
+    description: Anda sudah cukup lama masuk. Masukkan kata sandi untuk melanjutkan.
+    no_password: Akun Anda belum punya kata sandi. Keluar, lalu buat kata sandi lewat "Lupa kata sandi?".
+    too_many: Terlalu banyak kata sandi yang salah. Coba lagi nanti.
+
+registration:
+    title: Buat akun
+    have_account: Sudah punya akun?
+    no_account: Belum punya akun?
+    check_email: Kami telah mengirim email ke alamat yang Anda masukkan. Gunakan link di dalamnya untuk mengonfirmasi bahwa alamat itu milik Anda.
+    ready_title: Sekarang Anda dapat masuk
+    ready: Jika alamat yang Anda masukkan belum punya akun, akun Anda sudah siap. Jika sudah punya, tidak ada yang berubah.
+    too_many: Terlalu banyak akun dibuat dari jaringan Anda. Coba lagi nanti.
+
+social_login:
+    continue: Lanjutkan dengan %provider%
+    connect: Hubungkan
+    disconnect: Putuskan
+    connected: Anda dapat masuk dengan %provider%
+    not_connected: Hubungkan %provider% untuk masuk tanpa kata sandi
+    flash:
+        connected: '%provider% sudah terhubung. Mulai sekarang Anda dapat memakainya untuk masuk.'
+        disconnected: '%provider% tidak lagi terhubung.'
+    error:
+        cancelled: Proses masuk dibatalkan.
+        email_not_verified: Alamat email akun itu belum dikonfirmasi di sana, jadi tidak bisa dipakai di sini.
+        expired: Proses ini terlalu lama atau dimulai di browser lain. Coba lagi.
+        failed: Tidak berhasil masuk. Coba lagi.
+        in_use: Akun itu sudah terhubung dengan pengguna lain.
+        no_account: Tidak ada akun dengan alamat email ini.
+        other_account: Itu bukan akun yang Anda hubungkan.
+        password_needed: Buat kata sandi dulu. Tanpa itu, Anda tidak akan bisa masuk lagi.
+        sign_in_first: Masuk dulu dengan kata sandi, konfirmasi alamat email Anda, lalu hubungkan akun ini dari profil Anda.
+
+account_notice:
+    provider_connected:
+        subject: '%provider% kini bisa dipakai untuk masuk ke akun Anda'
+        message: Akun Anda telah dihubungkan dengan akun %provider%, yang mulai sekarang bisa dipakai untuk masuk.
+        not_you: Jika bukan Anda yang melakukannya, ubah kata sandi dan putuskan hubungannya di profil Anda.
+    provider_disconnected:
+        subject: '%provider% tidak bisa lagi dipakai untuk masuk ke akun Anda'
+        message: Hubungan antara akun Anda dan %provider% telah dihapus.
+        not_you: Jika bukan Anda yang melakukannya, segera ubah kata sandi.
+    email_change:
+        subject: Alamat email Anda akan segera berubah
+        message: Seseorang yang masuk ke akun Anda meminta untuk memakai alamat email lain. Perubahan dilakukan setelah alamat baru dikonfirmasi.
+        not_you: Jika bukan Anda yang melakukannya, segera ubah kata sandi. Perubahan ini juga akan dibatalkan.
+    email_taken:
+        subject: Anda sudah punya akun
+        message: Seseorang mencoba memakai alamat email ini untuk sebuah akun, tetapi alamat ini sudah terdaftar pada akun Anda. Tidak ada yang berubah. Anda dapat masuk seperti biasa, atau membuat kata sandi baru jika lupa.
+        not_you: Jika bukan Anda yang melakukannya, abaikan saja email ini.
+    two_factor_enabled:
+        subject: Verifikasi 2 langkah aktif
+        message: Kini diperlukan juga sebuah kode untuk masuk ke akun Anda.
+        not_you: Jika bukan Anda yang melakukannya, atur ulang kata sandi dan hubungi tim dukungan.
+    two_factor_disabled:
+        subject: Verifikasi 2 langkah nonaktif
+        message: Kode tidak lagi diperlukan untuk masuk ke akun Anda.
+        not_you: Jika bukan Anda yang melakukannya, segera ubah kata sandi dan aktifkan lagi.
 
 preferences:
     title: Preferensi
@@ -194,8 +269,7 @@ two_factor:
         recovery_title: Kode cadangan Anda
         recovery_description: Kode sekali pakai sebagai pengganti langkah kedua
         remaining: '%count% kode tersisa'
-        note: Simpan di tempat yang aman, karena setiap kode hanya bisa dipakai sekali dan hanya ditampilkan lengkap di sini
-        view: Lihat kode
+        note: Setiap kode hanya bisa dipakai sekali. Kode tidak bisa dilihat lagi, jadi buat kode baru jika hilang
         save_title: Simpan kode ini sekarang
         save_description: Setiap kode hanya bisa dipakai sekali. Simpan di tempat yang bisa Anda buka tanpa akun ini, karena kode ini tidak akan ditampilkan lagi setelah Anda membuat kode baru.
         download: Download sebagai file teks

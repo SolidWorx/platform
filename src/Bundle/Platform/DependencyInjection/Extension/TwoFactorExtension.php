@@ -52,6 +52,10 @@ final class TwoFactorExtension
                 UsernamePasswordToken::class,
                 PostAuthenticationToken::class,
             ],
+            // A code works once, also within the half minute an authenticator app shows it. Two minutes
+            // covers the half minute before and after that the leeway allows.
+            'code_reuse_cache' => 'cache.app',
+            'code_reuse_cache_duration' => 120,
             'trusted_device' => [
                 'enabled' => true,
                 'lifetime' => Time::MONTH,
