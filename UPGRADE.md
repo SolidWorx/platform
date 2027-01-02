@@ -24,13 +24,14 @@ the same as for a tenant that does not exist.
 
 ### New and changed user columns
 
-Create a migration. `pending_email` and `session_version` are new, `totp_secret` and `auth_code` are longer, and
-`google_id` is longer and **unique**. Remove double values of `google_id` first. Remember-me cookies from before
+Create a migration. `pending_email` and `session_version` are new, and `google_id` is longer and **unique**. Remove double values of `google_id` first. Remember-me cookies from before
 the update stop working, so those users sign in once more.
 
-Two-factor secrets are encrypted with `platform.security.two_factor.encryption_key`, or `framework.secret`
-when you leave that empty. Existing secrets and backup codes keep working. Keep the key: after a change,
-users need a backup code to set up their app again.
+`totp_secret` and `auth_code` of the platform user are `#[Encrypted]` columns. Nothing changes without
+`symfony/doctrine-orm-key-management`. With it, run a migration that extends `EncryptTwoFactorSecrets` together
+with the update, or users with two-factor authentication cannot be loaded. They keep their authenticator app.
+See [Encrypt the secrets you already have](docs/src/content/docs/security/two-factor.md#encrypt-the-secrets-you-already-have).
+Existing backup codes keep working.
 
 ### Email addresses are in lower case
 

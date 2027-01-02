@@ -20,7 +20,7 @@ use LogicException;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
 use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
 use SensitiveParameter;
-use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
+use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 use function array_find_key;
 use function array_map;
 use function array_values;
@@ -31,10 +31,13 @@ use function str_starts_with;
 
 trait UserTwoFactor
 {
-    #[ORM\Column(name: 'totp_secret', type: EncryptedStringType::NAME, length: 255, nullable: true)]
+    // Encrypted when symfony/doctrine-orm-key-management is installed, see the Encrypted Columns docs.
+    #[ORM\Column(name: 'totp_secret', type: Types::STRING, length: 64, nullable: true)]
+    #[Encrypted]
     private ?string $totpSecret = null;
 
-    #[ORM\Column(name: 'auth_code', type: EncryptedStringType::NAME, length: 255, nullable: true)]
+    #[ORM\Column(name: 'auth_code', type: Types::STRING, length: 45, nullable: true)]
+    #[Encrypted]
     private ?string $authCode = null;
 
     #[ORM\Column(name: 'email_auth_enabled', type: Types::BOOLEAN, nullable: true)]

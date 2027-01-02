@@ -22,7 +22,8 @@ composer require symfony/doctrine-orm-key-management
 ```
 
 This also installs the DBAL bridge and the Key Management component. The packages are optional: the
-platform does not require them.
+platform does not require them. With them, the
+[two-factor secrets of users](../security/two-factor.md#what-is-stored-and-how) are encrypted too.
 
 Create the schema for the data key table afterwards (for example with a Doctrine migration). Data keys
 are stored in the `key_management_data_keys` table. See the
@@ -217,6 +218,9 @@ and Vault Transit keys that are not derived. Turning it on for existing data req
 stored keys. See the Symfony [documentation](https://symfony.com/doc/8.2/key_management.html).
 
 ## Encrypting existing values
+
+The two-factor columns of the platform's own user have a
+[migration that is ready to use](../security/two-factor.md#encrypt-the-secrets-you-already-have).
 
 Adding `#[Encrypted]` to a column that already holds data needs a migration: existing rows hold
 plaintext, which the encrypted type refuses to read. Copy each value into a new binary column,

@@ -134,9 +134,6 @@ platform:
 
       # The page where a user turns it on and off.
       configure_template: '@SolidWorxPlatform/Security/TwoFactor/configure.html.twig'
-
-      # Encrypts the authenticator secrets in the database. Default: framework.secret
-      encryption_key: '%env(TWO_FACTOR_KEY)%'
 ```
 
 **Example — enabling 2FA:**

@@ -84,6 +84,11 @@ The 2FA columns (`totp_secret`, `email_auth_enabled`, `auth_code`, `backup_codes
 come from the platform `User` model and are mapped whether or not the flag is on, so there is usually
 no migration. Run `doctrine:schema:validate` to make sure.
 
+`totp_secret` and `auth_code` are `#[Encrypted]`: plain text without `symfony/doctrine-orm-key-management`, so
+recommend that package. Installing it in an app that has users needs a migration that extends
+`SolidWorx\Platform\PlatformBundle\Doctrine\Migration\EncryptTwoFactorSecrets`, or those users cannot be loaded.
+The Two-Factor Authentication docs page has the steps.
+
 Email codes need a sender address. If the app has no `framework.mailer.headers.from`, set one there,
 or set it for 2FA only:
 

@@ -16,7 +16,6 @@ namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Model;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
-use SolidWorx\Platform\PlatformBundle\Doctrine\Type\EncryptedStringType;
 use SolidWorx\Platform\PlatformBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Model\User as UserModel;
 use SolidWorx\Platform\PlatformBundle\Repository\UserRepository;
@@ -30,7 +29,6 @@ use function unserialize;
  * What a copy of the database or of the sessions gives away, and what ends a session.
  */
 #[CoversClass(UserModel::class)]
-#[CoversClass(EncryptedStringType::class)]
 #[CoversClass(UserRepository::class)]
 final class UserSecretsTest extends TenantOrmTestCase
 {
@@ -48,35 +46,6 @@ final class UserSecretsTest extends TenantOrmTestCase
         $this->user->setTotpSecret('JBSWY3DPEHPK3PXP');
         $this->user->setBackUpCodes(['AAAA-1111']);
         $this->entityManager->flush();
-    }
-
-    public function testTheAuthenticatorKeyIsEncryptedInTheDatabase(): void
-    {
-        $stored = $this->storedSecret();
-
-        self::assertStringStartsWith('enc:', $stored);
-        self::assertStringNotContainsString('JBSWY3DPEHPK3PXP', $stored);
-        self::assertSame('JBSWY3DPEHPK3PXP', $this->reload()->getTotpAuthenticationConfiguration()?->getSecret());
-    }
-
-    public function testAKeyStoredBeforeItWasEncryptedStillWorks(): void
-    {
-        $this->entityManager->getConnection()->executeStatement("UPDATE {$this->table()} SET totp_secret = 'JBSWY3DPEHPK3PXP'");
-
-        self::assertSame('JBSWY3DPEHPK3PXP', $this->reload()->getTotpAuthenticationConfiguration()?->getSecret());
-    }
-
-    /**
-     * Failing open would let a password alone in as soon as the secret of the application changes.
-     */
-    public function testWithAnotherKeyTheSecondStepStaysOn(): void
-    {
-        EncryptedStringType::setKey(static fn (): string => 'another-key');
-
-        $user = $this->reload();
-
-        self::assertTrue($user->isTotpAuthenticationEnabled());
-        self::assertNotSame('JBSWY3DPEHPK3PXP', $user->getTotpAuthenticationConfiguration()?->getSecret());
     }
 
     public function testTheSessionHoldsNoSecrets(): void
@@ -119,27 +88,5 @@ final class UserSecretsTest extends TenantOrmTestCase
         $repository = new UserRepository($this->createRegistry($this->entityManager), User::class);
 
         self::assertSame($this->user, $repository->loadUserByIdentifier('ADA@example.com'));
-    }
-
-    private function reload(): User
-    {
-        $this->entityManager->clear();
-        $user = $this->entityManager->find(User::class, $this->user->getId());
-        self::assertInstanceOf(User::class, $user);
-
-        return $user;
-    }
-
-    private function storedSecret(): string
-    {
-        $secret = $this->entityManager->getConnection()->fetchOne("SELECT totp_secret FROM {$this->table()}");
-        self::assertIsString($secret);
-
-        return $secret;
-    }
-
-    private function table(): string
-    {
-        return $this->entityManager->getClassMetadata(User::class)->getTableName();
     }
 }
