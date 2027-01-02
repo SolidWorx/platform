@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Profile;
 
 use Knp\Bundle\MenuBundle\KnpMenuBundle;
+use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangeEmail;
 use SolidWorx\Platform\PlatformBundle\Controller\Profile\ChangePassword;
@@ -289,7 +290,7 @@ final class ProfileTestKernel extends Kernel
 
         // One provider, so the pages show what they offer for it.
         $services->set(SocialLogin::class)
-            ->args([[inline_service(GoogleProvider::class)->args([service('http_client'), 'client', 'secret'])], service('router')]);
+            ->args([[inline_service(GoogleProvider::class)], inline_service(ClientRegistry::class)->args([service('service_container'), []])]);
         $services->set(SocialLoginExtension::class)
             ->args([service(SocialLogin::class)])
             ->tag('twig.extension');

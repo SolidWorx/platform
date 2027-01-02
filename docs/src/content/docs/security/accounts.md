@@ -119,23 +119,50 @@ password can choose one with **Forgot your password?**, and has to before discon
 
 ### Another provider
 
-Implement `IdentityProvider` and give the user a property with a unique column for the id. The service is
-found by itself. The platform handles the state, the nonce and the PKCE verifier; your class builds the
-address, exchanges the code and checks that the answer is meant for your application and that nonce.
+The platform signs in through [KnpUOAuth2ClientBundle](https://github.com/knpuniversity/oauth2-client-bundle),
+which knows more than fifty providers. GitHub, for example:
 
-```php
-final readonly class AcmeProvider implements IdentityProvider
-{
-    public function getName(): string
-    {
-        return 'acme';
-    }
+1. Install its package: `composer require league/oauth2-github`.
+2. Add a client. The platform registers the bundle while `social_login` is on.
 
-    // getLabel(), getAuthorizationUrl(), fetchIdentity(), getUserProperty(), getUserId(), setUserId()
-}
-```
+   ```yaml
+   # config/packages/knpu_oauth2_client.yaml
+   knpu_oauth2_client:
+     clients:
+       github:
+         type: github
+         client_id: '%env(GITHUB_CLIENT_ID)%'
+         client_secret: '%env(GITHUB_CLIENT_SECRET)%'
+         redirect_route: _solidworx_platform_social_login_callback
+         redirect_params: { provider: github }
+   ```
 
-Allow its domain with `SolidWorxPlatformExtension::allowExternalRedirects($container, ['login.acme.test'])`.
+3. Give the user a property with a unique column for the id.
+4. Implement `IdentityProvider`. The service is found by itself, and `getName()` is the key of the client.
+
+   ```php
+   final readonly class GithubProvider implements IdentityProvider
+   {
+       public function getName(): string
+       {
+           return 'github';
+       }
+
+       public function getIdentity(ResourceOwnerInterface $owner): Identity
+       {
+           // The id, the address, and whether the provider confirmed that address.
+       }
+
+       // getLabel(), getUserProperty(), getUserId(), setUserId()
+   }
+   ```
+
+   Only say that an address is confirmed when the provider says so. It signs people in to the account with that
+   address.
+5. Allow its domain with `SolidWorxPlatformExtension::allowExternalRedirects($container, ['github.com'])`.
+
+The platform uses PKCE with every provider and waits ten seconds for an answer. Change that with
+`knpu_oauth2_client.http_client_options`, or `http_client` for a client of your own.
 
 ---
 

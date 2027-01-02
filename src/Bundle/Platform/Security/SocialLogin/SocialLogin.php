@@ -13,27 +13,29 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\PlatformBundle\Security\SocialLogin;
 
-use Carbon\CarbonImmutable;
+use GuzzleHttp\Exception\GuzzleException;
+use InvalidArgumentException;
+use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
+use KnpU\OAuth2ClientBundle\Client\OAuth2PKCEClient;
+use KnpU\OAuth2ClientBundle\Exception\InvalidStateException;
+use KnpU\OAuth2ClientBundle\Exception\MissingAuthorizationCodeException;
+use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use SolidWorx\Platform\PlatformBundle\Model\User;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use UnexpectedValueException;
 use function array_filter;
+use function array_find;
 use function array_values;
-use function base64_encode;
-use function bin2hex;
-use function hash;
-use function hash_equals;
 use function is_array;
-use function is_int;
 use function is_string;
 use function iterator_to_array;
-use function random_bytes;
-use function rtrim;
-use function strtr;
 
 /**
- * Sends people to a provider and checks that the answer belongs to the question this browser asked.
+ * Sends people to a provider and reads the answer. KnpUOAuth2ClientBundle talks to the provider; this class
+ * remembers in the session which one a browser went to, and why.
  */
 final readonly class SocialLogin
 {
@@ -43,15 +45,13 @@ final readonly class SocialLogin
 
     private const string SESSION_KEY = '_solidworx_platform_social_login';
 
-    private const int LIFETIME = 600;
-
     /**
      * @param iterable<IdentityProvider> $providers
      */
     public function __construct(
         #[AutowireIterator(tag: IdentityProvider::TAG)]
         private iterable $providers,
-        private UrlGeneratorInterface $urlGenerator,
+        private ClientRegistry $clients,
     ) {
     }
 
@@ -76,24 +76,17 @@ final readonly class SocialLogin
         return array_find($this->providers(), static fn (IdentityProvider $provider): bool => $provider->getName() === $name);
     }
 
-    /**
-     * @return string the address at the provider to go to
-     */
-    public function start(Request $request, IdentityProvider $provider, Purpose $purpose): string
+    public function start(Request $request, IdentityProvider $provider, Purpose $purpose): RedirectResponse
     {
-        $attempt = [
+        $request->getSession()->set(self::SESSION_KEY, [
             'provider' => $provider->getName(),
             'purpose' => $purpose->value,
-            'state' => bin2hex(random_bytes(32)),
-            'nonce' => bin2hex(random_bytes(32)),
-            'verifier' => bin2hex(random_bytes(32)),
-            'expires' => CarbonImmutable::now()->getTimestamp() + self::LIFETIME,
-        ];
-        $request->getSession()->set(self::SESSION_KEY, $attempt);
+        ]);
 
-        $challenge = rtrim(strtr(base64_encode(hash('sha256', $attempt['verifier'], binary: true)), '+/', '-_'), '=');
-
-        return $provider->getAuthorizationUrl($this->redirectUri($provider), $attempt['state'], $attempt['nonce'], $challenge);
+        // Somebody with several accounts can choose one. A provider that does not know the option ignores it.
+        return $this->client($request, $provider)->redirect(options: [
+            'prompt' => 'select_account',
+        ]);
     }
 
     /**
@@ -114,33 +107,26 @@ final readonly class SocialLogin
         // Removed whatever happens, so that an answer is only ever used once.
         $attempt = $request->getSession()->remove(self::SESSION_KEY);
 
-        if (
-            ! is_array($attempt)
-            || ($attempt['provider'] ?? null) !== $provider->getName()
-            || ! is_int($attempt['expires'] ?? null)
-            || $attempt['expires'] < CarbonImmutable::now()->getTimestamp()
-            || ! is_string($attempt['state'] ?? null)
-            || ! is_string($attempt['nonce'] ?? null)
-            || ! is_string($attempt['verifier'] ?? null)
-            || ! hash_equals($attempt['state'], $request->query->getString('state'))
-        ) {
+        if (! is_array($attempt) || ($attempt['provider'] ?? null) !== $provider->getName()) {
             throw new SocialLoginException('expired');
         }
 
-        $code = $request->query->getString('code');
-
-        if ($code === '') {
-            throw new SocialLoginException('cancelled');
+        try {
+            return $provider->getIdentity($this->client($request, $provider)->fetchUser());
+        } catch (InvalidStateException $exception) {
+            throw new SocialLoginException('expired', $exception);
+        } catch (MissingAuthorizationCodeException $exception) {
+            throw new SocialLoginException('cancelled', $exception);
+        } catch (IdentityProviderException | GuzzleException | UnexpectedValueException | InvalidArgumentException $exception) {
+            throw new SocialLoginException('failed', $exception);
         }
-
-        return $provider->fetchIdentity($code, $this->redirectUri($provider), $attempt['nonce'], $attempt['verifier']);
     }
 
-    private function redirectUri(IdentityProvider $provider): string
+    /**
+     * The client of the bundle with PKCE, which the bundle itself only uses for a few providers.
+     */
+    private function client(Request $request, IdentityProvider $provider): OAuth2PKCEClient
     {
-        // The host of the request is fine here: the provider refuses an address that is not registered.
-        return $this->urlGenerator->generate(self::CALLBACK_ROUTE, [
-            'provider' => $provider->getName(),
-        ], UrlGeneratorInterface::ABSOLUTE_URL);
+        return new OAuth2PKCEClient($this->clients->getClient($provider->getName())->getOAuth2Provider(), new RequestStack([$request]));
     }
 }

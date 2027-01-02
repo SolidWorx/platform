@@ -15,6 +15,7 @@ namespace SolidWorx\Platform\PlatformBundle;
 
 use const GLOB_BRACE;
 use const PATHINFO_EXTENSION;
+use KnpU\OAuth2ClientBundle\KnpUOAuth2ClientBundle;
 use Nelmio\SecurityBundle\NelmioSecurityBundle;
 use Override;
 use RuntimeException;
@@ -120,6 +121,11 @@ abstract class Kernel extends BaseKernel
 
         if ($this->isSecurityFeatureEnabled('two_factor', default: false)) {
             $bundles[] = SchebTwoFactorBundle::class;
+        }
+
+        // Talks to the providers people sign in with.
+        if ($this->isSecurityFeatureEnabled('social_login', default: false)) {
+            $bundles[] = KnpUOAuth2ClientBundle::class;
         }
 
         // Security headers (CSP, HSTS, clickjacking, ...) every platform app sends; configured in

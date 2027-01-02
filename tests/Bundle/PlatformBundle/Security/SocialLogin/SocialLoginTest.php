@@ -13,25 +13,23 @@ declare(strict_types=1);
 
 namespace SolidWorx\Platform\Tests\Bundle\PlatformBundle\Security\SocialLogin;
 
-use Carbon\CarbonImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\GoogleProvider;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Identity;
+use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\IdentityProvider;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Purpose;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginException;
-use Symfony\Component\HttpClient\MockHttpClient;
-use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use SolidWorx\Platform\Tests\Bundle\PlatformBundle\Fixtures\FakeGoogle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use function base64_encode;
 use function hash;
-use function json_encode;
 use function parse_str;
 use function parse_url;
 use function rtrim;
@@ -41,8 +39,6 @@ use function strtr;
 #[CoversClass(GoogleProvider::class)]
 final class SocialLoginTest extends TestCase
 {
-    private const string REDIRECT = 'https://app.example.com/social-login/google/callback';
-
     private Session $session;
 
     /**
@@ -50,27 +46,13 @@ final class SocialLoginTest extends TestCase
      */
     private array $query = [];
 
-    /**
-     * @var array<string, mixed>
-     */
-    private array $claims = [];
-
-    /**
-     * @var array<array-key, mixed>
-     */
-    private array $sent = [];
+    private FakeGoogle $google;
 
     #[Override]
     protected function setUp(): void
     {
-        CarbonImmutable::setTestNow('2027-01-01 12:00:00');
+        $this->google = new FakeGoogle();
         $this->session = new Session(new MockArraySessionStorage());
-    }
-
-    #[Override]
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
     }
 
     public function testTheFullRoundTrip(): void
@@ -78,16 +60,18 @@ final class SocialLoginTest extends TestCase
         $this->start();
 
         self::assertSame('client', $this->query['client_id']);
-        self::assertSame(self::REDIRECT, $this->query['redirect_uri']);
+        self::assertSame(FakeGoogle::REDIRECT, $this->query['redirect_uri']);
         self::assertSame('S256', $this->query['code_challenge_method']);
+        self::assertSame('select_account', $this->query['prompt']);
 
         $identity = $this->finish($this->state());
 
         self::assertSame('google-1', $identity->id);
         self::assertSame('ada@example.com', $identity->email);
-        self::assertSame('the-code', $this->sent['code']);
+        self::assertSame('Ada', $identity->firstName);
+        self::assertSame('the-code', $this->google->sent['code']);
 
-        $verifier = $this->sent['code_verifier'];
+        $verifier = $this->google->sent['code_verifier'];
         self::assertIsString($verifier);
         self::assertSame($this->query['code_challenge'], rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='));
     }
@@ -119,12 +103,24 @@ final class SocialLoginTest extends TestCase
         $this->assertFails('expired', $this->state());
     }
 
-    public function testAnAnswerThatTookTooLongIsRefused(): void
+    /**
+     * The state is the same for every provider, so the name has to be checked too.
+     */
+    public function testAnAnswerOfAnotherProviderIsRefused(): void
     {
         $this->start();
-        CarbonImmutable::setTestNow('2027-01-01 12:10:01');
+        $other = self::createStub(IdentityProvider::class);
+        $other->method('getName')->willReturn('other');
 
-        $this->assertFails('expired', $this->state());
+        try {
+            $this->socialLogin()->finish($this->request([
+                'state' => $this->state(),
+                'code' => 'the-code',
+            ]), $other);
+            self::fail('Expected a refusal.');
+        } catch (SocialLoginException $exception) {
+            self::assertSame('expired', $exception->reason);
+        }
     }
 
     public function testAnAnswerWithoutACodeWasCancelled(): void
@@ -138,9 +134,9 @@ final class SocialLoginTest extends TestCase
      * @param array<string, mixed> $claims
      */
     #[DataProvider('badClaims')]
-    public function testATokenThatIsNotMeantForThisRequestIsRefused(array $claims): void
+    public function testAnAccountWithoutAnIdOrAddressIsRefused(array $claims): void
     {
-        $this->claims = $claims;
+        $this->google->claims = [...$this->google->claims, ...$claims];
         $this->start();
 
         $this->assertFails('failed', $this->state());
@@ -151,18 +147,6 @@ final class SocialLoginTest extends TestCase
      */
     public static function badClaims(): iterable
     {
-        yield 'another application' => [[
-            'aud' => 'someone-else',
-        ]];
-        yield 'another issuer' => [[
-            'iss' => 'https://evil.example',
-        ]];
-        yield 'expired' => [[
-            'exp' => 1,
-        ]];
-        yield 'another nonce' => [[
-            'nonce' => 'x',
-        ]];
         yield 'no id' => [[
             'sub' => '',
         ]];
@@ -171,12 +155,24 @@ final class SocialLoginTest extends TestCase
         ]];
     }
 
+    #[TestWith(['{"error":"invalid_grant"}'])]
+    #[TestWith(['{}'])]
+    #[TestWith(['<html>'])]
+    public function testACodeGoogleDoesNotAcceptIsRefused(string $token): void
+    {
+        $this->google->token = $token;
+        $this->start();
+
+        $this->assertFails('failed', $this->state());
+    }
+
     /**
      * Only the JSON value true counts, not text that looks like it.
      */
     public function testAnUnclearAnswerAboutTheAddressMeansNotConfirmed(): void
     {
-        $this->claims = [
+        $this->google->claims = [
+            ...$this->google->claims,
             'email' => 'ada@gmail.com',
             'email_verified' => 'true',
         ];
@@ -191,7 +187,7 @@ final class SocialLoginTest extends TestCase
     #[DataProvider('addresses')]
     public function testOnlyAnAddressGoogleHostsCountsAsConfirmed(array $claims, bool $expected): void
     {
-        $this->claims = $claims;
+        $this->google->claims = [...$this->google->claims, ...$claims];
         $this->start();
 
         self::assertSame($expected, $this->finish($this->state())->isEmailVerified);
@@ -203,7 +199,7 @@ final class SocialLoginTest extends TestCase
     public static function addresses(): iterable
     {
         yield 'Gmail' => [[
-            'email' => 'Ada@Gmail.com',
+            'email' => 'ada@gmail.com',
         ], true];
         yield 'a Workspace domain' => [[
             'hd' => 'example.com',
@@ -220,7 +216,7 @@ final class SocialLoginTest extends TestCase
         $provider = $socialLogin->get('google');
         self::assertInstanceOf(GoogleProvider::class, $provider);
 
-        $url = $socialLogin->start($this->request(), $provider, Purpose::Login);
+        $url = $socialLogin->start($this->request(), $provider, Purpose::Login)->getTargetUrl();
         self::assertSame('accounts.google.com', parse_url($url, PHP_URL_HOST));
         parse_str((string) parse_url($url, PHP_URL_QUERY), $this->query);
         self::assertSame(Purpose::Login, $socialLogin->purpose($this->request()));
@@ -261,7 +257,7 @@ final class SocialLoginTest extends TestCase
      */
     private function request(array $query = []): Request
     {
-        $request = Request::create(self::REDIRECT, 'GET', $query);
+        $request = Request::create(FakeGoogle::REDIRECT, 'GET', $query);
         $request->setSession($this->session);
 
         return $request;
@@ -269,33 +265,6 @@ final class SocialLoginTest extends TestCase
 
     private function socialLogin(): SocialLogin
     {
-        $http = new MockHttpClient(function (string $method, string $url, array $options): JsonMockResponse {
-            self::assertSame('https://oauth2.googleapis.com/token', $url);
-            self::assertIsString($options['body']);
-            parse_str($options['body'], $this->sent);
-
-            $claims = [
-                ...[
-                    'iss' => 'https://accounts.google.com',
-                    'aud' => 'client',
-                    'exp' => CarbonImmutable::now()->getTimestamp() + 3600,
-                    'nonce' => $this->query['nonce'] ?? '',
-                    'sub' => 'google-1',
-                    'email' => 'ada@example.com',
-                    'email_verified' => true,
-                    'given_name' => 'Ada',
-                ],
-                ...$this->claims,
-            ];
-
-            return new JsonMockResponse([
-                'id_token' => 'header.' . rtrim(strtr(base64_encode((string) json_encode($claims)), '+/', '-_'), '=') . '.signature',
-            ]);
-        });
-
-        $urls = self::createStub(UrlGeneratorInterface::class);
-        $urls->method('generate')->willReturn(self::REDIRECT);
-
-        return new SocialLogin([new GoogleProvider($http, 'client', 'secret')], $urls);
+        return new SocialLogin([new GoogleProvider()], $this->google->clients());
     }
 }
