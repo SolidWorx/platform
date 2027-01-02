@@ -8,6 +8,11 @@
 `composer update "symfony/*" "scheb/*"`. Users who are signed in during the update are asked to sign in again before
 they change their address or two-factor authentication.
 
+### `BaseController` has a `trans()` method
+
+`BaseController::trans()` translates a text, by default from the platform's own texts. A controller that extends
+`BaseController` and has a `trans()` method of its own has to rename it, or make it `protected` with the same parameters.
+
 ### A tenant of someone else is a 404
 
 Opening, selecting or writing to a tenant the user is not a member of answered 403. It now answers 404,

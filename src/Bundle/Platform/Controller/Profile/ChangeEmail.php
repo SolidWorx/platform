@@ -20,7 +20,6 @@ use SolidWorx\Platform\PlatformBundle\Exception\UntrustedLinkHostException;
 use SolidWorx\Platform\PlatformBundle\Form\Type\Profile\ChangeEmailType;
 use SolidWorx\Platform\PlatformBundle\Model\User;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailChanger;
-use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +28,6 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Webmozart\Assert\Assert;
 
 /**
@@ -49,7 +47,6 @@ final class ChangeEmail extends BaseController
 
     public function __construct(
         private readonly EmailChanger $emailChanger,
-        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.profile.templates.change_email')]
         private readonly string $template,
         #[Autowire(param: 'solidworx_platform.security.email_verification.enabled')]
@@ -77,7 +74,7 @@ final class ChangeEmail extends BaseController
                     return $this->redirectToRoute(ShowProfile::ROUTE_NAME);
                 }
 
-                $form->get(ChangeEmailType::EMAIL)->addError(new FormError($this->translator->trans('solidworx_platform.email.taken', domain: 'validators')));
+                $form->get(ChangeEmailType::EMAIL)->addError(new FormError($this->trans('solidworx_platform.email.taken', domain: 'validators')));
             } catch (RateLimitExceededException) {
                 $form->addError(new FormError($this->trans('change_email.too_many')));
                 $status = Response::HTTP_TOO_MANY_REQUESTS;
@@ -91,10 +88,5 @@ final class ChangeEmail extends BaseController
             'user' => $user,
             'is_verification_enabled' => $this->isVerificationEnabled,
         ], new Response(status: $status));
-    }
-
-    private function trans(string $key): string
-    {
-        return $this->translator->trans($key, domain: SolidWorxPlatformBundle::TRANSLATION_DOMAIN);
     }
 }

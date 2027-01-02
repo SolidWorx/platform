@@ -16,10 +16,22 @@ namespace SolidWorx\Platform\PlatformBundle\Controller;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Model\UserInterface;
 use SolidWorx\Platform\PlatformBundle\Response\RedirectResponse;
+use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Webmozart\Assert\Assert;
 
 abstract class BaseController extends AbstractController
 {
+    #[Override]
+    public static function getSubscribedServices(): array
+    {
+        return [
+            ...parent::getSubscribedServices(),
+            'translator' => TranslatorInterface::class,
+        ];
+    }
+
     #[Override]
     protected function redirect(string $url, int $status = 302): RedirectResponse
     {
@@ -36,6 +48,17 @@ abstract class BaseController extends AbstractController
         }
 
         return null;
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    protected function trans(string $key, array $parameters = [], string $domain = SolidWorxPlatformBundle::TRANSLATION_DOMAIN): string
+    {
+        $translator = $this->container->get('translator');
+        Assert::isInstanceOf($translator, TranslatorInterface::class);
+
+        return $translator->trans($key, $parameters, $domain);
     }
 
     /**

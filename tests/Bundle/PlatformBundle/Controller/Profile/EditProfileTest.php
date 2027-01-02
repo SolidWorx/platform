@@ -189,11 +189,11 @@ final class EditProfileTest extends TenantOrmTestCase
 
         $controller = new EditProfile(
             $entityManager ?? $this->database,
-            PlatformTranslator::create(),
             'edit.html.twig',
             FormType::class,
             $this->changer($withVerifier),
         );
+        $container->set('translator', PlatformTranslator::create());
         $controller->setContainer($container);
 
         return $controller(Request::create('/profile/edit', 'POST'));

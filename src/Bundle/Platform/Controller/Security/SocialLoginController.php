@@ -23,11 +23,9 @@ use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\IdentityProvider;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\Purpose;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLogin;
 use SolidWorx\Platform\PlatformBundle\Security\SocialLogin\SocialLoginException;
-use SolidWorx\Platform\PlatformBundle\SolidWorxPlatformBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Everything around signing in with a provider except the signing in itself, which
@@ -50,7 +48,6 @@ final class SocialLoginController extends BaseController
     public function __construct(
         private readonly SocialLogin $socialLogin,
         private readonly AccountLinker $accountLinker,
-        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'solidworx_platform.security.social_login.firewall')]
         private readonly string $firewall,
     ) {
@@ -148,9 +145,9 @@ final class SocialLoginController extends BaseController
 
     private function leave(Flash $type, string $message, ?IdentityProvider $provider = null): RedirectResponse
     {
-        $this->addFlash($type->value, $this->translator->trans($message, [
+        $this->addFlash($type->value, $this->trans($message, [
             '%provider%' => $provider?->getLabel() ?? '',
-        ], SolidWorxPlatformBundle::TRANSLATION_DOMAIN));
+        ]));
 
         return $this->signedInUser() instanceof User ? $this->redirectToRoute(ShowProfile::ROUTE_NAME) : $this->redirectToRoute('_login_' . $this->firewall);
     }
