@@ -32,6 +32,7 @@ export default defineConfig({
                     items: [
                         { label: 'Authentication', slug: 'security' },
                         'security/two-factor',
+                        'security/accounts',
                         'security/reset-password',
                         'security/profile',
                         'security/access-decision',

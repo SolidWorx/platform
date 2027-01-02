@@ -42,6 +42,8 @@ firewall plus its supporting config:
 - **Password reset**: a "Forgot password?" link on the login page and an emailed,
   single-use reset link, switched on with `platform.security.reset_password.enabled`.
   See [Password Reset](./reset-password.md).
+- **Sign-up and Google**, each switched on in `platform.yaml`, and a page that asks who you are
+  before sensitive changes. See [Sign-up, Google and Account Changes](./accounts.md).
 - **Two-factor authentication** (TOTP, email, backup codes, trusted devices),
   switched on **automatically** when `platform.security.two_factor.enabled` is true in
   `platform.yaml` — nothing extra in `security.php`. See
@@ -311,7 +313,9 @@ The platform's own rules let signed-out and half-signed-in users reach the pages
 | `^/webhook/lemon_squeezy$` → `PUBLIC_ACCESS` | Always. The request is authenticated by its signature. |
 | `^/login$` → `PUBLIC_ACCESS` | Always. Follows `form_login.login_path` if you change it. |
 | `^/reset-password` → `PUBLIC_ACCESS` | `platform.security.reset_password.enabled` |
-| `^/verify$` → `PUBLIC_ACCESS` | `platform.security.email_verification.enabled` (on by default). The emailed verification link is usually opened signed out. It signs the user in once; opened again it leads to the login page. `/verify/resend` stays behind sign-in. |
+| `^/register` → `PUBLIC_ACCESS` | `platform.security.registration.enabled` |
+| `^/social-login/` → `PUBLIC_ACCESS` | `platform.security.social_login.enabled` |
+| `^/verify$` → `PUBLIC_ACCESS` | `platform.security.email_verification.enabled` (on by default). The emailed verification link is usually opened signed out. It opens a page with a button that confirms the address, and never signs the user in. `/verify/resend` stays behind sign-in. |
 | `^/2fa/resend`, `^/2fa` → `IS_AUTHENTICATED_2FA_IN_PROGRESS` | `platform.security.two_factor.enabled` |
 | `^/` → `IS_AUTHENTICATED_REMEMBERED` | Always, after your own rules. |
 
